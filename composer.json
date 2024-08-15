@@ -1,0 +1,15 @@
+{
+    "name": "techimium/solo-booking",
+    "autoload": {
+        "psr-4": {
+            "Techimium\\SoloBooking\\": "classes/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Md. Ashraful",
+            "email": "ashraful.coder@gmail.com"
+        }
+    ],
+    "require": {}
+}
