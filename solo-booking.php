@@ -19,12 +19,18 @@ if (!defined('ABSPATH')) {
 require_once 'vendor/autoload.php';
 
 // Imports
+
+use Techimium\SoloBooking\Controllers\BookingTypeController;
+use Techimium\SoloBooking\Services\MigrationManager;
 use Techimium\SoloBooking\SoloBooking;
 
 // Constants
+define('SOLO_BOOKING_PLUGIN_FILE', __FILE__);
 define('SOLO_BOOKING_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('SOLO_BOOKING_PLUGIN_URL', plugins_url('', __FILE__));
 
 // Plugin Class
-SoloBooking::init();
+SoloBooking::init([
+    BookingTypeController::class
+]);
 

@@ -2,19 +2,24 @@
 
 namespace Techimium\SoloBooking;
 
+use Techimium\SoloBooking\Models\BookingType;
+use Techimium\SoloBooking\Services\MigrationManager;
+
 class SoloBooking
 {
     private static $instance;
+    private $controllers;
 
     public function __construct()
     {
         $this->initHooks();
     }
 
-    public static function init()
+    public static function init($controllers)
     {
         if (!self::$instance) {
             self::$instance = new self();
+            self::$instance->controllers = $controllers;
         }
 
         return self::$instance;
@@ -22,14 +27,45 @@ class SoloBooking
 
     public function initHooks()
     {
+        // activation, deactivation and uninstallation hook
+        register_activation_hook( SOLO_BOOKING_PLUGIN_FILE, [$this, 'activationAction'] );
+        register_deactivation_hook( SOLO_BOOKING_PLUGIN_FILE, [$this, 'deactivationAction'] );
+        register_deactivation_hook( SOLO_BOOKING_PLUGIN_FILE, [$this, 'uninstallationAction'] );
+
         // admin styles and scripts
         add_action('admin_enqueue_scripts', [$this, 'addAdminStyles']);
         add_action('admin_enqueue_scripts', [$this, 'addAdminScripts']);
 
         // plugin page
         add_action('admin_menu', [$this, 'addPluginPage']);
+        
+        // register api routes
+        add_action( 'rest_api_init', [$this, 'registerRoutes']);
     }
 
+    public function activationAction()
+    {
+        MigrationManager::up();
+    }
+    
+    public function deactivationAction()
+    {
+        // MigrationManager::down();
+    }
+    
+    public function uninstallationAction()
+    {
+        MigrationManager::down();
+    }
+
+    public function registerRoutes()
+    {
+        foreach($this->controllers as $controller){
+            $obj = new $controller();
+            $obj->register_routes();
+        }
+    }
+    
     public function addPluginPage()
     {
         add_menu_page(

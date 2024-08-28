@@ -47,11 +47,6 @@ const SheetContent = React.forwardRef(({ side = "right", className, children, ..
   <SheetPortal>
     <SheetOverlay />
     <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
-      <SheetPrimitive.Close
-        className="sb-absolute sb-right-4 sb-top-4 sb-rounded-sm sb-opacity-70 sb-ring-offset-white sb-transition-opacity hover:sb-opacity-100 focus:sb-outline-none focus:sb-ring-2 focus:sb-ring-zinc-950 focus:sb-ring-offset-2 disabled:sb-pointer-events-none data-[state=open]:sb-bg-zinc-100 dark:sb-ring-offset-zinc-950 dark:focus:sb-ring-zinc-300 dark:data-[state=open]:sb-bg-zinc-800">
-        <Cross2Icon className="sb-h-4 sb-w-4" />
-        <span className="sb-sr-only">Close</span>
-      </SheetPrimitive.Close>
       {children}
     </SheetPrimitive.Content>
   </SheetPortal>

@@ -1,11 +1,22 @@
 // src/index.js
-import { createRoot } from '@wordpress/element';
+import { createRoot, useContext, useState } from '@wordpress/element';
 import domReady from '@wordpress/dom-ready'
-import Dashboard from './pages/Dashboard'
+import useGetRoutes from './hooks/useGetRoutes';
+import AppContext, { AppContextProvider } from './context/AppContext';
+import { Toaster } from "@/components/ui/toaster"
 
 const App = () => {
+    const context = useContext(AppContext)
+    const routes = useGetRoutes()
 
-    return <Dashboard />;
+    const page = routes[context.activeRoute].page
+
+    return (
+        <>
+         {page}
+         <Toaster />
+        </>
+    )
 };
 
 
@@ -14,5 +25,9 @@ domReady(() => {
         document.getElementById('solo-booking')
     );
 
-    root.render(<App />);
+    root.render(
+        <AppContextProvider>
+            <App />
+        </AppContextProvider>
+    );
 })
