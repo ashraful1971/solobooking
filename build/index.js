@@ -8815,6 +8815,55 @@ var ZoomOutIcon = /*#__PURE__*/(0,react__WEBPACK_IMPORTED_MODULE_0__.forwardRef)
 
 /***/ }),
 
+/***/ "./src/components/ConfirmationDialog.jsx":
+/*!***********************************************!*\
+  !*** ./src/components/ConfirmationDialog.jsx ***!
+  \***********************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _components_ui_alert_dialog__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/components/ui/alert-dialog */ "./src/components/ui/alert-dialog.jsx");
+/* harmony import */ var _ui_button__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ui/button */ "./src/components/ui/button.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__);
+
+
+
+const ConfirmationDialog = ({
+  actionCallback,
+  children,
+  title,
+  description
+}) => {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_components_ui_alert_dialog__WEBPACK_IMPORTED_MODULE_0__.AlertDialog, {
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_ui_alert_dialog__WEBPACK_IMPORTED_MODULE_0__.AlertDialogTrigger, {
+      children: children
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_components_ui_alert_dialog__WEBPACK_IMPORTED_MODULE_0__.AlertDialogContent, {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_components_ui_alert_dialog__WEBPACK_IMPORTED_MODULE_0__.AlertDialogHeader, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_ui_alert_dialog__WEBPACK_IMPORTED_MODULE_0__.AlertDialogTitle, {
+          children: title
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_ui_alert_dialog__WEBPACK_IMPORTED_MODULE_0__.AlertDialogDescription, {
+          children: description
+        })]
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(_components_ui_alert_dialog__WEBPACK_IMPORTED_MODULE_0__.AlertDialogFooter, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_ui_alert_dialog__WEBPACK_IMPORTED_MODULE_0__.AlertDialogCancel, {
+          children: "Cancel"
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_ui_button__WEBPACK_IMPORTED_MODULE_1__.Button, {
+          className: "sb-mt-2",
+          onClick: actionCallback,
+          children: "Continue"
+        })]
+      })]
+    })]
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (ConfirmationDialog);
+
+/***/ }),
+
 /***/ "./src/components/CreateRecord.jsx":
 /*!*****************************************!*\
   !*** ./src/components/CreateRecord.jsx ***!
@@ -8849,11 +8898,41 @@ const CreateRecord = ({
   resourceName,
   fields = []
 }) => {
+  const [isLoading, setIsLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false);
   const [isOpen, setIsOpen] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false);
+  const [inputFields, setInputFields] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(fields);
   const [inputs, setInputs] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)({});
   const {
     toast
   } = (0,_components_ui_use_toast__WEBPACK_IMPORTED_MODULE_3__.useToast)();
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
+    setInputFields(fields?.filter(field => {
+      if (field?.depends_on) {
+        const dependentVal = inputs[field?.depends_on];
+        if (field?.compare_type === '==') {
+          return dependentVal === field?.compare_value;
+        }
+        if (field?.compare_type === '!=') {
+          return dependentVal != field?.compare_value;
+        }
+        if (field?.compare_type === '>') {
+          return dependentVal > field?.compare_value;
+        }
+        if (field?.compare_type === '>=') {
+          return dependentVal >= field?.compare_value;
+        }
+        if (field?.compare_type === '<') {
+          return dependentVal < field?.compare_value;
+        }
+        if (field?.compare_type === '<=') {
+          return dependentVal <= field?.compare_value;
+        }
+        return false;
+      } else {
+        return true;
+      }
+    }));
+  }, [inputs]);
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
     setInputs({});
   }, [isOpen]);
@@ -8865,25 +8944,28 @@ const CreateRecord = ({
   };
   const handleSubmit = async () => {
     try {
+      setIsLoading(true);
       const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_4__.getBaseURL)()}/wp-json/solo-booking/v1/${resourceName}`, {
         method: "POST",
         body: JSON.stringify(inputs)
       });
       const result = await res.json();
       if (!res.ok) {
-        throw new Error(result.msg);
+        throw new Error(result.message);
       }
       toast({
         title: "Success!",
         description: "New booking type added!"
       });
       setIsOpen(false);
+      setIsLoading(false);
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Uh oh! Something went wrong.",
         description: error?.message || "There was a problem with your request."
       });
+      setIsLoading(false);
     }
   };
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.Sheet, {
@@ -8911,7 +8993,7 @@ const CreateRecord = ({
             children: description
           }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
             className: "sb-space-y-3",
-            children: fields?.length && fields?.map(field => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_InputField__WEBPACK_IMPORTED_MODULE_5__["default"], {
+            children: inputFields?.length && inputFields?.map(field => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_InputField__WEBPACK_IMPORTED_MODULE_5__["default"], {
               value: inputs[field?.name],
               field: field,
               onChange: handleChange
@@ -8922,6 +9004,7 @@ const CreateRecord = ({
         children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
           className: "sb-w-full sb-mt-4 sb-flex sb-justify-start sb-gap-2",
           children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_button__WEBPACK_IMPORTED_MODULE_0__.Button, {
+            isLoading: isLoading,
             onClick: handleSubmit,
             children: "Save"
           }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetClose, {
@@ -9015,28 +9098,6 @@ const InputField = ({
   });
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (InputField);
-
-/***/ }),
-
-/***/ "./src/components/Loading.jsx":
-/*!************************************!*\
-  !*** ./src/components/Loading.jsx ***!
-  \************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__);
-
-const Loading = () => {
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
-    children: "Loading..."
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Loading);
 
 /***/ }),
 
@@ -9157,6 +9218,280 @@ const TopMenuItem = ({
   });
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (TopMenuItem);
+
+/***/ }),
+
+/***/ "./src/components/UpdateRecord.jsx":
+/*!*****************************************!*\
+  !*** ./src/components/UpdateRecord.jsx ***!
+  \*****************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _components_ui_button__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/components/ui/button */ "./src/components/ui/button.jsx");
+/* harmony import */ var _components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/components/ui/sheet */ "./src/components/ui/sheet.jsx");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _components_ui_use_toast__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/components/ui/use-toast */ "./src/components/ui/use-toast.js");
+/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
+/* harmony import */ var _InputField__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./InputField */ "./src/components/InputField.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__);
+
+
+
+
+
+
+
+
+const UpdateRecord = ({
+  activeRecord,
+  setActiveRecord,
+  title,
+  description,
+  resourceName,
+  fields = [],
+  successCallback
+}) => {
+  const [isLoading, setIsLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false);
+  const [isOpen, setIsOpen] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(activeRecord !== null);
+  const [inputFields, setInputFields] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(fields);
+  const [inputs, setInputs] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(activeRecord || {});
+  const {
+    toast
+  } = (0,_components_ui_use_toast__WEBPACK_IMPORTED_MODULE_3__.useToast)();
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
+    setIsOpen(activeRecord !== null);
+    setInputs(activeRecord || {});
+  }, [activeRecord]);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
+    if (isOpen === false) {
+      setActiveRecord(null);
+    }
+  }, [isOpen]);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
+    setInputFields(fields?.filter(field => {
+      if (field?.depends_on) {
+        const dependentVal = inputs[field?.depends_on];
+        if (field?.compare_type === '==') {
+          return dependentVal === field?.compare_value;
+        }
+        if (field?.compare_type === '!=') {
+          return dependentVal != field?.compare_value;
+        }
+        if (field?.compare_type === '>') {
+          return dependentVal > field?.compare_value;
+        }
+        if (field?.compare_type === '>=') {
+          return dependentVal >= field?.compare_value;
+        }
+        if (field?.compare_type === '<') {
+          return dependentVal < field?.compare_value;
+        }
+        if (field?.compare_type === '<=') {
+          return dependentVal <= field?.compare_value;
+        }
+        return false;
+      } else {
+        return true;
+      }
+    }));
+  }, [inputs]);
+  const handleChange = (name, value) => {
+    setInputs({
+      ...inputs,
+      [name]: value
+    });
+  };
+  const handleSubmit = async () => {
+    try {
+      setIsLoading(true);
+      const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_4__.getBaseURL)()}/wp-json/solo-booking/v1/${resourceName}/${inputs?.id}`, {
+        method: "PUT",
+        body: JSON.stringify(inputs)
+      });
+      const result = await res.json();
+      if (!res.ok) {
+        throw new Error(result.message);
+      }
+      toast({
+        title: "Success!",
+        description: "Booking type updated!"
+      });
+      setIsOpen(false);
+      setIsLoading(false);
+      if (successCallback) {
+        successCallback();
+      }
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        description: error?.message || "There was a problem with your request."
+      });
+      setIsLoading(false);
+    }
+  };
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.Sheet, {
+    open: isOpen,
+    onOpenChange: setIsOpen,
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetContent, {
+      className: "sb-py-16 sb-overflow-y-scroll",
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetHeader, {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetTitle, {
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+            className: "sb-text-xl sb-font-bold",
+            children: title
+          })
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetDescription, {
+          className: "sb-space-y-2",
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+            children: description
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+            className: "sb-space-y-3",
+            children: inputFields?.length && inputFields?.map(field => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_InputField__WEBPACK_IMPORTED_MODULE_5__["default"], {
+              value: inputs[field?.name],
+              field: field,
+              onChange: handleChange
+            }, field?.name))
+          })]
+        })]
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetFooter, {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
+          className: "sb-w-full sb-mt-4 sb-flex sb-justify-start sb-gap-2",
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_button__WEBPACK_IMPORTED_MODULE_0__.Button, {
+            isLoading: isLoading,
+            onClick: handleSubmit,
+            children: "Save"
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetClose, {
+            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_button__WEBPACK_IMPORTED_MODULE_0__.Button, {
+              variant: "secondary",
+              children: "Cancel"
+            })
+          })]
+        })
+      })]
+    })
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (UpdateRecord);
+
+/***/ }),
+
+/***/ "./src/components/ui/alert-dialog.jsx":
+/*!********************************************!*\
+  !*** ./src/components/ui/alert-dialog.jsx ***!
+  \********************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   AlertDialog: () => (/* binding */ AlertDialog),
+/* harmony export */   AlertDialogAction: () => (/* binding */ AlertDialogAction),
+/* harmony export */   AlertDialogCancel: () => (/* binding */ AlertDialogCancel),
+/* harmony export */   AlertDialogContent: () => (/* binding */ AlertDialogContent),
+/* harmony export */   AlertDialogDescription: () => (/* binding */ AlertDialogDescription),
+/* harmony export */   AlertDialogFooter: () => (/* binding */ AlertDialogFooter),
+/* harmony export */   AlertDialogHeader: () => (/* binding */ AlertDialogHeader),
+/* harmony export */   AlertDialogOverlay: () => (/* binding */ AlertDialogOverlay),
+/* harmony export */   AlertDialogPortal: () => (/* binding */ AlertDialogPortal),
+/* harmony export */   AlertDialogTitle: () => (/* binding */ AlertDialogTitle),
+/* harmony export */   AlertDialogTrigger: () => (/* binding */ AlertDialogTrigger)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @radix-ui/react-alert-dialog */ "./node_modules/@radix-ui/react-alert-dialog/dist/index.mjs");
+/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
+/* harmony import */ var _components_ui_button__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/components/ui/button */ "./src/components/ui/button.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__);
+
+
+
+
+
+const AlertDialog = _radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Root;
+const AlertDialogTrigger = _radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Trigger;
+const AlertDialogPortal = _radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Portal;
+const AlertDialogOverlay = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Overlay, {
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-fixed sb-inset-0 sb-z-50 sb-bg-black/80 data-[state=open]:sb-animate-in data-[state=closed]:sb-animate-out data-[state=closed]:sb-fade-out-0 data-[state=open]:sb-fade-in-0", className),
+  ...props,
+  ref: ref
+}));
+AlertDialogOverlay.displayName = _radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Overlay.displayName;
+const AlertDialogContent = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)(AlertDialogPortal, {
+  children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(AlertDialogOverlay, {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Content, {
+    ref: ref,
+    className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-fixed sb-left-[50%] sb-top-[50%] sb-z-50 sb-grid sb-w-full sb-max-w-lg sb-translate-x-[-50%] sb-translate-y-[-50%] sb-gap-4 sb-border sb-border-zinc-200 sb-bg-white sb-p-6 sb-shadow-lg sb-duration-200 data-[state=open]:sb-animate-in data-[state=closed]:sb-animate-out data-[state=closed]:sb-fade-out-0 data-[state=open]:sb-fade-in-0 data-[state=closed]:sb-zoom-out-95 data-[state=open]:sb-zoom-in-95 data-[state=closed]:sb-slide-out-to-left-1/2 data-[state=closed]:sb-slide-out-to-top-[48%] data-[state=open]:sb-slide-in-from-left-1/2 data-[state=open]:sb-slide-in-from-top-[48%] sm:sb-rounded-lg dark:sb-border-zinc-800 dark:sb-bg-zinc-950", className),
+    ...props
+  })]
+}));
+AlertDialogContent.displayName = _radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Content.displayName;
+const AlertDialogHeader = ({
+  className,
+  ...props
+}) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-flex sb-flex-col sb-space-y-2 sb-text-center sm:sb-text-left", className),
+  ...props
+});
+AlertDialogHeader.displayName = "AlertDialogHeader";
+const AlertDialogFooter = ({
+  className,
+  ...props
+}) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-flex sb-flex-col-reverse sm:sb-flex-row sm:sb-justify-end sm:sb-space-x-2", className),
+  ...props
+});
+AlertDialogFooter.displayName = "AlertDialogFooter";
+const AlertDialogTitle = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Title, {
+  ref: ref,
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-text-lg sb-font-semibold", className),
+  ...props
+}));
+AlertDialogTitle.displayName = _radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Title.displayName;
+const AlertDialogDescription = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Description, {
+  ref: ref,
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-text-sm sb-text-zinc-500 dark:sb-text-zinc-400", className),
+  ...props
+}));
+AlertDialogDescription.displayName = _radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Description.displayName;
+const AlertDialogAction = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Action, {
+  ref: ref,
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)((0,_components_ui_button__WEBPACK_IMPORTED_MODULE_2__.buttonVariants)(), className),
+  ...props
+}));
+AlertDialogAction.displayName = _radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Action.displayName;
+const AlertDialogCancel = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Cancel, {
+  ref: ref,
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)((0,_components_ui_button__WEBPACK_IMPORTED_MODULE_2__.buttonVariants)({
+    variant: "outline"
+  }), "sb-mt-2 sm:sb-mt-0", className),
+  ...props
+}));
+AlertDialogCancel.displayName = _radix_ui_react_alert_dialog__WEBPACK_IMPORTED_MODULE_4__.Cancel.displayName;
+
 
 /***/ }),
 
@@ -9501,6 +9836,34 @@ const SheetDescription = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
   ...props
 }));
 SheetDescription.displayName = _radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_4__.Description.displayName;
+
+
+/***/ }),
+
+/***/ "./src/components/ui/skeleton.jsx":
+/*!****************************************!*\
+  !*** ./src/components/ui/skeleton.jsx ***!
+  \****************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Skeleton: () => (/* binding */ Skeleton)
+/* harmony export */ });
+/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__);
+
+
+function Skeleton({
+  className,
+  ...props
+}) {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("div", {
+    className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.cn)("sb-animate-pulse sb-rounded-md sb-bg-zinc-900/10 dark:sb-bg-zinc-50/10", className),
+    ...props
+  });
+}
 
 
 /***/ }),
@@ -10080,15 +10443,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _components_Loading__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/components/Loading */ "./src/components/Loading.jsx");
-/* harmony import */ var _components_PageContainer__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/components/PageContainer */ "./src/components/PageContainer.jsx");
-/* harmony import */ var _components_ui_table__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/components/ui/table */ "./src/components/ui/table.jsx");
-/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
-/* harmony import */ var _components_CreateRecord__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @/components/CreateRecord */ "./src/components/CreateRecord.jsx");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_5__);
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__);
+/* harmony import */ var _components_PageContainer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/components/PageContainer */ "./src/components/PageContainer.jsx");
+/* harmony import */ var _components_ui_table__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/components/ui/table */ "./src/components/ui/table.jsx");
+/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
+/* harmony import */ var _components_CreateRecord__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/components/CreateRecord */ "./src/components/CreateRecord.jsx");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var _components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @/components/ui/skeleton */ "./src/components/ui/skeleton.jsx");
+/* harmony import */ var _radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @radix-ui/react-icons */ "./node_modules/@radix-ui/react-icons/dist/react-icons.esm.js");
+/* harmony import */ var _components_UpdateRecord__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @/components/UpdateRecord */ "./src/components/UpdateRecord.jsx");
+/* harmony import */ var _components_ConfirmationDialog__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @/components/ConfirmationDialog */ "./src/components/ConfirmationDialog.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__);
+
+
+
 
 
 
@@ -10097,16 +10466,31 @@ __webpack_require__.r(__webpack_exports__);
 
 
 const BookingTypes = () => {
-  const [loading, setLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_5__.useState)(true);
-  const [records, setRecords] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_5__.useState)([]);
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_5__.useEffect)(() => {
-    const fetchData = async () => {
-      const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.getBaseURL)()}/wp-json/solo-booking/v1/booking_types`);
-      setRecords(await res.json());
-      setLoading(false);
-    };
+  const [isLoading, setIsLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)(true);
+  const [records, setRecords] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)([]);
+  const [activeRecord, setActiveRecord] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)(null);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useEffect)(() => {
     fetchData();
   }, []);
+  const fetchData = async () => {
+    setIsLoading(true);
+    const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/booking_types`);
+    setRecords(await res.json());
+    setIsLoading(false);
+  };
+  const deleteData = async id => {
+    setIsLoading(true);
+    const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/booking_types/${id}`, {
+      method: 'DELETE'
+    });
+    fetchData();
+  };
+  const handleUpdatePopup = record => {
+    setActiveRecord(record);
+  };
+  const updateCallback = () => {
+    fetchData();
+  };
   const fields = [{
     label: "Name",
     type: "text",
@@ -10136,6 +10520,9 @@ const BookingTypes = () => {
     type: "select",
     name: "deposit_type",
     value: "fixed",
+    depends_on: "price",
+    compare_type: ">",
+    compare_value: 0,
     options: [{
       name: "fixed",
       value: "Fixed"
@@ -10148,7 +10535,10 @@ const BookingTypes = () => {
     type: "text",
     name: "deposit_amount",
     value: "",
-    placeholder: "Enter the deposit amount"
+    placeholder: "Enter the deposit amount",
+    depends_on: "price",
+    compare_type: ">",
+    compare_value: 0
   }, {
     label: "Buffer Time (Minutes)",
     type: "text",
@@ -10156,45 +10546,98 @@ const BookingTypes = () => {
     value: "",
     placeholder: "Enter the buffer time"
   }];
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_1__["default"], {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_0__["default"], {
     title: "Booking Types",
-    buttonComponent: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_CreateRecord__WEBPACK_IMPORTED_MODULE_4__["default"], {
+    buttonComponent: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_CreateRecord__WEBPACK_IMPORTED_MODULE_3__["default"], {
       title: "Add New Booking Type",
       description: "Create a new booking type by providing required info...",
       resourceName: "booking_types",
       fields: fields
     }),
-    children: loading ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_Loading__WEBPACK_IMPORTED_MODULE_0__["default"], {}) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.Table, {
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableHeader, {
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableRow, {
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableHead, {
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.Table, {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHeader, {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
             children: "#"
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableHead, {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
             children: "Name"
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableHead, {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
             children: "Price"
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableHead, {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
             children: "Duration"
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableHead, {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
             children: "Date"
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
+            children: "Action"
           })]
         })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableBody, {
-        children: records?.length ? records?.map((record, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableRow, {
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableCell, {
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableBody, {
+        children: [isLoading && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.Fragment, {
+          children: [1, 2, 3, 4, 5].map(item => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
+                className: "sb-h-4 sb-w-full"
+              })
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
+                className: "sb-h-4 sb-w-full"
+              })
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
+                className: "sb-h-4 sb-w-full"
+              })
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
+                className: "sb-h-4 sb-w-full"
+              })
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
+                className: "sb-h-4 sb-w-full"
+              })
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
+                className: "sb-h-4 sb-w-full"
+              })
+            })]
+          }))
+        }), !isLoading && (records?.length ? records?.map((record, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
             children: i + 1
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableCell, {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
             children: record?.name
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableCell, {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
             children: ["$", record?.price]
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableCell, {
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
             children: [record?.duration, "m"]
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_2__.TableCell, {
-            children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.formattedDate)(record?.created_at)
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+            children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.formattedDate)(record?.created_at)
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+            className: "sb-space-x-2",
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+              onClick: () => handleUpdatePopup(record),
+              className: "sb-p-1 sb-text-xs sb-rounded sb-bg-green-500 sb-text-white",
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_9__.Pencil2Icon, {})
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ConfirmationDialog__WEBPACK_IMPORTED_MODULE_7__["default"], {
+              title: "Are you absolutely sure?",
+              description: "This action cannot be undone. This will permanently delete your account and remove your data from our servers.",
+              actionCallback: () => deleteData(record?.id),
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+                className: "sb-p-1 sb-text-xs sb-rounded sb-bg-red-500 sb-text-white",
+                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_9__.TrashIcon, {})
+              })
+            })]
           })]
-        }, record?.id)) : "No data found"
+        }, record?.id)) : "No data found")]
       })]
-    })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_UpdateRecord__WEBPACK_IMPORTED_MODULE_6__["default"], {
+      activeRecord: activeRecord,
+      setActiveRecord: setActiveRecord,
+      title: "Update Booking Type",
+      description: "Update booking type by providing required info...",
+      resourceName: "booking_types",
+      fields: fields,
+      successCallback: updateCallback
+    })]
   });
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (BookingTypes);
@@ -14723,6 +15166,194 @@ function composeEventHandlers(originalEventHandler, ourEventHandler, { checkForD
     }
   };
 }
+
+//# sourceMappingURL=index.mjs.map
+
+
+/***/ }),
+
+/***/ "./node_modules/@radix-ui/react-alert-dialog/dist/index.mjs":
+/*!******************************************************************!*\
+  !*** ./node_modules/@radix-ui/react-alert-dialog/dist/index.mjs ***!
+  \******************************************************************/
+/***/ ((__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Action: () => (/* binding */ Action),
+/* harmony export */   AlertDialog: () => (/* binding */ AlertDialog),
+/* harmony export */   AlertDialogAction: () => (/* binding */ AlertDialogAction),
+/* harmony export */   AlertDialogCancel: () => (/* binding */ AlertDialogCancel),
+/* harmony export */   AlertDialogContent: () => (/* binding */ AlertDialogContent),
+/* harmony export */   AlertDialogDescription: () => (/* binding */ AlertDialogDescription),
+/* harmony export */   AlertDialogOverlay: () => (/* binding */ AlertDialogOverlay),
+/* harmony export */   AlertDialogPortal: () => (/* binding */ AlertDialogPortal),
+/* harmony export */   AlertDialogTitle: () => (/* binding */ AlertDialogTitle),
+/* harmony export */   AlertDialogTrigger: () => (/* binding */ AlertDialogTrigger),
+/* harmony export */   Cancel: () => (/* binding */ Cancel),
+/* harmony export */   Content: () => (/* binding */ Content2),
+/* harmony export */   Description: () => (/* binding */ Description2),
+/* harmony export */   Overlay: () => (/* binding */ Overlay2),
+/* harmony export */   Portal: () => (/* binding */ Portal2),
+/* harmony export */   Root: () => (/* binding */ Root2),
+/* harmony export */   Title: () => (/* binding */ Title2),
+/* harmony export */   Trigger: () => (/* binding */ Trigger2),
+/* harmony export */   createAlertDialogScope: () => (/* binding */ createAlertDialogScope)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var _radix_ui_react_context__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @radix-ui/react-context */ "./node_modules/@radix-ui/react-context/dist/index.mjs");
+/* harmony import */ var _radix_ui_react_compose_refs__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @radix-ui/react-compose-refs */ "./node_modules/@radix-ui/react-compose-refs/dist/index.mjs");
+/* harmony import */ var _radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @radix-ui/react-dialog */ "./node_modules/@radix-ui/react-dialog/dist/index.mjs");
+/* harmony import */ var _radix_ui_primitive__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @radix-ui/primitive */ "./node_modules/@radix-ui/primitive/dist/index.mjs");
+/* harmony import */ var _radix_ui_react_slot__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @radix-ui/react-slot */ "./node_modules/@radix-ui/react-slot/dist/index.mjs");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+"use client";
+
+// packages/react/alert-dialog/src/AlertDialog.tsx
+
+
+
+
+
+
+
+
+var ROOT_NAME = "AlertDialog";
+var [createAlertDialogContext, createAlertDialogScope] = (0,_radix_ui_react_context__WEBPACK_IMPORTED_MODULE_2__.createContextScope)(ROOT_NAME, [
+  _radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.createDialogScope
+]);
+var useDialogScope = (0,_radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.createDialogScope)();
+var AlertDialog = (props) => {
+  const { __scopeAlertDialog, ...alertDialogProps } = props;
+  const dialogScope = useDialogScope(__scopeAlertDialog);
+  return /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.Root, { ...dialogScope, ...alertDialogProps, modal: true });
+};
+AlertDialog.displayName = ROOT_NAME;
+var TRIGGER_NAME = "AlertDialogTrigger";
+var AlertDialogTrigger = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(
+  (props, forwardedRef) => {
+    const { __scopeAlertDialog, ...triggerProps } = props;
+    const dialogScope = useDialogScope(__scopeAlertDialog);
+    return /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.Trigger, { ...dialogScope, ...triggerProps, ref: forwardedRef });
+  }
+);
+AlertDialogTrigger.displayName = TRIGGER_NAME;
+var PORTAL_NAME = "AlertDialogPortal";
+var AlertDialogPortal = (props) => {
+  const { __scopeAlertDialog, ...portalProps } = props;
+  const dialogScope = useDialogScope(__scopeAlertDialog);
+  return /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.Portal, { ...dialogScope, ...portalProps });
+};
+AlertDialogPortal.displayName = PORTAL_NAME;
+var OVERLAY_NAME = "AlertDialogOverlay";
+var AlertDialogOverlay = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(
+  (props, forwardedRef) => {
+    const { __scopeAlertDialog, ...overlayProps } = props;
+    const dialogScope = useDialogScope(__scopeAlertDialog);
+    return /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.Overlay, { ...dialogScope, ...overlayProps, ref: forwardedRef });
+  }
+);
+AlertDialogOverlay.displayName = OVERLAY_NAME;
+var CONTENT_NAME = "AlertDialogContent";
+var [AlertDialogContentProvider, useAlertDialogContentContext] = createAlertDialogContext(CONTENT_NAME);
+var AlertDialogContent = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(
+  (props, forwardedRef) => {
+    const { __scopeAlertDialog, children, ...contentProps } = props;
+    const dialogScope = useDialogScope(__scopeAlertDialog);
+    const contentRef = react__WEBPACK_IMPORTED_MODULE_0__.useRef(null);
+    const composedRefs = (0,_radix_ui_react_compose_refs__WEBPACK_IMPORTED_MODULE_4__.useComposedRefs)(forwardedRef, contentRef);
+    const cancelRef = react__WEBPACK_IMPORTED_MODULE_0__.useRef(null);
+    return /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(
+      _radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.WarningProvider,
+      {
+        contentName: CONTENT_NAME,
+        titleName: TITLE_NAME,
+        docsSlug: "alert-dialog",
+        children: /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(AlertDialogContentProvider, { scope: __scopeAlertDialog, cancelRef, children: /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(
+          _radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.Content,
+          {
+            role: "alertdialog",
+            ...dialogScope,
+            ...contentProps,
+            ref: composedRefs,
+            onOpenAutoFocus: (0,_radix_ui_primitive__WEBPACK_IMPORTED_MODULE_5__.composeEventHandlers)(contentProps.onOpenAutoFocus, (event) => {
+              event.preventDefault();
+              cancelRef.current?.focus({ preventScroll: true });
+            }),
+            onPointerDownOutside: (event) => event.preventDefault(),
+            onInteractOutside: (event) => event.preventDefault(),
+            children: [
+              /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_radix_ui_react_slot__WEBPACK_IMPORTED_MODULE_6__.Slottable, { children }),
+              /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(DescriptionWarning, { contentRef })
+            ]
+          }
+        ) })
+      }
+    );
+  }
+);
+AlertDialogContent.displayName = CONTENT_NAME;
+var TITLE_NAME = "AlertDialogTitle";
+var AlertDialogTitle = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(
+  (props, forwardedRef) => {
+    const { __scopeAlertDialog, ...titleProps } = props;
+    const dialogScope = useDialogScope(__scopeAlertDialog);
+    return /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.Title, { ...dialogScope, ...titleProps, ref: forwardedRef });
+  }
+);
+AlertDialogTitle.displayName = TITLE_NAME;
+var DESCRIPTION_NAME = "AlertDialogDescription";
+var AlertDialogDescription = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef((props, forwardedRef) => {
+  const { __scopeAlertDialog, ...descriptionProps } = props;
+  const dialogScope = useDialogScope(__scopeAlertDialog);
+  return /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.Description, { ...dialogScope, ...descriptionProps, ref: forwardedRef });
+});
+AlertDialogDescription.displayName = DESCRIPTION_NAME;
+var ACTION_NAME = "AlertDialogAction";
+var AlertDialogAction = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(
+  (props, forwardedRef) => {
+    const { __scopeAlertDialog, ...actionProps } = props;
+    const dialogScope = useDialogScope(__scopeAlertDialog);
+    return /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.Close, { ...dialogScope, ...actionProps, ref: forwardedRef });
+  }
+);
+AlertDialogAction.displayName = ACTION_NAME;
+var CANCEL_NAME = "AlertDialogCancel";
+var AlertDialogCancel = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(
+  (props, forwardedRef) => {
+    const { __scopeAlertDialog, ...cancelProps } = props;
+    const { cancelRef } = useAlertDialogContentContext(CANCEL_NAME, __scopeAlertDialog);
+    const dialogScope = useDialogScope(__scopeAlertDialog);
+    const ref = (0,_radix_ui_react_compose_refs__WEBPACK_IMPORTED_MODULE_4__.useComposedRefs)(forwardedRef, cancelRef);
+    return /* @__PURE__ */ (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_radix_ui_react_dialog__WEBPACK_IMPORTED_MODULE_3__.Close, { ...dialogScope, ...cancelProps, ref });
+  }
+);
+AlertDialogCancel.displayName = CANCEL_NAME;
+var DescriptionWarning = ({ contentRef }) => {
+  const MESSAGE = `\`${CONTENT_NAME}\` requires a description for the component to be accessible for screen reader users.
+
+You can add a description to the \`${CONTENT_NAME}\` by passing a \`${DESCRIPTION_NAME}\` component as a child, which also benefits sighted users by adding visible context to the dialog.
+
+Alternatively, you can use your own component as a description by assigning it an \`id\` and passing the same value to the \`aria-describedby\` prop in \`${CONTENT_NAME}\`. If the description is confusing or duplicative for sighted users, you can use the \`@radix-ui/react-visually-hidden\` primitive as a wrapper around your description component.
+
+For more information, see https://radix-ui.com/primitives/docs/components/alert-dialog`;
+  react__WEBPACK_IMPORTED_MODULE_0__.useEffect(() => {
+    const hasDescription = document.getElementById(
+      contentRef.current?.getAttribute("aria-describedby")
+    );
+    if (!hasDescription) console.warn(MESSAGE);
+  }, [MESSAGE, contentRef]);
+  return null;
+};
+var Root2 = AlertDialog;
+var Trigger2 = AlertDialogTrigger;
+var Portal2 = AlertDialogPortal;
+var Overlay2 = AlertDialogOverlay;
+var Content2 = AlertDialogContent;
+var Action = AlertDialogAction;
+var Cancel = AlertDialogCancel;
+var Title2 = AlertDialogTitle;
+var Description2 = AlertDialogDescription;
 
 //# sourceMappingURL=index.mjs.map
 

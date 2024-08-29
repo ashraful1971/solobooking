@@ -4,6 +4,7 @@ namespace Techimium\SoloBooking\Controllers;
 
 use Exception;
 use Techimium\SoloBooking\Models\BookingType;
+use Techimium\SoloBooking\Validation;
 use WP_Error;
 use WP_REST_Response;
 
@@ -23,26 +24,56 @@ class BookingTypeController
         register_rest_route($this->namespace, '/' . $this->resource_name, array(
             array(
                 'methods'   => 'GET',
-                'callback'  => array($this, 'all'),
-                'permission_callback' => array($this, 'get_permissions_check'),
+                'callback'  => [$this, 'all'],
+                'permission_callback' => [$this, 'get_permissions_check'],
             ),
         ));
 
         register_rest_route($this->namespace, '/' . $this->resource_name, array(
             array(
                 'methods'   => 'POST',
-                'callback'  => array($this, 'store'),
-                'permission_callback' => array($this, 'get_permissions_check'),
+                'callback'  => [$this, 'store'],
+                'permission_callback' => [$this, 'get_permissions_check'],
             ),
         ));
 
         register_rest_route($this->namespace, '/' . $this->resource_name . '/(?P<id>[\d]+)', array(
             array(
                 'methods'   => 'GET',
-                'callback'  => array($this, 'show'),
-                'permission_callback' => array($this, 'get_permissions_check'),
+                'callback'  => [$this, 'show'],
+                'permission_callback' => [$this, 'get_permissions_check'],
             ),
         ));
+
+        register_rest_route($this->namespace, '/' . $this->resource_name . '/(?P<id>[\d]+)', array(
+            array(
+                'methods'   => 'PUT',
+                'callback'  => [$this, 'update'],
+                'permission_callback' => [$this, 'get_permissions_check'],
+            ),
+        ));
+
+        register_rest_route($this->namespace, '/' . $this->resource_name . '/(?P<id>[\d]+)', array(
+            array(
+                'methods'   => 'DELETE',
+                'callback'  => [$this, 'destroy'],
+                'permission_callback' => [$this, 'get_permissions_check'],
+            ),
+        ));
+    }
+
+    public function validateData($data)
+    {
+        $validation = Validation::make($data, [
+            'name' => ['required'],
+            'duration' => ['required'],
+        ]);
+
+        if ($validation->failed()) {
+            throw new Exception($validation->getMessage());
+        }
+
+        return true;
     }
 
     public function get_permissions_check($request)
@@ -58,8 +89,8 @@ class BookingTypeController
         try {
             $data = BookingType::all();
             return rest_ensure_response($data ?? []);
-        } catch(Exception $e){
-            return new WP_REST_Response(['msg'=>$e->getMessage()], 403);
+        } catch (Exception $e) {
+            return new WP_REST_Response(['message' => $e->getMessage()], 403);
         }
     }
 
@@ -70,17 +101,48 @@ class BookingTypeController
         $data = json_decode($body, true);
 
         try {
+            $this->validateData($data);
             $data = BookingType::create($data);
             return rest_ensure_response($data ?? []);
-        } catch(Exception $e){
-            return new WP_REST_Response(['msg'=>$e->getMessage()], 403);
+        } catch (Exception $e) {
+            return new WP_REST_Response(['message' => $e->getMessage()], 403);
         }
     }
 
     public function show($request)
     {
+        try {
+            $id = (int) $request['id'];
+            $data = BookingType::findById($id);
+            return rest_ensure_response($data ?? []);
+        } catch (Exception $e) {
+            return new WP_REST_Response(['message' => $e->getMessage()], 403);
+        }
+    }
+
+    public function update($request)
+    {
         $id = (int) $request['id'];
-        $data = BookingType::findById($id);
-        return rest_ensure_response($data ?? []);
+        $body = $request->get_body();
+        $data = json_decode($body, true);
+
+        try {
+            $this->validateData($data);
+            $data = BookingType::update($id, $data);
+            return rest_ensure_response($data ?? []);
+        } catch (Exception $e) {
+            return new WP_REST_Response(['message' => $e->getMessage()], 403);
+        }
+    }
+
+    public function destroy($request)
+    {
+        try {
+            $id = (int) $request['id'];
+            $data = BookingType::delete($id);
+            return rest_ensure_response($data ?? []);
+        } catch (Exception $e) {
+            return new WP_REST_Response(['message' => $e->getMessage()], 403);
+        }
     }
 }

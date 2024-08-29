@@ -1,4 +1,3 @@
-import Loading from "@/components/Loading";
 import PageContainer from "@/components/PageContainer";
 import {
   Table,
@@ -12,22 +11,51 @@ import {
 import { formattedDate, getBaseURL } from "@/lib/utils";
 import CreateRecord from "@/components/CreateRecord";
 import { useEffect, useState } from "@wordpress/element";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Pencil2Icon, TrashIcon } from "@radix-ui/react-icons";
+import UpdateRecord from "@/components/UpdateRecord";
+import ConfirmationDialog from "@/components/ConfirmationDialog";
 
 const BookingTypes = () => {
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [records, setRecords] = useState([]);
+  const [activeRecord, setActiveRecord] = useState(null);
 
   useEffect(() => {
-    const fetchData = async () => {
-      const res = await fetch(
-        `${getBaseURL()}/wp-json/solo-booking/v1/booking_types`
-      );
-      setRecords(await res.json());
-      setLoading(false);
-    };
-
     fetchData();
   }, []);
+
+  const fetchData = async () => {
+    setIsLoading(true);
+
+    const res = await fetch(
+      `${getBaseURL()}/wp-json/solo-booking/v1/booking_types`
+    );
+
+    setRecords(await res.json());
+    setIsLoading(false);
+  };
+
+  const deleteData = async (id) => {
+    setIsLoading(true);
+
+    const res = await fetch(
+      `${getBaseURL()}/wp-json/solo-booking/v1/booking_types/${id}`,
+      {
+        method: 'DELETE'
+      }
+    );
+    
+    fetchData()
+  }
+
+  const handleUpdatePopup = (record) => {
+    setActiveRecord(record);
+  };
+
+  const updateCallback = () => {
+    fetchData();
+  };
 
   const fields = [
     {
@@ -63,6 +91,9 @@ const BookingTypes = () => {
       type: "select",
       name: "deposit_type",
       value: "fixed",
+      depends_on: "price",
+      compare_type: ">",
+      compare_value: 0,
       options: [
         {
           name: "fixed",
@@ -80,6 +111,9 @@ const BookingTypes = () => {
       name: "deposit_amount",
       value: "",
       placeholder: "Enter the deposit amount",
+      depends_on: "price",
+      compare_type: ">",
+      compare_value: 0,
     },
     {
       label: "Buffer Time (Minutes)",
@@ -102,22 +136,47 @@ const BookingTypes = () => {
         />
       }
     >
-      {loading ? (
-        <Loading />
-      ) : (
-        <Table>
-          {/* <TableCaption>A list of your recent invoices.</TableCaption> */}
-          <TableHeader>
-            <TableRow>
-              <TableHead>#</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Duration</TableHead>
-              <TableHead>Date</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {records?.length
+      <Table>
+        {/* <TableCaption>A list of your recent invoices.</TableCaption> */}
+        <TableHeader>
+          <TableRow>
+            <TableHead>#</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Price</TableHead>
+            <TableHead>Duration</TableHead>
+            <TableHead>Date</TableHead>
+            <TableHead>Action</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {isLoading && (
+            <>
+              {[1, 2, 3, 4, 5].map((item) => (
+                <TableRow>
+                  <TableCell>
+                    <Skeleton className="sb-h-4 sb-w-full" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="sb-h-4 sb-w-full" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="sb-h-4 sb-w-full" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="sb-h-4 sb-w-full" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="sb-h-4 sb-w-full" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="sb-h-4 sb-w-full" />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </>
+          )}
+          {!isLoading &&
+            (records?.length
               ? records?.map((record, i) => (
                   <TableRow key={record?.id}>
                     <TableCell>{i + 1}</TableCell>
@@ -125,12 +184,37 @@ const BookingTypes = () => {
                     <TableCell>${record?.price}</TableCell>
                     <TableCell>{record?.duration}m</TableCell>
                     <TableCell>{formattedDate(record?.created_at)}</TableCell>
+                    <TableCell className="sb-space-x-2">
+                      <button
+                        onClick={() => handleUpdatePopup(record)}
+                        className="sb-p-1 sb-text-xs sb-rounded sb-bg-green-500 sb-text-white"
+                      >
+                        <Pencil2Icon />
+                      </button>
+                      <ConfirmationDialog
+                        title="Are you absolutely sure?"
+                        description="This action cannot be undone. This will permanently delete your account and remove your data from our servers."
+                        actionCallback={() => deleteData(record?.id)}
+                      >
+                        <button className="sb-p-1 sb-text-xs sb-rounded sb-bg-red-500 sb-text-white">
+                          <TrashIcon />
+                        </button>
+                      </ConfirmationDialog>
+                    </TableCell>
                   </TableRow>
                 ))
-              : "No data found"}
-          </TableBody>
-        </Table>
-      )}
+              : "No data found")}
+        </TableBody>
+      </Table>
+      <UpdateRecord
+        activeRecord={activeRecord}
+        setActiveRecord={setActiveRecord}
+        title="Update Booking Type"
+        description="Update booking type by providing required info..."
+        resourceName="booking_types"
+        fields={fields}
+        successCallback={updateCallback}
+      />
     </PageContainer>
   );
 };

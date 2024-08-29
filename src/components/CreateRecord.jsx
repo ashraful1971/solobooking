@@ -16,10 +16,43 @@ import { getBaseURL } from "@/lib/utils";
 import InputField from "./InputField";
 
 const CreateRecord = ({ title, description, resourceName, fields = [] }) => {
+  const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [inputFields, setInputFields] = useState(fields);
   const [inputs, setInputs] = useState({});
 
   const { toast } = useToast();
+
+  useEffect(() => {
+    setInputFields(
+      fields?.filter(field => {
+        if(field?.depends_on){
+          const dependentVal = inputs[field?.depends_on]
+          if(field?.compare_type === '=='){
+            return dependentVal === field?.compare_value
+          }
+          if(field?.compare_type === '!='){
+            return dependentVal != field?.compare_value
+          }
+          if(field?.compare_type === '>'){
+            return dependentVal > field?.compare_value
+          }
+          if(field?.compare_type === '>='){
+            return dependentVal >= field?.compare_value
+          }
+          if(field?.compare_type === '<'){
+            return dependentVal < field?.compare_value
+          }
+          if(field?.compare_type === '<='){
+            return dependentVal <= field?.compare_value
+          }
+          return false
+        } else {
+          return true
+        }
+      })
+    )
+  }, [inputs])
 
   useEffect(() => {
     setInputs({})
@@ -34,6 +67,7 @@ const CreateRecord = ({ title, description, resourceName, fields = [] }) => {
 
   const handleSubmit = async () => {
     try {
+      setIsLoading(true)
       const res = await fetch(
         `${getBaseURL()}/wp-json/solo-booking/v1/${resourceName}`,
         {
@@ -44,14 +78,16 @@ const CreateRecord = ({ title, description, resourceName, fields = [] }) => {
       const result = await res.json();
 
       if (!res.ok) {
-        throw new Error(result.msg);
+        throw new Error(result.message);
       }
 
       toast({
         title: "Success!",
         description: "New booking type added!",
       });
+
       setIsOpen(false);
+      setIsLoading(false)
 
     } catch (error) {
       toast({
@@ -59,6 +95,8 @@ const CreateRecord = ({ title, description, resourceName, fields = [] }) => {
         title: "Uh oh! Something went wrong.",
         description: error?.message || "There was a problem with your request.",
       });
+
+      setIsLoading(false)
     }
   };
 
@@ -79,8 +117,8 @@ const CreateRecord = ({ title, description, resourceName, fields = [] }) => {
           <SheetDescription className="sb-space-y-2">
             <div>{description}</div>
             <div className="sb-space-y-3">
-              {fields?.length &&
-                fields?.map((field) => (
+              {inputFields?.length &&
+                inputFields?.map((field) => (
                   <InputField
                     key={field?.name}
                     value={inputs[field?.name]}
@@ -93,7 +131,7 @@ const CreateRecord = ({ title, description, resourceName, fields = [] }) => {
         </SheetHeader>
         <SheetFooter>
           <div className="sb-w-full sb-mt-4 sb-flex sb-justify-start sb-gap-2">
-            <Button onClick={handleSubmit}>Save</Button>
+            <Button isLoading={isLoading} onClick={handleSubmit}>Save</Button>
             <SheetClose>
               <Button variant="secondary">
                 Cancel
