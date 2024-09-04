@@ -9154,6 +9154,171 @@ const PageContainer = ({
 
 /***/ }),
 
+/***/ "./src/components/ResourceView.jsx":
+/*!*****************************************!*\
+  !*** ./src/components/ResourceView.jsx ***!
+  \*****************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _components_PageContainer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/components/PageContainer */ "./src/components/PageContainer.jsx");
+/* harmony import */ var _components_ui_table__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/components/ui/table */ "./src/components/ui/table.jsx");
+/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
+/* harmony import */ var _components_CreateRecord__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/components/CreateRecord */ "./src/components/CreateRecord.jsx");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var _components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @/components/ui/skeleton */ "./src/components/ui/skeleton.jsx");
+/* harmony import */ var _radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @radix-ui/react-icons */ "./node_modules/@radix-ui/react-icons/dist/react-icons.esm.js");
+/* harmony import */ var _components_UpdateRecord__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @/components/UpdateRecord */ "./src/components/UpdateRecord.jsx");
+/* harmony import */ var _components_ConfirmationDialog__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @/components/ConfirmationDialog */ "./src/components/ConfirmationDialog.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__);
+
+
+
+
+
+
+
+
+
+
+const ResourceView = ({
+  pageTitle,
+  columns = [],
+  resourceName,
+  fields,
+  createPopupTitle,
+  createPopupDescription,
+  updatePopupTitle,
+  updatePopupDescription
+}) => {
+  const [isLoading, setIsLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)(true);
+  const [data, setData] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)([]);
+  const [activeRecord, setActiveRecord] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)(null);
+  const [currentPage, setCurrentPage] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)(1);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useEffect)(() => {
+    fetchData();
+  }, [currentPage]);
+  const fetchData = async () => {
+    setIsLoading(true);
+    const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/${resourceName}?page=${currentPage}`);
+    setData(await res.json());
+    setIsLoading(false);
+  };
+  const deleteData = async id => {
+    setIsLoading(true);
+    const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/${resourceName}/${id}`, {
+      method: "DELETE"
+    });
+    fetchData();
+  };
+  const handleUpdatePopup = record => {
+    setActiveRecord(record);
+  };
+  const successCallback = () => {
+    fetchData();
+  };
+  const pageLinks = () => {
+    const items = [];
+    for (let i = 1; i <= data?.last_page; i++) {
+      items.push( /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+        onClick: () => setCurrentPage(i),
+        disabled: currentPage === i,
+        className: `${currentPage === i ? "sb-bg-zinc-100" : ""} sb-px-3 sb-py-1 sb-rounded sb-border`,
+        children: i
+      }, i));
+    }
+    return items;
+  };
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_0__["default"], {
+    title: pageTitle,
+    buttonComponent: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_CreateRecord__WEBPACK_IMPORTED_MODULE_3__["default"], {
+      title: createPopupTitle,
+      description: createPopupDescription,
+      resourceName: resourceName,
+      fields: fields,
+      successCallback: successCallback
+    }),
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.Table, {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHeader, {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
+            children: "#"
+          }), columns?.map(item => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
+            children: item?.label
+          }, item?.name)), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
+            children: "Action"
+          })]
+        })
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableBody, {
+        children: [isLoading && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.Fragment, {
+          children: [1, 2, 3, 4, 5].map((item, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
+                className: "sb-h-4 sb-w-full"
+              })
+            }), columns?.map(item => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
+                className: "sb-h-4 sb-w-full"
+              })
+            })), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
+                className: "sb-h-4 sb-w-full"
+              })
+            })]
+          }, i))
+        }), !isLoading && (data?.items?.length ? data?.items?.map((record, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+            children: data?.per_page * (currentPage - 1) + i + 1
+          }), columns?.map(item => {
+            if (item?.filter) {
+              return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+                children: item?.filter(record[item?.name])
+              });
+            }
+            return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+              children: record[item?.name]
+            });
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
+            className: "sb-space-x-2",
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+              onClick: () => handleUpdatePopup(record),
+              className: "sb-p-1 sb-text-xs sb-rounded sb-bg-green-500 sb-text-white",
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_9__.Pencil2Icon, {})
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ConfirmationDialog__WEBPACK_IMPORTED_MODULE_7__["default"], {
+              title: "Are you absolutely sure?",
+              description: "This action cannot be undone. This will permanently delete your account and remove your data from our servers.",
+              actionCallback: () => deleteData(record?.id),
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+                className: "sb-p-1 sb-text-xs sb-rounded sb-bg-red-500 sb-text-white",
+                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_9__.TrashIcon, {})
+              })
+            })]
+          })]
+        }, record?.id)) : "No data found")]
+      })]
+    }), data?.last_page && data?.last_page > 1 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+      className: "sb-flex sb-items-center sb-justify-end sb-gap-2 sb-mt-6",
+      children: ["Pages ", pageLinks()]
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_UpdateRecord__WEBPACK_IMPORTED_MODULE_6__["default"], {
+      activeRecord: activeRecord,
+      setActiveRecord: setActiveRecord,
+      title: updatePopupTitle,
+      description: updatePopupDescription,
+      resourceName: resourceName,
+      fields: fields,
+      successCallback: successCallback
+    })]
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (ResourceView);
+
+/***/ }),
+
 /***/ "./src/components/TopMenu/TopMenu.jsx":
 /*!********************************************!*\
   !*** ./src/components/TopMenu/TopMenu.jsx ***!
@@ -10369,11 +10534,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _pages_BookingTypes_BookingTypes__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/pages/BookingTypes/BookingTypes */ "./src/pages/BookingTypes/BookingTypes.jsx");
-/* harmony import */ var _pages_Dashboard_Dashboard__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/pages/Dashboard/Dashboard */ "./src/pages/Dashboard/Dashboard.jsx");
-/* harmony import */ var _radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @radix-ui/react-icons */ "./node_modules/@radix-ui/react-icons/dist/react-icons.esm.js");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _pages_Bookings__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/pages/Bookings */ "./src/pages/Bookings.jsx");
+/* harmony import */ var _pages_BookingTypes__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/pages/BookingTypes */ "./src/pages/BookingTypes.jsx");
+/* harmony import */ var _pages_Dashboard_Dashboard__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/pages/Dashboard/Dashboard */ "./src/pages/Dashboard/Dashboard.jsx");
+/* harmony import */ var _radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @radix-ui/react-icons */ "./node_modules/@radix-ui/react-icons/dist/react-icons.esm.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__);
+
 
 
 
@@ -10382,23 +10549,23 @@ const useGetRoutes = () => {
   return {
     dashboard: {
       name: "Dashboard",
-      icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_3__.DashboardIcon, {}),
-      page: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_pages_Dashboard_Dashboard__WEBPACK_IMPORTED_MODULE_1__["default"], {})
+      icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_4__.DashboardIcon, {}),
+      page: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_pages_Dashboard_Dashboard__WEBPACK_IMPORTED_MODULE_2__["default"], {})
     },
     booking_types: {
       name: "Booking Types",
-      icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_3__.ListBulletIcon, {}),
-      page: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_pages_BookingTypes_BookingTypes__WEBPACK_IMPORTED_MODULE_0__["default"], {})
+      icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_4__.ListBulletIcon, {}),
+      page: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_pages_BookingTypes__WEBPACK_IMPORTED_MODULE_1__["default"], {})
     },
     bookings: {
       name: "Bookings",
-      icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_3__.CalendarIcon, {}),
-      page: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_pages_BookingTypes_BookingTypes__WEBPACK_IMPORTED_MODULE_0__["default"], {})
+      icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_4__.CalendarIcon, {}),
+      page: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_pages_Bookings__WEBPACK_IMPORTED_MODULE_0__["default"], {})
     },
     settings: {
       name: "Settings",
-      icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_3__.GearIcon, {}),
-      page: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_pages_BookingTypes_BookingTypes__WEBPACK_IMPORTED_MODULE_0__["default"], {})
+      icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_4__.GearIcon, {}),
+      page: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_pages_BookingTypes__WEBPACK_IMPORTED_MODULE_1__["default"], {})
     }
   };
 };
@@ -10437,65 +10604,24 @@ function formattedDate(dateString) {
 
 /***/ }),
 
-/***/ "./src/pages/BookingTypes/BookingTypes.jsx":
-/*!*************************************************!*\
-  !*** ./src/pages/BookingTypes/BookingTypes.jsx ***!
-  \*************************************************/
+/***/ "./src/pages/BookingTypes.jsx":
+/*!************************************!*\
+  !*** ./src/pages/BookingTypes.jsx ***!
+  \************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _components_PageContainer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/components/PageContainer */ "./src/components/PageContainer.jsx");
-/* harmony import */ var _components_ui_table__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/components/ui/table */ "./src/components/ui/table.jsx");
-/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
-/* harmony import */ var _components_CreateRecord__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/components/CreateRecord */ "./src/components/CreateRecord.jsx");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var _components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @/components/ui/skeleton */ "./src/components/ui/skeleton.jsx");
-/* harmony import */ var _radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @radix-ui/react-icons */ "./node_modules/@radix-ui/react-icons/dist/react-icons.esm.js");
-/* harmony import */ var _components_UpdateRecord__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @/components/UpdateRecord */ "./src/components/UpdateRecord.jsx");
-/* harmony import */ var _components_ConfirmationDialog__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @/components/ConfirmationDialog */ "./src/components/ConfirmationDialog.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__);
-
-
-
-
-
-
-
+/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
+/* harmony import */ var _components_ResourceView__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/components/ResourceView */ "./src/components/ResourceView.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__);
 
 
 
 const BookingTypes = () => {
-  const [isLoading, setIsLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)(true);
-  const [data, setData] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)([]);
-  const [activeRecord, setActiveRecord] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)(null);
-  const [currentPage, setCurrentPage] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)(1);
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useEffect)(() => {
-    fetchData();
-  }, [currentPage]);
-  const fetchData = async () => {
-    setIsLoading(true);
-    const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/booking_types?page=${currentPage}`);
-    setData(await res.json());
-    setIsLoading(false);
-  };
-  const deleteData = async id => {
-    setIsLoading(true);
-    const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/booking_types/${id}`, {
-      method: 'DELETE'
-    });
-    fetchData();
-  };
-  const handleUpdatePopup = record => {
-    setActiveRecord(record);
-  };
-  const successCallback = () => {
-    fetchData();
-  };
   const fields = [{
     label: "Name",
     type: "text",
@@ -10551,117 +10677,146 @@ const BookingTypes = () => {
     value: "",
     placeholder: "Enter the buffer time"
   }];
-  const pageLinks = () => {
-    const items = [];
-    for (let i = 1; i <= data?.last_page; i++) {
-      items.push( /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
-        onClick: () => setCurrentPage(i),
-        disabled: currentPage === i,
-        className: `${currentPage === i ? 'sb-bg-zinc-100' : ''} sb-px-3 sb-py-1 sb-rounded sb-border`,
-        children: i
-      }, i));
-    }
-    return items;
-  };
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_0__["default"], {
-    title: "Booking Types",
-    buttonComponent: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_CreateRecord__WEBPACK_IMPORTED_MODULE_3__["default"], {
-      title: "Add New Booking Type",
-      description: "Create a new booking type by providing required info...",
-      resourceName: "booking_types",
-      fields: fields,
-      successCallback: successCallback
-    }),
-    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.Table, {
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHeader, {
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
-            children: "#"
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
-            children: "Name"
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
-            children: "Price"
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
-            children: "Duration"
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
-            children: "Date"
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHead, {
-            children: "Action"
-          })]
-        })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableBody, {
-        children: [isLoading && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.Fragment, {
-          children: [1, 2, 3, 4, 5].map((item, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
-            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
-                className: "sb-h-4 sb-w-full"
-              })
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
-                className: "sb-h-4 sb-w-full"
-              })
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
-                className: "sb-h-4 sb-w-full"
-              })
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
-                className: "sb-h-4 sb-w-full"
-              })
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
-                className: "sb-h-4 sb-w-full"
-              })
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
-                className: "sb-h-4 sb-w-full"
-              })
-            })]
-          }, i))
-        }), !isLoading && (data?.items?.length ? data?.items?.map((record, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-            children: data?.per_page * (currentPage - 1) + i + 1
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-            children: record?.name
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-            children: ["$", record?.price]
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-            children: [record?.duration, "m"]
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-            children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.formattedDate)(record?.created_at)
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-            className: "sb-space-x-2",
-            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
-              onClick: () => handleUpdatePopup(record),
-              className: "sb-p-1 sb-text-xs sb-rounded sb-bg-green-500 sb-text-white",
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_9__.Pencil2Icon, {})
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ConfirmationDialog__WEBPACK_IMPORTED_MODULE_7__["default"], {
-              title: "Are you absolutely sure?",
-              description: "This action cannot be undone. This will permanently delete your account and remove your data from our servers.",
-              actionCallback: () => deleteData(record?.id),
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
-                className: "sb-p-1 sb-text-xs sb-rounded sb-bg-red-500 sb-text-white",
-                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_9__.TrashIcon, {})
-              })
-            })]
-          })]
-        }, record?.id)) : "No data found")]
-      })]
-    }), data?.last_page && data?.last_page > 1 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
-      className: "sb-flex sb-items-center sb-justify-end sb-gap-2 sb-mt-6",
-      children: ["Pages ", pageLinks()]
-    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_UpdateRecord__WEBPACK_IMPORTED_MODULE_6__["default"], {
-      activeRecord: activeRecord,
-      setActiveRecord: setActiveRecord,
-      title: "Update Booking Type",
-      description: "Update booking type by providing required info...",
-      resourceName: "booking_types",
-      fields: fields,
-      successCallback: successCallback
-    })]
+  const columns = [{
+    name: "name",
+    label: "Name"
+  }, {
+    name: "price",
+    label: "Price",
+    filter: val => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+      children: ["$", val]
+    })
+  }, {
+    name: "duration",
+    label: "Duration",
+    filter: val => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+      children: [val, "m"]
+    })
+  }, {
+    name: "created_at",
+    label: "Date",
+    filter: val => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.formattedDate)(val)
+  }];
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_ResourceView__WEBPACK_IMPORTED_MODULE_1__["default"], {
+    pageTitle: "Booking Types",
+    columns: columns,
+    resourceName: "booking_types",
+    fields: fields,
+    createPopupTitle: "Add New Booking Type",
+    createPopupDescription: "Create a new booking type by providing required info...",
+    updatePopupTitle: "Update Booking Type",
+    updatePopupDescription: "Update booking type by providing required info..."
   });
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (BookingTypes);
+
+/***/ }),
+
+/***/ "./src/pages/Bookings.jsx":
+/*!********************************!*\
+  !*** ./src/pages/Bookings.jsx ***!
+  \********************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
+/* harmony import */ var _components_ResourceView__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/components/ResourceView */ "./src/components/ResourceView.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__);
+
+
+
+const Bookings = () => {
+  const fields = [{
+    label: "Name",
+    type: "text",
+    name: "name",
+    value: "",
+    placeholder: "Enter the name"
+  }, {
+    label: "Description",
+    type: "textarea",
+    name: "description",
+    value: "",
+    placeholder: "Write description"
+  }, {
+    label: "Price ($)",
+    type: "text",
+    name: "price",
+    value: "",
+    placeholder: "Enter the price"
+  }, {
+    label: "Duration (Minutes)",
+    type: "text",
+    name: "duration",
+    value: "",
+    placeholder: "Enter the duration"
+  }, {
+    label: "Deposit Type",
+    type: "select",
+    name: "deposit_type",
+    value: "fixed",
+    depends_on: "price",
+    compare_type: ">",
+    compare_value: 0,
+    options: [{
+      name: "fixed",
+      value: "Fixed"
+    }, {
+      name: "percent",
+      value: "Percent"
+    }]
+  }, {
+    label: "Deposit Amount ($)",
+    type: "text",
+    name: "deposit_amount",
+    value: "",
+    placeholder: "Enter the deposit amount",
+    depends_on: "price",
+    compare_type: ">",
+    compare_value: 0
+  }, {
+    label: "Buffer Time (Minutes)",
+    type: "text",
+    name: "buffer_time",
+    value: "",
+    placeholder: "Enter the buffer time"
+  }];
+  const columns = [{
+    name: "name",
+    label: "Name"
+  }, {
+    name: "price",
+    label: "Price",
+    filter: val => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+      children: ["$", val]
+    })
+  }, {
+    name: "duration",
+    label: "Duration",
+    filter: val => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+      children: [val, "m"]
+    })
+  }, {
+    name: "created_at",
+    label: "Date",
+    filter: val => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.formattedDate)(val)
+  }];
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_ResourceView__WEBPACK_IMPORTED_MODULE_1__["default"], {
+    pageTitle: "Bookings",
+    columns: columns,
+    resourceName: "bookings",
+    fields: fields,
+    createPopupTitle: "Schedule New Booking",
+    createPopupDescription: "Schedule a new booking by providing required info...",
+    updatePopupTitle: "Update Booking",
+    updatePopupDescription: "Update booking by providing required info..."
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Bookings);
 
 /***/ }),
 

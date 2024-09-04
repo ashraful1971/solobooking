@@ -1,4 +1,5 @@
-import BookingTypes from "@/pages/BookingTypes/BookingTypes";
+import Bookings from "@/pages/Bookings";
+import BookingTypes from "@/pages/BookingTypes";
 import Dashboard from "@/pages/Dashboard/Dashboard";
 import { CalendarIcon, DashboardIcon, GearIcon, ListBulletIcon } from "@radix-ui/react-icons";
 
@@ -17,7 +18,7 @@ const useGetRoutes = () => {
         bookings: {
           name: "Bookings",
           icon: <CalendarIcon />,
-          page: <BookingTypes />,
+          page: <Bookings />,
         },
         settings: {
           name: "Settings",
