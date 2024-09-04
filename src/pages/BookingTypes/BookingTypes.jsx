@@ -18,21 +18,22 @@ import ConfirmationDialog from "@/components/ConfirmationDialog";
 
 const BookingTypes = () => {
   const [isLoading, setIsLoading] = useState(true);
-  const [records, setRecords] = useState([]);
+  const [data, setData] = useState([]);
   const [activeRecord, setActiveRecord] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [currentPage]);
 
   const fetchData = async () => {
     setIsLoading(true);
 
     const res = await fetch(
-      `${getBaseURL()}/wp-json/solo-booking/v1/booking_types`
+      `${getBaseURL()}/wp-json/solo-booking/v1/booking_types?page=${currentPage}`
     );
 
-    setRecords(await res.json());
+    setData(await res.json());
     setIsLoading(false);
   };
 
@@ -53,7 +54,7 @@ const BookingTypes = () => {
     setActiveRecord(record);
   };
 
-  const updateCallback = () => {
+  const successCallback = () => {
     fetchData();
   };
 
@@ -124,6 +125,14 @@ const BookingTypes = () => {
     },
   ];
 
+  const pageLinks = () => {
+    const items = []
+    for(let i=1; i <= data?.last_page; i++){
+      items.push((<button key={i} onClick={() => setCurrentPage(i)} disabled={currentPage === i} className={`${currentPage === i ? 'sb-bg-zinc-100' : ''} sb-px-3 sb-py-1 sb-rounded sb-border`}>{i}</button>))
+    }
+    return items
+  }
+
   return (
     <PageContainer
       title={"Booking Types"}
@@ -133,6 +142,7 @@ const BookingTypes = () => {
           description="Create a new booking type by providing required info..."
           resourceName="booking_types"
           fields={fields}
+          successCallback={successCallback}
         />
       }
     >
@@ -151,8 +161,8 @@ const BookingTypes = () => {
         <TableBody>
           {isLoading && (
             <>
-              {[1, 2, 3, 4, 5].map((item) => (
-                <TableRow>
+              {[1, 2, 3, 4, 5].map((item, i) => (
+                <TableRow key={i}>
                   <TableCell>
                     <Skeleton className="sb-h-4 sb-w-full" />
                   </TableCell>
@@ -176,10 +186,10 @@ const BookingTypes = () => {
             </>
           )}
           {!isLoading &&
-            (records?.length
-              ? records?.map((record, i) => (
+            (data?.items?.length
+              ? data?.items?.map((record, i) => (
                   <TableRow key={record?.id}>
-                    <TableCell>{i + 1}</TableCell>
+                    <TableCell>{(data?.per_page * (currentPage-1)) + i + 1}</TableCell>
                     <TableCell>{record?.name}</TableCell>
                     <TableCell>${record?.price}</TableCell>
                     <TableCell>{record?.duration}m</TableCell>
@@ -206,6 +216,7 @@ const BookingTypes = () => {
               : "No data found")}
         </TableBody>
       </Table>
+      {data?.last_page && data?.last_page > 1 && <div className="sb-flex sb-items-center sb-justify-end sb-gap-2 sb-mt-6">Pages {pageLinks()}</div>}
       <UpdateRecord
         activeRecord={activeRecord}
         setActiveRecord={setActiveRecord}
@@ -213,7 +224,7 @@ const BookingTypes = () => {
         description="Update booking type by providing required info..."
         resourceName="booking_types"
         fields={fields}
-        successCallback={updateCallback}
+        successCallback={successCallback}
       />
     </PageContainer>
   );

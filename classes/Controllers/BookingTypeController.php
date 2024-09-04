@@ -87,7 +87,23 @@ class BookingTypeController
     public function all($request)
     {
         try {
-            $data = BookingType::all();
+            $data = [];
+            $limit = 3;
+            $page = $request->get_params()['page'] ?? null;
+            $count = BookingType::count();
+            
+            if($page){
+                $offset = ((int)$page - 1) * $limit;
+                $data['items'] = BookingType::paginate($offset, $limit);
+            } else {
+                $offset = ((int)$page - 1) * $limit;
+                $data['items'] = BookingType::all();
+            }
+            $data['per_page'] = $limit;
+            $data['total_records'] = $count;
+            $data['current_page'] = $page ?? 1;
+            $data['last_page'] = $page ? (int)ceil($count/$limit) : 1;
+
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);

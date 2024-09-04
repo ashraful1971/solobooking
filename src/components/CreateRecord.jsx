@@ -15,7 +15,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { getBaseURL } from "@/lib/utils";
 import InputField from "./InputField";
 
-const CreateRecord = ({ title, description, resourceName, fields = [] }) => {
+const CreateRecord = ({ title, description, resourceName, fields = [], successCallback }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [inputFields, setInputFields] = useState(fields);
@@ -88,6 +88,10 @@ const CreateRecord = ({ title, description, resourceName, fields = [] }) => {
 
       setIsOpen(false);
       setIsLoading(false)
+
+      if(successCallback){
+        successCallback()
+      }
 
     } catch (error) {
       toast({

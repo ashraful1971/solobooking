@@ -41,6 +41,32 @@ class Model
 
         return $result;
     }
+    
+    public static function count(): int
+    {
+        global $wpdb;
+
+        $st = $wpdb->prepare("SELECT COUNT(id) as count FROM %i", self::getTableName(static::$table_name));
+
+        $result = $wpdb->get_results($st);
+
+        self::checkError();
+
+        return (int) $result[0]?->count ?? 0;
+    }
+    
+    public static function paginate($offset = 0, $limit = 10)
+    {
+        global $wpdb;
+
+        $st = $wpdb->prepare("SELECT * FROM %i LIMIT %d OFFSET %d ", self::getTableName(static::$table_name), $limit, $offset);
+
+        $result = $wpdb->get_results($st);
+
+        self::checkError();
+
+        return $result;
+    }
 
     public static function create(array $data)
     {

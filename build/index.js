@@ -8896,7 +8896,8 @@ const CreateRecord = ({
   title,
   description,
   resourceName,
-  fields = []
+  fields = [],
+  successCallback
 }) => {
   const [isLoading, setIsLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false);
   const [isOpen, setIsOpen] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false);
@@ -8959,6 +8960,9 @@ const CreateRecord = ({
       });
       setIsOpen(false);
       setIsLoading(false);
+      if (successCallback) {
+        successCallback();
+      }
     } catch (error) {
       toast({
         variant: "destructive",
@@ -10467,15 +10471,16 @@ __webpack_require__.r(__webpack_exports__);
 
 const BookingTypes = () => {
   const [isLoading, setIsLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)(true);
-  const [records, setRecords] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)([]);
+  const [data, setData] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)([]);
   const [activeRecord, setActiveRecord] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)(null);
+  const [currentPage, setCurrentPage] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useState)(1);
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.useEffect)(() => {
     fetchData();
-  }, []);
+  }, [currentPage]);
   const fetchData = async () => {
     setIsLoading(true);
-    const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/booking_types`);
-    setRecords(await res.json());
+    const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/booking_types?page=${currentPage}`);
+    setData(await res.json());
     setIsLoading(false);
   };
   const deleteData = async id => {
@@ -10488,7 +10493,7 @@ const BookingTypes = () => {
   const handleUpdatePopup = record => {
     setActiveRecord(record);
   };
-  const updateCallback = () => {
+  const successCallback = () => {
     fetchData();
   };
   const fields = [{
@@ -10546,13 +10551,26 @@ const BookingTypes = () => {
     value: "",
     placeholder: "Enter the buffer time"
   }];
+  const pageLinks = () => {
+    const items = [];
+    for (let i = 1; i <= data?.last_page; i++) {
+      items.push( /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+        onClick: () => setCurrentPage(i),
+        disabled: currentPage === i,
+        className: `${currentPage === i ? 'sb-bg-zinc-100' : ''} sb-px-3 sb-py-1 sb-rounded sb-border`,
+        children: i
+      }, i));
+    }
+    return items;
+  };
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_0__["default"], {
     title: "Booking Types",
     buttonComponent: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_CreateRecord__WEBPACK_IMPORTED_MODULE_3__["default"], {
       title: "Add New Booking Type",
       description: "Create a new booking type by providing required info...",
       resourceName: "booking_types",
-      fields: fields
+      fields: fields,
+      successCallback: successCallback
     }),
     children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.Table, {
       children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableHeader, {
@@ -10573,7 +10591,7 @@ const BookingTypes = () => {
         })
       }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableBody, {
         children: [isLoading && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.Fragment, {
-          children: [1, 2, 3, 4, 5].map(item => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
+          children: [1, 2, 3, 4, 5].map((item, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
             children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
               children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_5__.Skeleton, {
                 className: "sb-h-4 sb-w-full"
@@ -10599,10 +10617,10 @@ const BookingTypes = () => {
                 className: "sb-h-4 sb-w-full"
               })
             })]
-          }))
-        }), !isLoading && (records?.length ? records?.map((record, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
+          }, i))
+        }), !isLoading && (data?.items?.length ? data?.items?.map((record, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableRow, {
           children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
-            children: i + 1
+            children: data?.per_page * (currentPage - 1) + i + 1
           }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
             children: record?.name
           }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_table__WEBPACK_IMPORTED_MODULE_1__.TableCell, {
@@ -10629,6 +10647,9 @@ const BookingTypes = () => {
           })]
         }, record?.id)) : "No data found")]
       })]
+    }), data?.last_page && data?.last_page > 1 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+      className: "sb-flex sb-items-center sb-justify-end sb-gap-2 sb-mt-6",
+      children: ["Pages ", pageLinks()]
     }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_components_UpdateRecord__WEBPACK_IMPORTED_MODULE_6__["default"], {
       activeRecord: activeRecord,
       setActiveRecord: setActiveRecord,
@@ -10636,7 +10657,7 @@ const BookingTypes = () => {
       description: "Update booking type by providing required info...",
       resourceName: "booking_types",
       fields: fields,
-      successCallback: updateCallback
+      successCallback: successCallback
     })]
   });
 };
