@@ -726,6 +726,56 @@ video {
   display: grid;
 }
 
+.sb-size-5 {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.sb-size-10 {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.sb-size-8 {
+  width: 2rem;
+  height: 2rem;
+}
+
+.sb-size-9 {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.sb-size-\[30px\] {
+  width: 30px;
+  height: 30px;
+}
+
+.sb-size-\[32px\] {
+  width: 32px;
+  height: 32px;
+}
+
+.sb-size-\[33px\] {
+  width: 33px;
+  height: 33px;
+}
+
+.sb-size-\[34px\] {
+  width: 34px;
+  height: 34px;
+}
+
+.sb-size-\[35px\] {
+  width: 35px;
+  height: 35px;
+}
+
+.sb-size-\[36px\] {
+  width: 36px;
+  height: 36px;
+}
+
 .sb-h-10 {
   height: 2.5rem;
 }
@@ -778,6 +828,10 @@ video {
   min-height: 60px;
 }
 
+.sb-w-24 {
+  width: 6rem;
+}
+
 .sb-w-3\.5 {
   width: 0.875rem;
 }
@@ -804,6 +858,10 @@ video {
 
 .sb-w-9 {
   width: 2.25rem;
+}
+
+.sb-w-\[100px\] {
+  width: 100px;
 }
 
 .sb-w-full {
@@ -1108,11 +1166,6 @@ video {
   background-color: rgb(24 24 27 / 0.1);
 }
 
-.sb-bg-zinc-200 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(228 228 231 / var(--tw-bg-opacity));
-}
-
 .sb-p-0 {
   padding: 0px;
 }
@@ -1282,6 +1335,11 @@ video {
 .sb-text-black {
   --tw-text-opacity: 1;
   color: rgb(0 0 0 / var(--tw-text-opacity));
+}
+
+.sb-text-gray-800 {
+  --tw-text-opacity: 1;
+  color: rgb(31 41 55 / var(--tw-text-opacity));
 }
 
 .sb-text-white {
@@ -1508,6 +1566,11 @@ video {
   background-color: rgb(239 68 68 / 0.9);
 }
 
+.hover\:sb-bg-slate-300:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(203 213 225 / var(--tw-bg-opacity));
+}
+
 .hover\:sb-bg-white\/50:hover {
   background-color: rgb(255 255 255 / 0.5);
 }
@@ -1532,6 +1595,21 @@ video {
 
 .hover\:sb-bg-zinc-900\/90:hover {
   background-color: rgb(24 24 27 / 0.9);
+}
+
+.hover\:sb-bg-slate-100:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(241 245 249 / var(--tw-bg-opacity));
+}
+
+.hover\:sb-bg-red-100:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 226 226 / var(--tw-bg-opacity));
+}
+
+.hover\:sb-bg-red-200:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(254 202 202 / var(--tw-bg-opacity));
 }
 
 .hover\:sb-text-zinc-50:hover {
@@ -2249,6 +2327,12 @@ video {
 @media (min-width: 768px) {
   .md\:sb-max-w-\[420px\] {
     max-width: 420px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lg\:sb-max-w-\[500px\] {
+    max-width: 500px;
   }
 }
 

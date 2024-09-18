@@ -7,6 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import WorkingDaysInput from "./WorkingDaysInput";
 
 const InputField = ({field, value, onChange }) => {
     let input = null;
@@ -57,6 +58,16 @@ const InputField = ({field, value, onChange }) => {
             ))}
           </SelectContent>
         </Select>
+      );
+    }
+
+    if (field?.type === "working_days") {
+      input = (
+        <WorkingDaysInput
+          name={field?.name}
+          value={value ?? field?.value}
+          onChange={(data) => onChange(field?.name, data)}
+        />
       );
     }
   

@@ -1,6 +1,7 @@
 import Bookings from "@/pages/Bookings";
 import BookingTypes from "@/pages/BookingTypes";
 import Dashboard from "@/pages/Dashboard/Dashboard";
+import Settings from "@/pages/Setttings";
 import { CalendarIcon, DashboardIcon, GearIcon, ListBulletIcon } from "@radix-ui/react-icons";
 
 const useGetRoutes = () => {
@@ -23,7 +24,7 @@ const useGetRoutes = () => {
         settings: {
           name: "Settings",
           icon: <GearIcon />,
-          page: <BookingTypes />,
+          page: <Settings />,
         },
       };
 }

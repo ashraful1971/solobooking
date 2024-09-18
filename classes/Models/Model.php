@@ -28,6 +28,19 @@ class Model
 
         return $result;
     }
+    
+    public static function findByColumn(string $column, string $value)
+    {
+        global $wpdb;
+
+        $st = $wpdb->prepare("SELECT * FROM %i WHERE %i = %s", [self::getTableName(static::$table_name), $column, $value]);
+
+        $result = $wpdb->get_row($st);
+
+        self::checkError();
+
+        return $result;
+    }
 
     public static function all()
     {
