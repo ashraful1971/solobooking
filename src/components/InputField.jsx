@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import WorkingDaysInput from "./WorkingDaysInput";
+import MinuteInput from "./MinuteInput";
 
 const InputField = ({field, value, onChange }) => {
     let input = null;
@@ -64,6 +65,17 @@ const InputField = ({field, value, onChange }) => {
     if (field?.type === "working_days") {
       input = (
         <WorkingDaysInput
+          name={field?.name}
+          value={value ?? field?.value}
+          minuteInterval={field?.interval || 15}
+          onChange={(data) => onChange(field?.name, data)}
+        />
+      );
+    }
+    
+    if (field?.type === "minute") {
+      input = (
+        <MinuteInput
           name={field?.name}
           value={value ?? field?.value}
           onChange={(data) => onChange(field?.name, data)}

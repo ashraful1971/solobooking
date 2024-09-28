@@ -7,7 +7,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { capitalizeFirstLetter } from "@/lib/utils";
+import {
+  capitalizeFirstLetter,
+  compareTimeString,
+  generateTimeSlots,
+} from "@/lib/utils";
 
 const defaultSlots = [
   {
@@ -16,7 +20,7 @@ const defaultSlots = [
   },
 ];
 
-const WorkingDaysInput = ({ value, onChange }) => {
+const WorkingDaysInput = ({ value, onChange, minuteInterval = 15 }) => {
   let valueData = value;
   if (valueData && typeof valueData === "string") {
     valueData = JSON.parse(valueData);
@@ -35,6 +39,8 @@ const WorkingDaysInput = ({ value, onChange }) => {
           friday: defaultSlots,
         }
   );
+
+  const timeSlots = generateTimeSlots("00:00am", "11:59pm", minuteInterval);
 
   useEffect(() => {
     onChange(availability);
@@ -96,23 +102,35 @@ const WorkingDaysInput = ({ value, onChange }) => {
                     <SelectValue placeholder="Start" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="09:00am">09:00AM</SelectItem>
-                    <SelectItem value="09:30am">09:30AM</SelectItem>
-                    <SelectItem value="10:00am">10:00AM</SelectItem>
+                    {timeSlots?.map((timeSlot) => (
+                      <SelectItem key={timeSlot} value={timeSlot}>
+                        {timeSlot}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <div>-</div>
                 <Select
-                  value={slot?.end}
+                  value={
+                    compareTimeString(slot?.end, slot?.start).greater()
+                      ? slot?.end
+                      : undefined
+                  }
                   onValueChange={(val) => handleChange(day, i, "end", val)}
                 >
                   <SelectTrigger className="sb-w-[100px]">
                     <SelectValue placeholder="End" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="09:00pm">09:00PM</SelectItem>
-                    <SelectItem value="09:30pm">09:30PM</SelectItem>
-                    <SelectItem value="10:00pm">10:00PM</SelectItem>
+                    {timeSlots?.map(
+                      (timeSlot) =>
+                        compareTimeString(timeSlot, slot?.start).greater() && (
+                          <SelectItem key={timeSlot} value={timeSlot}>
+                            {timeSlot}
+                          </SelectItem>
+                        )
+                    )}
+                    <SelectItem value="11:59pm">11:59pm</SelectItem>
                   </SelectContent>
                 </Select>
                 <div>

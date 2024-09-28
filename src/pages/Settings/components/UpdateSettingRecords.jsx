@@ -13,60 +13,67 @@ import { PlusIcon } from "@radix-ui/react-icons";
 import { useEffect, useState } from "@wordpress/element";
 import { useToast } from "@/components/ui/use-toast";
 import { getBaseURL } from "@/lib/utils";
-import InputField from "./InputField";
+import InputField from "../../../components/InputField";
+import { Separator } from "@/components/ui/separator";
 
-const UpdateSettingRecords = ({ title, description, resourceName, settings, fields = [], setFields, successCallback }) => {
+const UpdateSettingRecords = ({
+  resourceName,
+  settings,
+  activeSheet = {},
+  setActiveSheet,
+  successCallback,
+}) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [isOpen, setIsOpen] = useState(fields !== null);
-  const [inputFields, setInputFields] = useState(fields);
+  const [isOpen, setIsOpen] = useState(activeSheet);
+  const [inputFields, setInputFields] = useState(activeSheet?.fields);
   const [inputs, setInputs] = useState(settings || {});
 
   const { toast } = useToast();
 
   useEffect(() => {
-    setInputs(settings)
-  }, [settings])
- 
+    setInputs(settings);
+  }, [settings]);
+
   useEffect(() => {
-    setIsOpen(fields !== null)
-  }, [fields])
-  
+    setIsOpen(activeSheet !== null);
+  }, [activeSheet]);
+
   useEffect(() => {
-    if(isOpen === false){
-      setFields(null)
+    if (isOpen === false) {
+      setActiveSheet(null);
     }
-  }, [isOpen])
+  }, [isOpen]);
 
   useEffect(() => {
     setInputFields(
-      fields?.filter(field => {
-        if(field?.depends_on){
-          const dependentVal = inputs[field?.depends_on]
-          if(field?.compare_type === '=='){
-            return dependentVal === field?.compare_value
+      activeSheet?.fields?.filter((field) => {
+        if (field?.depends_on) {
+          const dependentVal = inputs[field?.depends_on];
+          if (field?.compare_type === "==") {
+            return dependentVal === field?.compare_value;
           }
-          if(field?.compare_type === '!='){
-            return dependentVal != field?.compare_value
+          if (field?.compare_type === "!=") {
+            return dependentVal != field?.compare_value;
           }
-          if(field?.compare_type === '>'){
-            return dependentVal > field?.compare_value
+          if (field?.compare_type === ">") {
+            return dependentVal > field?.compare_value;
           }
-          if(field?.compare_type === '>='){
-            return dependentVal >= field?.compare_value
+          if (field?.compare_type === ">=") {
+            return dependentVal >= field?.compare_value;
           }
-          if(field?.compare_type === '<'){
-            return dependentVal < field?.compare_value
+          if (field?.compare_type === "<") {
+            return dependentVal < field?.compare_value;
           }
-          if(field?.compare_type === '<='){
-            return dependentVal <= field?.compare_value
+          if (field?.compare_type === "<=") {
+            return dependentVal <= field?.compare_value;
           }
-          return false
+          return false;
         } else {
-          return true
+          return true;
         }
       })
-    )
-  }, [fields, inputs])
+    );
+  }, [activeSheet, inputs]);
 
   const handleChange = (name, value) => {
     setInputs({
@@ -77,7 +84,7 @@ const UpdateSettingRecords = ({ title, description, resourceName, settings, fiel
 
   const handleSubmit = async () => {
     try {
-      setIsLoading(true)
+      setIsLoading(true);
       const res = await fetch(
         `${getBaseURL()}/wp-json/solo-booking/v1/${resourceName}`,
         {
@@ -97,12 +104,11 @@ const UpdateSettingRecords = ({ title, description, resourceName, settings, fiel
       });
 
       setIsOpen(false);
-      setIsLoading(false)
+      setIsLoading(false);
 
-      if(successCallback){
-        successCallback()
+      if (successCallback) {
+        successCallback();
       }
-
     } catch (error) {
       toast({
         variant: "destructive",
@@ -110,28 +116,22 @@ const UpdateSettingRecords = ({ title, description, resourceName, settings, fiel
         description: error?.message || "There was a problem with your request.",
       });
 
-      setIsLoading(false)
+      setIsLoading(false);
     }
   };
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetTrigger asChild>
-        <Button onClick={() => setIsOpen(!isOpen)}>
-          <PlusIcon className="sb-mr-2" /> Add New
-        </Button>
-      </SheetTrigger>
       <SheetContent className="sb-py-16 sb-overflow-y-scroll lg:sb-max-w-[500px]">
         <SheetHeader>
           <SheetTitle>
-            <div className="sb-text-xl sb-font-bold">
-              {title}
-            </div>
+            <div className="sb-text-xl sb-font-bold">{activeSheet?.title}</div>
           </SheetTitle>
           <SheetDescription className="sb-space-y-2">
-            <div>{description}</div>
-            <div className="sb-space-y-3">
-              {inputFields?.length &&
+            <div>{activeSheet?.description}</div>
+            <Separator />
+            <div className="sb-space-y-3 sb-pt-4">
+              {inputFields?.length > 0 &&
                 inputFields?.map((field) => (
                   <InputField
                     key={field?.name}
@@ -144,14 +144,16 @@ const UpdateSettingRecords = ({ title, description, resourceName, settings, fiel
           </SheetDescription>
         </SheetHeader>
         <SheetFooter>
-          <div className="sb-w-full sb-mt-4 sb-flex sb-justify-start sb-gap-2">
-            <Button isLoading={isLoading} onClick={handleSubmit}>Save</Button>
-            <SheetClose>
-              <Button variant="secondary">
-                Cancel
+          {inputFields?.length > 0 && (
+            <div className="sb-w-full sb-mt-4 sb-flex sb-justify-start sb-gap-2">
+              <Button isLoading={isLoading} onClick={handleSubmit}>
+                Save
               </Button>
-            </SheetClose>
-          </div>
+              <SheetClose>
+                <Button variant="secondary">Cancel</Button>
+              </SheetClose>
+            </div>
+          )}
         </SheetFooter>
       </SheetContent>
     </Sheet>
