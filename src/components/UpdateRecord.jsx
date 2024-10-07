@@ -121,7 +121,7 @@ const UpdateRecord = ({ activeRecord, setActiveRecord, title, description, resou
       <SheetContent className="sb-py-16 sb-overflow-y-scroll">
         <SheetHeader>
           <SheetTitle>
-            <div className="sb-text-xl sb-font-bold">
+            <div className="sb-text-2xl sb-font-bold">
               {title}
             </div>
           </SheetTitle>

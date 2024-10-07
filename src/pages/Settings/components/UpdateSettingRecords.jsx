@@ -125,12 +125,12 @@ const UpdateSettingRecords = ({
       <SheetContent className="sb-py-16 sb-overflow-y-scroll lg:sb-max-w-[500px]">
         <SheetHeader>
           <SheetTitle>
-            <div className="sb-text-xl sb-font-bold">{activeSheet?.title}</div>
+            <div className="sb-text-2xl sb-font-bold">{activeSheet?.title}</div>
           </SheetTitle>
           <SheetDescription className="sb-space-y-2">
             <div>{activeSheet?.description}</div>
             <Separator />
-            <div className="sb-space-y-3 sb-pt-4">
+            <div className="sb-space-y-8 sb-pt-4">
               {inputFields?.length > 0 &&
                 inputFields?.map((field) => (
                   <InputField
@@ -145,7 +145,7 @@ const UpdateSettingRecords = ({
         </SheetHeader>
         <SheetFooter>
           {inputFields?.length > 0 && (
-            <div className="sb-w-full sb-mt-4 sb-flex sb-justify-start sb-gap-2">
+            <div className="sb-w-full sb-mt-8 sb-flex sb-justify-start sb-gap-2">
               <Button isLoading={isLoading} onClick={handleSubmit}>
                 Save
               </Button>

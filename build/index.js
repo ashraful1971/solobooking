@@ -8988,7 +8988,7 @@ const CreateRecord = ({
       children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetHeader, {
         children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetTitle, {
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
-            className: "sb-text-xl sb-font-bold",
+            className: "sb-text-2xl sb-font-bold",
             children: title
           })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetDescription, {
@@ -9026,6 +9026,201 @@ const CreateRecord = ({
 
 /***/ }),
 
+/***/ "./src/components/CustomAvailabilityInput.jsx":
+/*!****************************************************!*\
+  !*** ./src/components/CustomAvailabilityInput.jsx ***!
+  \****************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _ui_switch__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ui/switch */ "./src/components/ui/switch.jsx");
+/* harmony import */ var _components_ui_select__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/components/ui/select */ "./src/components/ui/select.jsx");
+/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
+/* harmony import */ var _ui_input__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./ui/input */ "./src/components/ui/input.jsx");
+/* harmony import */ var _radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @radix-ui/react-icons */ "./node_modules/@radix-ui/react-icons/dist/react-icons.esm.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__);
+
+
+
+
+
+
+
+const defaultSlots = [{
+  start: "09:00am",
+  end: "09:00pm"
+}];
+const defaultAvailability = [{
+  date: new Date().toISOString().substring(0, 10),
+  status: true,
+  slots: [{
+    ...defaultSlots[0]
+  }]
+}];
+const CustomAvailabilityInput = ({
+  value,
+  onChange,
+  minuteInterval = 15
+}) => {
+  let valueData = value;
+  if (valueData && typeof valueData === "string") {
+    valueData = JSON.parse(valueData);
+  }
+  const [availability, setAvailability] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)(valueData ? valueData : JSON.parse(JSON.stringify(defaultAvailability)));
+  const timeSlots = (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.generateTimeSlots)("00:00am", "11:59pm", minuteInterval);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    onChange(availability);
+  }, [availability]);
+  const handleSlotChange = (dateIndex, index, type, value) => {
+    const data = availability;
+    data[dateIndex]["slots"][index] = {
+      ...data[dateIndex]["slots"][index],
+      start: type === "start" ? value : data[dateIndex]["slots"][index]?.start,
+      end: type === "end" ? value : data[dateIndex]["slots"][index]?.end
+    };
+    setAvailability([...data]);
+  };
+  const handleDateChange = (dateIndex, date) => {
+    const data = availability;
+    data[dateIndex]["date"] = date;
+    setAvailability([...data]);
+  };
+  const addAvailability = () => {
+    setAvailability([...availability, ...JSON.parse(JSON.stringify(defaultAvailability))]);
+  };
+  const removeAvailability = dateIndex => {
+    setAvailability(availability?.filter((item, i) => i !== dateIndex));
+  };
+  const addSlot = dateIndex => {
+    const data = availability;
+    data[dateIndex] = {
+      ...availability[dateIndex],
+      slots: [...availability[dateIndex]["slots"], {
+        ...defaultSlots[0]
+      }]
+    };
+    setAvailability([...data]);
+  };
+  const removeSlot = (dateIndex, i) => {
+    const data = availability;
+    data[dateIndex] = {
+      ...availability[dateIndex],
+      slots: availability[dateIndex]["slots"]?.filter((item, index) => index !== i)
+    };
+    setAvailability([...data]);
+  };
+  const toggleDate = (dateIndex, status) => {
+    const data = availability;
+    data[dateIndex] = {
+      ...data[dateIndex],
+      status: status
+    };
+    setAvailability([...data]);
+  };
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+    className: "sb-space-y-5",
+    children: [availability?.map((item, index) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "sb-bg-white rounded sb-shadow-[0px_2px_20px_0px_rgba(0,0,0,0.1)]",
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+          className: "sb-p-4",
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+            className: "sb-w-full sb-flex sb-items-center sb-justify-between sb-gap-5 sb-text-gray-800 sb-font-medium sb-mt-2",
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+              className: "sb-flex sb-items-center sb-gap-2",
+              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_ui_switch__WEBPACK_IMPORTED_MODULE_1__.Switch, {
+                checked: item?.status,
+                onCheckedChange: val => toggleDate(index, val)
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+                className: `sb-text-xs ${item?.status === true ? "sb-text-green-500" : "sb-text-red-500"}`,
+                children: item.status === true ? "Available" : "Unavailable"
+              })]
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+              className: "grow sb-flex sb-items-center sb-gap-4",
+              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+                className: "sb-w-full sb-text-xs",
+                children: "Custom Date"
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_ui_input__WEBPACK_IMPORTED_MODULE_4__.Input, {
+                className: "sb-border-gray-300 sb-w-auto",
+                type: "date",
+                name: "date",
+                value: item?.date,
+                onChange: e => handleDateChange(index, e.target.value)
+              })]
+            })]
+          }), item.status === true && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+            className: "sb-space-y-2 sb-mt-2",
+            children: item?.slots?.map((slot, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+              className: "sb-flex sb-items-center sb-gap-4",
+              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.Select, {
+                value: slot?.start,
+                onValueChange: val => handleSlotChange(index, i, "start", val),
+                children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectTrigger, {
+                  className: "sb-w-[100px]",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectValue, {
+                    placeholder: "Start"
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectContent, {
+                  children: timeSlots?.map(timeSlot => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectItem, {
+                    value: timeSlot,
+                    children: timeSlot
+                  }, timeSlot))
+                })]
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+                children: "-"
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.Select, {
+                value: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.compareTimeString)(slot?.end, slot?.start).greater() ? slot?.end : undefined,
+                onValueChange: val => handleSlotChange(index, i, "end", val),
+                children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectTrigger, {
+                  className: "sb-w-[100px]",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectValue, {
+                    placeholder: "End"
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectContent, {
+                  children: [timeSlots?.map(timeSlot => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.compareTimeString)(timeSlot, slot?.start).greater() && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectItem, {
+                    value: timeSlot,
+                    children: timeSlot
+                  }, timeSlot)), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectItem, {
+                    value: "11:59pm",
+                    children: "11:59pm"
+                  })]
+                })]
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+                children: i === 0 ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+                  className: "sb-flex sb-items-center sb-justify-center sb-text-black sb-text-lg sb-font-bold sb-size-9 sb-rounded hover:sb-bg-slate-100 sb-transition-all",
+                  onClick: () => addSlot(index),
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_6__.PlusIcon, {})
+                }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+                  className: "sb-flex sb-items-center sb-justify-center sb-text-black sb-text-lg sb-font-bold sb-size-9 sb-rounded hover:sb-bg-red-200 sb-transition-all",
+                  onClick: () => removeSlot(index, i),
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_6__.TrashIcon, {})
+                })
+              })]
+            }))
+          })]
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("button", {
+          className: "sb-flex sb-items-center sb-justify-center sb-gap-2 sb-bg-red-100 sb-w-full sb-text-red-700 sb-text-center sb-text-xs sb-font-bold sb-px-4 sb-py-2 sb-rounded-b",
+          onClick: () => removeAvailability(index),
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_6__.TrashIcon, {}), " Remove"]
+        })]
+      })
+    }, index)), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("button", {
+      onClick: addAvailability,
+      className: "sb-flex sb-items-center sb-justify-center sb-gap-2 sb-w-full sb-text-xs sb-font-bold sb-bg-green-100 sb-text-green-800 sb-px-4 sb-py-2 sb-rounded",
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_6__.PlusIcon, {}), " Add"]
+    })]
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (CustomAvailabilityInput);
+
+/***/ }),
+
 /***/ "./src/components/InputField.jsx":
 /*!***************************************!*\
   !*** ./src/components/InputField.jsx ***!
@@ -9041,8 +9236,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _components_ui_input__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/components/ui/input */ "./src/components/ui/input.jsx");
 /* harmony import */ var _WorkingDaysInput__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./WorkingDaysInput */ "./src/components/WorkingDaysInput.jsx");
 /* harmony import */ var _MinuteInput__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./MinuteInput */ "./src/components/MinuteInput.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _CustomAvailabilityInput__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./CustomAvailabilityInput */ "./src/components/CustomAvailabilityInput.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__);
+
 
 
 
@@ -9056,7 +9253,7 @@ const InputField = ({
 }) => {
   let input = null;
   if (field?.type === "text") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_input__WEBPACK_IMPORTED_MODULE_2__.Input, {
+    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_input__WEBPACK_IMPORTED_MODULE_2__.Input, {
       className: "sb-border-gray-300",
       type: "text",
       name: field?.name,
@@ -9067,7 +9264,7 @@ const InputField = ({
     });
   }
   if (field?.type === "textarea") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_textarea__WEBPACK_IMPORTED_MODULE_0__.Textarea, {
+    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_textarea__WEBPACK_IMPORTED_MODULE_0__.Textarea, {
       className: "sb-border-gray-300",
       name: field?.name,
       value: value !== null && value !== void 0 ? value : field?.value,
@@ -9077,19 +9274,19 @@ const InputField = ({
     });
   }
   if (field?.type === "select") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.Select, {
+    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.Select, {
       className: "sb-border-gray-300",
       name: field?.name,
       value: value !== null && value !== void 0 ? value : field?.value,
       id: field?.name,
       onValueChange: value => onChange(field?.name, value),
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectTrigger, {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectTrigger, {
         className: "w-[180px]",
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectValue, {
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectValue, {
           placeholder: "Select"
         })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectContent, {
-        children: field?.options?.map((option, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectItem, {
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectContent, {
+        children: field?.options?.map((option, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectItem, {
           value: option?.name,
           children: option?.value
         }, i))
@@ -9097,7 +9294,15 @@ const InputField = ({
     });
   }
   if (field?.type === "working_days") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_WorkingDaysInput__WEBPACK_IMPORTED_MODULE_3__["default"], {
+    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_WorkingDaysInput__WEBPACK_IMPORTED_MODULE_3__["default"], {
+      name: field?.name,
+      value: value !== null && value !== void 0 ? value : field?.value,
+      minuteInterval: field?.interval || 15,
+      onChange: data => onChange(field?.name, data)
+    });
+  }
+  if (field?.type === "custom_availability") {
+    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_CustomAvailabilityInput__WEBPACK_IMPORTED_MODULE_5__["default"], {
       name: field?.name,
       value: value !== null && value !== void 0 ? value : field?.value,
       minuteInterval: field?.interval || 15,
@@ -9105,16 +9310,16 @@ const InputField = ({
     });
   }
   if (field?.type === "minute") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_MinuteInput__WEBPACK_IMPORTED_MODULE_4__["default"], {
+    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_MinuteInput__WEBPACK_IMPORTED_MODULE_4__["default"], {
       name: field?.name,
       value: value !== null && value !== void 0 ? value : field?.value,
       onChange: data => onChange(field?.name, data)
     });
   }
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
     className: "sb-space-y-2",
-    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("label", {
-      className: "sb-text-black sb-font-medium",
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("label", {
+      className: "sb-text-black sb-font-bold sb-text-lg",
       htmlFor: field?.name,
       children: field?.label
     }), input]
@@ -9589,7 +9794,7 @@ const UpdateRecord = ({
       children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetHeader, {
         children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetTitle, {
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
-            className: "sb-text-xl sb-font-bold",
+            className: "sb-text-2xl sb-font-bold",
             children: title
           })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetDescription, {
@@ -9642,8 +9847,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _ui_switch__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ui/switch */ "./src/components/ui/switch.jsx");
 /* harmony import */ var _components_ui_select__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/components/ui/select */ "./src/components/ui/select.jsx");
 /* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
+/* harmony import */ var _radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @radix-ui/react-icons */ "./node_modules/@radix-ui/react-icons/dist/react-icons.esm.js");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__);
+
 
 
 
@@ -9755,11 +9962,11 @@ const WorkingDaysInput = ({
             children: i === 0 ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
               className: "sb-flex sb-items-center sb-justify-center sb-text-black sb-text-lg sb-font-bold sb-size-9 sb-rounded hover:sb-bg-slate-100 sb-transition-all",
               onClick: () => addSlot(day),
-              children: "+"
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_5__.PlusIcon, {})
             }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
               className: "sb-flex sb-items-center sb-justify-center sb-text-black sb-text-lg sb-font-bold sb-size-9 sb-rounded hover:sb-bg-red-200 sb-transition-all",
               onClick: () => removeSlot(day, i),
-              children: "-"
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_radix_ui_react_icons__WEBPACK_IMPORTED_MODULE_5__.TrashIcon, {})
             })
           })]
         }))
@@ -11857,8 +12064,15 @@ const Settings = () => {
       type: "working_days",
       name: "availability",
       value: "",
-      interval: 5,
+      interval: 15,
       placeholder: "Set Availability"
+    }, {
+      label: "Custom Availability",
+      type: "custom_availability",
+      name: "custom_availability",
+      value: "",
+      interval: 15,
+      placeholder: "Set Custom Availability"
     }],
     payment: []
   };
@@ -12096,7 +12310,7 @@ const UpdateSettingRecords = ({
       children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetHeader, {
         children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetTitle, {
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
-            className: "sb-text-xl sb-font-bold",
+            className: "sb-text-2xl sb-font-bold",
             children: activeSheet?.title
           })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetDescription, {
@@ -12104,7 +12318,7 @@ const UpdateSettingRecords = ({
           children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
             children: activeSheet?.description
           }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_separator__WEBPACK_IMPORTED_MODULE_6__.Separator, {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
-            className: "sb-space-y-3 sb-pt-4",
+            className: "sb-space-y-8 sb-pt-4",
             children: inputFields?.length > 0 && inputFields?.map(field => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_InputField__WEBPACK_IMPORTED_MODULE_5__["default"], {
               value: inputs[field?.name],
               field: field,
@@ -12114,7 +12328,7 @@ const UpdateSettingRecords = ({
         })]
       }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetFooter, {
         children: inputFields?.length > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
-          className: "sb-w-full sb-mt-4 sb-flex sb-justify-start sb-gap-2",
+          className: "sb-w-full sb-mt-8 sb-flex sb-justify-start sb-gap-2",
           children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_button__WEBPACK_IMPORTED_MODULE_0__.Button, {
             isLoading: isLoading,
             onClick: handleSubmit,

@@ -12,6 +12,7 @@ import {
   compareTimeString,
   generateTimeSlots,
 } from "@/lib/utils";
+import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 
 const defaultSlots = [
   {
@@ -139,14 +140,14 @@ const WorkingDaysInput = ({ value, onChange, minuteInterval = 15 }) => {
                       className="sb-flex sb-items-center sb-justify-center sb-text-black sb-text-lg sb-font-bold sb-size-9 sb-rounded hover:sb-bg-slate-100 sb-transition-all"
                       onClick={() => addSlot(day)}
                     >
-                      +
+                      <PlusIcon />
                     </button>
                   ) : (
                     <button
                       className="sb-flex sb-items-center sb-justify-center sb-text-black sb-text-lg sb-font-bold sb-size-9 sb-rounded hover:sb-bg-red-200 sb-transition-all"
                       onClick={() => removeSlot(day, i)}
                     >
-                      -
+                       <TrashIcon />
                     </button>
                   )}
                 </div>

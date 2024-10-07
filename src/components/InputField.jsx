@@ -9,6 +9,7 @@ import {
 import { Input } from "@/components/ui/input";
 import WorkingDaysInput from "./WorkingDaysInput";
 import MinuteInput from "./MinuteInput";
+import CustomAvailabilityInput from "./CustomAvailabilityInput";
 
 const InputField = ({field, value, onChange }) => {
     let input = null;
@@ -73,6 +74,17 @@ const InputField = ({field, value, onChange }) => {
       );
     }
     
+    if (field?.type === "custom_availability") {
+      input = (
+        <CustomAvailabilityInput
+          name={field?.name}
+          value={value ?? field?.value}
+          minuteInterval={field?.interval || 15}
+          onChange={(data) => onChange(field?.name, data)}
+        />
+      );
+    }
+    
     if (field?.type === "minute") {
       input = (
         <MinuteInput
@@ -85,7 +97,7 @@ const InputField = ({field, value, onChange }) => {
   
     return (
       <div className="sb-space-y-2">
-        <label className="sb-text-black sb-font-medium" htmlFor={field?.name}>
+        <label className="sb-text-black sb-font-bold sb-text-lg" htmlFor={field?.name}>
           {field?.label}
         </label>
         {input}
