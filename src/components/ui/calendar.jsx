@@ -23,7 +23,7 @@ function Calendar({
         nav: "sb-space-x-1 sb-flex sb-items-center",
         nav_button: cn(
           buttonVariants({ variant: "outline" }),
-          "sb-h-7 sb-w-7 sb-bg-transparent sb-p-0 sb-opacity-50 hover:sb-opacity-100"
+          "sb-bg-transparent sb-p-0 sb-opacity-50 hover:sb-opacity-100"
         ),
         nav_button_previous: "sb-absolute sb-left-1",
         nav_button_next: "sb-absolute sb-right-1",
@@ -46,7 +46,7 @@ function Calendar({
         day_range_end: "sb-day-range-end",
         day_selected:
           "sb-bg-zinc-900 sb-text-zinc-50 hover:sb-bg-zinc-900 hover:sb-text-zinc-50 focus:sb-bg-zinc-900 focus:sb-text-zinc-50 dark:sb-bg-zinc-50 dark:sb-text-zinc-900 dark:hover:sb-bg-zinc-50 dark:hover:sb-text-zinc-900 dark:focus:sb-bg-zinc-50 dark:focus:sb-text-zinc-900",
-        day_today: "sb-bg-zinc-100 sb-text-zinc-900 dark:sb-bg-zinc-800 dark:sb-text-zinc-50",
+        day_today: "dark:sb-bg-zinc-800 dark:sb-text-zinc-50",
         day_outside:
           "sb-day-outside sb-text-zinc-500 sb-opacity-50 sb- aria-selected:sb-bg-zinc-100/50 aria-selected:sb-text-zinc-500 aria-selected:sb-opacity-30 dark:sb-text-zinc-400 dark:aria-selected:sb-bg-zinc-800/50 dark:aria-selected:sb-text-zinc-400",
         day_disabled: "sb-text-zinc-500 sb-opacity-50 dark:sb-text-zinc-400",

@@ -41,12 +41,12 @@ const BookingTypes = () => {
       compare_value: 0,
       options: [
         {
-          name: "fixed",
-          value: "Fixed",
+          value: "fixed",
+          label: "Fixed",
         },
         {
-          name: "percent",
-          value: "Percent",
+          value: "percent",
+          label: "Percent",
         },
       ],
     },

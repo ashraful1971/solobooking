@@ -23,11 +23,11 @@ export function capitalizeFirstLetter(string) {
   return string[0].toUpperCase() + string.slice(1);
 }
 
-export function timeStringToDateTime(timeString){
+export function timeStringToDateTime(timeString) {
   const dateTime = new Date()
   let [hours, minutes] = timeString.split(':')
   const isPM = timeString.endsWith('pm')
-  if(!isPM && hours == 12){
+  if (!isPM && hours == 12) {
     hours = 0
   }
   dateTime.setHours(parseInt(hours) + (isPM && hours != 12 ? 12 : 0))
@@ -37,37 +37,45 @@ export function timeStringToDateTime(timeString){
   return dateTime
 }
 
-export function generateTimeSlots(start, end, interval){
+export function getFormattedTimeString(dateTime, type = 'local') {
+  let hours = type === 'local' ? dateTime.getHours() : dateTime.getUTCHours()
+  const isPM = hours >= 12
+
+  if (hours === 0) {
+    hours = 12
+  }
+  if (hours > 12) {
+    hours = hours - 12
+  }
+
+  hours = hours.toString().padStart(2, 0)
+
+  let minutes = type === 'local' ? dateTime.getMinutes() : dateTime.getUTCMinutes()
+  minutes = minutes.toString().padStart(2, 0)
+
+  return `${hours}:${minutes}${isPM ? 'pm' : 'am'}`
+}
+
+export function generateTimeSlots(start, end, interval, buffer = 0) {
   const timeSlots = []
-  
+
   const startTime = timeStringToDateTime(start)
 
   const endTime = timeStringToDateTime(end)
 
-  while(startTime <= endTime){
-    let hours = startTime.getHours()
-    const isPM = hours >= 12
-
-    if(hours === 0) {
-      hours = 12
+  while (startTime <= endTime) {
+    const slot = getFormattedTimeString(startTime);
+    startTime.setMinutes(startTime.getMinutes() + parseInt(interval))
+    if(startTime <= endTime){
+      timeSlots.push(slot)
     }
-    if(hours > 12){
-      hours = hours-12
-    }
-    
-    hours = hours.toString().padStart(2, 0)
-
-    const minutes = startTime.getMinutes().toString().padStart(2, 0)
-
-    timeSlots.push(`${hours}:${minutes}${isPM ? 'pm' : 'am'}`);
-    
-    startTime.setMinutes(startTime.getMinutes()+interval)
+    startTime.setMinutes(parseInt(buffer))
   }
 
   return timeSlots
 }
 
-export function compareTimeString(first, second){
+export function compareTimeString(first, second) {
   const firstTime = timeStringToDateTime(first)
   const secondTime = timeStringToDateTime(second)
 
@@ -83,3 +91,54 @@ export function compareTimeString(first, second){
     },
   }
 }
+
+export function getISODateString(date) {
+  return new Date(date).toISOString().substring(0, 10)
+}
+
+export function isSameDate(date1, date2) {
+  const firstDate = new Date(date1)
+  const secondDate = new Date(date2)
+
+  return firstDate.getFullYear() === secondDate.getFullYear() && firstDate.getMonth() === secondDate.getMonth() && firstDate.getDate() === secondDate.getDate()
+}
+
+// export function localToUTCTimeString(localTime) {
+//   let [hours, minutes] = localTime.split(':')
+//   minutes = parseInt(minutes)
+//   hours = parseInt(hours)
+
+//   if (localTime.endsWith('pm')) {
+//     hours = hours + 12
+//   }
+
+//   if (localTime.endsWith('am') && hours === 12) {
+//     hours = 0
+//   }
+
+//   const date = new Date()
+
+//   date.setHours(hours, minutes, 0)
+
+//   return getFormattedTimeString(date, 'utc')
+// }
+
+// export function utcToLocalTimeString(utcTime) {
+//   let [hours, minutes] = utcTime.split(':')
+//   minutes = parseInt(minutes)
+//   hours = parseInt(hours)
+
+//   if (utcTime.endsWith('pm')) {
+//     hours = hours + 12
+//   }
+
+//   if (localTime.endsWith('am') && hours === 12) {
+//     hours = 0
+//   }
+
+//   const date = new Date()
+
+//   date.setUTCHours(hours, minutes, 0)
+
+//   return getFormattedTimeString(date)
+// }

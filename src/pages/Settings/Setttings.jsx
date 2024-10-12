@@ -1,15 +1,13 @@
 import PageContainer from "@/components/PageContainer";
 import UpdateSettingRecords from "./components/UpdateSettingRecords";
-import { getBaseURL } from "@/lib/utils";
-import { useEffect, useState } from "@wordpress/element";
+import { useState } from "@wordpress/element";
 import SettingCard from "./components/SettingCard";
 import { LuCalendarClock, LuCreditCard, LuSettings } from "react-icons/lu";
 import { Skeleton } from "@/components/ui/skeleton";
+import useFetchOption from "@/hooks/useFetchOption";
 
 const Settings = () => {
-  const [isLoading, setIsLoading] = useState(true);
   const [activeSheet, setActiveSheet] = useState(null);
-  const [settings, setSettings] = useState(null);
 
   const allFields = {
     general: [
@@ -85,24 +83,7 @@ const Settings = () => {
     },
   ];
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
-    setIsLoading(true);
-
-    const res = await fetch(`${getBaseURL()}/wp-json/solo-booking/v1/options`);
-
-    const settingsArray = await res.json();
-    const settingsObj = {};
-    settingsArray?.forEach((item) => {
-      settingsObj[item.key] = item.value;
-    });
-
-    setSettings(settingsObj || {});
-    setIsLoading(false);
-  };
+  const {isLoading, settings} = useFetchOption()
 
   const handleClick = (name) => {
     const activeCard = cards?.find((card) => card.name === name);

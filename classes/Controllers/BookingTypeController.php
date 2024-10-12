@@ -96,10 +96,9 @@ class BookingTypeController
                 $offset = ((int)$page - 1) * $limit;
                 $data['items'] = BookingType::paginate($offset, $limit);
             } else {
-                $offset = ((int)$page - 1) * $limit;
                 $data['items'] = BookingType::all();
             }
-            $data['per_page'] = $limit;
+            $data['per_page'] = $page ? $limit : count($data['items']);
             $data['total_records'] = $count;
             $data['current_page'] = $page ?? 1;
             $data['last_page'] = $page ? (int)ceil($count/$limit) : 1;

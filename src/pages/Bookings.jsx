@@ -1,13 +1,21 @@
 import { formattedDate } from "@/lib/utils";
 import ResourceView from "@/components/ResourceView";
+import useFetchOption from "@/hooks/useFetchOption";
+import { useState } from "@wordpress/element";
+import useFetchBookingTypes from "@/hooks/useFetchBookingTypes";
 
 const Bookings = () => {
+  const { isLoading, setIsLoading } = useState(true);
+  const { isLoading: loadingOptions, settings } = useFetchOption();
+  const { isLoading: loadingBookingTypes, bookingTypes } = useFetchBookingTypes();
+
   const fields = [
     {
-      label: "Name",
-      type: "text",
-      name: "name",
+      label: "Booking Type",
+      type: "select",
+      name: "booking_type",
       value: "",
+      options: bookingTypes?.map(item => ({value: item?.id, label: item?.name})),
       placeholder: "Enter the name",
     },
     {
@@ -18,54 +26,48 @@ const Bookings = () => {
       placeholder: "Write description",
     },
     {
-      label: "Price ($)",
+      label: "Paid Amount ($)",
       type: "text",
-      name: "price",
+      name: "paid_amount",
       value: "",
-      placeholder: "Enter the price",
+      placeholder: "Enter the paid amount",
     },
     {
-      label: "Duration (Minutes)",
-      type: "text",
-      name: "duration",
+      label: "Date & Time",
+      type: "calender",
+      name: "date",
+      time_name: "time",
       value: "",
-      placeholder: "Enter the duration",
+      placeholder: "Select the date",
+      data: {
+        workingDays: settings?.availability,
+        customAvailabilities: settings?.custom_availability,
+        bookingTypes: bookingTypes,
+      },
+
+      depends_on: "booking_type",
+      compare_type: "!=",
+      compare_value: undefined,
     },
     {
-      label: "Deposit Type",
-      type: "select",
-      name: "deposit_type",
-      value: "fixed",
-      depends_on: "price",
-      compare_type: ">",
-      compare_value: 0,
-      options: [
-        {
-          name: "fixed",
-          value: "Fixed",
-        },
-        {
-          name: "percent",
-          value: "Percent",
-        },
-      ],
+      label: "Start Time",
+      type: "text",
+      name: "start_time",
+      value: "",
+      placeholder: "Select the start time",
+      depends_on: "date",
+      compare_type: "!=",
+      compare_value: "",
     },
     {
-      label: "Deposit Amount ($)",
+      label: "End Time",
       type: "text",
-      name: "deposit_amount",
+      name: "end_time",
       value: "",
-      placeholder: "Enter the deposit amount",
-      depends_on: "price",
-      compare_type: ">",
-      compare_value: 0,
-    },
-    {
-      label: "Buffer Time (Minutes)",
-      type: "text",
-      name: "buffer_time",
-      value: "",
-      placeholder: "Enter the buffer time",
+      placeholder: "Select the end time",
+      depends_on: "start_time",
+      compare_type: "!=",
+      compare_value: "",
     },
   ];
 
@@ -102,9 +104,7 @@ const Bookings = () => {
         "Schedule a new booking by providing required info..."
       }
       updatePopupTitle={"Update Booking"}
-      updatePopupDescription={
-        "Update booking by providing required info..."
-      }
+      updatePopupDescription={"Update booking by providing required info..."}
     />
   );
 };

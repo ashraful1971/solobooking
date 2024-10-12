@@ -10,8 +10,9 @@ import { Input } from "@/components/ui/input";
 import WorkingDaysInput from "./WorkingDaysInput";
 import MinuteInput from "./MinuteInput";
 import CustomAvailabilityInput from "./CustomAvailabilityInput";
+import CalenderInput from "./CalenderInput";
 
-const InputField = ({field, value, onChange }) => {
+const InputField = ({field, value, onChange, getInput }) => {
     let input = null;
     if (field?.type === "text") {
       input = (
@@ -45,7 +46,7 @@ const InputField = ({field, value, onChange }) => {
         <Select
           className="sb-border-gray-300"
           name={field?.name}
-          value={value ?? field?.value}
+          value={value || field?.value}
           id={field?.name}
           onValueChange={(value) => onChange(field?.name, value)}
         >
@@ -54,8 +55,8 @@ const InputField = ({field, value, onChange }) => {
           </SelectTrigger>
           <SelectContent>
             {field?.options?.map((option, i) => (
-              <SelectItem key={i} value={option?.name}>
-                {option?.value}
+              <SelectItem key={i} value={option?.value}>
+                {option?.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -91,6 +92,20 @@ const InputField = ({field, value, onChange }) => {
           name={field?.name}
           value={value ?? field?.value}
           onChange={(data) => onChange(field?.name, data)}
+        />
+      );
+    }
+    
+    if (field?.type === "calender") {
+      input = (
+        <CalenderInput
+          name={field?.name}
+          time_name={field?.time_name}
+          value={value ?? field?.value}
+          data={field?.data}
+          dependsOn={field?.depends_on}
+          onChange={onChange}
+          getInput={getInput}
         />
       );
     }

@@ -58,6 +58,10 @@ const CreateRecord = ({ title, description, resourceName, fields = [], successCa
     setInputs({})
   }, [isOpen])
 
+  const getInput = (name) => {
+    return inputs[name] || ''
+  }
+
   const handleChange = (name, value) => {
     setInputs({
       ...inputs,
@@ -128,6 +132,7 @@ const CreateRecord = ({ title, description, resourceName, fields = [], successCa
                     value={inputs[field?.name]}
                     field={field}
                     onChange={handleChange}
+                    getInput={getInput}
                   />
                 ))}
             </div>

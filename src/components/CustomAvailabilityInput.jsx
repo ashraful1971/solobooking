@@ -11,6 +11,7 @@ import {
   capitalizeFirstLetter,
   compareTimeString,
   generateTimeSlots,
+  getISODateString,
 } from "@/lib/utils";
 import { Input } from "./ui/input";
 import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
@@ -24,7 +25,7 @@ const defaultSlots = [
 
 const defaultAvailability = [
   {
-    date: new Date().toISOString().substring(0, 10),
+    date: getISODateString(new Date()),
     status: true,
     slots: [{ ...defaultSlots[0] }],
   },
