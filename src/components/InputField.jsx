@@ -12,7 +12,7 @@ import MinuteInput from "./MinuteInput";
 import CustomAvailabilityInput from "./CustomAvailabilityInput";
 import CalenderInput from "./CalenderInput";
 
-const InputField = ({field, value, onChange, getInput }) => {
+const InputField = ({field, value, onChange, getInput, inputs }) => {
     let input = null;
     if (field?.type === "text") {
       input = (
@@ -106,6 +106,7 @@ const InputField = ({field, value, onChange, getInput }) => {
           dependsOn={field?.depends_on}
           onChange={onChange}
           getInput={getInput}
+          inputs={inputs}
         />
       );
     }

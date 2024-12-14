@@ -1,93 +1,45 @@
 import { useEffect, useState } from "@wordpress/element";
 import { Calendar } from "./ui/calendar";
-import { generateTimeSlots, getISODateString, isSameDate } from "@/lib/utils";
+import { generateTimeSlots, getBaseURL, getFormattedDate, getISODateString, isSameDate } from "@/lib/utils";
 
-const CalenderInput = ({ name, time_name, value, data, dependsOn, onChange, getInput }) => {
-  const [timeSlots, setTimeSlots] = useState([])
-  const workingDays = data?.workingDays ? JSON.parse(data?.workingDays) : {}
-  const customAvailabilities = data?.customAvailabilities ? JSON.parse(data?.customAvailabilities) : []
-  const bookingTypes = data?.bookingTypes
+const CalenderInput = ({ name, time_name, value, data, dependsOn, onChange, getInput, inputs }) => {
+  const [isLoading, setIsLoading] = useState(true);
+  const [timeSlots, setTimeSlots] = useState({})
+  const [month, setMonth] = useState(new Date().getMonth()+1)
 
-  useEffect(() => {
-    if(value) {
-      createTimeSlots(value)
-    }
-  }, [value])
-
-  const createTimeSlots = (date) => {
-    let timeRange = []
-    const customDayRule = findCustomWorkingDay(date, customAvailabilities)
-
-    if(customDayRule && customDayRule?.status === true){
-        timeRange = customDayRule?.slots
-    }
-
-    else if(isWorkingDay(date, workingDays)){
-      timeRange = getWorkingDaySlots(date, workingDays)
-    }
-
-    //todo: handle booked slots
-    let slots = []
-    const bookingType = bookingTypes?.find(item => item.id === getInput(dependsOn))
-    timeRange.forEach(item => {
-      slots = [...slots, ...generateTimeSlots(item.start, item.end, bookingType?.duration, bookingType?.buffer_time)]
-    })
-
-    setTimeSlots(slots)
-    
-  }
+   useEffect(() => {
+     fetchData();
+   }, [month, inputs]);
+ 
+   const fetchData = async () => {
+     setIsLoading(true);
+ 
+     const res = await fetch(
+       `${getBaseURL()}/wp-json/solo-booking/v1/bookings/slots/?month=${month}&type=${getInput(dependsOn)}`
+     );
+ 
+     setTimeSlots(await res.json());
+     setIsLoading(false);
+   };
 
   const isDisabled = (day) => {
-    const customDayRule = findCustomWorkingDay(day, customAvailabilities)
-
-    if(customDayRule && customDayRule?.status === false){
-        return true;
-    }
-
-    if(!isWorkingDay(day, workingDays)){
-        return true;
-    }
-  };
-
-  const isWorkingDay = (day, workingDays) => {
-    const dayString = new Date(day)
-      .toLocaleString("en-us", { weekday: "long" })
-      .toLowerCase();
-    return workingDays[dayString]?.length > 0
-  };
-  
-  const getWorkingDaySlots = (day, workingDays) => {
-    const dayString = new Date(day)
-      .toLocaleString("en-us", { weekday: "long" })
-      .toLowerCase();
-    return workingDays[dayString]
-  };
-
-  const findCustomWorkingDay = (day, customDates) => {
-    if(customDates?.length === 0){
-        return false
-    }
-    return customDates.find(item => isSameDate(item?.date, day)) || false
-  };
-
-  const isBooked = (day, bookings) => {
-    //is there any slot left to book on this day?
+    return !timeSlots[getFormattedDate(day)]?.length ? true : false
   };
 
   const handleChange = (value, type = 'date') => {
     if(type === 'date'){
-      onChange(name, value)
+      onChange(name, getFormattedDate(value))
     } else {
       onChange(time_name, value)
     }
 
   }
 
-  return workingDays && (
+  return !isLoading && timeSlots && (
     <div>
       <Calendar
         mode="single"
-        selected={value}
+        selected={new Date(value)}
         onSelect={date => handleChange(date, 'date')}
         disabled={[
           {
@@ -99,7 +51,7 @@ const CalenderInput = ({ name, time_name, value, data, dependsOn, onChange, getI
       />
 
       <div className="sb-mt-4 sb-flex sb-flex-wrap sb-gap-3">
-        {timeSlots && timeSlots?.map(item => (
+        {timeSlots && timeSlots[value]?.map(item => (
           <button disabled={item === getInput(time_name)} onClick={() => handleChange(item, 'time')} className="sb-px-3 sb-py-1 sb-rounded sb-border disabled:sb-bg-black disabled:sb-text-white">{ item }</button>
         ))}
       </div>

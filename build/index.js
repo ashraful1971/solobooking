@@ -8842,75 +8842,35 @@ const CalenderInput = ({
   data,
   dependsOn,
   onChange,
-  getInput
+  getInput,
+  inputs
 }) => {
-  const [timeSlots, setTimeSlots] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
-  const workingDays = data?.workingDays ? JSON.parse(data?.workingDays) : {};
-  const customAvailabilities = data?.customAvailabilities ? JSON.parse(data?.customAvailabilities) : [];
-  const bookingTypes = data?.bookingTypes;
+  const [isLoading, setIsLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)(true);
+  const [timeSlots, setTimeSlots] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)({});
+  const [month, setMonth] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)(new Date().getMonth() + 1);
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
-    if (value) {
-      createTimeSlots(value);
-    }
-  }, [value]);
-  const createTimeSlots = date => {
-    let timeRange = [];
-    const customDayRule = findCustomWorkingDay(date, customAvailabilities);
-    if (customDayRule && customDayRule?.status === true) {
-      timeRange = customDayRule?.slots;
-    } else if (isWorkingDay(date, workingDays)) {
-      timeRange = getWorkingDaySlots(date, workingDays);
-    }
-
-    //todo: handle booked slots
-    let slots = [];
-    const bookingType = bookingTypes?.find(item => item.id === getInput(dependsOn));
-    timeRange.forEach(item => {
-      slots = [...slots, ...(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.generateTimeSlots)(item.start, item.end, bookingType?.duration, bookingType?.buffer_time)];
-    });
-    setTimeSlots(slots);
+    fetchData();
+  }, [month, inputs]);
+  const fetchData = async () => {
+    setIsLoading(true);
+    const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/bookings/slots/?month=${month}&type=${getInput(dependsOn)}`);
+    setTimeSlots(await res.json());
+    setIsLoading(false);
   };
   const isDisabled = day => {
-    const customDayRule = findCustomWorkingDay(day, customAvailabilities);
-    if (customDayRule && customDayRule?.status === false) {
-      return true;
-    }
-    if (!isWorkingDay(day, workingDays)) {
-      return true;
-    }
-  };
-  const isWorkingDay = (day, workingDays) => {
-    const dayString = new Date(day).toLocaleString("en-us", {
-      weekday: "long"
-    }).toLowerCase();
-    return workingDays[dayString]?.length > 0;
-  };
-  const getWorkingDaySlots = (day, workingDays) => {
-    const dayString = new Date(day).toLocaleString("en-us", {
-      weekday: "long"
-    }).toLowerCase();
-    return workingDays[dayString];
-  };
-  const findCustomWorkingDay = (day, customDates) => {
-    if (customDates?.length === 0) {
-      return false;
-    }
-    return customDates.find(item => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.isSameDate)(item?.date, day)) || false;
-  };
-  const isBooked = (day, bookings) => {
-    //is there any slot left to book on this day?
+    return !timeSlots[(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getFormattedDate)(day)]?.length ? true : false;
   };
   const handleChange = (value, type = 'date') => {
     if (type === 'date') {
-      onChange(name, value);
+      onChange(name, (0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getFormattedDate)(value));
     } else {
       onChange(time_name, value);
     }
   };
-  return workingDays && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("div", {
+  return !isLoading && timeSlots && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("div", {
     children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_ui_calendar__WEBPACK_IMPORTED_MODULE_1__.Calendar, {
       mode: "single",
-      selected: value,
+      selected: new Date(value),
       onSelect: date => handleChange(date, 'date'),
       disabled: [{
         before: new Date()
@@ -8918,7 +8878,7 @@ const CalenderInput = ({
       className: "sb-rounded-md sb-border sb-shadow"
     }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
       className: "sb-mt-4 sb-flex sb-flex-wrap sb-gap-3",
-      children: timeSlots && timeSlots?.map(item => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("button", {
+      children: timeSlots && timeSlots[value]?.map(item => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("button", {
         disabled: item === getInput(time_name),
         onClick: () => handleChange(item, 'time'),
         className: "sb-px-3 sb-py-1 sb-rounded sb-border disabled:sb-bg-black disabled:sb-text-white",
@@ -9120,7 +9080,8 @@ const CreateRecord = ({
               value: inputs[field?.name],
               field: field,
               onChange: handleChange,
-              getInput: getInput
+              getInput: getInput,
+              inputs: inputs
             }, field?.name))
           })]
         })]
@@ -9372,7 +9333,8 @@ const InputField = ({
   field,
   value,
   onChange,
-  getInput
+  getInput,
+  inputs
 }) => {
   let input = null;
   if (field?.type === "text") {
@@ -9447,7 +9409,8 @@ const InputField = ({
       data: field?.data,
       dependsOn: field?.depends_on,
       onChange: onChange,
-      getInput: getInput
+      getInput: getInput,
+      inputs: inputs
     });
   }
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
@@ -11383,6 +11346,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   formattedDate: () => (/* binding */ formattedDate),
 /* harmony export */   generateTimeSlots: () => (/* binding */ generateTimeSlots),
 /* harmony export */   getBaseURL: () => (/* binding */ getBaseURL),
+/* harmony export */   getFormattedDate: () => (/* binding */ getFormattedDate),
 /* harmony export */   getFormattedTimeString: () => (/* binding */ getFormattedTimeString),
 /* harmony export */   getISODateString: () => (/* binding */ getISODateString),
 /* harmony export */   isSameDate: () => (/* binding */ isSameDate),
@@ -11446,7 +11410,7 @@ function generateTimeSlots(start, end, interval, buffer = 0) {
     if (startTime <= endTime) {
       timeSlots.push(slot);
     }
-    startTime.setMinutes(parseInt(buffer));
+    startTime.setMinutes(startTime.getMinutes() + parseInt(buffer));
   }
   return timeSlots;
 }
@@ -11467,6 +11431,12 @@ function compareTimeString(first, second) {
 }
 function getISODateString(date) {
   return new Date(date).toISOString().substring(0, 10);
+}
+function getFormattedDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0'); // Add 1 to get month in range 1-12
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 function isSameDate(date1, date2) {
   const firstDate = new Date(date1);
@@ -11690,33 +11660,31 @@ const Bookings = () => {
     time_name: "time",
     value: "",
     placeholder: "Select the date",
-    data: {
-      workingDays: settings?.availability,
-      customAvailabilities: settings?.custom_availability,
-      bookingTypes: bookingTypes
-    },
     depends_on: "booking_type",
     compare_type: "!=",
     compare_value: undefined
-  }, {
-    label: "Start Time",
-    type: "text",
-    name: "start_time",
-    value: "",
-    placeholder: "Select the start time",
-    depends_on: "date",
-    compare_type: "!=",
-    compare_value: ""
-  }, {
-    label: "End Time",
-    type: "text",
-    name: "end_time",
-    value: "",
-    placeholder: "Select the end time",
-    depends_on: "start_time",
-    compare_type: "!=",
-    compare_value: ""
-  }];
+  }
+  // {
+  //   label: "Start Time",
+  //   type: "text",
+  //   name: "start_time",
+  //   value: "",
+  //   placeholder: "Select the start time",
+  //   depends_on: "date",
+  //   compare_type: "!=",
+  //   compare_value: "",
+  // },
+  // {
+  //   label: "End Time",
+  //   type: "text",
+  //   name: "end_time",
+  //   value: "",
+  //   placeholder: "Select the end time",
+  //   depends_on: "start_time",
+  //   compare_type: "!=",
+  //   compare_value: "",
+  // },
+  ];
   const columns = [{
     name: "name",
     label: "Name"

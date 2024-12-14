@@ -69,7 +69,7 @@ export function generateTimeSlots(start, end, interval, buffer = 0) {
     if(startTime <= endTime){
       timeSlots.push(slot)
     }
-    startTime.setMinutes(parseInt(buffer))
+    startTime.setMinutes(startTime.getMinutes() + parseInt(buffer))
   }
 
   return timeSlots
@@ -94,6 +94,13 @@ export function compareTimeString(first, second) {
 
 export function getISODateString(date) {
   return new Date(date).toISOString().substring(0, 10)
+}
+
+export function getFormattedDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0'); // Add 1 to get month in range 1-12
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 export function isSameDate(date1, date2) {

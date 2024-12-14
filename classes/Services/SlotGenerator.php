@@ -1,0 +1,83 @@
+<?php
+
+namespace Techimium\SoloBooking\Services;
+
+use DateInterval;
+use DatePeriod;
+use DateTime;
+use DateTimeImmutable;
+use Techimium\SoloBooking\Models\Booking;
+
+class SlotGenerator {
+    private $availability;
+    private $customAvailability;
+    private $duration;
+    private $buffer;
+    private $month;
+
+    public function __construct(array $availability, array $customAvailability, int $duration, int $buffer, int $month) {
+        $this->availability = $availability;
+        $this->customAvailability = $customAvailability;
+        $this->duration = $duration;
+        $this->buffer = $buffer;
+        $this->month = $month;
+    }
+
+    public function generateMonthlySlots()
+    {
+        $startDate = new DateTime('now');
+        $startDate->setDate($startDate->format('Y'), $this->month, $startDate->format('d'));
+
+        $endDate = new DateTime('now');
+        $endDate->setDate($endDate->format('Y'), $this->month, $endDate->format('t'));
+
+        $period = new DatePeriod($startDate, new DateInterval('P1D'), $endDate, 2);
+        $dates = [];
+
+        foreach($period as $date){
+            $dayAvailbility = $this->availability[strtolower($date->format('l'))];
+
+            $dayAvailbilityOverriden = array_filter($this->customAvailability, fn($item) => $item['date'] == $date->format('Y-m-d'));
+            $dayAvailbilityOverriden = count($dayAvailbilityOverriden) > 0 ? array_values($dayAvailbilityOverriden)[0] : null;
+            
+            if ($dayAvailbilityOverriden && $dayAvailbilityOverriden['status'] == true) {
+                $dates[$date->format('Y-m-d')] = $this->generateDailySlots($date, $dayAvailbilityOverriden['slots']);
+            }
+
+            if(!$dayAvailbilityOverriden && count($dayAvailbility) > 0){
+                $dates[$date->format('Y-m-d')] = $this->generateDailySlots($date, $dayAvailbility);
+            }
+        }
+
+        return $dates;
+    }
+    
+    private function generateDailySlots(DateTime $date, array $timeRanges)
+    {
+        $daySlots = [];
+        foreach($timeRanges as $timeRange){
+            $startTime = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $date->format('Y-m-d').' '.$timeRange['start']);
+            $endTime = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $date->format('Y-m-d').' '.$timeRange['end']);
+            $totalInterval = $this->duration+$this->buffer;
+            $interval = new DateInterval("PT{$totalInterval}M");
+            
+            $timePeriod = new DatePeriod($startTime, $interval, $endTime, 2);
+            
+            foreach($timePeriod as $timeSlot){
+                if($timeSlot->modify("+{$totalInterval} minute") > $endTime || $timeSlot >= $endTime){
+                    break;
+                }
+                
+                if(!$this->isBooked($timeSlot)){
+                    $daySlots[] = $timeSlot->format('H:i').'-'.$timeSlot->modify("+{$this->duration} minute")->format('H:i');
+                }
+            }
+        }
+        return $daySlots;
+    }
+    
+    private function isBooked(DateTimeImmutable $slot)
+    {
+        return Booking::isBooked($slot, $slot->modify("+{$this->duration} minute"));
+    }
+}

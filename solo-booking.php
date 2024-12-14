@@ -20,6 +20,7 @@ require_once 'vendor/autoload.php';
 
 // Imports
 
+use Techimium\SoloBooking\Controllers\BookingController;
 use Techimium\SoloBooking\Controllers\BookingTypeController;
 use Techimium\SoloBooking\Controllers\OptionController;
 use Techimium\SoloBooking\Services\MigrationManager;
@@ -33,6 +34,7 @@ define('SOLO_BOOKING_PLUGIN_URL', plugins_url('', __FILE__));
 // Plugin Class
 SoloBooking::init([
     BookingTypeController::class,
+    BookingController::class,
     OptionController::class
 ]);
 

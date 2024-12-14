@@ -133,6 +133,7 @@ const CreateRecord = ({ title, description, resourceName, fields = [], successCa
                     field={field}
                     onChange={handleChange}
                     getInput={getInput}
+                    inputs={inputs}
                   />
                 ))}
             </div>

@@ -9,7 +9,7 @@ class Model
 {
     protected static $table_name;
 
-    private static function getTableName($name)
+    protected static function getTableName($name)
     {
         global $wpdb;
 
@@ -114,7 +114,7 @@ class Model
         return true;
     }
 
-    private static function checkError()
+    protected static function checkError()
     {
         global $wpdb;
 
