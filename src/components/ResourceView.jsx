@@ -10,11 +10,12 @@ import {
 } from "@/components/ui/table";
 import { getBaseURL } from "@/lib/utils";
 import CreateRecord from "@/components/CreateRecord";
-import { useEffect, useState } from "@wordpress/element";
+import { useContext, useEffect, useState } from "@wordpress/element";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Pencil2Icon, TrashIcon } from "@radix-ui/react-icons";
 import UpdateRecord from "@/components/UpdateRecord";
 import ConfirmationDialog from "@/components/ConfirmationDialog";
+import AppContext from "@/context/AppContext";
 
 const ResourceView = ({
   pageTitle,
@@ -26,10 +27,11 @@ const ResourceView = ({
   updatePopupTitle,
   updatePopupDescription,
 }) => {
-  const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState([]);
   const [activeRecord, setActiveRecord] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+
+  const { isLoading, setIsLoading } = useContext(AppContext);
 
   useEffect(() => {
     fetchData();

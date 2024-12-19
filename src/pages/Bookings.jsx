@@ -43,27 +43,7 @@ const Bookings = () => {
       depends_on: "booking_type",
       compare_type: "!=",
       compare_value: undefined,
-    },
-    // {
-    //   label: "Start Time",
-    //   type: "text",
-    //   name: "start_time",
-    //   value: "",
-    //   placeholder: "Select the start time",
-    //   depends_on: "date",
-    //   compare_type: "!=",
-    //   compare_value: "",
-    // },
-    // {
-    //   label: "End Time",
-    //   type: "text",
-    //   name: "end_time",
-    //   value: "",
-    //   placeholder: "Select the end time",
-    //   depends_on: "start_time",
-    //   compare_type: "!=",
-    //   compare_value: "",
-    // },
+    }
   ];
 
   const columns = [

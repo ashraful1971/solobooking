@@ -10,60 +10,71 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 import { PlusIcon } from "@radix-ui/react-icons";
-import { useEffect, useState } from "@wordpress/element";
+import { useContext, useEffect, useState } from "@wordpress/element";
 import { useToast } from "@/components/ui/use-toast";
 import { getBaseURL } from "@/lib/utils";
 import InputField from "./InputField";
+import AppContext from "@/context/AppContext";
+import { ImSpinner10 } from "react-icons/im";
 
-const UpdateRecord = ({ activeRecord, setActiveRecord, title, description, resourceName, fields = [], successCallback }) => {
-  const [isLoading, setIsLoading] = useState(false);
+const UpdateRecord = ({
+  activeRecord,
+  setActiveRecord,
+  title,
+  description,
+  resourceName,
+  fields = [],
+  successCallback,
+}) => {
   const [isOpen, setIsOpen] = useState(activeRecord !== null);
   const [inputFields, setInputFields] = useState(fields);
   const [inputs, setInputs] = useState(activeRecord || {});
 
   const { toast } = useToast();
 
+  const { isLoading, setIsLoading } = useContext(AppContext);
+
   useEffect(() => {
-    setIsOpen(activeRecord !== null)
-    setInputs(activeRecord || {})
-  }, [activeRecord])
-  
+    setIsOpen(activeRecord !== null);
+    setInputs(activeRecord || {});
+  }, [activeRecord]);
+
   useEffect(() => {
-    if(isOpen === false){
-      setActiveRecord(null)
+    if (isOpen === false) {
+      setActiveRecord(null);
     }
-  }, [isOpen])
+  }, [isOpen]);
 
   useEffect(() => {
     setInputFields(
-      fields?.filter(field => {
-        if(field?.depends_on){
-          const dependentVal = inputs[field?.depends_on]
-          if(field?.compare_type === '=='){
-            return dependentVal === field?.compare_value
+      fields?.filter((field) => {
+        if (field?.depends_on) {
+          const dependentVal = inputs[field?.depends_on];
+          if (field?.compare_type === "==") {
+            return dependentVal === field?.compare_value;
           }
-          if(field?.compare_type === '!='){
-            return dependentVal != field?.compare_value
+          if (field?.compare_type === "!=") {
+            return dependentVal != field?.compare_value;
           }
-          if(field?.compare_type === '>'){
-            return dependentVal > field?.compare_value
+          if (field?.compare_type === ">") {
+            return dependentVal > field?.compare_value;
           }
-          if(field?.compare_type === '>='){
-            return dependentVal >= field?.compare_value
+          if (field?.compare_type === ">=") {
+            return dependentVal >= field?.compare_value;
           }
-          if(field?.compare_type === '<'){
-            return dependentVal < field?.compare_value
+          if (field?.compare_type === "<") {
+            return dependentVal < field?.compare_value;
           }
-          if(field?.compare_type === '<='){
-            return dependentVal <= field?.compare_value
+          if (field?.compare_type === "<=") {
+            return dependentVal <= field?.compare_value;
           }
-          return false
+          return false;
         } else {
-          return true
+          return true;
         }
       })
-    )
-  }, [inputs])
+    );
+  }, [inputs]);
 
   const handleChange = (name, value) => {
     setInputs({
@@ -74,7 +85,7 @@ const UpdateRecord = ({ activeRecord, setActiveRecord, title, description, resou
 
   const handleSubmit = async () => {
     try {
-      setIsLoading(true)
+      setIsLoading(true);
       const res = await fetch(
         `${getBaseURL()}/wp-json/solo-booking/v1/${resourceName}/${inputs?.id}`,
         {
@@ -94,12 +105,11 @@ const UpdateRecord = ({ activeRecord, setActiveRecord, title, description, resou
       });
 
       setIsOpen(false);
-      setIsLoading(false)
+      setIsLoading(false);
 
-      if(successCallback){
-        successCallback()
+      if (successCallback) {
+        successCallback();
       }
-
     } catch (error) {
       toast({
         variant: "destructive",
@@ -107,7 +117,7 @@ const UpdateRecord = ({ activeRecord, setActiveRecord, title, description, resou
         description: error?.message || "There was a problem with your request.",
       });
 
-      setIsLoading(false)
+      setIsLoading(false);
     }
   };
 
@@ -119,11 +129,14 @@ const UpdateRecord = ({ activeRecord, setActiveRecord, title, description, resou
         </Button>
       </SheetTrigger> */}
       <SheetContent className="sb-py-16 sb-overflow-y-scroll">
+        {isLoading && (
+          <div className="sb-w-full sb-flex sb-items-center sb-justify-center sb-fixed sb-h-full sb-left-0 sb-right-0 sb-top-0 sb-bg-black/50 sb-z-50">
+            <ImSpinner10 className="sb-relative sb-text-white sb-text-2xl sb-animate-spin sb-z-50" />
+          </div>
+        )}
         <SheetHeader>
           <SheetTitle>
-            <div className="sb-text-2xl sb-font-bold">
-              {title}
-            </div>
+            <div className="sb-text-2xl sb-font-bold">{title}</div>
           </SheetTitle>
           <SheetDescription className="sb-space-y-2">
             <div>{description}</div>
@@ -142,11 +155,11 @@ const UpdateRecord = ({ activeRecord, setActiveRecord, title, description, resou
         </SheetHeader>
         <SheetFooter>
           <div className="sb-w-full sb-mt-4 sb-flex sb-justify-start sb-gap-2">
-            <Button isLoading={isLoading} onClick={handleSubmit}>Save</Button>
+            <Button isLoading={isLoading} onClick={handleSubmit}>
+              Save
+            </Button>
             <SheetClose>
-              <Button variant="secondary">
-                Cancel
-              </Button>
+              <Button variant="secondary">Cancel</Button>
             </SheetClose>
           </div>
         </SheetFooter>
