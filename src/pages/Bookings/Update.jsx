@@ -11,16 +11,9 @@ import {
 } from "@/components/ui/sheet";
 import { useEffect } from "@wordpress/element";
 import { ImSpinner10 } from "react-icons/im";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import useForm from "@/hooks/useForm";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from "@/components/ui/select";
+import TextInput from "@/components/TextInput";
+import SelectInput from "@/components/SelectInput";
 import useFetchBookingTypes from "@/hooks/useFetchBookingTypes";
 import CalenderInput from "@/components/CalenderInput";
 
@@ -67,163 +60,64 @@ const Update = ({ activeRecord, setActiveRecord, successCallback }) => {
             <div>Create a new booking type by providing required info...</div>
 
             <div className="sb-space-y-3">
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="name"
-                >
-                  Name
-                </label>
-                <Input
-                  className="sb-border-gray-300"
-                  type="text"
-                  name="name"
-                  value={inputs?.name}
-                  id="name"
-                  placeholder="Enter the name"
-                  onChange={(e) => handleChange(e.target.name, e.target.value)}
-                />
-              </div>
-              {/* Input field end */}
-             
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="name"
-                >
-                  Phone
-                </label>
-                <Input
-                  className="sb-border-gray-300"
-                  type="text"
-                  name="phone"
-                  value={inputs?.phone}
-                  id="phone"
-                  placeholder="Enter the phone"
-                  onChange={(e) => handleChange(e.target.name, e.target.value)}
-                />
-              </div>
-              {/* Input field end */}
+              <TextInput
+                label={"Name"}
+                name="name"
+                value={inputs?.name}
+                onChange={handleChange}
+              />
+              <TextInput
+                label={"Phone"}
+                name="phone"
+                value={inputs?.phone}
+                onChange={handleChange}
+              />
+              <TextInput
+                label={"Email"}
+                name="email"
+                type="email"
+                value={inputs?.email}
+                onChange={handleChange}
+              />
+              <TextInput
+                label={"Description"}
+                name="description"
+                type="textarea"
+                value={inputs?.description}
+                onChange={handleChange}
+              />
+              <SelectInput
+                label={"Booking Type"}
+                name="booking_type_id"
+                value={inputs?.booking_type_id}
+                options={bookingTypes}
+                onChange={handleChange}
+              />
 
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="name"
-                >
-                  Email
-                </label>
-                <Input
-                  className="sb-border-gray-300"
-                  type="email"
-                  name="email"
-                  value={inputs?.email}
-                  id="email"
-                  placeholder="Enter the email"
-                  onChange={(e) => handleChange(e.target.name, e.target.value)}
-                />
-              </div>
-              {/* Input field end */}
-
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="description"
-                >
-                  Description
-                </label>
-                <Textarea
-                  className="sb-border-gray-300"
-                  type="text"
-                  name="description"
-                  value={inputs?.description}
-                  id="description"
-                  placeholder="Enter the description"
-                  onChange={(e) => handleChange(e.target.name, e.target.value)}
-                />
-              </div>
-              {/* Input field end */}
-
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="description"
-                >
-                  Booking Type
-                </label>
-                <Select
-                  className="sb-border-gray-300"
-                  name="booking_type_id"
-                  value={inputs?.booking_type_id}
-                  id="booking_type_id"
-                  onValueChange={(value) => handleChange('booking_type_id', value)}
-                >
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Select" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {bookingTypes.map((option, i) => (
-                      <SelectItem key={i} value={option?.id}>
-                        {option?.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              {/* Input field end */}
-
-              {/* Input field start */}
               {inputs?.booking_type_id && (
-                <div className="sb-space-y-2">
-                  <label
-                    className="sb-text-black sb-font-bold sb-text-lg"
-                    htmlFor="date"
-                  >
-                    Date & Time
-                  </label>
-                  <CalenderInput
-                    name="date"
-                    time_name="start_time"
-                    value={inputs?.date}
-                    time_value={inputs?.start_time}
-                    end_time={inputs?.end_time}
-                    bookingType={inputs?.booking_type_id}
-                    onChange={handleChange}
-                  />
-                </div>
+                <CalenderInput
+                  label={"Date & Time"}
+                  name="date"
+                  time_name="start_time"
+                  value={inputs?.date}
+                  time_value={inputs?.start_time}
+                  end_time={inputs?.end_time}
+                  bookingType={inputs?.booking_type_id}
+                  onChange={handleChange}
+                />
               )}
-              {/* Input field end */}
 
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="status"
-                >
-                  Status
-                </label>
-                <Select
-                  className="sb-border-gray-300"
-                  name="status"
-                  value={inputs?.status}
-                  id="status"
-                  onValueChange={(value) => handleChange('status', value)}
-                >
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Select" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="approved">Approved</SelectItem>
-                    <SelectItem value="rejected">Rejected</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              {/* Input field end */}
+              <SelectInput
+                label={"Status"}
+                name="status"
+                value={inputs?.status}
+                options={[
+                  { id: "pending", name: "Pending" },
+                  { id: "approved", name: "Approved" },
+                  { id: "rejected", name: "Rejected" },
+                ]}
+                onChange={handleChange}
+              />
             </div>
           </SheetDescription>
         </SheetHeader>

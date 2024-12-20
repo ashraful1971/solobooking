@@ -1,62 +1,86 @@
 import { useContext, useEffect, useState } from "@wordpress/element";
 import { Calendar } from "./ui/calendar";
-import { getBaseURL, getFormattedDate} from "@/lib/utils";
+import { getBaseURL, getFormattedDate } from "@/lib/utils";
 import AppContext from "@/context/AppContext";
 
-const CalenderInput = ({ name, time_name, value, time_value, end_time=null, bookingType, onChange }) => {
-  const [timeSlots, setTimeSlots] = useState({})
-  const [month, setMonth] = useState(new Date().getMonth()+1)
+const CalenderInput = ({
+  label,
+  name,
+  time_name,
+  value,
+  time_value,
+  end_time = null,
+  bookingType,
+  onChange,
+}) => {
+  const [timeSlots, setTimeSlots] = useState({});
+  const [month, setMonth] = useState(new Date().getMonth() + 1);
 
   const { isLoading, setIsLoading } = useContext(AppContext);
 
-   useEffect(() => {
-     fetchData();
-   }, [month, bookingType]);
- 
-   const fetchData = async () => {
-     setIsLoading(true);
- 
-     const res = await fetch(
-       `${getBaseURL()}/wp-json/solo-booking/v1/bookings/slots/?month=${month}&type=${bookingType}`
-     );
- 
-     setTimeSlots(await res.json());
-     setIsLoading(false);
-   };
+  useEffect(() => {
+    fetchData();
+  }, [month, bookingType]);
 
-  const isDisabled = (day) => {
-    return !timeSlots[getFormattedDate(day)]?.length ? true : false
+  const fetchData = async () => {
+    setIsLoading(true);
+
+    const res = await fetch(
+      `${getBaseURL()}/wp-json/solo-booking/v1/bookings/slots/?month=${month}&type=${bookingType}`
+    );
+
+    setTimeSlots(await res.json());
+    setIsLoading(false);
   };
 
-  const handleChange = (value, type = 'date') => {
-    if(type === 'date'){
-      onChange(name, getFormattedDate(value))
-    } else {
-      onChange(time_name, value)
-    }
+  const isDisabled = (day) => {
+    return !timeSlots[getFormattedDate(day)]?.length ? true : false;
+  };
 
-  }
+  const handleChange = (value, type = "date") => {
+    if (type === "date") {
+      onChange(name, getFormattedDate(value));
+    } else {
+      onChange(time_name, value);
+    }
+  };
 
   return (
-    <div>
-      <Calendar
-        mode="single"
-        selected={new Date(value)}
-        onSelect={date => handleChange(date, 'date')}
-        disabled={[
-          {
-            before: new Date(),
-          },
-          (day) => isDisabled(day),
-        ]}
-        className="sb-rounded-md sb-border sb-shadow"
-      />
+    <div className="sb-space-y-2">
+      <label className="sb-text-black sb-font-bold sb-text-lg" htmlFor={name}>
+        {label}
+      </label>
+      <div>
+        <Calendar
+          mode="single"
+          selected={new Date(value)}
+          onSelect={(date) => handleChange(date, "date")}
+          disabled={[
+            {
+              before: new Date(),
+            },
+            (day) => isDisabled(day),
+          ]}
+          className="sb-rounded-md sb-border sb-shadow"
+        />
 
-      <div className="sb-mt-4 sb-flex sb-flex-wrap sb-gap-3 sb-z-0">
-        {end_time && time_value?.indexOf('-') == -1 && (<button className="sb-px-3 sb-py-1 sb-rounded sb-border sb-bg-black sb-text-white">{ time_value?.slice(0, -3) }-{ end_time?.slice(0, -3) }</button>)}
-        {timeSlots && timeSlots[value]?.map(item => (
-          <button disabled={item === time_value} onClick={() => handleChange(item, 'time')} className="sb-px-3 sb-py-1 sb-rounded sb-border disabled:sb-bg-black disabled:sb-text-white">{ item }</button>
-        ))}
+        <div className="sb-mt-4 sb-flex sb-flex-wrap sb-gap-3 sb-z-0">
+          {end_time && time_value?.indexOf("-") == -1 && (
+            <button className="sb-px-3 sb-py-1 sb-rounded sb-border sb-bg-black sb-text-white">
+              {time_value?.slice(0, -3)}-{end_time?.slice(0, -3)}
+            </button>
+          )}
+          {timeSlots &&
+            timeSlots[value]?.map((item) => (
+              <button
+                disabled={item === time_value}
+                onClick={() => handleChange(item, "time")}
+                className="sb-px-3 sb-py-1 sb-rounded sb-border disabled:sb-bg-black disabled:sb-text-white"
+              >
+                {item}
+              </button>
+            ))}
+        </div>
       </div>
     </div>
   );

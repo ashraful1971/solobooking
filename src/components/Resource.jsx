@@ -141,7 +141,7 @@ const Resource = ({
         </TableBody>
       </Table>
 
-      {data?.last_page && data?.last_page > 1 && (
+      {data?.last_page !== false && data?.last_page > 1 && (
         <div className="sb-flex sb-items-center sb-justify-end sb-gap-2 sb-mt-6">
           Pages {pageLinks()}
         </div>

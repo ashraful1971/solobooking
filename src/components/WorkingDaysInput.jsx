@@ -21,7 +21,7 @@ const defaultSlots = [
   },
 ];
 
-const WorkingDaysInput = ({ value, onChange, minuteInterval = 15 }) => {
+const WorkingDaysInput = ({ label, name, value, onChange, minuteInterval = 15 }) => {
   let valueData = value;
   if (valueData && typeof valueData === "string") {
     valueData = JSON.parse(valueData);
@@ -44,7 +44,7 @@ const WorkingDaysInput = ({ value, onChange, minuteInterval = 15 }) => {
   const timeSlots = generateTimeSlots("00:00am", "11:59pm", minuteInterval);
 
   useEffect(() => {
-    onChange(availability);
+    onChange(name, availability);
   }, [availability]);
 
   const handleChange = (day, index, type, value) => {
@@ -81,81 +81,89 @@ const WorkingDaysInput = ({ value, onChange, minuteInterval = 15 }) => {
   };
 
   return (
-    <div className="sb-space-y-3">
-      {Object.keys(availability).map((day) => (
-        <div className="sb-flex sb-gap-5">
-          <div className="sb-w-24 sb-flex sb-gap-2 sb-text-gray-800 sb-font-medium sb-mt-2">
-            <Switch
-              checked={availability[day].length}
-              onCheckedChange={(val) => toggleDay(day, val)}
-            />{" "}
-            {capitalizeFirstLetter(day)}
-          </div>
+    <div className="sb-space-y-2">
+      <label className="sb-text-black sb-font-bold sb-text-lg" htmlFor={name}>
+        {label}
+      </label>
+      <div className="sb-space-y-3">
+        {Object.keys(availability).map((day) => (
+          <div className="sb-flex sb-gap-5">
+            <div className="sb-w-24 sb-flex sb-gap-2 sb-text-gray-800 sb-font-medium sb-mt-2">
+              <Switch
+                checked={availability[day].length}
+                onCheckedChange={(val) => toggleDay(day, val)}
+              />{" "}
+              {capitalizeFirstLetter(day)}
+            </div>
 
-          <div className="sb-space-y-2">
-            {availability[day]?.map((slot, i) => (
-              <div className="sb-flex sb-items-center sb-gap-4 sb-px-4">
-                <Select
-                  value={slot?.start}
-                  onValueChange={(val) => handleChange(day, i, "start", val)}
-                >
-                  <SelectTrigger className="sb-w-[100px]">
-                    <SelectValue placeholder="Start" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {timeSlots?.map((timeSlot) => (
-                      <SelectItem key={timeSlot} value={timeSlot}>
-                        {timeSlot}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <div>-</div>
-                <Select
-                  value={
-                    compareTimeString(slot?.end, slot?.start).greater()
-                      ? slot?.end
-                      : undefined
-                  }
-                  onValueChange={(val) => handleChange(day, i, "end", val)}
-                >
-                  <SelectTrigger className="sb-w-[100px]">
-                    <SelectValue placeholder="End" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {timeSlots?.map(
-                      (timeSlot) =>
-                        compareTimeString(timeSlot, slot?.start).greater() && (
-                          <SelectItem key={timeSlot} value={timeSlot}>
-                            {timeSlot}
-                          </SelectItem>
-                        )
+            <div className="sb-space-y-2">
+              {availability[day]?.map((slot, i) => (
+                <div className="sb-flex sb-items-center sb-gap-4 sb-px-4">
+                  <Select
+                    value={slot?.start}
+                    onValueChange={(val) => handleChange(day, i, "start", val)}
+                  >
+                    <SelectTrigger className="sb-w-[100px]">
+                      <SelectValue placeholder="Start" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {timeSlots?.map((timeSlot) => (
+                        <SelectItem key={timeSlot} value={timeSlot}>
+                          {timeSlot}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <div>-</div>
+                  <Select
+                    value={
+                      compareTimeString(slot?.end, slot?.start).greater()
+                        ? slot?.end
+                        : undefined
+                    }
+                    onValueChange={(val) => handleChange(day, i, "end", val)}
+                  >
+                    <SelectTrigger className="sb-w-[100px]">
+                      <SelectValue placeholder="End" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {timeSlots?.map(
+                        (timeSlot) =>
+                          compareTimeString(
+                            timeSlot,
+                            slot?.start
+                          ).greater() && (
+                            <SelectItem key={timeSlot} value={timeSlot}>
+                              {timeSlot}
+                            </SelectItem>
+                          )
+                      )}
+                      <SelectItem value="11:59pm">11:59pm</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <div>
+                    {i === 0 ? (
+                      <button
+                        className="sb-flex sb-items-center sb-justify-center sb-text-black sb-text-lg sb-font-bold sb-size-9 sb-rounded hover:sb-bg-slate-100 sb-transition-all"
+                        onClick={() => addSlot(day)}
+                      >
+                        <PlusIcon />
+                      </button>
+                    ) : (
+                      <button
+                        className="sb-flex sb-items-center sb-justify-center sb-text-black sb-text-lg sb-font-bold sb-size-9 sb-rounded hover:sb-bg-red-200 sb-transition-all"
+                        onClick={() => removeSlot(day, i)}
+                      >
+                        <TrashIcon />
+                      </button>
                     )}
-                    <SelectItem value="11:59pm">11:59pm</SelectItem>
-                  </SelectContent>
-                </Select>
-                <div>
-                  {i === 0 ? (
-                    <button
-                      className="sb-flex sb-items-center sb-justify-center sb-text-black sb-text-lg sb-font-bold sb-size-9 sb-rounded hover:sb-bg-slate-100 sb-transition-all"
-                      onClick={() => addSlot(day)}
-                    >
-                      <PlusIcon />
-                    </button>
-                  ) : (
-                    <button
-                      className="sb-flex sb-items-center sb-justify-center sb-text-black sb-text-lg sb-font-bold sb-size-9 sb-rounded hover:sb-bg-red-200 sb-transition-all"
-                      onClick={() => removeSlot(day, i)}
-                    >
-                       <TrashIcon />
-                    </button>
-                  )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 };

@@ -23,7 +23,6 @@ use Techimium\SoloBooking\Controllers\PaymentController;
 use Techimium\SoloBooking\Controllers\BookingController;
 use Techimium\SoloBooking\Controllers\BookingTypeController;
 use Techimium\SoloBooking\Controllers\OptionController;
-use Techimium\SoloBooking\Services\MigrationManager;
 use Techimium\SoloBooking\SoloBooking;
 
 // Constants

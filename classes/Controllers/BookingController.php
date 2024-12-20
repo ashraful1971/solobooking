@@ -133,10 +133,18 @@ class BookingController
         $options = Option::all();
 
         $availability = array_filter($options, fn($option) => $option->key == 'availability');
-        $availability = json_decode(array_values($availability)[0]?->value, true) ?? [];
+        $availability = $availability ? json_decode(array_values($availability)[0]?->value, true) : [
+            'monday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
+            'tuesday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
+            'wednesday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
+            'thursday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
+            'friday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
+            'saturday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
+            'sunday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
+        ];
         
         $customAvailability = array_filter($options, fn($option) => $option->key == 'custom_availability');
-        $customAvailability = json_decode(array_values($customAvailability)[0]?->value, true) ?? [];
+        $customAvailability = $customAvailability ? json_decode(array_values($customAvailability)[0]?->value, true) : [];
 
         $slots = new SlotGenerator($availability, $customAvailability, $bookingType->duration, 0, $month);
 

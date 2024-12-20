@@ -5,6 +5,9 @@ import SettingCard from "./components/SettingCard";
 import { LuCalendarClock, LuCreditCard, LuSettings } from "react-icons/lu";
 import { Skeleton } from "@/components/ui/skeleton";
 import useFetchOption from "@/hooks/useFetchOption";
+import GeneralSetting from "./components/GeneralSetting";
+import AvailabilitySetting from "./components/AvailabilitySetting";
+import PaymentSetting from "./components/PaymentSetting";
 
 const Settings = () => {
   const [activeSheet, setActiveSheet] = useState(null);
@@ -83,50 +86,27 @@ const Settings = () => {
     },
   ];
 
-  const {isLoading, settings} = useFetchOption()
-
-  const handleClick = (name) => {
-    const activeCard = cards?.find((card) => card.name === name);
-    setActiveSheet({
-      title: activeCard?.title,
-      description: activeCard?.description,
-      fields: allFields[name],
-    });
-  };
+  const { isLoading, settings } = useFetchOption();
 
   return (
     <PageContainer title={"Settings"}>
       <>
-        {settings !== null && (
-          <UpdateSettingRecords
-            resourceName={"options"}
-            activeSheet={activeSheet}
-            setActiveSheet={setActiveSheet}
-            settings={settings}
-            successCallback={null}
-          />
-        )}
-
         {isLoading && (
           <div className="sb-grid md:sb-grid-cols-2 lg:sb-grid-cols-3 sb-gap-5">
-            {[1,2,3]?.map((item) => (
-              <Skeleton key={item} className="sb-w-full sb-h-28 sb-gap-4 sb-shadow-[0px_2px_40px_0px_rgba(0,0,0,0.07)] sb-rounded sb-p-8" />
+            {[1, 2, 3]?.map((item) => (
+              <Skeleton
+                key={item}
+                className="sb-w-full sb-h-28 sb-gap-4 sb-shadow-[0px_2px_40px_0px_rgba(0,0,0,0.07)] sb-rounded sb-p-8"
+              />
             ))}
           </div>
         )}
 
         {!isLoading && (
           <div className="sb-grid md:sb-grid-cols-2 lg:sb-grid-cols-3 sb-gap-5">
-            {cards?.map((card) => (
-              <SettingCard
-                key={card?.name}
-                name={card?.name}
-                icon={card?.icon}
-                title={card?.title}
-                description={card?.description}
-                onClick={handleClick}
-              />
-            ))}
+            <GeneralSetting settings={settings} resourceName={'options'} />
+            <AvailabilitySetting settings={settings} resourceName={'options'} />
+            <PaymentSetting settings={settings} resourceName={'options'} />
           </div>
         )}
       </>

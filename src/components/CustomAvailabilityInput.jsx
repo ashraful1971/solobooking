@@ -31,7 +31,7 @@ const defaultAvailability = [
   },
 ];
 
-const CustomAvailabilityInput = ({ value, onChange, minuteInterval = 15 }) => {
+const CustomAvailabilityInput = ({ label, name, value, onChange, minuteInterval = 15 }) => {
   let valueData = value;
   if (valueData && typeof valueData === "string") {
     valueData = JSON.parse(valueData);
@@ -44,7 +44,7 @@ const CustomAvailabilityInput = ({ value, onChange, minuteInterval = 15 }) => {
   const timeSlots = generateTimeSlots("00:00am", "11:59pm", minuteInterval);
 
   useEffect(() => {
-    onChange(availability);
+    onChange(name, availability);
   }, [availability]);
 
   const handleSlotChange = (dateIndex, index, type, value) => {
@@ -107,7 +107,11 @@ const CustomAvailabilityInput = ({ value, onChange, minuteInterval = 15 }) => {
   };
 
   return (
-    <div className="sb-space-y-5">
+    <div className="sb-space-y-2">
+      <label className="sb-text-black sb-font-bold sb-text-lg" htmlFor={name}>
+        {label}
+      </label>
+      <div className="sb-space-y-5">
       {availability?.map((item, index) => (
         <div key={index}>
           <div className="sb-bg-white rounded sb-shadow-[0px_2px_20px_0px_rgba(0,0,0,0.1)]">
@@ -229,6 +233,7 @@ const CustomAvailabilityInput = ({ value, onChange, minuteInterval = 15 }) => {
       >
         <PlusIcon/> Add
       </button>
+    </div>
     </div>
   );
 };

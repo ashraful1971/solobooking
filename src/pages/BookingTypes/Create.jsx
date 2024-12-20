@@ -12,21 +12,14 @@ import {
 import { PlusIcon } from "@radix-ui/react-icons";
 import { useEffect, useState } from "@wordpress/element";
 import { ImSpinner10 } from "react-icons/im";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import useForm from "@/hooks/useForm";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from "@/components/ui/select";
+import SelectInput from "@/components/SelectInput";
+import TextInput from "@/components/TextInput";
 
-const Create = ({successCallback}) => {
+const Create = ({ successCallback }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const {data:inputs, setData:setInputs, post, isLoading} = useForm({});
+  const { data: inputs, setData: setInputs, post, isLoading } = useForm({});
 
   useEffect(() => {
     setInputs({});
@@ -40,7 +33,7 @@ const Create = ({successCallback}) => {
   };
 
   const handleSubmit = async () => {
-    post('booking_types', {successCallback: successCallback})
+    post("booking_types", { successCallback: successCallback });
   };
 
   return (
@@ -64,152 +57,53 @@ const Create = ({successCallback}) => {
             <div>Create a new booking type by providing required info...</div>
 
             <div className="sb-space-y-3">
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="name"
-                >
-                  Name
-                </label>
-                <Input
-                  className="sb-border-gray-300"
-                  type="text"
-                  name="name"
-                  value={inputs?.name}
-                  id="name"
-                  placeholder="Enter the name"
-                  onChange={(e) => handleChange(e.target.name, e.target.value)}
-                />
-              </div>
-              {/* Input field end */}
-
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="description"
-                >
-                  Description
-                </label>
-                <Textarea
-                  className="sb-border-gray-300"
-                  type="text"
-                  name="description"
-                  value={inputs?.description}
-                  id="description"
-                  placeholder="Enter the description"
-                  onChange={(e) => handleChange(e.target.name, e.target.value)}
-                />
-              </div>
-              {/* Input field end */}
-
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="price"
-                >
-                  Price ($)
-                </label>
-                <Input
-                  className="sb-border-gray-300"
-                  type="text"
-                  name="price"
-                  value={inputs?.price}
-                  id="price"
-                  placeholder="Enter the price"
-                  onChange={(e) => handleChange(e.target.name, e.target.value)}
-                />
-              </div>
-              {/* Input field end */}
-
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="duration"
-                >
-                  Duration (Minutes)
-                </label>
-                <Input
-                  className="sb-border-gray-300"
-                  type="number"
-                  name="duration"
-                  value={inputs?.duration}
-                  id="duration"
-                  placeholder="Enter the duration"
-                  onChange={(e) => handleChange(e.target.name, e.target.value)}
-                />
-              </div>
-              {/* Input field end */}
-
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="buffer_time"
-                >
-                  Buffer Time (Minutes)
-                </label>
-                <Input
-                  className="sb-border-gray-300"
-                  type="number"
-                  name="buffer_time"
-                  value={inputs?.buffer_time}
-                  id="buffer_time"
-                  placeholder="Enter the buffer time"
-                  onChange={(e) => handleChange(e.target.name, e.target.value)}
-                />
-              </div>
-              {/* Input field end */}
-
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="deposit_type"
-                >
-                  Deposit Type
-                </label>
-                <Select
-                  className="sb-border-gray-300"
-                  name="deposit_type"
-                  value={inputs?.deposit_type}
-                  id="deposit_type"
-                  onValueChange={(value) => handleChange('deposit_type', value)}
-                >
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Select" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="fixed">Fixed</SelectItem>
-                    <SelectItem value="percent">Percent</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              {/* Input field end */}
-
-              {/* Input field start */}
-              <div className="sb-space-y-2">
-                <label
-                  className="sb-text-black sb-font-bold sb-text-lg"
-                  htmlFor="deposit_amount"
-                >
-                  Deposit Amount
-                </label>
-                <Input
-                  className="sb-border-gray-300"
-                  type="text"
-                  name="deposit_amount"
-                  value={inputs?.deposit_amount}
-                  id="deposit_amount"
-                  placeholder="Enter the deposit amount"
-                  onChange={(e) => handleChange(e.target.name, e.target.value)}
-                />
-              </div>
-              {/* Input field end */}
-
+              <TextInput
+                label={"Name"}
+                name="name"
+                value={inputs?.name}
+                onChange={handleChange}
+              />
+              <TextInput
+                label={"Description"}
+                name="description"
+                value={inputs?.description}
+                onChange={handleChange}
+                type="textarea"
+              />
+              <TextInput
+                label={"Price ($)"}
+                name="price"
+                value={inputs?.price}
+                onChange={handleChange}
+              />
+              <TextInput
+                label={"Duration (Minutes)"}
+                name="duration"
+                value={inputs?.duration}
+                onChange={handleChange}
+              />
+              <TextInput
+                label={"Buffer Time (Minutes)"}
+                name="buffer_time"
+                value={inputs?.buffer_time}
+                onChange={handleChange}
+              />
+              <SelectInput
+                label={"Deposit Type"}
+                name="deposit_type"
+                value={inputs?.deposit_type}
+                onChange={handleChange}
+                options={[
+                  { label: "Fixed", value: "fixed" },
+                  { label: "Percent", value: "percent" },
+                ]}
+              />
+              <TextInput
+                label={"Deposit Amount"}
+                name="deposit_amount"
+                value={inputs?.deposit_amount}
+                onChange={handleChange}
+              />
             </div>
           </SheetDescription>
         </SheetHeader>
