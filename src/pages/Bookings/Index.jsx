@@ -1,4 +1,4 @@
-import { formattedDate } from "@/lib/utils";
+import { convertTo12HourFormat, formattedDate } from "@/lib/utils";
 import Create from "./Create";
 import Resource from "@/components/Resource";
 import Update from "./Update";
@@ -32,7 +32,7 @@ const BookingTypes = () => {
     {
       name: "start_time",
       label: "Start Time",
-      filter: (val) => <>{val}</>,
+      filter: (val) => <>{convertTo12HourFormat(val)}</>,
     },
     {
       name: "created_at",

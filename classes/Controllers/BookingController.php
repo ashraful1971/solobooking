@@ -168,8 +168,10 @@ class BookingController
 
             [$startTime, $endTime] = explode('-', $data['start_time']);
 
-            $slot = new DateTimeImmutable($data['date'].' '. $startTime);
-            $isBooked = Booking::isBooked($slot, $slot->modify("+{$bookingType->duration} minute"));
+            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d h:ia',$data['date'].' '. $startTime);
+            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d h:ia',$data['date'].' '. $endTime);
+
+            $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
             if($isBooked){
                 throw new Exception('Slot is already booked');
             }
@@ -177,7 +179,8 @@ class BookingController
             $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
             $data['amount'] = $bookingType->price;
             $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount*$bookingType->price/100);
-            $data['end_time'] = $endTime;
+            $data['start_time'] = $slotStart->format('H:i');
+            $data['end_time'] = $slotEnd->format('H:i');
 
             $data = Booking::create($data);
 
@@ -211,8 +214,10 @@ class BookingController
 
             [$startTime, $endTime] = explode('-', $data['start_time']);
 
-            $slot = new DateTimeImmutable($data['date'].' '. $startTime);
-            $isBooked = Booking::isBooked($slot, $slot->modify("+{$bookingType->duration} minute"));
+            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d h:ia',$data['date'].' '. $startTime);
+            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d h:ia',$data['date'].' '. $endTime);
+
+            $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
             if($isBooked){
                 throw new Exception('Slot is already booked');
             }
@@ -220,7 +225,8 @@ class BookingController
             $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
             $data['amount'] = $bookingType->price;
             $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount*$bookingType->price/100);
-            $data['end_time'] = $endTime;
+            $data['start_time'] = $slotStart->format('H:i');
+            $data['end_time'] = $slotEnd->format('H:i');
 
             $data = Booking::update($id, $data);
             return rest_ensure_response($data ?? []);

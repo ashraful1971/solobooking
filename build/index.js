@@ -8891,7 +8891,7 @@ const CalenderInput = ({
         className: "sb-mt-4 sb-flex sb-flex-wrap sb-gap-3 sb-z-0",
         children: [end_time && time_value?.indexOf("-") == -1 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("button", {
           className: "sb-px-3 sb-py-1 sb-rounded sb-border sb-bg-black sb-text-white",
-          children: [time_value?.slice(0, -3), "-", end_time?.slice(0, -3)]
+          children: [(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.convertTo12HourFormat)(time_value), "-", (0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.convertTo12HourFormat)(end_time)]
         }), timeSlots && timeSlots[value]?.map(item => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
           disabled: item === time_value,
           onClick: () => handleChange(item, "time"),
@@ -11305,6 +11305,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   capitalizeFirstLetter: () => (/* binding */ capitalizeFirstLetter),
 /* harmony export */   cn: () => (/* binding */ cn),
 /* harmony export */   compareTimeString: () => (/* binding */ compareTimeString),
+/* harmony export */   convertTo12HourFormat: () => (/* binding */ convertTo12HourFormat),
 /* harmony export */   formattedDate: () => (/* binding */ formattedDate),
 /* harmony export */   generateTimeSlots: () => (/* binding */ generateTimeSlots),
 /* harmony export */   getBaseURL: () => (/* binding */ getBaseURL),
@@ -11390,6 +11391,13 @@ function compareTimeString(first, second) {
       return firstTime === secondTime;
     }
   };
+}
+function convertTo12HourFormat(timeString) {
+  const [hours, minutes, seconds] = timeString.split(':').map(Number);
+  const period = hours >= 12 ? 'pm' : 'am';
+  const formattedHours = hours % 12 || 12;
+  const formattedTime = `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}${period}`;
+  return formattedTime;
 }
 function getISODateString(date) {
   return new Date(date).toISOString().substring(0, 10);
@@ -12024,7 +12032,7 @@ const BookingTypes = () => {
     name: "start_time",
     label: "Start Time",
     filter: val => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.Fragment, {
-      children: val
+      children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.convertTo12HourFormat)(val)
     })
   }, {
     name: "created_at",

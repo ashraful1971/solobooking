@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "@wordpress/element";
 import { Calendar } from "./ui/calendar";
-import { getBaseURL, getFormattedDate } from "@/lib/utils";
+import { convertTo12HourFormat, getBaseURL, getFormattedDate } from "@/lib/utils";
 import AppContext from "@/context/AppContext";
 
 const CalenderInput = ({
@@ -67,7 +67,7 @@ const CalenderInput = ({
         <div className="sb-mt-4 sb-flex sb-flex-wrap sb-gap-3 sb-z-0">
           {end_time && time_value?.indexOf("-") == -1 && (
             <button className="sb-px-3 sb-py-1 sb-rounded sb-border sb-bg-black sb-text-white">
-              {time_value?.slice(0, -3)}-{end_time?.slice(0, -3)}
+              {convertTo12HourFormat(time_value)}-{convertTo12HourFormat(end_time)}
             </button>
           )}
           {timeSlots &&

@@ -92,6 +92,14 @@ export function compareTimeString(first, second) {
   }
 }
 
+export function convertTo12HourFormat(timeString) {
+  const [hours, minutes, seconds] = timeString.split(':').map(Number);
+  const period = hours >= 12 ? 'pm' : 'am';
+  const formattedHours = hours % 12 || 12;
+  const formattedTime = `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}${period}`;
+  return formattedTime;
+}
+
 export function getISODateString(date) {
   return new Date(date).toISOString().substring(0, 10)
 }
