@@ -1,11 +1,13 @@
+import AppContext from "@/context/AppContext";
 import { getBaseURL } from "@/lib/utils";
-import { useEffect, useState } from "@wordpress/element";
+import { useContext, useEffect, useState } from "@wordpress/element";
 
 const useFetchBookingTypes = () => {
-  const [isLoading, setIsLoading] = useState(false);
   const [bookingTypes, setBookingTypes] = useState([]);
 
-  useState(() => {
+  const {isLoading, setIsLoading} = useContext(AppContext)
+
+  useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
 

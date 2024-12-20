@@ -1,9 +1,9 @@
 import { useContext, useEffect, useState } from "@wordpress/element";
 import { Calendar } from "./ui/calendar";
-import { generateTimeSlots, getBaseURL, getFormattedDate, getISODateString, isSameDate } from "@/lib/utils";
+import { getBaseURL, getFormattedDate} from "@/lib/utils";
 import AppContext from "@/context/AppContext";
 
-const CalenderInput = ({ name, time_name, value, data, dependsOn, onChange, getInput, inputs }) => {
+const CalenderInput = ({ name, time_name, value, time_value, end_time=null, bookingType, onChange }) => {
   const [timeSlots, setTimeSlots] = useState({})
   const [month, setMonth] = useState(new Date().getMonth()+1)
 
@@ -11,13 +11,13 @@ const CalenderInput = ({ name, time_name, value, data, dependsOn, onChange, getI
 
    useEffect(() => {
      fetchData();
-   }, [month, inputs]);
+   }, [month, bookingType]);
  
    const fetchData = async () => {
      setIsLoading(true);
  
      const res = await fetch(
-       `${getBaseURL()}/wp-json/solo-booking/v1/bookings/slots/?month=${month}&type=${getInput(dependsOn)}`
+       `${getBaseURL()}/wp-json/solo-booking/v1/bookings/slots/?month=${month}&type=${bookingType}`
      );
  
      setTimeSlots(await res.json());
@@ -53,8 +53,9 @@ const CalenderInput = ({ name, time_name, value, data, dependsOn, onChange, getI
       />
 
       <div className="sb-mt-4 sb-flex sb-flex-wrap sb-gap-3 sb-z-0">
+        {end_time && time_value?.indexOf('-') == -1 && (<button className="sb-px-3 sb-py-1 sb-rounded sb-border sb-bg-black sb-text-white">{ time_value?.slice(0, -3) }-{ end_time?.slice(0, -3) }</button>)}
         {timeSlots && timeSlots[value]?.map(item => (
-          <button disabled={item === getInput(time_name)} onClick={() => handleChange(item, 'time')} className="sb-px-3 sb-py-1 sb-rounded sb-border disabled:sb-bg-black disabled:sb-text-white">{ item }</button>
+          <button disabled={item === time_value} onClick={() => handleChange(item, 'time')} className="sb-px-3 sb-py-1 sb-rounded sb-border disabled:sb-bg-black disabled:sb-text-white">{ item }</button>
         ))}
       </div>
     </div>

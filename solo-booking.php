@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 require_once 'vendor/autoload.php';
 
 // Imports
-
+use Techimium\SoloBooking\Controllers\PaymentController;
 use Techimium\SoloBooking\Controllers\BookingController;
 use Techimium\SoloBooking\Controllers\BookingTypeController;
 use Techimium\SoloBooking\Controllers\OptionController;
@@ -35,6 +35,7 @@ define('SOLO_BOOKING_PLUGIN_URL', plugins_url('', __FILE__));
 SoloBooking::init([
     BookingTypeController::class,
     BookingController::class,
+    PaymentController::class,
     OptionController::class
 ]);
 

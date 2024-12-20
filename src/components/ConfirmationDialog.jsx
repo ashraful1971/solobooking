@@ -24,7 +24,7 @@ const ConfirmationDialog = ({actionCallback, children, title, description}) => {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button className="sb-mt-2" onClick={actionCallback}>Continue</Button>
+          <Button onClick={actionCallback}>Continue</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

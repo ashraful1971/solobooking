@@ -2,7 +2,9 @@
 
 namespace Techimium\SoloBooking\Controllers;
 
+use DateTimeImmutable;
 use Exception;
+use Techimium\SoloBooking\Models\Booking;
 use Techimium\SoloBooking\Models\BookingType;
 use Techimium\SoloBooking\Models\Option;
 use Techimium\SoloBooking\Services\SlotGenerator;
@@ -76,7 +78,10 @@ class BookingController
     {
         $validation = Validation::make($data, [
             'name' => ['required'],
-            'duration' => ['required'],
+            'phone' => ['required'],
+            'email' => ['required', 'email'],
+            'date' => ['required'],
+            'start_time' => ['required'],
         ]);
 
         if ($validation->failed()) {
@@ -100,13 +105,13 @@ class BookingController
             $data = [];
             $limit = 3;
             $page = $request->get_params()['page'] ?? null;
-            $count = BookingType::count();
+            $count = Booking::count();
             
             if($page){
                 $offset = ((int)$page - 1) * $limit;
-                $data['items'] = BookingType::paginate($offset, $limit);
+                $data['items'] = Booking::paginate($offset, $limit);
             } else {
-                $data['items'] = BookingType::all();
+                $data['items'] = Booking::all();
             }
             $data['per_page'] = $page ? $limit : count($data['items']);
             $data['total_records'] = $count;
@@ -150,7 +155,24 @@ class BookingController
 
         try {
             $this->validateData($data);
-            $data = BookingType::create($data);
+
+            $bookingType = BookingType::findById((int)$data['booking_type_id']);
+
+            [$startTime, $endTime] = explode('-', $data['start_time']);
+
+            $slot = new DateTimeImmutable($data['date'].' '. $startTime);
+            $isBooked = Booking::isBooked($slot, $slot->modify("+{$bookingType->duration} minute"));
+            if($isBooked){
+                throw new Exception('Slot is already booked');
+            }
+
+            $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
+            $data['amount'] = $bookingType->price;
+            $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount*$bookingType->price/100);
+            $data['end_time'] = $endTime;
+
+            $data = Booking::create($data);
+
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
@@ -176,7 +198,23 @@ class BookingController
 
         try {
             $this->validateData($data);
-            $data = BookingType::update($id, $data);
+
+            $bookingType = BookingType::findById((int)$data['booking_type_id']);
+
+            [$startTime, $endTime] = explode('-', $data['start_time']);
+
+            $slot = new DateTimeImmutable($data['date'].' '. $startTime);
+            $isBooked = Booking::isBooked($slot, $slot->modify("+{$bookingType->duration} minute"));
+            if($isBooked){
+                throw new Exception('Slot is already booked');
+            }
+
+            $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
+            $data['amount'] = $bookingType->price;
+            $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount*$bookingType->price/100);
+            $data['end_time'] = $endTime;
+
+            $data = Booking::update($id, $data);
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
@@ -187,7 +225,7 @@ class BookingController
     {
         try {
             $id = (int) $request['id'];
-            $data = BookingType::delete($id);
+            $data = Booking::delete($id);
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);

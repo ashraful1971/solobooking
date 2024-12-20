@@ -40,7 +40,7 @@ class MigrationManager
 
         $sql = "CREATE TABLE $table_name (
             `id` bigint NOT NULL AUTO_INCREMENT,
-            `name` tinytext NOT NULL,
+            `name` varchar(255) NOT NULL,
             `description` text NOT NULL,
             `price` decimal(10, 2) NOT NULL,
             `duration` int NOT NULL,
@@ -65,6 +65,9 @@ class MigrationManager
             `id` bigint NOT NULL AUTO_INCREMENT,
             `booking_type_id` bigint NOT NULL,
             `payment_id` bigint NOT NULL,
+            `name` varchar(255) NOT NULL,
+            `phone` varchar(255) NOT NULL,
+            `email` varchar(255) NOT NULL,
             `description` text NOT NULL,
             `amount` decimal(10, 2) DEFAULT 0,
             `paid_amount` decimal(10, 2) DEFAULT 0,
@@ -89,6 +92,7 @@ class MigrationManager
         $sql = "CREATE TABLE $table_name (
             `id` bigint NOT NULL AUTO_INCREMENT,
             `amount` decimal(10, 2) DEFAULT 0,
+            `method` varchar(50) NOT NULL,
             `transaction_id` varchar(255) NOT NULL,
             `status` enum('pending', 'completed', 'rejected') NOT NULL,
             `data` json NOT NULL,
