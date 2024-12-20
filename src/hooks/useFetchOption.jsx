@@ -1,9 +1,11 @@
+import AppContext from "@/context/AppContext";
 import { getBaseURL } from "@/lib/utils";
-import { useEffect, useState } from "@wordpress/element";
+import { useContext, useEffect, useState } from "@wordpress/element";
 
 const useFetchOption = () => {
-  const [isLoading, setIsLoading] = useState(false);
   const [settings, setSettings] = useState([]);
+
+  const {isLoading, setIsLoading} = useContext(AppContext)
 
   useEffect(() => {
     const fetchData = async () => {

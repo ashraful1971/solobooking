@@ -1,95 +1,21 @@
 import PageContainer from "@/components/PageContainer";
-import UpdateSettingRecords from "./components/UpdateSettingRecords";
-import { useState } from "@wordpress/element";
-import SettingCard from "./components/SettingCard";
-import { LuCalendarClock, LuCreditCard, LuSettings } from "react-icons/lu";
 import { Skeleton } from "@/components/ui/skeleton";
 import useFetchOption from "@/hooks/useFetchOption";
 import GeneralSetting from "./components/GeneralSetting";
 import AvailabilitySetting from "./components/AvailabilitySetting";
 import PaymentSetting from "./components/PaymentSetting";
+import { ImSpinner10 } from "react-icons/im";
 
 const Settings = () => {
-  const [activeSheet, setActiveSheet] = useState(null);
-
-  const allFields = {
-    general: [
-      {
-        label: "Name",
-        type: "text",
-        name: "name",
-        value: "",
-        placeholder: "Enter the name",
-      },
-      {
-        label: "Description",
-        type: "textarea",
-        name: "description",
-        value: "",
-        placeholder: "Write description",
-      },
-      {
-        label: "Time Interval",
-        type: "minute",
-        name: "time_interval",
-        value: "",
-        placeholder: "Set Time Interval",
-      },
-      {
-        label: "Buffer Time",
-        type: "minute",
-        name: "buffer",
-        value: "",
-        placeholder: "Set Buffer",
-      },
-    ],
-    availability: [
-      {
-        label: "Availability",
-        type: "working_days",
-        name: "availability",
-        value: "",
-        interval: 15,
-        placeholder: "Set Availability",
-      },
-      {
-        label: "Custom Availability",
-        type: "custom_availability",
-        name: "custom_availability",
-        value: "",
-        interval: 15,
-        placeholder: "Set Custom Availability",
-      },
-    ],
-    payment: [],
-  };
-
-  const cards = [
-    {
-      name: "general",
-      icon: <LuSettings />,
-      title: "General",
-      description:
-        "You can update the buffer time, time interval etc from here.",
-    },
-    {
-      name: "availability",
-      icon: <LuCalendarClock />,
-      title: "Availability",
-      description: "You can update the availability from here.",
-    },
-    {
-      name: "payment",
-      icon: <LuCreditCard />,
-      title: "Payment",
-      description: "You can update the availability from here.",
-    },
-  ];
-
   const { isLoading, settings } = useFetchOption();
 
   return (
     <PageContainer title={"Settings"}>
+      {isLoading && (
+        <div className="sb-w-full sb-flex sb-items-center sb-justify-center sb-fixed sb-h-full sb-left-0 sb-right-0 sb-top-0 sb-bg-black/50 sb-z-50">
+          <ImSpinner10 className="sb-relative sb-text-white sb-text-2xl sb-animate-spin sb-z-50" />
+        </div>
+      )}
       <>
         {isLoading && (
           <div className="sb-grid md:sb-grid-cols-2 lg:sb-grid-cols-3 sb-gap-5">
@@ -104,9 +30,9 @@ const Settings = () => {
 
         {!isLoading && (
           <div className="sb-grid md:sb-grid-cols-2 lg:sb-grid-cols-3 sb-gap-5">
-            <GeneralSetting settings={settings} resourceName={'options'} />
-            <AvailabilitySetting settings={settings} resourceName={'options'} />
-            <PaymentSetting settings={settings} resourceName={'options'} />
+            <GeneralSetting settings={settings} resourceName={"options"} />
+            <AvailabilitySetting settings={settings} resourceName={"options"} />
+            <PaymentSetting settings={settings} resourceName={"options"} />
           </div>
         )}
       </>

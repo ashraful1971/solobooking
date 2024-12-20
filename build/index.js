@@ -9158,130 +9158,6 @@ const CustomAvailabilityInput = ({
 
 /***/ }),
 
-/***/ "./src/components/InputField.jsx":
-/*!***************************************!*\
-  !*** ./src/components/InputField.jsx ***!
-  \***************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _components_ui_textarea__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/components/ui/textarea */ "./src/components/ui/textarea.jsx");
-/* harmony import */ var _components_ui_select__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/components/ui/select */ "./src/components/ui/select.jsx");
-/* harmony import */ var _components_ui_input__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/components/ui/input */ "./src/components/ui/input.jsx");
-/* harmony import */ var _WorkingDaysInput__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./WorkingDaysInput */ "./src/components/WorkingDaysInput.jsx");
-/* harmony import */ var _MinuteInput__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./MinuteInput */ "./src/components/MinuteInput.jsx");
-/* harmony import */ var _CustomAvailabilityInput__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./CustomAvailabilityInput */ "./src/components/CustomAvailabilityInput.jsx");
-/* harmony import */ var _CalenderInput__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./CalenderInput */ "./src/components/CalenderInput.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__);
-
-
-
-
-
-
-
-
-const InputField = ({
-  field,
-  value,
-  onChange,
-  getInput,
-  inputs
-}) => {
-  let input = null;
-  if (field?.type === "text") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_input__WEBPACK_IMPORTED_MODULE_2__.Input, {
-      className: "sb-border-gray-300",
-      type: "text",
-      name: field?.name,
-      value: value !== null && value !== void 0 ? value : field?.value,
-      id: field?.name,
-      placeholder: field?.placeholder,
-      onChange: e => onChange(field?.name, e.target.value)
-    });
-  }
-  if (field?.type === "textarea") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_textarea__WEBPACK_IMPORTED_MODULE_0__.Textarea, {
-      className: "sb-border-gray-300",
-      name: field?.name,
-      value: value !== null && value !== void 0 ? value : field?.value,
-      id: field?.name,
-      placeholder: field?.placeholder,
-      onChange: e => onChange(field?.name, e.target.value)
-    });
-  }
-  if (field?.type === "select") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.Select, {
-      className: "sb-border-gray-300",
-      name: field?.name,
-      value: value || field?.value,
-      id: field?.name,
-      onValueChange: value => onChange(field?.name, value),
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectTrigger, {
-        className: "w-[180px]",
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectValue, {
-          placeholder: "Select"
-        })
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectContent, {
-        children: field?.options?.map((option, i) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_1__.SelectItem, {
-          value: option?.value,
-          children: option?.label
-        }, i))
-      })]
-    });
-  }
-  if (field?.type === "working_days") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_WorkingDaysInput__WEBPACK_IMPORTED_MODULE_3__["default"], {
-      name: field?.name,
-      value: value !== null && value !== void 0 ? value : field?.value,
-      minuteInterval: field?.interval || 15,
-      onChange: data => onChange(field?.name, data)
-    });
-  }
-  if (field?.type === "custom_availability") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_CustomAvailabilityInput__WEBPACK_IMPORTED_MODULE_5__["default"], {
-      name: field?.name,
-      value: value !== null && value !== void 0 ? value : field?.value,
-      minuteInterval: field?.interval || 15,
-      onChange: data => onChange(field?.name, data)
-    });
-  }
-  if (field?.type === "minute") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_MinuteInput__WEBPACK_IMPORTED_MODULE_4__["default"], {
-      name: field?.name,
-      value: value !== null && value !== void 0 ? value : field?.value,
-      onChange: data => onChange(field?.name, data)
-    });
-  }
-  if (field?.type === "calender") {
-    input = /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_CalenderInput__WEBPACK_IMPORTED_MODULE_6__["default"], {
-      name: field?.name,
-      time_name: field?.time_name,
-      value: value !== null && value !== void 0 ? value : field?.value,
-      data: field?.data,
-      dependsOn: field?.depends_on,
-      onChange: onChange,
-      getInput: getInput,
-      inputs: inputs
-    });
-  }
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
-    className: "sb-space-y-2",
-    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("label", {
-      className: "sb-text-black sb-font-bold sb-text-lg",
-      htmlFor: field?.name,
-      children: field?.label
-    }), input]
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (InputField);
-
-/***/ }),
-
 /***/ "./src/components/MinuteInput.jsx":
 /*!****************************************!*\
   !*** ./src/components/MinuteInput.jsx ***!
@@ -11062,18 +10938,23 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _context_AppContext__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/context/AppContext */ "./src/context/AppContext.jsx");
+/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_2__);
+
 
 
 const useFetchOption = () => {
-  const [isLoading, setIsLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
-  const [settings, setSettings] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useState)([]);
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+  const [settings, setSettings] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)([]);
+  const {
+    isLoading,
+    setIsLoading
+  } = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useContext)(_context_AppContext__WEBPACK_IMPORTED_MODULE_0__["default"]);
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
     const fetchData = async () => {
       setIsLoading(true);
-      const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.getBaseURL)()}/wp-json/solo-booking/v1/options`);
+      const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.getBaseURL)()}/wp-json/solo-booking/v1/options`);
       const settingsArray = await res.json();
       const settingsObj = {};
       settingsArray?.forEach(item => {
@@ -12905,21 +12786,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var _components_PageContainer__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/components/PageContainer */ "./src/components/PageContainer.jsx");
-/* harmony import */ var _components_UpdateSettingRecords__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./components/UpdateSettingRecords */ "./src/pages/Settings/components/UpdateSettingRecords.jsx");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _components_SettingCard__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/SettingCard */ "./src/pages/Settings/components/SettingCard.jsx");
-/* harmony import */ var react_icons_lu__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! react-icons/lu */ "./node_modules/react-icons/lu/index.mjs");
-/* harmony import */ var _components_ui_skeleton__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @/components/ui/skeleton */ "./src/components/ui/skeleton.jsx");
-/* harmony import */ var _hooks_useFetchOption__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @/hooks/useFetchOption */ "./src/hooks/useFetchOption.jsx");
-/* harmony import */ var _components_GeneralSetting__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./components/GeneralSetting */ "./src/pages/Settings/components/GeneralSetting.jsx");
-/* harmony import */ var _components_AvailabilitySetting__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./components/AvailabilitySetting */ "./src/pages/Settings/components/AvailabilitySetting.jsx");
-/* harmony import */ var _components_PaymentSetting__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./components/PaymentSetting */ "./src/pages/Settings/components/PaymentSetting.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__);
-
-
-
+/* harmony import */ var _components_ui_skeleton__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/components/ui/skeleton */ "./src/components/ui/skeleton.jsx");
+/* harmony import */ var _hooks_useFetchOption__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/hooks/useFetchOption */ "./src/hooks/useFetchOption.jsx");
+/* harmony import */ var _components_GeneralSetting__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/GeneralSetting */ "./src/pages/Settings/components/GeneralSetting.jsx");
+/* harmony import */ var _components_AvailabilitySetting__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/AvailabilitySetting */ "./src/pages/Settings/components/AvailabilitySetting.jsx");
+/* harmony import */ var _components_PaymentSetting__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./components/PaymentSetting */ "./src/pages/Settings/components/PaymentSetting.jsx");
+/* harmony import */ var react_icons_im__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-icons/im */ "./node_modules/react-icons/im/index.mjs");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__);
 
 
 
@@ -12929,92 +12803,37 @@ __webpack_require__.r(__webpack_exports__);
 
 
 const Settings = () => {
-  const [activeSheet, setActiveSheet] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(null);
-  const allFields = {
-    general: [{
-      label: "Name",
-      type: "text",
-      name: "name",
-      value: "",
-      placeholder: "Enter the name"
-    }, {
-      label: "Description",
-      type: "textarea",
-      name: "description",
-      value: "",
-      placeholder: "Write description"
-    }, {
-      label: "Time Interval",
-      type: "minute",
-      name: "time_interval",
-      value: "",
-      placeholder: "Set Time Interval"
-    }, {
-      label: "Buffer Time",
-      type: "minute",
-      name: "buffer",
-      value: "",
-      placeholder: "Set Buffer"
-    }],
-    availability: [{
-      label: "Availability",
-      type: "working_days",
-      name: "availability",
-      value: "",
-      interval: 15,
-      placeholder: "Set Availability"
-    }, {
-      label: "Custom Availability",
-      type: "custom_availability",
-      name: "custom_availability",
-      value: "",
-      interval: 15,
-      placeholder: "Set Custom Availability"
-    }],
-    payment: []
-  };
-  const cards = [{
-    name: "general",
-    icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(react_icons_lu__WEBPACK_IMPORTED_MODULE_10__.LuSettings, {}),
-    title: "General",
-    description: "You can update the buffer time, time interval etc from here."
-  }, {
-    name: "availability",
-    icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(react_icons_lu__WEBPACK_IMPORTED_MODULE_10__.LuCalendarClock, {}),
-    title: "Availability",
-    description: "You can update the availability from here."
-  }, {
-    name: "payment",
-    icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(react_icons_lu__WEBPACK_IMPORTED_MODULE_10__.LuCreditCard, {}),
-    title: "Payment",
-    description: "You can update the availability from here."
-  }];
   const {
     isLoading,
     settings
-  } = (0,_hooks_useFetchOption__WEBPACK_IMPORTED_MODULE_5__["default"])();
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_0__["default"], {
+  } = (0,_hooks_useFetchOption__WEBPACK_IMPORTED_MODULE_2__["default"])();
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_0__["default"], {
     title: "Settings",
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.Fragment, {
-      children: [isLoading && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+    children: [isLoading && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+      className: "sb-w-full sb-flex sb-items-center sb-justify-center sb-fixed sb-h-full sb-left-0 sb-right-0 sb-top-0 sb-bg-black/50 sb-z-50",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(react_icons_im__WEBPACK_IMPORTED_MODULE_7__.ImSpinner10, {
+        className: "sb-relative sb-text-white sb-text-2xl sb-animate-spin sb-z-50"
+      })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.Fragment, {
+      children: [isLoading && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
         className: "sb-grid md:sb-grid-cols-2 lg:sb-grid-cols-3 sb-gap-5",
-        children: [1, 2, 3]?.map(item => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_4__.Skeleton, {
+        children: [1, 2, 3]?.map(item => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_ui_skeleton__WEBPACK_IMPORTED_MODULE_1__.Skeleton, {
           className: "sb-w-full sb-h-28 sb-gap-4 sb-shadow-[0px_2px_40px_0px_rgba(0,0,0,0.07)] sb-rounded sb-p-8"
         }, item))
-      }), !isLoading && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+      }), !isLoading && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
         className: "sb-grid md:sb-grid-cols-2 lg:sb-grid-cols-3 sb-gap-5",
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_GeneralSetting__WEBPACK_IMPORTED_MODULE_6__["default"], {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_GeneralSetting__WEBPACK_IMPORTED_MODULE_3__["default"], {
           settings: settings,
-          resourceName: 'options'
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_AvailabilitySetting__WEBPACK_IMPORTED_MODULE_7__["default"], {
+          resourceName: "options"
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_AvailabilitySetting__WEBPACK_IMPORTED_MODULE_4__["default"], {
           settings: settings,
-          resourceName: 'options'
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_PaymentSetting__WEBPACK_IMPORTED_MODULE_8__["default"], {
+          resourceName: "options"
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_PaymentSetting__WEBPACK_IMPORTED_MODULE_5__["default"], {
           settings: settings,
-          resourceName: 'options'
+          resourceName: "options"
         })]
       })]
-    })
+    })]
   });
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Settings);
@@ -13399,169 +13218,6 @@ const SettingCard = ({
   });
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (SettingCard);
-
-/***/ }),
-
-/***/ "./src/pages/Settings/components/UpdateSettingRecords.jsx":
-/*!****************************************************************!*\
-  !*** ./src/pages/Settings/components/UpdateSettingRecords.jsx ***!
-  \****************************************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-/* harmony import */ var _components_ui_button__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/components/ui/button */ "./src/components/ui/button.jsx");
-/* harmony import */ var _components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/components/ui/sheet */ "./src/components/ui/sheet.jsx");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
-/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _components_ui_use_toast__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/components/ui/use-toast */ "./src/components/ui/use-toast.js");
-/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
-/* harmony import */ var _components_InputField__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../../components/InputField */ "./src/components/InputField.jsx");
-/* harmony import */ var _components_ui_separator__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @/components/ui/separator */ "./src/components/ui/separator.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__);
-
-
-
-
-
-
-
-
-
-const UpdateSettingRecords = ({
-  resourceName,
-  settings,
-  activeSheet = {},
-  setActiveSheet,
-  successCallback
-}) => {
-  const [isLoading, setIsLoading] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false);
-  const [isOpen, setIsOpen] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(activeSheet);
-  const [inputFields, setInputFields] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(activeSheet?.fields);
-  const [inputs, setInputs] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(settings || {});
-  const {
-    toast
-  } = (0,_components_ui_use_toast__WEBPACK_IMPORTED_MODULE_3__.useToast)();
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
-    setInputs(settings);
-  }, [settings]);
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
-    setIsOpen(activeSheet !== null);
-  }, [activeSheet]);
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
-    if (isOpen === false) {
-      setActiveSheet(null);
-    }
-  }, [isOpen]);
-  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
-    setInputFields(activeSheet?.fields?.filter(field => {
-      if (field?.depends_on) {
-        const dependentVal = inputs[field?.depends_on];
-        if (field?.compare_type === "==") {
-          return dependentVal === field?.compare_value;
-        }
-        if (field?.compare_type === "!=") {
-          return dependentVal != field?.compare_value;
-        }
-        if (field?.compare_type === ">") {
-          return dependentVal > field?.compare_value;
-        }
-        if (field?.compare_type === ">=") {
-          return dependentVal >= field?.compare_value;
-        }
-        if (field?.compare_type === "<") {
-          return dependentVal < field?.compare_value;
-        }
-        if (field?.compare_type === "<=") {
-          return dependentVal <= field?.compare_value;
-        }
-        return false;
-      } else {
-        return true;
-      }
-    }));
-  }, [activeSheet, inputs]);
-  const handleChange = (name, value) => {
-    setInputs({
-      ...inputs,
-      [name]: value
-    });
-  };
-  const handleSubmit = async () => {
-    try {
-      setIsLoading(true);
-      const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_4__.getBaseURL)()}/wp-json/solo-booking/v1/${resourceName}`, {
-        method: "POST",
-        body: JSON.stringify(inputs)
-      });
-      const result = await res.json();
-      if (!res.ok) {
-        throw new Error(result.message);
-      }
-      toast({
-        title: "Success!",
-        description: "Booking type updated!"
-      });
-      setIsOpen(false);
-      setIsLoading(false);
-      if (successCallback) {
-        successCallback();
-      }
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: error?.message || "There was a problem with your request."
-      });
-      setIsLoading(false);
-    }
-  };
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.Sheet, {
-    open: isOpen,
-    onOpenChange: setIsOpen,
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetContent, {
-      className: "sb-py-16 sb-overflow-y-scroll lg:sb-max-w-[500px]",
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetHeader, {
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetTitle, {
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
-            className: "sb-text-2xl sb-font-bold",
-            children: activeSheet?.title
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetDescription, {
-          className: "sb-space-y-2",
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
-            children: activeSheet?.description
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_separator__WEBPACK_IMPORTED_MODULE_6__.Separator, {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
-            className: "sb-space-y-8 sb-pt-4",
-            children: inputFields?.length > 0 && inputFields?.map(field => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_InputField__WEBPACK_IMPORTED_MODULE_5__["default"], {
-              value: inputs[field?.name],
-              field: field,
-              onChange: handleChange
-            }, field?.name))
-          })]
-        })]
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetFooter, {
-        children: inputFields?.length > 0 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
-          className: "sb-w-full sb-mt-8 sb-flex sb-justify-start sb-gap-2",
-          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_button__WEBPACK_IMPORTED_MODULE_0__.Button, {
-            isLoading: isLoading,
-            onClick: handleSubmit,
-            children: "Save"
-          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.SheetClose, {
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)(_components_ui_button__WEBPACK_IMPORTED_MODULE_0__.Button, {
-              variant: "secondary",
-              children: "Cancel"
-            })
-          })]
-        })
-      })]
-    })
-  });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (UpdateSettingRecords);
 
 /***/ }),
 
