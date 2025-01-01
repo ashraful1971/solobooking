@@ -14,22 +14,24 @@ class SlotGenerator {
     private $duration;
     private $buffer;
     private $month;
+    private $year;
 
-    public function __construct(array $availability, array $customAvailability, int $duration, int $buffer, int $month) {
+    public function __construct(array $availability, array $customAvailability, int $duration, int $buffer, int $month, int $year) {
         $this->availability = $availability;
         $this->customAvailability = $customAvailability;
         $this->duration = $duration;
         $this->buffer = $buffer;
         $this->month = $month;
+        $this->year = $year;
     }
 
     public function generateMonthlySlots()
     {
         $startDate = new DateTime('now');
-        $startDate->setDate($startDate->format('Y'), $this->month, $startDate->format('d'));
+        $startDate->setDate($this->year, $this->month, 1);
 
         $endDate = new DateTime('now');
-        $endDate->setDate($endDate->format('Y'), $this->month, $endDate->format('t'));
+        $endDate->setDate($this->year, $this->month, $endDate->format('t'));
 
         $period = new DatePeriod($startDate, new DateInterval('P1D'), $endDate, 2);
         $dates = [];

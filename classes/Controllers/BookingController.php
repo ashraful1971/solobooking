@@ -4,9 +4,14 @@ namespace Techimium\SoloBooking\Controllers;
 
 use DateTimeImmutable;
 use Exception;
+use Stripe\V2\Event;
+use Stripe\Webhook;
+use Techimium\SoloBooking\Services\Payment;
 use Techimium\SoloBooking\Models\Booking;
 use Techimium\SoloBooking\Models\BookingType;
 use Techimium\SoloBooking\Models\Option;
+use Techimium\SoloBooking\Models\Payment as ModelsPayment;
+use Techimium\SoloBooking\Services\Log;
 use Techimium\SoloBooking\Services\SlotGenerator;
 use Techimium\SoloBooking\Validation;
 use WP_Error;
@@ -32,7 +37,7 @@ class BookingController
                 'permission_callback' => [$this, 'get_permissions_check'],
             ),
         ));
-        
+
         register_rest_route($this->namespace, '/' . $this->resource_name . '/slots', array(
             array(
                 'methods'   => 'GET',
@@ -45,6 +50,21 @@ class BookingController
             array(
                 'methods'   => 'POST',
                 'callback'  => [$this, 'store'],
+                'permission_callback' => [$this, 'get_permissions_check'],
+            ),
+        ));
+
+        register_rest_route($this->namespace, '/' . $this->resource_name . '/book', array(
+            array(
+                'methods'   => 'POST',
+                'callback'  => [$this, 'book'],
+                'permission_callback' => [$this, 'get_permissions_check'],
+            ),
+        ));
+        register_rest_route($this->namespace, '/' . $this->resource_name . '/stripe/webhook', array(
+            array(
+                'methods'   => 'POST',
+                'callback'  => [$this, 'webhook'],
                 'permission_callback' => [$this, 'get_permissions_check'],
             ),
         ));
@@ -77,11 +97,13 @@ class BookingController
     public function validateData($data)
     {
         $validation = Validation::make($data, [
+            'booking_type_id' => ['required'],
             'name' => ['required'],
             'phone' => ['required'],
             'email' => ['required', 'email'],
             'date' => ['required'],
             'start_time' => ['required'],
+            'payment_method' => ['required'],
         ]);
 
         if ($validation->failed()) {
@@ -106,8 +128,8 @@ class BookingController
             $limit = 3;
             $page = $request->get_params()['page'] ?? null;
             $count = Booking::count();
-            
-            if($page){
+
+            if ($page) {
                 $offset = ((int)$page - 1) * $limit;
                 $data['items'] = Booking::paginate($offset, $limit);
             } else {
@@ -116,7 +138,7 @@ class BookingController
             $data['per_page'] = $page ? $limit : count($data['items']);
             $data['total_records'] = $count;
             $data['current_page'] = $page ?? 1;
-            $data['last_page'] = $page ? (int)ceil($count/$limit) : 1;
+            $data['last_page'] = $page ? (int)ceil($count / $limit) : 1;
 
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
@@ -128,25 +150,24 @@ class BookingController
     {
         $query_params = $request->get_query_params();
         $month = $query_params['month'];
+        $year = $query_params['year'] ?? date('Y');
         $bookingType = BookingType::findById($query_params['type']);
 
-        $options = Option::all();
-
-        $availability = array_filter($options, fn($option) => $option->key == 'availability');
-        $availability = $availability ? json_decode(array_values($availability)[0]?->value, true) : [
-            'monday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
-            'tuesday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
-            'wednesday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
-            'thursday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
-            'friday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
-            'saturday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
-            'sunday' => [ ['start' => '09:00am', 'end' => '09:00pm'] ],
+        $availability = Option::get('availability');
+        $availability = $availability ? json_decode($availability, true) : [
+            'monday' => [['start' => '09:00am', 'end' => '09:00pm']],
+            'tuesday' => [['start' => '09:00am', 'end' => '09:00pm']],
+            'wednesday' => [['start' => '09:00am', 'end' => '09:00pm']],
+            'thursday' => [['start' => '09:00am', 'end' => '09:00pm']],
+            'friday' => [['start' => '09:00am', 'end' => '09:00pm']],
+            'saturday' => [['start' => '09:00am', 'end' => '09:00pm']],
+            'sunday' => [['start' => '09:00am', 'end' => '09:00pm']],
         ];
-        
-        $customAvailability = array_filter($options, fn($option) => $option->key == 'custom_availability');
-        $customAvailability = $customAvailability ? json_decode(array_values($customAvailability)[0]?->value, true) : [];
 
-        $slots = new SlotGenerator($availability, $customAvailability, $bookingType->duration, 0, $month);
+        $customAvailability = Option::get('custom_availability');
+        $customAvailability = $customAvailability ? json_decode($customAvailability, true) : [];
+
+        $slots = new SlotGenerator($availability, $customAvailability, $bookingType->duration, 0, $month, $year);
 
         try {
             return rest_ensure_response($slots->generateMonthlySlots() ?? []);
@@ -154,7 +175,7 @@ class BookingController
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
         }
     }
-    
+
     public function store($request)
     {
         $body = $request->get_body();
@@ -168,17 +189,17 @@ class BookingController
 
             [$startTime, $endTime] = explode('-', $data['start_time']);
 
-            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d h:ia',$data['date'].' '. $startTime);
-            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d h:ia',$data['date'].' '. $endTime);
+            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $startTime);
+            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $endTime);
 
             $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
-            if($isBooked){
+            if ($isBooked) {
                 throw new Exception('Slot is already booked');
             }
 
             $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
             $data['amount'] = $bookingType->price;
-            $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount*$bookingType->price/100);
+            $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
             $data['start_time'] = $slotStart->format('H:i');
             $data['end_time'] = $slotEnd->format('H:i');
 
@@ -186,6 +207,95 @@ class BookingController
 
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
+            return new WP_REST_Response(['message' => $e->getMessage()], 403);
+        }
+    }
+
+    public function book($request)
+    {
+        $body = $request->get_body();
+
+        $data = json_decode($body, true);
+
+
+        try {
+            $this->validateData($data);
+
+            $bookingType = BookingType::findById((int)$data['booking_type_id']);
+            $payable = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
+            $paymentMethod = $data['payment_method'] ?? 'stripe';
+            [$startTime, $endTime] = explode('-', $data['start_time']);
+
+            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $startTime);
+            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $endTime);
+
+            $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
+            if ($isBooked) {
+                throw new Exception('Slot is already booked');
+            }
+
+            $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
+            $data['amount'] = $bookingType->price;
+            $data['paid_amount'] = $payable;
+            $data['start_time'] = $slotStart->format('H:i');
+            $data['end_time'] = $slotEnd->format('H:i');
+
+            unset($data['payment_method']);
+
+            $id = Booking::create($data);
+
+            if ($payable > 0) {
+                $payment = new Payment('stripe');
+                $clientSecret = $payment->create($payable, $id);
+            }
+
+            return rest_ensure_response($clientSecret ?? []);
+        } catch (Exception $e) {
+            return new WP_REST_Response(['message' => $e->getMessage()], 403);
+        }
+    }
+
+    public function webhook($request)
+    {
+        $body = $request->get_body();
+        $data = json_decode($body, true);
+        $sig_header = $request->get_header('Stripe-Signature');
+
+        $endpoint_secret = Option::get('stripe_webhook_secret');
+
+        try {
+            $event = Webhook::constructEvent(
+                $body,
+                $sig_header,
+                $endpoint_secret
+            );
+
+            // Handle the event
+            switch ($event->type) {
+                case 'payment_intent.succeeded':
+                    $paymentIntent = $event->data->object;
+
+                    $booking = Booking::findById($paymentIntent['metadata']['order_id']);
+                    if ($booking && $booking->status != 'approved') {
+                        $id = ModelsPayment::create([
+                            'amount' => round($paymentIntent['amount']/100, 2),
+                            'method' => 'stripe',
+                            'transaction_id' => $paymentIntent['id'],
+                            'status' => 'completed',
+                            'data' => json_encode($paymentIntent),
+                        ]);
+                        Booking::update($paymentIntent['metadata']['order_id'], [
+                            'payment_id' => $id,
+                            'status' => 'approved',
+                        ]);
+                    }
+                default:
+                    echo 'Received unknown event type ' . $event->type;
+            }
+
+            return rest_ensure_response(['type' => 'success'] ?? []);
+        } catch (Exception $e) {
+            Log::error($e->getMessage());
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
         }
     }
@@ -214,17 +324,17 @@ class BookingController
 
             [$startTime, $endTime] = explode('-', $data['start_time']);
 
-            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d h:ia',$data['date'].' '. $startTime);
-            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d h:ia',$data['date'].' '. $endTime);
+            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $startTime);
+            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $endTime);
 
             $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
-            if($isBooked){
+            if ($isBooked) {
                 throw new Exception('Slot is already booked');
             }
 
             $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
             $data['amount'] = $bookingType->price;
-            $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount*$bookingType->price/100);
+            $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
             $data['start_time'] = $slotStart->format('H:i');
             $data['end_time'] = $slotEnd->format('H:i');
 

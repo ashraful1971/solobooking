@@ -4,6 +4,7 @@ import domReady from '@wordpress/dom-ready'
 import useGetRoutes from './hooks/useGetRoutes';
 import AppContext, { AppContextProvider } from './context/AppContext';
 import { Toaster } from "@/components/ui/toaster"
+import './input.css'
 
 const App = () => {
     const context = useContext(AppContext)

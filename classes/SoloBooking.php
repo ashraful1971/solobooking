@@ -3,6 +3,7 @@
 namespace Techimium\SoloBooking;
 
 use Techimium\SoloBooking\Models\BookingType;
+use Techimium\SoloBooking\Models\Option;
 use Techimium\SoloBooking\Services\MigrationManager;
 
 class SoloBooking
@@ -42,6 +43,9 @@ class SoloBooking
         
         // register api routes
         add_action( 'rest_api_init', [$this, 'registerRoutes']);
+        
+        // register api routes
+        add_shortcode( 'solo-booking', [$this, 'soloBookingShortcode']);
     }
 
     public function activationAction()
@@ -87,7 +91,7 @@ class SoloBooking
     {
         wp_register_style(
             'solo-booking-style',
-            SOLO_BOOKING_PLUGIN_URL . '/assets/css/style.css',
+            SOLO_BOOKING_PLUGIN_URL . '/build/index.css',
             [],
             '1.0',
             'all'
@@ -108,5 +112,41 @@ class SoloBooking
             )
         );
         wp_enqueue_script('solo-booking-script');
+
+        wp_localize_script( 'solo-booking-script', 'soloBooking', array( 
+            'restUrl' => rest_url() 
+        ) );
+    }
+    
+    public function soloBookingShortcode()
+    {
+        wp_register_style(
+            'solo-booking-frontend-style',
+            SOLO_BOOKING_PLUGIN_URL . './build/frontend.css',
+            [],
+            '1.0',
+            'all'
+        );
+        wp_enqueue_style('solo-booking-frontend-style');
+
+        $asset = include(SOLO_BOOKING_PLUGIN_PATH . './build/frontend.asset.php');
+        wp_register_script(
+            'solo-booking-frontend-script',
+            SOLO_BOOKING_PLUGIN_URL . './build/frontend.js',
+            $asset['dependencies'],
+            $asset['version'],
+            array(
+                'in_footer' => true,
+            )
+        );
+        wp_enqueue_script('solo-booking-frontend-script');
+
+        wp_localize_script( 'solo-booking-frontend-script', 'soloBooking', array( 
+            'restUrl' => rest_url(),
+            'stripe_key' => Option::get('stripe_publishable_key'),
+            'redirect_url' => Option::get('redirect_url'),
+        ) );
+
+        return '<div id="solo-booking"></div>';
     }
 }

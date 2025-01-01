@@ -14,7 +14,7 @@ class Booking extends Model
         global $wpdb;
 
         $st = $wpdb->prepare("SELECT COUNT(*) AS booked_count FROM %i
-            WHERE date = %s
+            WHERE status = 'approved' AND date = %s
               AND (
                     (%s BETWEEN start_time AND end_time AND %s != end_time) 
                         OR 

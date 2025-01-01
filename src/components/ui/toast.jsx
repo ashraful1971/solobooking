@@ -24,6 +24,7 @@ const toastVariants = cva(
     variants: {
       variant: {
         default: "sb-border sb-bg-white sb-text-zinc-950 dark:sb-bg-zinc-950 dark:sb-text-zinc-50",
+        success: "sb-border sb-bg-green-500 sb-text-white",
         destructive:
           "sb-destructive sb-group sb-border-red-500 sb-bg-red-500 sb-text-zinc-50 dark:sb-border-red-900 dark:sb-bg-red-900 dark:sb-text-zinc-50",
       },

@@ -15,7 +15,7 @@ const SelectInput = ({ label, name, value, options, onChange }) => {
       <Select
         className="sb-border-gray-300"
         name={name}
-        value={value}
+        value={value || null}
         id={name}
         onValueChange={(val) => onChange(name, val)}
       >
@@ -23,6 +23,7 @@ const SelectInput = ({ label, name, value, options, onChange }) => {
           <SelectValue placeholder="Select" />
         </SelectTrigger>
         <SelectContent>
+          <SelectItem value={null}>Select</SelectItem>
           {options?.map((option) => (
             <SelectItem key={option?.id} value={option?.id}>
               {option?.name}

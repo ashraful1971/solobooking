@@ -14,7 +14,7 @@ const CalenderInput = ({
   onChange,
 }) => {
   const [timeSlots, setTimeSlots] = useState({});
-  const [month, setMonth] = useState(new Date().getMonth() + 1);
+  const [month, setMonth] = useState(new Date());
 
   const { isLoading, setIsLoading } = useContext(AppContext);
 
@@ -26,7 +26,7 @@ const CalenderInput = ({
     setIsLoading(true);
 
     const res = await fetch(
-      `${getBaseURL()}/wp-json/solo-booking/v1/bookings/slots/?month=${month}&type=${bookingType}`
+      `${getBaseURL()}/wp-json/solo-booking/v1/bookings/slots/?month=${month.getMonth() + 1}&year=${month.getFullYear()}&type=${bookingType}`
     );
 
     setTimeSlots(await res.json());
@@ -55,6 +55,7 @@ const CalenderInput = ({
           mode="single"
           selected={new Date(value)}
           onSelect={(date) => handleChange(date, "date")}
+          onMonthChange={setMonth}
           disabled={[
             {
               before: new Date(),

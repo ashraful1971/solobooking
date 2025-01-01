@@ -89,7 +89,7 @@ class Model
 
         self::checkError();
 
-        return true;
+        return $wpdb->insert_id;
     }
 
     public static function update(int $id, array $data)

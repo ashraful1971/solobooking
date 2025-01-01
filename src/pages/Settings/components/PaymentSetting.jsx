@@ -53,10 +53,14 @@ const PaymentSetting = ({settings, resourceName}) => {
               You can update the payment info here.
             </div>
             <Separator />
+
             <div className="sb-space-y-8 sb-pt-4">
-              <TextInput name="name" label="Name" value={inputs?.name} onChange={handleChange} />
-              <MinuteInput name="time_interval" label="Time Interval" value={inputs?.time_interval} onChange={handleChange} />
+              <TextInput name="stripe_publishable_key" label="Stripe Publishable Key" placeholder="Enter stripe publishable key" value={inputs?.stripe_publishable_key} onChange={handleChange} />
+              <TextInput name="stripe_secret_key" label="Stripe Secret Key" placeholder="Enter stripe secret key" value={inputs?.stripe_secret_key} onChange={handleChange} />
+              <TextInput name="stripe_webhook_secret" label="Stripe Webhook Secret" placeholder="Enter stripe webhook secret" value={inputs?.stripe_webhook_secret} onChange={handleChange} />
+              <TextInput name="redirect_url" label="Redirect URL" placeholder="Enter redirect url" value={inputs?.redirect_url} onChange={handleChange} />
             </div>
+
           </SheetDescription>
         </SheetHeader>
         <SheetFooter>

@@ -11,5 +11,7 @@
             "email": "ashraful.coder@gmail.com"
         }
     ],
-    "require": {}
+    "require": {
+        "stripe/stripe-php": "^16.4"
+    }
 }
