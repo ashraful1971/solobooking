@@ -1,4 +1,4 @@
-import { formattedDate } from "@/lib/utils";
+import { prettyDate } from "@/lib/utils";
 import Resource from "@/components/Resource";
 
 const Payments = () => {
@@ -25,7 +25,7 @@ const Payments = () => {
     {
       name: "created_at",
       label: "Date",
-      filter: (val) => formattedDate(val),
+      filter: (val) => prettyDate(val),
     },
   ];
 

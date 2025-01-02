@@ -62,11 +62,11 @@ class SlotGenerator {
             if($date->format('Y-m-d') == (new DateTime('now'))->format('Y-m-d')){
                 $startTime = new DateTime('now');
                 $startTime->setTime($startTime->format('H')+1, 0);
-                $startTime = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $date->format('Y-m-d').' '.$startTime->format('h:ia'));
+                $startTime = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $date->format('Y-m-d').' '.$startTime->format('H:i:s'));
             } else {
-                $startTime = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $date->format('Y-m-d').' '.$timeRange['start']);
+                $startTime = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $date->format('Y-m-d').' '.$timeRange['start']);
             }
-            $endTime = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $date->format('Y-m-d').' '.$timeRange['end']);
+            $endTime = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $date->format('Y-m-d').' '.$timeRange['end']);
             $totalInterval = $this->duration+$this->buffer;
             $interval = new DateInterval("PT{$totalInterval}M");
             
@@ -78,7 +78,7 @@ class SlotGenerator {
                 }
                 
                 if(!$this->isBooked($timeSlot)){
-                    $daySlots[] = $timeSlot->format('h:ia').'-'.$timeSlot->modify("+{$this->duration} minute")->format('h:ia');
+                    $daySlots[] = $timeSlot->format('H:i:s').'-'.$timeSlot->modify("+{$this->duration} minute")->format('H:i:s');
                 }
             }
         }

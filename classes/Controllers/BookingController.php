@@ -103,7 +103,6 @@ class BookingController
             'email' => ['required', 'email'],
             'date' => ['required'],
             'start_time' => ['required'],
-            'payment_method' => ['required'],
         ]);
 
         if ($validation->failed()) {
@@ -155,13 +154,13 @@ class BookingController
 
         $availability = Option::get('availability');
         $availability = $availability ? json_decode($availability, true) : [
-            'monday' => [['start' => '09:00am', 'end' => '09:00pm']],
-            'tuesday' => [['start' => '09:00am', 'end' => '09:00pm']],
-            'wednesday' => [['start' => '09:00am', 'end' => '09:00pm']],
-            'thursday' => [['start' => '09:00am', 'end' => '09:00pm']],
-            'friday' => [['start' => '09:00am', 'end' => '09:00pm']],
-            'saturday' => [['start' => '09:00am', 'end' => '09:00pm']],
-            'sunday' => [['start' => '09:00am', 'end' => '09:00pm']],
+            'monday' => [['start' => '09:00:00', 'end' => '21:00:00']],
+            'tuesday' => [['start' => '09:00:00', 'end' => '21:00:00']],
+            'wednesday' => [['start' => '09:00:00', 'end' => '21:00:00']],
+            'thursday' => [['start' => '09:00:00', 'end' => '21:00:00']],
+            'friday' => [['start' => '09:00:00', 'end' => '21:00:00']],
+            'saturday' => [['start' => '09:00:00', 'end' => '21:00:00']],
+            'sunday' => [['start' => '09:00:00', 'end' => '21:00:00']],
         ];
 
         $customAvailability = Option::get('custom_availability');
@@ -189,8 +188,8 @@ class BookingController
 
             [$startTime, $endTime] = explode('-', $data['start_time']);
 
-            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $startTime);
-            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $endTime);
+            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $startTime);
+            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $endTime);
 
             $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
             if ($isBooked) {
@@ -223,18 +222,22 @@ class BookingController
 
             $bookingType = BookingType::findById((int)$data['booking_type_id']);
             $payable = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
-            $paymentMethod = $data['payment_method'] ?? 'stripe';
+            $paymentMethod = isset($data['payment_method']) ? $data['payment_method'] : null;
             [$startTime, $endTime] = explode('-', $data['start_time']);
 
-            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $startTime);
-            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $endTime);
+            if ($payable > 0 && !$paymentMethod) {
+                throw new Exception('Payment method is required');
+            }
+
+            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $startTime);
+            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $endTime);
 
             $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
             if ($isBooked) {
                 throw new Exception('Slot is already booked');
             }
 
-            $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
+            $data['status'] = isset($data['status']) ? $data['status'] : ($payable > 0 ? 'pending' : 'approved');
             $data['amount'] = $bookingType->price;
             $data['paid_amount'] = $payable;
             $data['start_time'] = $slotStart->format('H:i');
@@ -247,9 +250,13 @@ class BookingController
             if ($payable > 0) {
                 $payment = new Payment('stripe');
                 $clientSecret = $payment->create($payable, $id);
+                return rest_ensure_response($clientSecret ?? []);
             }
 
-            return rest_ensure_response($clientSecret ?? []);
+            return rest_ensure_response([
+                'status' => 'success',
+                'message' => 'Booking created successfully',
+            ]);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
         }
@@ -278,7 +285,7 @@ class BookingController
                     $booking = Booking::findById($paymentIntent['metadata']['order_id']);
                     if ($booking && $booking->status != 'approved') {
                         $id = ModelsPayment::create([
-                            'amount' => round($paymentIntent['amount']/100, 2),
+                            'amount' => round($paymentIntent['amount'] / 100, 2),
                             'method' => 'stripe',
                             'transaction_id' => $paymentIntent['id'],
                             'status' => 'completed',
@@ -322,21 +329,25 @@ class BookingController
 
             $bookingType = BookingType::findById((int)$data['booking_type_id']);
 
-            [$startTime, $endTime] = explode('-', $data['start_time']);
+            $startEndArray = explode('-', $data['start_time']);
+            
+            if (count($startEndArray) > 1) {
+                [$startTime, $endTime] = $startEndArray;
+                $slotStart = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $startTime);
+                $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $endTime);
 
-            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $startTime);
-            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d h:ia', $data['date'] . ' ' . $endTime);
+                $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
+                if ($isBooked) {
+                    throw new Exception('Slot is already booked');
+                }
 
-            $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
-            if ($isBooked) {
-                throw new Exception('Slot is already booked');
+                $data['start_time'] = $slotStart->format('H:i');
+                $data['end_time'] = $slotEnd->format('H:i');
             }
 
             $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
             $data['amount'] = $bookingType->price;
             $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
-            $data['start_time'] = $slotStart->format('H:i');
-            $data['end_time'] = $slotEnd->format('H:i');
 
             $data = Booking::update($id, $data);
             return rest_ensure_response($data ?? []);

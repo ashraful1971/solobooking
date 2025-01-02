@@ -114,7 +114,7 @@ const Update = ({ activeRecord, setActiveRecord, successCallback }) => {
                 options={[
                   { id: "pending", name: "Pending" },
                   { id: "approved", name: "Approved" },
-                  { id: "rejected", name: "Rejected" },
+                  { id: "cancelled", name: "Cancelled" },
                 ]}
                 onChange={handleChange}
               />

@@ -7,7 +7,7 @@ import PaymentSetting from "./components/PaymentSetting";
 import { ImSpinner10 } from "react-icons/im";
 
 const Settings = () => {
-  const { isLoading, settings } = useFetchOption();
+  const { isLoading, settings, invalidateState } = useFetchOption();
 
   return (
     <PageContainer title={"Settings"}>
@@ -30,9 +30,9 @@ const Settings = () => {
 
         {!isLoading && (
           <div className="sb-grid md:sb-grid-cols-2 lg:sb-grid-cols-3 sb-gap-5">
-            <GeneralSetting settings={settings} resourceName={"options"} />
-            <AvailabilitySetting settings={settings} resourceName={"options"} />
-            <PaymentSetting settings={settings} resourceName={"options"} />
+            <GeneralSetting settings={settings} invalidateSettingState={invalidateState} resourceName={"options"} />
+            <AvailabilitySetting settings={settings} invalidateSettingState={invalidateState} resourceName={"options"} />
+            <PaymentSetting settings={settings} invalidateSettingState={invalidateState} resourceName={"options"} />
           </div>
         )}
       </>

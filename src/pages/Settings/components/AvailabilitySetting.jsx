@@ -18,7 +18,7 @@ import TextInput from "@/components/TextInput";
 import WorkingDaysInput from "@/components/WorkingDaysInput";
 import CustomAvailabilityInput from "@/components/CustomAvailabilityInput";
 
-const AvailabilitySetting = ({ settings, resourceName }) => {
+const AvailabilitySetting = ({ settings, resourceName, invalidateSettingState=null }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const {
@@ -36,7 +36,9 @@ const AvailabilitySetting = ({ settings, resourceName }) => {
   };
 
   const handleSubmit = () => {
-    post(resourceName);
+    post(resourceName, {
+      successCallback: invalidateSettingState ? invalidateSettingState : null
+    });
   };
 
   return (

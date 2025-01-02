@@ -10,14 +10,15 @@ import {
 import {
   capitalizeFirstLetter,
   compareTimeString,
+  convertTo12HourFormat,
   generateTimeSlots,
 } from "@/lib/utils";
 import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 
 const defaultSlots = [
   {
-    start: "09:00am",
-    end: "09:00pm",
+    start: "09:00:00",
+    end: "21:00:00",
   },
 ];
 
@@ -41,7 +42,7 @@ const WorkingDaysInput = ({ label, name, value, onChange, minuteInterval = 15 })
         }
   );
 
-  const timeSlots = generateTimeSlots("00:00am", "11:59pm", minuteInterval);
+  const timeSlots =  generateTimeSlots("00:00:00", "23:59:59", minuteInterval);
 
   useEffect(() => {
     onChange(name, availability);
@@ -109,7 +110,7 @@ const WorkingDaysInput = ({ label, name, value, onChange, minuteInterval = 15 })
                     <SelectContent>
                       {timeSlots?.map((timeSlot) => (
                         <SelectItem key={timeSlot} value={timeSlot}>
-                          {timeSlot}
+                          {convertTo12HourFormat(timeSlot)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -134,11 +135,11 @@ const WorkingDaysInput = ({ label, name, value, onChange, minuteInterval = 15 })
                             slot?.start
                           ).greater() && (
                             <SelectItem key={timeSlot} value={timeSlot}>
-                              {timeSlot}
+                              {convertTo12HourFormat(timeSlot)}
                             </SelectItem>
                           )
                       )}
-                      <SelectItem value="11:59pm">11:59pm</SelectItem>
+                      <SelectItem value="23:59:59">{convertTo12HourFormat('23:59:59')}</SelectItem>
                     </SelectContent>
                   </Select>
                   <div>

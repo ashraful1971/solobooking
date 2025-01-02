@@ -1,6 +1,6 @@
 import { useEffect, useState } from "@wordpress/element";
 import { Calendar } from "@/components/ui/calendar";
-import { cn, convertTo12HourFormat, getFormattedDate } from "@/lib/utils";
+import { cn, convertTo12HourFormat, convertTo12HourTimeRangeFormat, getFormattedDate } from "@/lib/utils";
 import { format } from "date-fns";
 import { LuCalendarSearch, LuClock } from "react-icons/lu";
 import {
@@ -127,7 +127,7 @@ const CalenderInput = ({
                         onClick={() => handleChange(item, "time")}
                         className="sb-px-3 sb-py-1 sb-rounded sb-border disabled:sb-bg-black disabled:sb-text-white"
                       >
-                        {item}
+                        {convertTo12HourTimeRangeFormat(item)}
                       </button>
                     ))
                   ) : (

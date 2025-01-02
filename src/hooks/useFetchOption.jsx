@@ -4,6 +4,7 @@ import { useContext, useEffect, useState } from "@wordpress/element";
 
 const useFetchOption = () => {
   const [settings, setSettings] = useState([]);
+  const [state, setState] = useState(true);
 
   const {isLoading, setIsLoading} = useContext(AppContext)
 
@@ -26,11 +27,16 @@ const useFetchOption = () => {
     };
 
     fetchData();
-  }, []);
+  }, [state]);
+
+  const invalidateState = () => {
+    setState(!state);
+  }
 
   return {
     isLoading,
     settings,
+    invalidateState
   };
 };
 

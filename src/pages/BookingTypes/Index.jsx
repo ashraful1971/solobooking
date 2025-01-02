@@ -1,4 +1,4 @@
-import { formattedDate } from "@/lib/utils";
+import { prettyDate } from "@/lib/utils";
 import Create from "./Create";
 import Resource from "@/components/Resource";
 import Update from "./Update";
@@ -22,7 +22,7 @@ const BookingTypes = () => {
     {
       name: "created_at",
       label: "Date",
-      filter: (val) => formattedDate(val),
+      filter: (val) => prettyDate(val),
     },
   ];
 

@@ -7,13 +7,12 @@ import Button from "@/components/Button";
 import { LuCreditCard } from "react-icons/lu";
 import { MdMoney } from "react-icons/md";
 import { ImPaypal } from "react-icons/im";
-import { toast } from "@/components/ui/use-toast";
-import { DrawerPopup } from "@/components/DrawerPopup";
 import { useState } from "@wordpress/element";
 import StripeCheckout from "./StripeCheckout";
+import { format, parse } from "date-fns";
 
 const BookingForm = () => {
-  const [checkoutInfo, setCheckoutInfo] = useState()
+  const [checkoutInfo, setCheckoutInfo] = useState();
   const { bookingTypes, invalidateState } = useFetchBookingTypes();
 
   const { data, setData, isLoading, post } = useForm();
@@ -25,7 +24,7 @@ const BookingForm = () => {
     });
   };
 
-  const handleSumit = async(e) => {
+  const handleSumit = async (e) => {
     e.preventDefault();
     const res = await post("bookings/book", {
       successCallback: () => {
@@ -33,10 +32,10 @@ const BookingForm = () => {
         invalidateState();
       },
       resetData: true,
-      successToast: false,
+      successToast: !(payableAmount > 0),
     });
 
-    if(res && typeof res === 'string') {
+    if (res && typeof res === "string") {
       setCheckoutInfo(res);
     }
   };
@@ -45,7 +44,12 @@ const BookingForm = () => {
     (item) => item.id === data?.booking_type_id
   );
 
-  const payableAmount = selectedBookingType?.deposit_type === 'fixed' ? selectedBookingType.price : selectedBookingType?.price / 100 * selectedBookingType?.deposit_amount;
+  const payableAmount = parseFloat(
+    selectedBookingType?.deposit_type === "fixed"
+      ? selectedBookingType.price
+      : (selectedBookingType?.price / 100) * selectedBookingType?.deposit_amount
+  );
+
   return (
     <div className="sb-flex sb-justify-center sb-items-start sb-gap-5">
       {/* Left Section Start  */}
@@ -99,55 +103,56 @@ const BookingForm = () => {
             value={data?.description || ""}
           ></TextInput>
 
-          <div className="sb-space-y-2">
-            <label
-              className="sb-text-black sb-font-bold sb-text-lg"
-              htmlFor="name"
-            >
-              Payment Method
-            </label>
-            <div className="sb-flex sb-justify-start sb-gap-4">
-              <div
-                className={`sb-cursor-pointer sb-flex sb-flex-col sb-gap-2 sb-justify-center sb-items-center sb-bg-white sb-px-6 sb-py-3 sb-rounded-md sb-border ${
-                  data?.payment_method === "card" ? "sb-border-black" : ""
-                }`}
-                onClick={() => handleChange("payment_method", "card")}
-              >
-                <LuCreditCard className="sb-text-xl" />
-                <span className="sb-text-xs sb-font-medium">Card</span>
+          {selectedBookingType && payableAmount > 0 && (
+            <>
+              <div className="sb-space-y-2">
+                <label
+                  className="sb-text-black sb-font-bold sb-text-lg"
+                  htmlFor="name"
+                >
+                  Payment Method
+                </label>
+                <div className="sb-flex sb-justify-start sb-gap-4">
+                  <div
+                    className={`sb-cursor-pointer sb-flex sb-flex-col sb-gap-2 sb-justify-center sb-items-center sb-bg-white sb-px-6 sb-py-3 sb-rounded-md sb-border ${
+                      data?.payment_method === "card" ? "sb-border-black" : ""
+                    }`}
+                    onClick={() => handleChange("payment_method", "card")}
+                  >
+                    <LuCreditCard className="sb-text-xl" />
+                    <span className="sb-text-xs sb-font-medium">Card</span>
+                  </div>
+                  <div
+                    className={`sb-cursor-pointer sb-flex sb-flex-col sb-gap-2 sb-justify-center sb-items-center sb-bg-white sb-px-6 sb-py-3 sb-rounded-md sb-border ${
+                      data?.payment_method === "paypal" ? "sb-border-black" : ""
+                    }`}
+                    onClick={() => handleChange("payment_method", "paypal")}
+                  >
+                    <ImPaypal className="sb-text-xl" />
+                    <span className="sb-text-xs sb-font-medium">Paypal</span>
+                  </div>
+                  <div
+                    className={`sb-cursor-pointer sb-flex sb-flex-col sb-gap-2 sb-justify-center sb-items-center sb-bg-white sb-px-6 sb-py-3 sb-rounded-md sb-border ${
+                      data?.payment_method === "cash" ? "sb-border-black" : ""
+                    }`}
+                    onClick={() => handleChange("payment_method", "cash")}
+                  >
+                    <MdMoney className="sb-text-xl" />
+                    <span className="sb-text-xs sb-font-medium">Cash</span>
+                  </div>
+                </div>
               </div>
-              <div
-                className={`sb-cursor-pointer sb-flex sb-flex-col sb-gap-2 sb-justify-center sb-items-center sb-bg-white sb-px-6 sb-py-3 sb-rounded-md sb-border ${
-                  data?.payment_method === "paypal" ? "sb-border-black" : ""
-                }`}
-                onClick={() => handleChange("payment_method", "paypal")}
-              >
-                <ImPaypal className="sb-text-xl" />
-                <span className="sb-text-xs sb-font-medium">Paypal</span>
+              <div className="text-sm">
+                <div>
+                  <strong>Total Price:</strong>{" "}
+                  {selectedBookingType ? `$${selectedBookingType.price}` : ""}
+                </div>
+                <div>
+                  <strong>Amount to be paid:</strong>{" "}
+                  {selectedBookingType ? `$${payableAmount?.toFixed(2)}` : ""}
+                </div>
               </div>
-              <div
-                className={`sb-cursor-pointer sb-flex sb-flex-col sb-gap-2 sb-justify-center sb-items-center sb-bg-white sb-px-6 sb-py-3 sb-rounded-md sb-border ${
-                  data?.payment_method === "cash" ? "sb-border-black" : ""
-                }`}
-                onClick={() => handleChange("payment_method", "cash")}
-              >
-                <MdMoney className="sb-text-xl" />
-                <span className="sb-text-xs sb-font-medium">Cash</span>
-              </div>
-            </div>
-          </div>
-
-          {selectedBookingType && (
-            <div className="text-sm">
-              <div>
-                <strong>Total Price:</strong>{" "}
-                {selectedBookingType ? `$${selectedBookingType.price}` : ""}
-              </div>
-              <div>
-                <strong>Amount to be paid:</strong>{" "}
-                {selectedBookingType ? `$${payableAmount?.toFixed(2)}` : ""}
-              </div>
-            </div>
+            </>
           )}
 
           <Button disabled={isLoading} loading={isLoading}>

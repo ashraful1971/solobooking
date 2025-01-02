@@ -94,8 +94,8 @@ const Create = ({ successCallback }) => {
                 value={inputs?.deposit_type}
                 onChange={handleChange}
                 options={[
-                  { label: "Fixed", value: "fixed" },
-                  { label: "Percent", value: "percent" },
+                  { name: "Fixed", id: "fixed" },
+                  { name: "Percent", id: "percent" },
                 ]}
               />
               <TextInput

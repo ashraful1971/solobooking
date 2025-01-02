@@ -1,4 +1,5 @@
 import { clsx } from "clsx"
+import { format, parse } from "date-fns"
 import { twMerge } from "tailwind-merge"
 
 export function cn(...inputs) {
@@ -11,9 +12,9 @@ export function getBaseURL() {
   return url
 }
 
-export function formattedDate(dateString) {
+export function prettyDate(dateString) {
   let date = new Date(dateString)
-  return date.toLocaleDateString()
+  return format(date, 'MMM dd, yyyy')
 }
 
 export function capitalizeFirstLetter(string) {
@@ -23,48 +24,14 @@ export function capitalizeFirstLetter(string) {
   return string[0].toUpperCase() + string.slice(1);
 }
 
-export function timeStringToDateTime(timeString) {
-  const dateTime = new Date()
-  let [hours, minutes] = timeString.split(':')
-  const isPM = timeString.endsWith('pm')
-  if (!isPM && hours == 12) {
-    hours = 0
-  }
-  dateTime.setHours(parseInt(hours) + (isPM && hours != 12 ? 12 : 0))
-  dateTime.setMinutes(parseInt(minutes))
-  dateTime.setSeconds(0)
-
-  return dateTime
-}
-
-export function getFormattedTimeString(dateTime, type = 'local') {
-  let hours = type === 'local' ? dateTime.getHours() : dateTime.getUTCHours()
-  const isPM = hours >= 12
-
-  if (hours === 0) {
-    hours = 12
-  }
-  if (hours > 12) {
-    hours = hours - 12
-  }
-
-  hours = hours.toString().padStart(2, 0)
-
-  let minutes = type === 'local' ? dateTime.getMinutes() : dateTime.getUTCMinutes()
-  minutes = minutes.toString().padStart(2, 0)
-
-  return `${hours}:${minutes}${isPM ? 'pm' : 'am'}`
-}
-
 export function generateTimeSlots(start, end, interval, buffer = 0) {
   const timeSlots = []
 
-  const startTime = timeStringToDateTime(start)
-
-  const endTime = timeStringToDateTime(end)
+  const startTime = parse(start, 'HH:mm:ss', new Date())
+  const endTime = parse(end, 'HH:mm:ss', new Date())
 
   while (startTime <= endTime) {
-    const slot = getFormattedTimeString(startTime);
+    const slot = format(startTime, 'HH:mm:ss');
     startTime.setMinutes(startTime.getMinutes() + parseInt(interval))
     if(startTime <= endTime){
       timeSlots.push(slot)
@@ -76,8 +43,8 @@ export function generateTimeSlots(start, end, interval, buffer = 0) {
 }
 
 export function compareTimeString(first, second) {
-  const firstTime = timeStringToDateTime(first)
-  const secondTime = timeStringToDateTime(second)
+  const firstTime = parse(first, 'HH:mm:ss', new Date())
+  const secondTime = parse(second, 'HH:mm:ss', new Date())
 
   return {
     greater: () => {
@@ -93,11 +60,15 @@ export function compareTimeString(first, second) {
 }
 
 export function convertTo12HourFormat(timeString) {
-  const [hours, minutes, seconds] = timeString.split(':').map(Number);
-  const period = hours >= 12 ? 'pm' : 'am';
-  const formattedHours = hours % 12 || 12;
-  const formattedTime = `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}${period}`;
-  return formattedTime;
+  const date = parse(timeString, 'HH:mm:ss', new Date())
+  return format(date, 'hh:mma')
+}
+
+export function convertTo12HourTimeRangeFormat(timeRangeString) {
+  const [startTime, endTime] = timeRangeString.split('-')
+  const start = parse(startTime, 'HH:mm:ss', new Date())
+  const end = parse(endTime, 'HH:mm:ss', new Date())
+  return `${format(start, 'hh:mma')} - ${format(end, 'hh:mma')}`
 }
 
 export function getISODateString(date) {
@@ -105,10 +76,7 @@ export function getISODateString(date) {
 }
 
 export function getFormattedDate(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0'); // Add 1 to get month in range 1-12
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return format(new Date(date), 'yyyy-MM-dd')
 }
 
 export function isSameDate(date1, date2) {
@@ -117,43 +85,3 @@ export function isSameDate(date1, date2) {
 
   return firstDate.getFullYear() === secondDate.getFullYear() && firstDate.getMonth() === secondDate.getMonth() && firstDate.getDate() === secondDate.getDate()
 }
-
-// export function localToUTCTimeString(localTime) {
-//   let [hours, minutes] = localTime.split(':')
-//   minutes = parseInt(minutes)
-//   hours = parseInt(hours)
-
-//   if (localTime.endsWith('pm')) {
-//     hours = hours + 12
-//   }
-
-//   if (localTime.endsWith('am') && hours === 12) {
-//     hours = 0
-//   }
-
-//   const date = new Date()
-
-//   date.setHours(hours, minutes, 0)
-
-//   return getFormattedTimeString(date, 'utc')
-// }
-
-// export function utcToLocalTimeString(utcTime) {
-//   let [hours, minutes] = utcTime.split(':')
-//   minutes = parseInt(minutes)
-//   hours = parseInt(hours)
-
-//   if (utcTime.endsWith('pm')) {
-//     hours = hours + 12
-//   }
-
-//   if (localTime.endsWith('am') && hours === 12) {
-//     hours = 0
-//   }
-
-//   const date = new Date()
-
-//   date.setUTCHours(hours, minutes, 0)
-
-//   return getFormattedTimeString(date)
-// }

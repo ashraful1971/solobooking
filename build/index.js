@@ -9347,12 +9347,12 @@ const CalenderInput = ({
         className: "sb-mt-4 sb-flex sb-flex-wrap sb-gap-3 sb-z-0",
         children: [end_time && time_value?.indexOf("-") == -1 && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("button", {
           className: "sb-px-3 sb-py-1 sb-rounded sb-border sb-bg-black sb-text-white",
-          children: [(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.convertTo12HourFormat)(time_value), "-", (0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.convertTo12HourFormat)(end_time)]
+          children: [(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.convertTo12HourFormat)(time_value), " - ", (0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.convertTo12HourFormat)(end_time)]
         }), timeSlots && timeSlots[value]?.map(item => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
           disabled: item === time_value,
           onClick: () => handleChange(item, "time"),
           className: "sb-px-3 sb-py-1 sb-rounded sb-border disabled:sb-bg-black disabled:sb-text-white",
-          children: item
+          children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.convertTo12HourTimeRangeFormat)(item)
         }))]
       })]
     })]
@@ -9437,8 +9437,8 @@ __webpack_require__.r(__webpack_exports__);
 
 
 const defaultSlots = [{
-  start: "09:00am",
-  end: "09:00pm"
+  start: "09:00:00",
+  end: "21:00:00"
 }];
 const defaultAvailability = [{
   date: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.getISODateString)(new Date()),
@@ -9459,7 +9459,7 @@ const CustomAvailabilityInput = ({
     valueData = JSON.parse(valueData);
   }
   const [availability, setAvailability] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useState)(valueData ? valueData : JSON.parse(JSON.stringify(defaultAvailability)));
-  const timeSlots = (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.generateTimeSlots)("00:00am", "11:59pm", minuteInterval);
+  const timeSlots = (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.generateTimeSlots)("00:00:00", "23:59:59", minuteInterval);
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
     onChange(name, availability);
   }, [availability]);
@@ -9561,7 +9561,7 @@ const CustomAvailabilityInput = ({
                   }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectContent, {
                     children: timeSlots?.map(timeSlot => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectItem, {
                       value: timeSlot,
-                      children: timeSlot
+                      children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.convertTo12HourFormat)(timeSlot)
                     }, timeSlot))
                   })]
                 }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
@@ -9577,10 +9577,10 @@ const CustomAvailabilityInput = ({
                   }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectContent, {
                     children: [timeSlots?.map(timeSlot => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.compareTimeString)(timeSlot, slot?.start).greater() && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectItem, {
                       value: timeSlot,
-                      children: timeSlot
+                      children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.convertTo12HourFormat)(timeSlot)
                     }, timeSlot)), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectItem, {
-                      value: "11:59pm",
-                      children: "11:59pm"
+                      value: "23:59:59",
+                      children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.convertTo12HourFormat)('23:59:59')
                     })]
                   })]
                 }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
@@ -10084,8 +10084,8 @@ __webpack_require__.r(__webpack_exports__);
 
 
 const defaultSlots = [{
-  start: "09:00am",
-  end: "09:00pm"
+  start: "09:00:00",
+  end: "21:00:00"
 }];
 const WorkingDaysInput = ({
   label,
@@ -10107,7 +10107,7 @@ const WorkingDaysInput = ({
     thursday: defaultSlots,
     friday: defaultSlots
   });
-  const timeSlots = (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.generateTimeSlots)("00:00am", "11:59pm", minuteInterval);
+  const timeSlots = (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.generateTimeSlots)("00:00:00", "23:59:59", minuteInterval);
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
     onChange(name, availability);
   }, [availability]);
@@ -10171,7 +10171,7 @@ const WorkingDaysInput = ({
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectContent, {
                 children: timeSlots?.map(timeSlot => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectItem, {
                   value: timeSlot,
-                  children: timeSlot
+                  children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.convertTo12HourFormat)(timeSlot)
                 }, timeSlot))
               })]
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
@@ -10187,10 +10187,10 @@ const WorkingDaysInput = ({
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectContent, {
                 children: [timeSlots?.map(timeSlot => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.compareTimeString)(timeSlot, slot?.start).greater() && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectItem, {
                   value: timeSlot,
-                  children: timeSlot
+                  children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.convertTo12HourFormat)(timeSlot)
                 }, timeSlot)), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_components_ui_select__WEBPACK_IMPORTED_MODULE_2__.SelectItem, {
-                  value: "11:59pm",
-                  children: "11:59pm"
+                  value: "23:59:59",
+                  children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_3__.convertTo12HourFormat)('23:59:59')
                 })]
               })]
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
@@ -11407,6 +11407,7 @@ __webpack_require__.r(__webpack_exports__);
 
 const useFetchOption = () => {
   const [settings, setSettings] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)([]);
+  const [state, setState] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(true);
   const {
     isLoading,
     setIsLoading
@@ -11424,10 +11425,14 @@ const useFetchOption = () => {
       setIsLoading(false);
     };
     fetchData();
-  }, []);
+  }, [state]);
+  const invalidateState = () => {
+    setState(!state);
+  };
   return {
     isLoading,
-    settings
+    settings,
+    invalidateState
   };
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (useFetchOption);
@@ -11647,17 +11652,19 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   cn: () => (/* binding */ cn),
 /* harmony export */   compareTimeString: () => (/* binding */ compareTimeString),
 /* harmony export */   convertTo12HourFormat: () => (/* binding */ convertTo12HourFormat),
-/* harmony export */   formattedDate: () => (/* binding */ formattedDate),
+/* harmony export */   convertTo12HourTimeRangeFormat: () => (/* binding */ convertTo12HourTimeRangeFormat),
 /* harmony export */   generateTimeSlots: () => (/* binding */ generateTimeSlots),
 /* harmony export */   getBaseURL: () => (/* binding */ getBaseURL),
 /* harmony export */   getFormattedDate: () => (/* binding */ getFormattedDate),
-/* harmony export */   getFormattedTimeString: () => (/* binding */ getFormattedTimeString),
 /* harmony export */   getISODateString: () => (/* binding */ getISODateString),
 /* harmony export */   isSameDate: () => (/* binding */ isSameDate),
-/* harmony export */   timeStringToDateTime: () => (/* binding */ timeStringToDateTime)
+/* harmony export */   prettyDate: () => (/* binding */ prettyDate)
 /* harmony export */ });
 /* harmony import */ var clsx__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! clsx */ "./node_modules/clsx/dist/clsx.mjs");
+/* harmony import */ var date_fns__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! date-fns */ "./node_modules/date-fns/format.mjs");
+/* harmony import */ var date_fns__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! date-fns */ "./node_modules/date-fns/parse.mjs");
 /* harmony import */ var tailwind_merge__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! tailwind-merge */ "./node_modules/tailwind-merge/dist/bundle-mjs.mjs");
+
 
 
 function cn(...inputs) {
@@ -11668,9 +11675,9 @@ function getBaseURL() {
   url = url.split('wp-admin')[0];
   return url;
 }
-function formattedDate(dateString) {
+function prettyDate(dateString) {
   let date = new Date(dateString);
-  return date.toLocaleDateString();
+  return (0,date_fns__WEBPACK_IMPORTED_MODULE_2__.format)(date, 'MMM dd, yyyy');
 }
 function capitalizeFirstLetter(string) {
   if (string.length === 0) {
@@ -11678,38 +11685,12 @@ function capitalizeFirstLetter(string) {
   }
   return string[0].toUpperCase() + string.slice(1);
 }
-function timeStringToDateTime(timeString) {
-  const dateTime = new Date();
-  let [hours, minutes] = timeString.split(':');
-  const isPM = timeString.endsWith('pm');
-  if (!isPM && hours == 12) {
-    hours = 0;
-  }
-  dateTime.setHours(parseInt(hours) + (isPM && hours != 12 ? 12 : 0));
-  dateTime.setMinutes(parseInt(minutes));
-  dateTime.setSeconds(0);
-  return dateTime;
-}
-function getFormattedTimeString(dateTime, type = 'local') {
-  let hours = type === 'local' ? dateTime.getHours() : dateTime.getUTCHours();
-  const isPM = hours >= 12;
-  if (hours === 0) {
-    hours = 12;
-  }
-  if (hours > 12) {
-    hours = hours - 12;
-  }
-  hours = hours.toString().padStart(2, 0);
-  let minutes = type === 'local' ? dateTime.getMinutes() : dateTime.getUTCMinutes();
-  minutes = minutes.toString().padStart(2, 0);
-  return `${hours}:${minutes}${isPM ? 'pm' : 'am'}`;
-}
 function generateTimeSlots(start, end, interval, buffer = 0) {
   const timeSlots = [];
-  const startTime = timeStringToDateTime(start);
-  const endTime = timeStringToDateTime(end);
+  const startTime = (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.parse)(start, 'HH:mm:ss', new Date());
+  const endTime = (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.parse)(end, 'HH:mm:ss', new Date());
   while (startTime <= endTime) {
-    const slot = getFormattedTimeString(startTime);
+    const slot = (0,date_fns__WEBPACK_IMPORTED_MODULE_2__.format)(startTime, 'HH:mm:ss');
     startTime.setMinutes(startTime.getMinutes() + parseInt(interval));
     if (startTime <= endTime) {
       timeSlots.push(slot);
@@ -11719,8 +11700,8 @@ function generateTimeSlots(start, end, interval, buffer = 0) {
   return timeSlots;
 }
 function compareTimeString(first, second) {
-  const firstTime = timeStringToDateTime(first);
-  const secondTime = timeStringToDateTime(second);
+  const firstTime = (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.parse)(first, 'HH:mm:ss', new Date());
+  const secondTime = (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.parse)(second, 'HH:mm:ss', new Date());
   return {
     greater: () => {
       return firstTime > secondTime;
@@ -11734,66 +11715,26 @@ function compareTimeString(first, second) {
   };
 }
 function convertTo12HourFormat(timeString) {
-  const [hours, minutes, seconds] = timeString.split(':').map(Number);
-  const period = hours >= 12 ? 'pm' : 'am';
-  const formattedHours = hours % 12 || 12;
-  const formattedTime = `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}${period}`;
-  return formattedTime;
+  const date = (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.parse)(timeString, 'HH:mm:ss', new Date());
+  return (0,date_fns__WEBPACK_IMPORTED_MODULE_2__.format)(date, 'hh:mma');
+}
+function convertTo12HourTimeRangeFormat(timeRangeString) {
+  const [startTime, endTime] = timeRangeString.split('-');
+  const start = (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.parse)(startTime, 'HH:mm:ss', new Date());
+  const end = (0,date_fns__WEBPACK_IMPORTED_MODULE_3__.parse)(endTime, 'HH:mm:ss', new Date());
+  return `${(0,date_fns__WEBPACK_IMPORTED_MODULE_2__.format)(start, 'hh:mma')} - ${(0,date_fns__WEBPACK_IMPORTED_MODULE_2__.format)(end, 'hh:mma')}`;
 }
 function getISODateString(date) {
   return new Date(date).toISOString().substring(0, 10);
 }
 function getFormattedDate(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0'); // Add 1 to get month in range 1-12
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return (0,date_fns__WEBPACK_IMPORTED_MODULE_2__.format)(new Date(date), 'yyyy-MM-dd');
 }
 function isSameDate(date1, date2) {
   const firstDate = new Date(date1);
   const secondDate = new Date(date2);
   return firstDate.getFullYear() === secondDate.getFullYear() && firstDate.getMonth() === secondDate.getMonth() && firstDate.getDate() === secondDate.getDate();
 }
-
-// export function localToUTCTimeString(localTime) {
-//   let [hours, minutes] = localTime.split(':')
-//   minutes = parseInt(minutes)
-//   hours = parseInt(hours)
-
-//   if (localTime.endsWith('pm')) {
-//     hours = hours + 12
-//   }
-
-//   if (localTime.endsWith('am') && hours === 12) {
-//     hours = 0
-//   }
-
-//   const date = new Date()
-
-//   date.setHours(hours, minutes, 0)
-
-//   return getFormattedTimeString(date, 'utc')
-// }
-
-// export function utcToLocalTimeString(utcTime) {
-//   let [hours, minutes] = utcTime.split(':')
-//   minutes = parseInt(minutes)
-//   hours = parseInt(hours)
-
-//   if (utcTime.endsWith('pm')) {
-//     hours = hours + 12
-//   }
-
-//   if (localTime.endsWith('am') && hours === 12) {
-//     hours = 0
-//   }
-
-//   const date = new Date()
-
-//   date.setUTCHours(hours, minutes, 0)
-
-//   return getFormattedTimeString(date)
-// }
 
 /***/ }),
 
@@ -11913,11 +11854,11 @@ const Create = ({
               value: inputs?.deposit_type,
               onChange: handleChange,
               options: [{
-                label: "Fixed",
-                value: "fixed"
+                name: "Fixed",
+                id: "fixed"
               }, {
-                label: "Percent",
-                value: "percent"
+                name: "Percent",
+                id: "percent"
               }]
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_TextInput__WEBPACK_IMPORTED_MODULE_5__["default"], {
               label: "Deposit Amount",
@@ -11989,7 +11930,7 @@ const BookingTypes = () => {
   }, {
     name: "created_at",
     label: "Date",
-    filter: val => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.formattedDate)(val)
+    filter: val => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.prettyDate)(val)
   }];
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_components_Resource__WEBPACK_IMPORTED_MODULE_2__["default"], {
     pageTitle: 'Booking Types',
@@ -12293,8 +12234,8 @@ const Create = ({
                 id: "approved",
                 name: "Approved"
               }, {
-                id: "rejected",
-                name: "Rejected"
+                id: "cancelled",
+                name: "Cancelled"
               }],
               onChange: handleChange
             })]
@@ -12368,7 +12309,7 @@ const BookingTypes = () => {
   }, {
     name: "date",
     label: "Date",
-    filter: val => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.formattedDate)(val)
+    filter: val => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.prettyDate)(val)
   }, {
     name: "start_time",
     label: "Start Time",
@@ -12376,9 +12317,15 @@ const BookingTypes = () => {
       children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.convertTo12HourFormat)(val)
     })
   }, {
-    name: "created_at",
-    label: "Booking Date",
-    filter: val => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.formattedDate)(val)
+    name: "end_time",
+    label: "End Time",
+    filter: val => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.Fragment, {
+      children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.convertTo12HourFormat)(val)
+    })
+  }, {
+    name: "date",
+    label: "Date",
+    filter: val => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.prettyDate)(val)
   }];
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_components_Resource__WEBPACK_IMPORTED_MODULE_2__["default"], {
     pageTitle: 'Bookings',
@@ -12528,8 +12475,8 @@ const Update = ({
                 id: "approved",
                 name: "Approved"
               }, {
-                id: "rejected",
-                name: "Rejected"
+                id: "cancelled",
+                name: "Cancelled"
               }],
               onChange: handleChange
             })]
@@ -13221,7 +13168,7 @@ const Payments = () => {
   }, {
     name: "created_at",
     label: "Date",
-    filter: val => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.formattedDate)(val)
+    filter: val => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.prettyDate)(val)
   }];
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_components_Resource__WEBPACK_IMPORTED_MODULE_1__["default"], {
     pageTitle: 'Payments',
@@ -13265,7 +13212,8 @@ __webpack_require__.r(__webpack_exports__);
 const Settings = () => {
   const {
     isLoading,
-    settings
+    settings,
+    invalidateState
   } = (0,_hooks_useFetchOption__WEBPACK_IMPORTED_MODULE_2__["default"])();
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_0__["default"], {
     title: "Settings",
@@ -13284,12 +13232,15 @@ const Settings = () => {
         className: "sb-grid md:sb-grid-cols-2 lg:sb-grid-cols-3 sb-gap-5",
         children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_GeneralSetting__WEBPACK_IMPORTED_MODULE_3__["default"], {
           settings: settings,
+          invalidateSettingState: invalidateState,
           resourceName: "options"
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_AvailabilitySetting__WEBPACK_IMPORTED_MODULE_4__["default"], {
           settings: settings,
+          invalidateSettingState: invalidateState,
           resourceName: "options"
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_PaymentSetting__WEBPACK_IMPORTED_MODULE_5__["default"], {
           settings: settings,
+          invalidateSettingState: invalidateState,
           resourceName: "options"
         })]
       })]
@@ -13336,7 +13287,8 @@ __webpack_require__.r(__webpack_exports__);
 
 const AvailabilitySetting = ({
   settings,
-  resourceName
+  resourceName,
+  invalidateSettingState = null
 }) => {
   const [isOpen, setIsOpen] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false);
   const {
@@ -13352,7 +13304,9 @@ const AvailabilitySetting = ({
     });
   };
   const handleSubmit = () => {
-    post(resourceName);
+    post(resourceName, {
+      successCallback: invalidateSettingState ? invalidateSettingState : null
+    });
   };
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.Sheet, {
     onOpenChange: setIsOpen,
