@@ -10477,6 +10477,87 @@ Calendar.displayName = "Calendar";
 
 /***/ }),
 
+/***/ "./src/components/ui/card.jsx":
+/*!************************************!*\
+  !*** ./src/components/ui/card.jsx ***!
+  \************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Card: () => (/* binding */ Card),
+/* harmony export */   CardContent: () => (/* binding */ CardContent),
+/* harmony export */   CardDescription: () => (/* binding */ CardDescription),
+/* harmony export */   CardFooter: () => (/* binding */ CardFooter),
+/* harmony export */   CardHeader: () => (/* binding */ CardHeader),
+/* harmony export */   CardTitle: () => (/* binding */ CardTitle)
+/* harmony export */ });
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react */ "react");
+/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/lib/utils */ "./src/lib/utils.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__);
+
+
+
+const Card = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+  ref: ref,
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-rounded-xl sb-border sb-border-zinc-200 sb-bg-white sb-text-zinc-950 sb-shadow dark:sb-border-zinc-800 dark:sb-bg-zinc-950 dark:sb-text-zinc-50", className),
+  ...props
+}));
+Card.displayName = "Card";
+const CardHeader = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+  ref: ref,
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-flex sb-flex-col sb-space-y-1.5 sb-p-6", className),
+  ...props
+}));
+CardHeader.displayName = "CardHeader";
+const CardTitle = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("h3", {
+  ref: ref,
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-font-semibold sb-leading-none sb-tracking-tight", className),
+  ...props
+}));
+CardTitle.displayName = "CardTitle";
+const CardDescription = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("p", {
+  ref: ref,
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-text-sm sb-text-zinc-500 dark:sb-text-zinc-400", className),
+  ...props
+}));
+CardDescription.displayName = "CardDescription";
+const CardContent = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+  ref: ref,
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-p-6 sb-pt-0", className),
+  ...props
+}));
+CardContent.displayName = "CardContent";
+const CardFooter = react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(({
+  className,
+  ...props
+}, ref) => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+  ref: ref,
+  className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.cn)("sb-flex sb-items-center sb-p-6 sb-pt-0", className),
+  ...props
+}));
+CardFooter.displayName = "CardFooter";
+
+
+/***/ }),
+
 /***/ "./src/components/ui/input.jsx":
 /*!*************************************!*\
   !*** ./src/components/ui/input.jsx ***!
@@ -12518,556 +12599,39 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/pages/Dashboard/components/DashCard */ "./src/pages/Dashboard/components/DashCard.jsx");
 /* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
 /* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _components_DashChart__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/DashChart */ "./src/pages/Dashboard/components/DashChart.jsx");
+/* harmony import */ var _components_UpcomingBookings_jsx__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/UpcomingBookings.jsx */ "./src/pages/Dashboard/components/UpcomingBookings.jsx.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__);
+
+
 
 
 
 
 const Dashboard = () => {
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_0__["default"], {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_0__["default"], {
     title: "Dashboard",
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("div", {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
       className: "sb-space-y-6",
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("div", {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
         className: "sb-grid sb-grid-cols-4 sb-gap-5",
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {})]
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("div", {
-        className: "sb-rounded-xl sb-border bg-card text-card-foreground sb-shadow sb-col-span-4",
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
-          className: "sb-flex sb-flex-col sb-space-y-1.5 sb-p-6",
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("h3", {
-            className: "sb-font-semibold sb-leading-none sb-tracking-tight",
-            children: "Overview"
-          })
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
-          className: "sb-p-6 sb-pt-0 sb-pl-2",
-          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
-            className: "recharts-responsive-container",
-            children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
-              className: "recharts-wrapper",
-              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("svg", {
-                className: "recharts-surface",
-                width: "685",
-                height: "350",
-                viewBox: "0 0 685 350",
-                children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("title", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("desc", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("defs", {
-                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("clipPath", {
-                    id: "recharts4-clip",
-                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("rect", {
-                      x: "65",
-                      y: "5",
-                      height: "310",
-                      width: "615"
-                    })
-                  })
-                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                  className: "recharts-layer recharts-cartesian-axis recharts-xAxis xAxis",
-                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("g", {
-                    className: "recharts-cartesian-axis-ticks",
-                    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "90.625",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "90.625",
-                          dy: "0.71em",
-                          children: "Jan"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "141.875",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "141.875",
-                          dy: "0.71em",
-                          children: "Feb"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "193.125",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "193.125",
-                          dy: "0.71em",
-                          children: "Mar"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "244.375",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "244.375",
-                          dy: "0.71em",
-                          children: "Apr"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "295.625",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "295.625",
-                          dy: "0.71em",
-                          children: "May"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "346.875",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "346.875",
-                          dy: "0.71em",
-                          children: "Jun"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "398.125",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "398.125",
-                          dy: "0.71em",
-                          children: "Jul"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "449.375",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "449.375",
-                          dy: "0.71em",
-                          children: "Aug"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "500.625",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "500.625",
-                          dy: "0.71em",
-                          children: "Sep"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "551.875",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "551.875",
-                          dy: "0.71em",
-                          children: "Oct"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "603.125",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "603.125",
-                          dy: "0.71em",
-                          children: "Nov"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "bottom",
-                        width: "615",
-                        height: "30",
-                        x: "654.375",
-                        y: "323",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "middle",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "654.375",
-                          dy: "0.71em",
-                          children: "Dec"
-                        })
-                      })
-                    })]
-                  })
-                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                  className: "recharts-layer recharts-cartesian-axis recharts-yAxis yAxis",
-                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("g", {
-                    className: "recharts-cartesian-axis-ticks",
-                    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "left",
-                        width: "60",
-                        height: "310",
-                        x: "57",
-                        y: "315",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "end",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "57",
-                          dy: "0.355em",
-                          children: "$0"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "left",
-                        width: "60",
-                        height: "310",
-                        x: "57",
-                        y: "237.5",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "end",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "57",
-                          dy: "0.355em",
-                          children: "$1500"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "left",
-                        width: "60",
-                        height: "310",
-                        x: "57",
-                        y: "160",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "end",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "57",
-                          dy: "0.355em",
-                          children: "$3000"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "left",
-                        width: "60",
-                        height: "310",
-                        x: "57",
-                        y: "82.5",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "end",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "57",
-                          dy: "0.355em",
-                          children: "$4500"
-                        })
-                      })
-                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                      className: "recharts-layer recharts-cartesian-axis-tick",
-                      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("text", {
-                        stroke: "none",
-                        "font-size": "12",
-                        orientation: "left",
-                        width: "60",
-                        height: "310",
-                        x: "57",
-                        y: "9",
-                        className: "recharts-text recharts-cartesian-axis-tick-value",
-                        "text-anchor": "end",
-                        fill: "#888888",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("tspan", {
-                          x: "57",
-                          dy: "0.355em",
-                          children: "$6000"
-                        })
-                      })
-                    })]
-                  })
-                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("g", {
-                  className: "recharts-layer recharts-bar fill-primary",
-                  children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                    className: "recharts-layer recharts-bar-rectangles",
-                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("g", {
-                      className: "recharts-layer",
-                      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "70.125",
-                          y: "54.70333333333332",
-                          width: "41",
-                          height: "260.2966666666667",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "Jan",
-                          d: "M70.125,58.70333333333332A 4,4,0,0,1,74.125,54.70333333333332L 107.125,54.70333333333332A 4,4,0,0,1,\r 111.125,58.70333333333332L 111.125,315L 70.125,315Z"
-                        })
-                      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "121.375",
-                          y: "15.230000000000018",
-                          width: "41",
-                          height: "299.77",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "Feb",
-                          d: "M121.375,19.230000000000018A 4,4,0,0,1,125.375,15.230000000000018L 158.375,15.230000000000018A 4,4,0,0,1,\r 162.375,19.230000000000018L 162.375,315L 121.375,315Z"
-                        })
-                      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "172.625",
-                          y: "186.04000000000005",
-                          width: "41",
-                          height: "128.95999999999995",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "Mar",
-                          d: "M172.625,190.04000000000005A 4,4,0,0,1,176.625,186.04000000000005L 209.625,186.04000000000005A 4,4,0,0,1,\r 213.625,190.04000000000005L 213.625,315L 172.625,315Z"
-                        })
-                      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "223.875",
-                          y: "250.26166666666666",
-                          width: "41",
-                          height: "64.73833333333334",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "Apr",
-                          d: "M223.875,254.26166666666666A 4,4,0,0,1,227.875,250.26166666666666L 260.875,250.26166666666666A 4,4,0,0,1,\r 264.875,254.26166666666666L 264.875,315L 223.875,315Z"
-                        })
-                      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "275.125",
-                          y: "30.52333333333337",
-                          width: "41",
-                          height: "284.47666666666663",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "May",
-                          d: "M275.125,34.52333333333337A 4,4,0,0,1,279.125,30.52333333333337L 312.125,30.52333333333337A 4,4,0,0,1,\r 316.125,34.52333333333337L 316.125,315L 275.125,315Z"
-                        })
-                      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "326.375",
-                          y: "102.85666666666665",
-                          width: "41",
-                          height: "212.14333333333335",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "Jun",
-                          d: "M326.375,106.85666666666665A 4,4,0,0,1,330.375,102.85666666666665L 363.375,102.85666666666665A 4,4,0,0,1,\r 367.375,106.85666666666665L 367.375,315L 326.375,315Z"
-                        })
-                      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "377.625",
-                          y: "204.33",
-                          width: "41",
-                          height: "110.66999999999999",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "Jul",
-                          d: "M377.625,208.33A 4,4,0,0,1,381.625,204.33L 414.625,204.33A 4,4,0,0,1,\r 418.625,208.33L 418.625,315L 377.625,315Z"
-                        })
-                      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "428.875",
-                          y: "65.91500000000002",
-                          width: "41",
-                          height: "249.08499999999998",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "Aug",
-                          d: "M428.875,69.91500000000002A 4,4,0,0,1,432.875,65.91500000000002L 465.875,65.91500000000002A 4,4,0,0,1,\r 469.875,69.91500000000002L 469.875,315L 428.875,315Z"
-                        })
-                      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "480.125",
-                          y: "192.80833333333334",
-                          width: "41",
-                          height: "122.19166666666666",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "Sep",
-                          d: "M480.125,196.80833333333334A 4,4,0,0,1,484.125,192.80833333333334L 517.125,192.80833333333334A 4,4,0,0,1,\r 521.125,196.80833333333334L 521.125,315L 480.125,315Z"
-                        })
-                      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "531.375",
-                          y: "70.92666666666668",
-                          width: "41",
-                          height: "244.07333333333332",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "Oct",
-                          d: "M531.375,74.92666666666668A 4,4,0,0,1,535.375,70.92666666666668L 568.375,70.92666666666668A 4,4,0,0,1,\r 572.375,74.92666666666668L 572.375,315L 531.375,315Z"
-                        })
-                      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "582.625",
-                          y: "75.11166666666668",
-                          width: "41",
-                          height: "239.88833333333332",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "Nov",
-                          d: "M582.625,79.11166666666668A 4,4,0,0,1,586.625,75.11166666666668L 619.625,75.11166666666668A 4,4,0,0,1,\r 623.625,79.11166666666668L 623.625,315L 582.625,315Z"
-                        })
-                      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                        className: "recharts-layer recharts-bar-rectangle",
-                        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("path", {
-                          x: "633.875",
-                          y: "102.95999999999998",
-                          width: "41",
-                          height: "212.04000000000002",
-                          radius: "4,4,0,0",
-                          fill: "currentColor",
-                          className: "recharts-rectangle fill-primary",
-                          name: "Dec",
-                          d: "M633.875,106.95999999999998A 4,4,0,0,1,637.875,102.95999999999998L 670.875,102.95999999999998A 4,4,0,0,1,\r 674.875,106.95999999999998L 674.875,315L 633.875,315Z"
-                        })
-                      })]
-                    })
-                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("g", {
-                    className: "recharts-layer"
-                  })]
-                })]
-              })
-            })
-          })
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
+          title: "Total Bookings",
+          number: 46
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
+          title: "Approved Bookings",
+          number: 13
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
+          title: "Pending Bookings",
+          number: 23
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
+          title: "Estimated Revenue",
+          number: "$340"
         })]
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "sb-flex sb-gap-5",
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_DashChart__WEBPACK_IMPORTED_MODULE_3__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_UpcomingBookings_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {})]
       })]
     })
   });
@@ -13089,14 +12653,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
 /* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__);
 
-const DashCard = () => {
+const DashCard = ({
+  title,
+  number
+}) => {
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
     className: "sb-rounded-xl sb-border bg-card text-card-foreground sb-shadow",
     children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
       className: "sb-p-6 sb-flex sb-flex-row sb-items-center sb-justify-between sb-space-y-0 sb-pb-2",
       children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("h3", {
         className: "sb-tracking-tight sb-text-sm sb-font-medium",
-        children: "Total Revenue"
+        children: title
       }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("svg", {
         xmlns: "http://www.w3.org/2000/svg",
         viewBox: "0 0 24 24",
@@ -13114,7 +12681,7 @@ const DashCard = () => {
       className: "sb-p-6 sb-pt-0",
       children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
         className: "sb-text-2xl sb-font-bold",
-        children: "$45,231.89"
+        children: number
       }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("p", {
         className: "sb-text-xs text-muted-foreground",
         children: "+20.1% from last month"
@@ -13123,6 +12690,601 @@ const DashCard = () => {
   });
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (DashCard);
+
+/***/ }),
+
+/***/ "./src/pages/Dashboard/components/DashChart.jsx":
+/*!******************************************************!*\
+  !*** ./src/pages/Dashboard/components/DashChart.jsx ***!
+  \******************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__);
+
+const DashChart = () => {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+    className: "sb-rounded-xl sb-border sb-bg-white sb-shadow sb-col-span-4",
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
+      className: "sb-flex sb-flex-col sb-space-y-1.5 sb-p-6",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("h3", {
+        className: "sb-font-semibold sb-leading-none sb-tracking-tight",
+        children: "Overview"
+      })
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
+      className: "sb-p-6 sb-pt-0 sb-pl-2",
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
+        className: "recharts-responsive-container",
+        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
+          className: "recharts-wrapper",
+          children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("svg", {
+            className: "recharts-surface",
+            width: "685",
+            height: "350",
+            viewBox: "0 0 685 350",
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("title", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("desc", {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("defs", {
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("clipPath", {
+                id: "recharts4-clip",
+                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("rect", {
+                  x: "65",
+                  y: "5",
+                  height: "310",
+                  width: "615"
+                })
+              })
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+              className: "recharts-layer recharts-cartesian-axis recharts-xAxis xAxis",
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("g", {
+                className: "recharts-cartesian-axis-ticks",
+                children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "90.625",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "90.625",
+                      dy: "0.71em",
+                      children: "Jan"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "141.875",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "141.875",
+                      dy: "0.71em",
+                      children: "Feb"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "193.125",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "193.125",
+                      dy: "0.71em",
+                      children: "Mar"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "244.375",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "244.375",
+                      dy: "0.71em",
+                      children: "Apr"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "295.625",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "295.625",
+                      dy: "0.71em",
+                      children: "May"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "346.875",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "346.875",
+                      dy: "0.71em",
+                      children: "Jun"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "398.125",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "398.125",
+                      dy: "0.71em",
+                      children: "Jul"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "449.375",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "449.375",
+                      dy: "0.71em",
+                      children: "Aug"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "500.625",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "500.625",
+                      dy: "0.71em",
+                      children: "Sep"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "551.875",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "551.875",
+                      dy: "0.71em",
+                      children: "Oct"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "603.125",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "603.125",
+                      dy: "0.71em",
+                      children: "Nov"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "bottom",
+                    width: "615",
+                    height: "30",
+                    x: "654.375",
+                    y: "323",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "middle",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "654.375",
+                      dy: "0.71em",
+                      children: "Dec"
+                    })
+                  })
+                })]
+              })
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+              className: "recharts-layer recharts-cartesian-axis recharts-yAxis yAxis",
+              children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("g", {
+                className: "recharts-cartesian-axis-ticks",
+                children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "left",
+                    width: "60",
+                    height: "310",
+                    x: "57",
+                    y: "315",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "end",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "57",
+                      dy: "0.355em",
+                      children: "$0"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "left",
+                    width: "60",
+                    height: "310",
+                    x: "57",
+                    y: "237.5",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "end",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "57",
+                      dy: "0.355em",
+                      children: "$1500"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "left",
+                    width: "60",
+                    height: "310",
+                    x: "57",
+                    y: "160",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "end",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "57",
+                      dy: "0.355em",
+                      children: "$3000"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "left",
+                    width: "60",
+                    height: "310",
+                    x: "57",
+                    y: "82.5",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "end",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "57",
+                      dy: "0.355em",
+                      children: "$4500"
+                    })
+                  })
+                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                  className: "recharts-layer recharts-cartesian-axis-tick",
+                  children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("text", {
+                    stroke: "none",
+                    "font-size": "12",
+                    orientation: "left",
+                    width: "60",
+                    height: "310",
+                    x: "57",
+                    y: "9",
+                    className: "recharts-text recharts-cartesian-axis-tick-value",
+                    "text-anchor": "end",
+                    fill: "#888888",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("tspan", {
+                      x: "57",
+                      dy: "0.355em",
+                      children: "$6000"
+                    })
+                  })
+                })]
+              })
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("g", {
+              className: "recharts-layer recharts-bar fill-primary",
+              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                className: "recharts-layer recharts-bar-rectangles",
+                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("g", {
+                  className: "recharts-layer",
+                  children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "70.125",
+                      y: "54.70333333333332",
+                      width: "41",
+                      height: "260.2966666666667",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "Jan",
+                      d: "M70.125,58.70333333333332A 4,4,0,0,1,74.125,54.70333333333332L 107.125,54.70333333333332A 4,4,0,0,1,\r 111.125,58.70333333333332L 111.125,315L 70.125,315Z"
+                    })
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "121.375",
+                      y: "15.230000000000018",
+                      width: "41",
+                      height: "299.77",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "Feb",
+                      d: "M121.375,19.230000000000018A 4,4,0,0,1,125.375,15.230000000000018L 158.375,15.230000000000018A 4,4,0,0,1,\r 162.375,19.230000000000018L 162.375,315L 121.375,315Z"
+                    })
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "172.625",
+                      y: "186.04000000000005",
+                      width: "41",
+                      height: "128.95999999999995",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "Mar",
+                      d: "M172.625,190.04000000000005A 4,4,0,0,1,176.625,186.04000000000005L 209.625,186.04000000000005A 4,4,0,0,1,\r 213.625,190.04000000000005L 213.625,315L 172.625,315Z"
+                    })
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "223.875",
+                      y: "250.26166666666666",
+                      width: "41",
+                      height: "64.73833333333334",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "Apr",
+                      d: "M223.875,254.26166666666666A 4,4,0,0,1,227.875,250.26166666666666L 260.875,250.26166666666666A 4,4,0,0,1,\r 264.875,254.26166666666666L 264.875,315L 223.875,315Z"
+                    })
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "275.125",
+                      y: "30.52333333333337",
+                      width: "41",
+                      height: "284.47666666666663",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "May",
+                      d: "M275.125,34.52333333333337A 4,4,0,0,1,279.125,30.52333333333337L 312.125,30.52333333333337A 4,4,0,0,1,\r 316.125,34.52333333333337L 316.125,315L 275.125,315Z"
+                    })
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "326.375",
+                      y: "102.85666666666665",
+                      width: "41",
+                      height: "212.14333333333335",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "Jun",
+                      d: "M326.375,106.85666666666665A 4,4,0,0,1,330.375,102.85666666666665L 363.375,102.85666666666665A 4,4,0,0,1,\r 367.375,106.85666666666665L 367.375,315L 326.375,315Z"
+                    })
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "377.625",
+                      y: "204.33",
+                      width: "41",
+                      height: "110.66999999999999",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "Jul",
+                      d: "M377.625,208.33A 4,4,0,0,1,381.625,204.33L 414.625,204.33A 4,4,0,0,1,\r 418.625,208.33L 418.625,315L 377.625,315Z"
+                    })
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "428.875",
+                      y: "65.91500000000002",
+                      width: "41",
+                      height: "249.08499999999998",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "Aug",
+                      d: "M428.875,69.91500000000002A 4,4,0,0,1,432.875,65.91500000000002L 465.875,65.91500000000002A 4,4,0,0,1,\r 469.875,69.91500000000002L 469.875,315L 428.875,315Z"
+                    })
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "480.125",
+                      y: "192.80833333333334",
+                      width: "41",
+                      height: "122.19166666666666",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "Sep",
+                      d: "M480.125,196.80833333333334A 4,4,0,0,1,484.125,192.80833333333334L 517.125,192.80833333333334A 4,4,0,0,1,\r 521.125,196.80833333333334L 521.125,315L 480.125,315Z"
+                    })
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "531.375",
+                      y: "70.92666666666668",
+                      width: "41",
+                      height: "244.07333333333332",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "Oct",
+                      d: "M531.375,74.92666666666668A 4,4,0,0,1,535.375,70.92666666666668L 568.375,70.92666666666668A 4,4,0,0,1,\r 572.375,74.92666666666668L 572.375,315L 531.375,315Z"
+                    })
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "582.625",
+                      y: "75.11166666666668",
+                      width: "41",
+                      height: "239.88833333333332",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "Nov",
+                      d: "M582.625,79.11166666666668A 4,4,0,0,1,586.625,75.11166666666668L 619.625,75.11166666666668A 4,4,0,0,1,\r 623.625,79.11166666666668L 623.625,315L 582.625,315Z"
+                    })
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                    className: "recharts-layer recharts-bar-rectangle",
+                    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+                      x: "633.875",
+                      y: "102.95999999999998",
+                      width: "41",
+                      height: "212.04000000000002",
+                      radius: "4,4,0,0",
+                      fill: "currentColor",
+                      className: "recharts-rectangle fill-primary",
+                      name: "Dec",
+                      d: "M633.875,106.95999999999998A 4,4,0,0,1,637.875,102.95999999999998L 670.875,102.95999999999998A 4,4,0,0,1,\r 674.875,106.95999999999998L 674.875,315L 633.875,315Z"
+                    })
+                  })]
+                })
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("g", {
+                className: "recharts-layer"
+              })]
+            })]
+          })
+        })
+      })
+    })]
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (DashChart);
+
+/***/ }),
+
+/***/ "./src/pages/Dashboard/components/UpcomingBookings.jsx.jsx":
+/*!*****************************************************************!*\
+  !*** ./src/pages/Dashboard/components/UpcomingBookings.jsx.jsx ***!
+  \*****************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _components_ui_card__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @/components/ui/card */ "./src/components/ui/card.jsx");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__);
+
+
+const UpcomingBooking = ({
+  title,
+  number
+}) => {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_components_ui_card__WEBPACK_IMPORTED_MODULE_0__.Card, {
+    className: "sb-grow",
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_components_ui_card__WEBPACK_IMPORTED_MODULE_0__.CardHeader, {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_components_ui_card__WEBPACK_IMPORTED_MODULE_0__.CardTitle, {
+        className: "sb-text-lg sb-font-bold",
+        children: "Upcoming Bookings"
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_components_ui_card__WEBPACK_IMPORTED_MODULE_0__.CardDescription, {
+        children: "These are the upcoming appointments"
+      })]
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_components_ui_card__WEBPACK_IMPORTED_MODULE_0__.CardContent, {
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("p", {
+        children: "Card Content"
+      })
+    })]
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (UpcomingBooking);
 
 /***/ }),
 
@@ -13341,13 +13503,13 @@ const AvailabilitySetting = ({
               label: "Availability",
               name: "availability",
               value: inputs?.availability,
-              minuteInterval: 15,
+              minuteInterval: inputs?.time_interval || 15,
               onChange: handleChange
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_components_CustomAvailabilityInput__WEBPACK_IMPORTED_MODULE_8__["default"], {
               label: "Custom Availability",
               name: "custom_availability",
               value: inputs?.custom_availability,
-              minuteInterval: 15,
+              minuteInterval: inputs?.time_interval || 15,
               onChange: handleChange
             })]
           })]
@@ -13408,7 +13570,8 @@ __webpack_require__.r(__webpack_exports__);
 
 const GeneralSetting = ({
   settings,
-  resourceName
+  resourceName,
+  invalidateSettingState = null
 }) => {
   const [isOpen, setIsOpen] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false);
   const {
@@ -13424,7 +13587,9 @@ const GeneralSetting = ({
     });
   };
   const handleSubmit = () => {
-    post(resourceName);
+    post(resourceName, {
+      successCallback: invalidateSettingState ? invalidateSettingState : null
+    });
   };
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.Sheet, {
     onOpenChange: setIsOpen,
@@ -13519,7 +13684,8 @@ __webpack_require__.r(__webpack_exports__);
 
 const PaymentSetting = ({
   settings,
-  resourceName
+  resourceName,
+  invalidateSettingState = null
 }) => {
   const [isOpen, setIsOpen] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(false);
   const {
@@ -13535,7 +13701,9 @@ const PaymentSetting = ({
     });
   };
   const handleSubmit = () => {
-    post(resourceName);
+    post(resourceName, {
+      successCallback: invalidateSettingState ? invalidateSettingState : null
+    });
   };
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(_components_ui_sheet__WEBPACK_IMPORTED_MODULE_1__.Sheet, {
     onOpenChange: setIsOpen,

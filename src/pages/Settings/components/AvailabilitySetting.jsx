@@ -70,14 +70,14 @@ const AvailabilitySetting = ({ settings, resourceName, invalidateSettingState=nu
                 label={"Availability"}
                 name={"availability"}
                 value={inputs?.availability}
-                minuteInterval={15}
+                minuteInterval={inputs?.time_interval || 15}
                 onChange={handleChange}
               />
               <CustomAvailabilityInput
                 label={"Custom Availability"}
                 name={"custom_availability"}
                 value={inputs?.custom_availability}
-                minuteInterval={15}
+                minuteInterval={inputs?.time_interval || 15}
                 onChange={handleChange}
               />
             </div>

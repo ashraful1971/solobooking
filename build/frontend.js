@@ -12308,7 +12308,7 @@ const CalenderInput = ({
               className: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.cn)("sb-w-full sb-flex sb-justify-start sb-items-center sb-px-4 sb-py-1 sb-border sb-rounded", !value && "text-muted-foreground"),
               children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(react_icons_lu__WEBPACK_IMPORTED_MODULE_6__.LuClock, {
                 className: "sb-mr-2 sb-h-4 sb-w-4"
-              }), time_value ? time_value : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+              }), time_value ? (0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.convertTo12HourTimeRangeFormat)(time_value) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
                 children: "Pick a time slot"
               })]
             })

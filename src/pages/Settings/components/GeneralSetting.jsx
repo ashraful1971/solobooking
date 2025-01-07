@@ -17,7 +17,7 @@ import SettingCard from "./SettingCard";
 import TextInput from "@/components/TextInput";
 import MinuteInput from "@/components/MinuteInput";
 
-const GeneralSetting = ({settings, resourceName}) => {
+const GeneralSetting = ({settings, resourceName, invalidateSettingState=null}) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const { data: inputs, setData: setInputs, isLoading, post } = useForm(settings);
@@ -30,7 +30,9 @@ const GeneralSetting = ({settings, resourceName}) => {
   };
 
   const handleSubmit = () => {
-    post(resourceName);
+    post(resourceName, {
+      successCallback: invalidateSettingState ? invalidateSettingState : null
+    });
   };
 
   return (

@@ -109,7 +109,7 @@ const CalenderInput = ({
                   )}
                 >
                   <LuClock className="sb-mr-2 sb-h-4 sb-w-4" />
-                  {time_value ? time_value : <span>Pick a time slot</span>}
+                  {time_value ? convertTo12HourTimeRangeFormat(time_value) : <span>Pick a time slot</span>}
                 </button>
               </PopoverTrigger>
               <PopoverContent className="sb-w-auto sb-p-0 sb-max-h-[300px] sb-overflow-y-auto">

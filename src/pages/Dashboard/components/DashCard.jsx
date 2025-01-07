@@ -1,9 +1,9 @@
-const DashCard = () => {
+const DashCard = ({title, number}) => {
   return (
     <div className="sb-rounded-xl sb-border bg-card text-card-foreground sb-shadow">
       <div className="sb-p-6 sb-flex sb-flex-row sb-items-center sb-justify-between sb-space-y-0 sb-pb-2">
         <h3 className="sb-tracking-tight sb-text-sm sb-font-medium">
-          Total Revenue
+          {title}
         </h3>
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -19,7 +19,7 @@ const DashCard = () => {
         </svg>
       </div>
       <div className="sb-p-6 sb-pt-0">
-        <div className="sb-text-2xl sb-font-bold">$45,231.89</div>
+        <div className="sb-text-2xl sb-font-bold">{number}</div>
         <p className="sb-text-xs text-muted-foreground">+20.1% from last month</p>
       </div>
     </div>
