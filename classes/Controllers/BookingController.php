@@ -19,80 +19,6 @@ use WP_REST_Response;
 
 class BookingController
 {
-    public $namespace;
-    public $resource_name;
-
-    public function __construct()
-    {
-        $this->namespace     = '/solo-booking/v1';
-        $this->resource_name = 'bookings';
-    }
-
-    public function register_routes()
-    {
-        register_rest_route($this->namespace, '/' . $this->resource_name, array(
-            array(
-                'methods'   => 'GET',
-                'callback'  => [$this, 'all'],
-                'permission_callback' => [$this, 'get_permissions_check'],
-            ),
-        ));
-
-        register_rest_route($this->namespace, '/' . $this->resource_name . '/slots', array(
-            array(
-                'methods'   => 'GET',
-                'callback'  => [$this, 'availability_slots'],
-                'permission_callback' => [$this, 'get_permissions_check'],
-            ),
-        ));
-
-        register_rest_route($this->namespace, '/' . $this->resource_name, array(
-            array(
-                'methods'   => 'POST',
-                'callback'  => [$this, 'store'],
-                'permission_callback' => [$this, 'get_permissions_check'],
-            ),
-        ));
-
-        register_rest_route($this->namespace, '/' . $this->resource_name . '/book', array(
-            array(
-                'methods'   => 'POST',
-                'callback'  => [$this, 'book'],
-                'permission_callback' => [$this, 'get_permissions_check'],
-            ),
-        ));
-        register_rest_route($this->namespace, '/' . $this->resource_name . '/stripe/webhook', array(
-            array(
-                'methods'   => 'POST',
-                'callback'  => [$this, 'webhook'],
-                'permission_callback' => [$this, 'get_permissions_check'],
-            ),
-        ));
-
-        register_rest_route($this->namespace, '/' . $this->resource_name . '/(?P<id>[\d]+)', array(
-            array(
-                'methods'   => 'GET',
-                'callback'  => [$this, 'show'],
-                'permission_callback' => [$this, 'get_permissions_check'],
-            ),
-        ));
-
-        register_rest_route($this->namespace, '/' . $this->resource_name . '/(?P<id>[\d]+)', array(
-            array(
-                'methods'   => 'PUT',
-                'callback'  => [$this, 'update'],
-                'permission_callback' => [$this, 'get_permissions_check'],
-            ),
-        ));
-
-        register_rest_route($this->namespace, '/' . $this->resource_name . '/(?P<id>[\d]+)', array(
-            array(
-                'methods'   => 'DELETE',
-                'callback'  => [$this, 'destroy'],
-                'permission_callback' => [$this, 'get_permissions_check'],
-            ),
-        ));
-    }
 
     public function validateData($data)
     {
@@ -112,15 +38,7 @@ class BookingController
         return true;
     }
 
-    public function get_permissions_check($request)
-    {
-        // if ( ! current_user_can( 'read' ) ) {
-        // 	return new WP_Error( 'rest_forbidden', esc_html__( 'You cannot view the post resource.' ), array( 'status' => 403 ) );
-        // }
-        return true;
-    }
-
-    public function all($request)
+    public function index($request)
     {
         try {
             $data = [];

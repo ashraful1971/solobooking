@@ -6,46 +6,10 @@ use Exception;
 use Techimium\SoloBooking\Models\BookingType;
 use Techimium\SoloBooking\Models\Payment;
 use Techimium\SoloBooking\Validation;
-use WP_Error;
 use WP_REST_Response;
 
 class PaymentController
 {
-    public $namespace;
-    public $resource_name;
-
-    public function __construct()
-    {
-        $this->namespace     = '/solo-booking/v1';
-        $this->resource_name = 'payments';
-    }
-
-    public function register_routes()
-    {
-        register_rest_route($this->namespace, '/' . $this->resource_name, array(
-            array(
-                'methods'   => 'GET',
-                'callback'  => [$this, 'all'],
-                'permission_callback' => [$this, 'get_permissions_check'],
-            ),
-        ));
-
-        register_rest_route($this->namespace, '/' . $this->resource_name . '/(?P<id>[\d]+)', array(
-            array(
-                'methods'   => 'PUT',
-                'callback'  => [$this, 'update'],
-                'permission_callback' => [$this, 'get_permissions_check'],
-            ),
-        ));
-
-        register_rest_route($this->namespace, '/' . $this->resource_name . '/(?P<id>[\d]+)', array(
-            array(
-                'methods'   => 'DELETE',
-                'callback'  => [$this, 'destroy'],
-                'permission_callback' => [$this, 'get_permissions_check'],
-            ),
-        ));
-    }
 
     public function validateData($data)
     {
@@ -61,15 +25,7 @@ class PaymentController
         return true;
     }
 
-    public function get_permissions_check($request)
-    {
-        // if ( ! current_user_can( 'read' ) ) {
-        // 	return new WP_Error( 'rest_forbidden', esc_html__( 'You cannot view the post resource.' ), array( 'status' => 403 ) );
-        // }
-        return true;
-    }
-
-    public function all($request)
+    public function index($request)
     {
         try {
             $data = [];

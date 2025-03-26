@@ -2,14 +2,13 @@
 
 namespace Techimium\SoloBooking;
 
-use Techimium\SoloBooking\Models\BookingType;
 use Techimium\SoloBooking\Models\Option;
 use Techimium\SoloBooking\Services\MigrationManager;
+use Techimium\SoloBooking\Services\Route;
 
 class SoloBooking
 {
     private static $instance;
-    private $controllers;
 
     public function __construct()
     {
@@ -17,11 +16,10 @@ class SoloBooking
         $this->initHooks();
     }
 
-    public static function init($controllers)
+    public static function init()
     {
         if (!self::$instance) {
             self::$instance = new self();
-            self::$instance->controllers = $controllers;
         }
 
         return self::$instance;
@@ -32,7 +30,7 @@ class SoloBooking
         // activation, deactivation and uninstallation hook
         register_activation_hook( SOLO_BOOKING_PLUGIN_FILE, [$this, 'activationAction'] );
         register_deactivation_hook( SOLO_BOOKING_PLUGIN_FILE, [$this, 'deactivationAction'] );
-        register_deactivation_hook( SOLO_BOOKING_PLUGIN_FILE, [$this, 'uninstallationAction'] );
+        register_uninstall_hook( SOLO_BOOKING_PLUGIN_FILE, [$this, 'uninstallationAction'] );
 
         // admin styles and scripts
         add_action('admin_enqueue_scripts', [$this, 'addAdminStyles']);
@@ -65,10 +63,7 @@ class SoloBooking
 
     public function registerRoutes()
     {
-        foreach($this->controllers as $controller){
-            $obj = new $controller();
-            $obj->register_routes();
-        }
+        Route::register();
     }
     
     public function addPluginPage()

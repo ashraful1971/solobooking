@@ -18,11 +18,10 @@ if (!defined('ABSPATH')) {
 // Autoloader
 require_once 'vendor/autoload.php';
 
+// Routes
+require_once 'routes/api.php';
+
 // Imports
-use Techimium\SoloBooking\Controllers\PaymentController;
-use Techimium\SoloBooking\Controllers\BookingController;
-use Techimium\SoloBooking\Controllers\BookingTypeController;
-use Techimium\SoloBooking\Controllers\OptionController;
 use Techimium\SoloBooking\SoloBooking;
 
 // Constants
@@ -31,10 +30,5 @@ define('SOLO_BOOKING_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('SOLO_BOOKING_PLUGIN_URL', plugins_url('', __FILE__));
 
 // Plugin Class
-SoloBooking::init([
-    BookingTypeController::class,
-    BookingController::class,
-    PaymentController::class,
-    OptionController::class
-]);
+SoloBooking::init();
 
