@@ -11,7 +11,7 @@ const useFetchBookingTypes = () => {
       setIsLoading(true);
 
       const res = await fetch(
-        `${soloBooking?.restUrl}solo-booking/v1/booking_types`
+        `${soloBooking?.rest_url}solo-booking/v1/booking_types`
       );
 
       const data = await res.json()

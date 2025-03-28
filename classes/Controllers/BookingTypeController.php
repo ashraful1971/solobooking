@@ -5,7 +5,6 @@ namespace Techimium\SoloBooking\Controllers;
 use Exception;
 use Techimium\SoloBooking\Models\BookingType;
 use Techimium\SoloBooking\Validation;
-use WP_Error;
 use WP_REST_Response;
 
 class BookingTypeController
@@ -27,27 +26,8 @@ class BookingTypeController
 
     public function index($request)
     {
-        try {
-            $data = [];
-            $limit = 3;
-            $page = $request->get_params()['page'] ?? null;
-            $count = BookingType::count();
-            
-            if($page){
-                $offset = ((int)$page - 1) * $limit;
-                $data['items'] = BookingType::paginate($offset, $limit);
-            } else {
-                $data['items'] = BookingType::all();
-            }
-            $data['per_page'] = $page ? $limit : count($data['items']);
-            $data['total_records'] = $count;
-            $data['current_page'] = $page ?? 1;
-            $data['last_page'] = $page ? (int)ceil($count/$limit) : 1;
-
-            return rest_ensure_response($data ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
-        }
+        $page = $request->get_params()['page'] ?? null;
+        return rest_ensure_response(BookingType::query()->paginate($page) ?? []);
     }
 
     public function store($request)
@@ -58,7 +38,7 @@ class BookingTypeController
 
         try {
             $this->validateData($data);
-            $data = BookingType::create($data);
+            $data = BookingType::query()->create($data);
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
@@ -69,7 +49,7 @@ class BookingTypeController
     {
         try {
             $id = (int) $request['id'];
-            $data = BookingType::findById($id);
+            $data = BookingType::query()->find($id);
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
@@ -84,7 +64,7 @@ class BookingTypeController
 
         try {
             $this->validateData($data);
-            $data = BookingType::update($id, $data);
+            BookingType::query()->where('id', $id)->update($data);
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
@@ -95,8 +75,8 @@ class BookingTypeController
     {
         try {
             $id = (int) $request['id'];
-            $data = BookingType::delete($id);
-            return rest_ensure_response($data ?? []);
+            BookingType::query()->where('id', $id)->delete();
+            return rest_ensure_response([] ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
         }

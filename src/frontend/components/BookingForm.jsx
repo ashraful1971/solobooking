@@ -9,7 +9,6 @@ import { MdMoney } from "react-icons/md";
 import { ImPaypal } from "react-icons/im";
 import { useState } from "@wordpress/element";
 import StripeCheckout from "./StripeCheckout";
-import { format, parse } from "date-fns";
 
 const BookingForm = () => {
   const [checkoutInfo, setCheckoutInfo] = useState();
@@ -18,21 +17,20 @@ const BookingForm = () => {
   const { data, setData, isLoading, post } = useForm();
 
   const handleChange = (name, value) => {
-    setData({
-      ...data,
+    setData(oldData => ({
+      ...oldData,
       [name]: value,
-    });
+    }));
   };
 
   const handleSumit = async (e) => {
     e.preventDefault();
     const res = await post("bookings/book", {
       successCallback: () => {
-        setData({});
         invalidateState();
       },
       resetData: true,
-      successToast: !(payableAmount > 0),
+      successToast: !(payableAmount > 0) || data?.payment_method === "cash",
     });
 
     if (res && typeof res === "string") {

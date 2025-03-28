@@ -12,7 +12,7 @@ class OptionController
     public function index($request)
     {
         try {
-            $data = Option::all();
+            $data = Option::query()->all();
 
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
@@ -30,11 +30,11 @@ class OptionController
                 if(is_array($option)){
                     $option = json_encode($option);
                 }
-                $record = Option::findByColumn('key', $key);
+                $record = Option::query()->where('key', $key)->first();
                 if($record){
-                    Option::update($record->id, ['value' => $option]);
+                    Option::query()->where('id', $record->id)->update(['value' => $option]);
                 } else {
-                    Option::create([
+                    Option::query()->create([
                         'key' => $key,
                         'value' => $option,
                     ]);
@@ -51,7 +51,7 @@ class OptionController
     {
         try {
             $id = (int) $request['id'];
-            $data = Option::findById($id);
+            $data = Option::query()->find($id);
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);

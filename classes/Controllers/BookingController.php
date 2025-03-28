@@ -4,8 +4,8 @@ namespace Techimium\SoloBooking\Controllers;
 
 use DateTimeImmutable;
 use Exception;
-use Stripe\V2\Event;
 use Stripe\Webhook;
+use Techimium\SoloBooking\Enums\PaymentMethod;
 use Techimium\SoloBooking\Services\Payment;
 use Techimium\SoloBooking\Models\Booking;
 use Techimium\SoloBooking\Models\BookingType;
@@ -14,7 +14,6 @@ use Techimium\SoloBooking\Models\Payment as ModelsPayment;
 use Techimium\SoloBooking\Services\Log;
 use Techimium\SoloBooking\Services\SlotGenerator;
 use Techimium\SoloBooking\Validation;
-use WP_Error;
 use WP_REST_Response;
 
 class BookingController
@@ -40,27 +39,8 @@ class BookingController
 
     public function index($request)
     {
-        try {
-            $data = [];
-            $limit = 3;
-            $page = $request->get_params()['page'] ?? null;
-            $count = Booking::count();
-
-            if ($page) {
-                $offset = ((int)$page - 1) * $limit;
-                $data['items'] = Booking::paginate($offset, $limit);
-            } else {
-                $data['items'] = Booking::all();
-            }
-            $data['per_page'] = $page ? $limit : count($data['items']);
-            $data['total_records'] = $count;
-            $data['current_page'] = $page ?? 1;
-            $data['last_page'] = $page ? (int)ceil($count / $limit) : 1;
-
-            return rest_ensure_response($data ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
-        }
+        $page = $request->get_params()['page'] ?? null;
+        return rest_ensure_response(Booking::query()->paginate($page) ?? []);
     }
 
     public function availability_slots($request)
@@ -68,7 +48,7 @@ class BookingController
         $query_params = $request->get_query_params();
         $month = $query_params['month'];
         $year = $query_params['year'] ?? date('Y');
-        $bookingType = BookingType::findById($query_params['type']);
+        $bookingType = BookingType::query()->find($query_params['type']);
 
         $availability = Option::get('availability');
         $availability = $availability ? json_decode($availability, true) : [
@@ -102,7 +82,7 @@ class BookingController
         try {
             $this->validateData($data);
 
-            $bookingType = BookingType::findById((int)$data['booking_type_id']);
+            $bookingType = BookingType::query()->find((int)$data['booking_type_id']);
 
             [$startTime, $endTime] = explode('-', $data['start_time']);
 
@@ -120,7 +100,7 @@ class BookingController
             $data['start_time'] = $slotStart->format('H:i');
             $data['end_time'] = $slotEnd->format('H:i');
 
-            $data = Booking::create($data);
+            Booking::query()->create($data);
 
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
@@ -138,7 +118,7 @@ class BookingController
         try {
             $this->validateData($data);
 
-            $bookingType = BookingType::findById((int)$data['booking_type_id']);
+            $bookingType = BookingType::query()->find((int)$data['booking_type_id']);
             $payable = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
             $paymentMethod = isset($data['payment_method']) ? $data['payment_method'] : null;
             [$startTime, $endTime] = explode('-', $data['start_time']);
@@ -163,10 +143,10 @@ class BookingController
 
             unset($data['payment_method']);
 
-            $id = Booking::create($data);
+            $id = Booking::query()->create($data);
 
-            if ($payable > 0) {
-                $payment = new Payment('stripe');
+            if ($payable > 0 && $paymentMethod !== PaymentMethod::CASH->value) {
+                $payment = new Payment($paymentMethod);
                 $clientSecret = $payment->create($payable, $id);
                 return rest_ensure_response($clientSecret ?? []);
             }
@@ -200,16 +180,16 @@ class BookingController
                 case 'payment_intent.succeeded':
                     $paymentIntent = $event->data->object;
 
-                    $booking = Booking::findById($paymentIntent['metadata']['order_id']);
+                    $booking = Booking::query()->find($paymentIntent['metadata']['order_id']);
                     if ($booking && $booking->status != 'approved') {
-                        $id = ModelsPayment::create([
+                        $id = ModelsPayment::query()->create([
                             'amount' => round($paymentIntent['amount'] / 100, 2),
                             'method' => 'stripe',
                             'transaction_id' => $paymentIntent['id'],
                             'status' => 'completed',
                             'data' => json_encode($paymentIntent),
                         ]);
-                        Booking::update($paymentIntent['metadata']['order_id'], [
+                        Booking::query()->where('id', $paymentIntent['metadata']['order_id'])->update([
                             'payment_id' => $id,
                             'status' => 'approved',
                         ]);
@@ -229,7 +209,7 @@ class BookingController
     {
         try {
             $id = (int) $request['id'];
-            $data = BookingType::findById($id);
+            $data = BookingType::query()->find($id);
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
@@ -245,7 +225,7 @@ class BookingController
         try {
             $this->validateData($data);
 
-            $bookingType = BookingType::findById((int)$data['booking_type_id']);
+            $bookingType = BookingType::query()->find((int)$data['booking_type_id']);
 
             $startEndArray = explode('-', $data['start_time']);
             
@@ -267,7 +247,7 @@ class BookingController
             $data['amount'] = $bookingType->price;
             $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
 
-            $data = Booking::update($id, $data);
+            Booking::query()->where('id', $id)->update($data);
             return rest_ensure_response($data ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
@@ -278,8 +258,8 @@ class BookingController
     {
         try {
             $id = (int) $request['id'];
-            $data = Booking::delete($id);
-            return rest_ensure_response($data ?? []);
+            Booking::query()->where('id', $id)->delete();
+            return rest_ensure_response([] ?? []);
         } catch (Exception $e) {
             return new WP_REST_Response(['message' => $e->getMessage()], 403);
         }

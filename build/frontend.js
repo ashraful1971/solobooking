@@ -12053,7 +12053,6 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
-
 const BookingForm = () => {
   const [checkoutInfo, setCheckoutInfo] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_6__.useState)();
   const {
@@ -12067,20 +12066,19 @@ const BookingForm = () => {
     post
   } = (0,_hooks_useForm__WEBPACK_IMPORTED_MODULE_2__["default"])();
   const handleChange = (name, value) => {
-    setData({
-      ...data,
+    setData(oldData => ({
+      ...oldData,
       [name]: value
-    });
+    }));
   };
   const handleSumit = async e => {
     e.preventDefault();
     const res = await post("bookings/book", {
       successCallback: () => {
-        setData({});
         invalidateState();
       },
       resetData: true,
-      successToast: !(payableAmount > 0)
+      successToast: !(payableAmount > 0) || data?.payment_method === "cash"
     });
     if (res && typeof res === "string") {
       setCheckoutInfo(res);
@@ -12245,7 +12243,7 @@ const CalenderInput = ({
   }, [month, bookingType]);
   const fetchData = async () => {
     setIsLoading(true);
-    const res = await fetch(`${soloBooking.restUrl}solo-booking/v1/bookings/slots/?month=${month.getMonth() + 1}&year=${month.getFullYear()}&type=${bookingType}`);
+    const res = await fetch(`${soloBooking.rest_url}solo-booking/v1/bookings/slots/?month=${month.getMonth() + 1}&year=${month.getFullYear()}&type=${bookingType}`);
     setTimeSlots(await res.json());
     setIsLoading(false);
   };
@@ -12460,7 +12458,7 @@ const useFetchBookingTypes = () => {
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const fetchData = async () => {
       setIsLoading(true);
-      const res = await fetch(`${soloBooking?.restUrl}solo-booking/v1/booking_types`);
+      const res = await fetch(`${soloBooking?.rest_url}solo-booking/v1/booking_types`);
       const data = await res.json();
       setBookingTypes(data?.items);
       setIsLoading(false);
@@ -12505,7 +12503,7 @@ const useForm = initialData => {
   const get = async (endpoint, options = {}) => {
     try {
       setIsLoading(true);
-      const res = await fetch(`${soloBooking?.restUrl}solo-booking/v1/${endpoint}`);
+      const res = await fetch(`${soloBooking?.rest_url}solo-booking/v1/${endpoint}`);
       const data = await res.json();
       setData(data);
       if (options?.successCallback) {
@@ -12519,7 +12517,7 @@ const useForm = initialData => {
   const post = async (endpoint, options = {}) => {
     try {
       setIsLoading(true);
-      const res = await fetch(`${soloBooking?.restUrl}solo-booking/v1/${endpoint}`, {
+      const res = await fetch(`${soloBooking?.rest_url}solo-booking/v1/${endpoint}`, {
         method: "POST",
         body: JSON.stringify(data)
       });
@@ -12529,6 +12527,9 @@ const useForm = initialData => {
       }
       if (options?.successCallback) {
         options?.successCallback();
+      }
+      if (options?.resetData) {
+        setData({});
       }
       setIsLoading(false);
       if (options?.successToast !== false) {
@@ -12552,7 +12553,7 @@ const useForm = initialData => {
   const put = async (endpoint, options = {}) => {
     try {
       setIsLoading(true);
-      const res = await fetch(`${soloBooking?.restUrl}solo-booking/v1/${endpoint}`, {
+      const res = await fetch(`${soloBooking?.rest_url}solo-booking/v1/${endpoint}`, {
         method: "PUT",
         body: JSON.stringify(data)
       });
@@ -12582,7 +12583,7 @@ const useForm = initialData => {
   const destroy = async (endpoint, options = {}) => {
     try {
       setIsLoading(true);
-      const res = await fetch(`${soloBooking?.restUrl}solo-booking/v1/${endpoint}`, {
+      const res = await fetch(`${soloBooking?.rest_url}solo-booking/v1/${endpoint}`, {
         method: "DELETE"
       });
       const result = await res.json();

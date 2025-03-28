@@ -3,6 +3,7 @@
 namespace Techimium\SoloBooking;
 
 use Techimium\SoloBooking\Models\Option;
+use Techimium\SoloBooking\Services\Log;
 use Techimium\SoloBooking\Services\MigrationManager;
 use Techimium\SoloBooking\Services\Route;
 
@@ -12,7 +13,10 @@ class SoloBooking
 
     public function __construct()
     {
-        date_default_timezone_set( get_option( 'timezone_string' ) );
+        date_default_timezone_set(get_option('timezone_string'));
+
+        set_exception_handler([$this, 'exceptionHandler']);
+
         $this->initHooks();
     }
 
@@ -28,9 +32,9 @@ class SoloBooking
     public function initHooks()
     {
         // activation, deactivation and uninstallation hook
-        register_activation_hook( SOLO_BOOKING_PLUGIN_FILE, [$this, 'activationAction'] );
-        register_deactivation_hook( SOLO_BOOKING_PLUGIN_FILE, [$this, 'deactivationAction'] );
-        register_uninstall_hook( SOLO_BOOKING_PLUGIN_FILE, [$this, 'uninstallationAction'] );
+        register_activation_hook(SOLO_BOOKING_PLUGIN_FILE, [$this, 'activationAction']);
+        register_deactivation_hook(SOLO_BOOKING_PLUGIN_FILE, [$this, 'deactivationAction']);
+        register_uninstall_hook(SOLO_BOOKING_PLUGIN_FILE, [SoloBooking::class, 'uninstallationAction']);
 
         // admin styles and scripts
         add_action('admin_enqueue_scripts', [$this, 'addAdminStyles']);
@@ -38,25 +42,41 @@ class SoloBooking
 
         // plugin page
         add_action('admin_menu', [$this, 'addPluginPage']);
-        
+
         // register api routes
-        add_action( 'rest_api_init', [$this, 'registerRoutes']);
-        
+        add_action('rest_api_init', [$this, 'registerRoutes']);
+
         // register api routes
-        add_shortcode( 'solo-booking', [$this, 'soloBookingShortcode']);
+        add_shortcode('solo-booking', [$this, 'soloBookingShortcode']);
+    }
+
+    public function exceptionHandler($exception)
+    {
+        Log::error('Uncaught exception: ' . $exception->getMessage() . ' in ' . $exception->getFile() . ' on line ' . $exception->getLine());
+
+        if (defined('REST_REQUEST') && REST_REQUEST) {
+            wp_send_json([
+                'error' => 'An unexpected error occurred.',
+                'code' => 'internal_server_error',
+            ], 500);
+            exit;
+        } else {
+            echo 'An unexpected error occurred. Please try again later.';
+            exit;
+        }
     }
 
     public function activationAction()
     {
         MigrationManager::up();
     }
-    
+
     public function deactivationAction()
     {
         // MigrationManager::down();
     }
-    
-    public function uninstallationAction()
+
+    public static function uninstallationAction()
     {
         MigrationManager::down();
     }
@@ -65,7 +85,7 @@ class SoloBooking
     {
         Route::register();
     }
-    
+
     public function addPluginPage()
     {
         add_menu_page(
@@ -76,12 +96,12 @@ class SoloBooking
             [$this, 'renderPluginPage']
         );
     }
-    
+
     public function renderPluginPage()
     {
         echo '<div id="solo-booking"></div>';
     }
-    
+
     public function addAdminStyles()
     {
         wp_register_style(
@@ -108,11 +128,11 @@ class SoloBooking
         );
         wp_enqueue_script('solo-booking-script');
 
-        wp_localize_script( 'solo-booking-script', 'soloBooking', array( 
-            'restUrl' => rest_url() 
-        ) );
+        wp_localize_script('solo-booking-script', 'soloBooking', array(
+            'rest_url' => rest_url()
+        ));
     }
-    
+
     public function soloBookingShortcode()
     {
         wp_register_style(
@@ -136,11 +156,11 @@ class SoloBooking
         );
         wp_enqueue_script('solo-booking-frontend-script');
 
-        wp_localize_script( 'solo-booking-frontend-script', 'soloBooking', array( 
-            'restUrl' => rest_url(),
+        wp_localize_script('solo-booking-frontend-script', 'soloBooking', array(
+            'rest_url' => rest_url(),
             'stripe_key' => Option::get('stripe_publishable_key'),
             'redirect_url' => Option::get('redirect_url'),
-        ) );
+        ));
 
         return '<div id="solo-booking"></div>';
     }

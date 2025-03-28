@@ -2,8 +2,8 @@
 
 namespace Techimium\SoloBooking\Models;
 
-use DateTime;
 use DateTimeImmutable;
+use Techimium\SoloBooking\Enums\BookingStatus;
 
 class Booking extends Model
 {
@@ -14,7 +14,7 @@ class Booking extends Model
         global $wpdb;
 
         $st = $wpdb->prepare("SELECT COUNT(*) AS booked_count FROM %i
-            WHERE status = 'approved' AND date = %s
+            WHERE (status = %s OR status = %s) AND date = %s
               AND (
                     (%s BETWEEN start_time AND end_time AND %s != end_time) 
                         OR 
@@ -23,6 +23,8 @@ class Booking extends Model
                     start_time <= %s AND end_time >= %s
                 )", [
             static::getTableName(static::$table_name),
+            BookingStatus::APPROVED->value,
+            BookingStatus::PENDING->value,
             $start->format('Y-m-d'),
             $start->format('H:i:s'),
             $start->format('H:i:s'),
@@ -33,8 +35,6 @@ class Booking extends Model
         ]);
 
         $result = $wpdb->get_row($st);
-
-        static::checkError();
 
         return $result->booked_count > 0;
     }

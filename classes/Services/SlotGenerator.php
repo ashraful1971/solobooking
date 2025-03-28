@@ -61,7 +61,7 @@ class SlotGenerator {
             //check if its today
             if($date->format('Y-m-d') == (new DateTime('now'))->format('Y-m-d')){
                 $startTime = new DateTime('now');
-                $startTime->setTime($startTime->format('H')+1, 0);
+                $startTime->setTime($startTime->format('H')+1, 0); //Booking can happen at least 1 hour before the start time
                 $startTime = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $date->format('Y-m-d').' '.$startTime->format('H:i:s'));
             } else {
                 $startTime = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $date->format('Y-m-d').' '.$timeRange['start']);

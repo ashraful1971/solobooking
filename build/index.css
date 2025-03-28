@@ -1045,14 +1045,6 @@ video {
 .sb-bg-zinc-900\/10 {
   background-color: rgb(24 24 27 / 0.1);
 }
-.sb-bg-red-300 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(252 165 165 / var(--tw-bg-opacity));
-}
-.sb-bg-red-600 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(220 38 38 / var(--tw-bg-opacity));
-}
 .sb-p-0 {
   padding: 0px;
 }

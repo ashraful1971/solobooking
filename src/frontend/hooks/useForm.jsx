@@ -13,7 +13,7 @@ const useForm = (initialData) => {
       setIsLoading(true);
 
       const res = await fetch(
-        `${soloBooking?.restUrl}solo-booking/v1/${endpoint}`
+        `${soloBooking?.rest_url}solo-booking/v1/${endpoint}`
       );
 
       const data = await res.json();
@@ -34,7 +34,7 @@ const useForm = (initialData) => {
     try {
       setIsLoading(true);
       const res = await fetch(
-        `${soloBooking?.restUrl}solo-booking/v1/${endpoint}`,
+        `${soloBooking?.rest_url}solo-booking/v1/${endpoint}`,
         {
           method: "POST",
           body: JSON.stringify(data),
@@ -48,6 +48,10 @@ const useForm = (initialData) => {
 
       if (options?.successCallback) {
         options?.successCallback();
+      }
+      
+      if (options?.resetData) {
+        setData({});
       }
 
       setIsLoading(false);
@@ -78,7 +82,7 @@ const useForm = (initialData) => {
     try {
       setIsLoading(true);
       const res = await fetch(
-        `${soloBooking?.restUrl}solo-booking/v1/${endpoint}`,
+        `${soloBooking?.rest_url}solo-booking/v1/${endpoint}`,
         {
           method: "PUT",
           body: JSON.stringify(data),
@@ -119,7 +123,7 @@ const useForm = (initialData) => {
     try {
       setIsLoading(true);
       const res = await fetch(
-        `${soloBooking?.restUrl}solo-booking/v1/${endpoint}`,
+        `${soloBooking?.rest_url}solo-booking/v1/${endpoint}`,
         {
           method: "DELETE",
         }

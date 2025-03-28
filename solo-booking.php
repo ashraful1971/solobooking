@@ -10,7 +10,6 @@
  * Text Domain: solo-booking
  */
 
-
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly.
 }

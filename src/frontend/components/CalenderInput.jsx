@@ -33,7 +33,7 @@ const CalenderInput = ({
     setIsLoading(true);
 
     const res = await fetch(
-      `${soloBooking.restUrl}solo-booking/v1/bookings/slots/?month=${
+      `${soloBooking.rest_url}solo-booking/v1/bookings/slots/?month=${
         month.getMonth() + 1
       }&year=${month.getFullYear()}&type=${bookingType}`
     );
