@@ -6,15 +6,21 @@ import { useContext, useEffect, useState } from "@wordpress/element";
 const useForm = (initialData) => {
   const [data, setData] = useState(initialData || {});
   const [errors, setErrors] = useState({});
-  
-  const {isLoading, setIsLoading} = useContext(AppContext);
+
+  const { isLoading, setIsLoading } = useContext(AppContext);
 
   const get = async (endpoint, options = {}) => {
     try {
       setIsLoading(true);
 
       const res = await fetch(
-        `${getBaseURL()}/wp-json/solo-booking/v1/${endpoint}`
+        `${soloBooking?.rest_url}solo-booking/v1/${endpoint}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-WP-Nonce": soloBooking.nonce, // Access the nonce
+          },
+        }
       );
 
       const data = await res.json();
@@ -35,9 +41,13 @@ const useForm = (initialData) => {
     try {
       setIsLoading(true);
       const res = await fetch(
-        `${getBaseURL()}/wp-json/solo-booking/v1/${endpoint}`,
+        `${soloBooking?.rest_url}solo-booking/v1/${endpoint}`,
         {
           method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-WP-Nonce": soloBooking.nonce, // Access the nonce
+          },
           body: JSON.stringify(data),
         }
       );
@@ -50,7 +60,6 @@ const useForm = (initialData) => {
       if (options?.successCallback) {
         options?.successCallback();
       }
-
 
       setIsLoading(false);
 
@@ -75,9 +84,13 @@ const useForm = (initialData) => {
     try {
       setIsLoading(true);
       const res = await fetch(
-        `${getBaseURL()}/wp-json/solo-booking/v1/${endpoint}`,
+        `${soloBooking?.rest_url}solo-booking/v1/${endpoint}`,
         {
           method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-WP-Nonce": soloBooking.nonce, // Access the nonce
+          },
           body: JSON.stringify(data),
         }
       );
@@ -109,14 +122,18 @@ const useForm = (initialData) => {
       setIsLoading(false);
     }
   };
-  
+
   const destroy = async (endpoint, options = {}) => {
     try {
       setIsLoading(true);
       const res = await fetch(
-        `${getBaseURL()}/wp-json/solo-booking/v1/${endpoint}`,
+        `${soloBooking?.rest_url}solo-booking/v1/${endpoint}`,
         {
           method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            "X-WP-Nonce": soloBooking.nonce, // Access the nonce
+          },
         }
       );
       const result = await res.json();
@@ -156,7 +173,7 @@ const useForm = (initialData) => {
     get,
     post,
     put,
-    destroy
+    destroy,
   };
 };
 

@@ -14,7 +14,7 @@ class Route
         self::$namespace = $namespace;
     }
 
-    public static function resource(string $endpoint, string $resourceClass, ?Middleware $middleware = null, ?array $only = [], ?array $except = [])
+    public static function resource(string $endpoint, string $resourceClass, string|null $middleware = null, ?array $only = [], ?array $except = [])
     {
         if (isset($only['index']) || !isset($except['index'])) {
             self::$routes['get'][] = [
@@ -57,7 +57,7 @@ class Route
         }
     }
 
-    public static function get(string $endpoint, array|callable $action, ?Middleware $middleware = null)
+    public static function get(string $endpoint, array|callable $action, string|null $middleware = null)
     {
         self::$routes['get'][] = [
             'endpoint' => $endpoint,
@@ -66,7 +66,7 @@ class Route
         ];
     }
 
-    public static function post(string $endpoint, array|callable $action, ?Middleware $middleware = null)
+    public static function post(string $endpoint, array|callable $action, string|null $middleware = null)
     {
         self::$routes['post'][] = [
             'endpoint' => $endpoint,
@@ -75,7 +75,7 @@ class Route
         ];
     }
 
-    public static function put(string $endpoint, array|callable $action, ?Middleware $middleware = null)
+    public static function put(string $endpoint, array|callable $action, string|null $middleware = null)
     {
         self::$routes['put'][] = [
             'endpoint' => $endpoint,
@@ -84,7 +84,7 @@ class Route
         ];
     }
 
-    public static function delete(string $endpoint, array|callable $action, ?Middleware $middleware = null)
+    public static function delete(string $endpoint, array|callable $action, string|null $middleware = null)
     {
         self::$routes['delete'][] = [
             'endpoint' => $endpoint,

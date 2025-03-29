@@ -24,6 +24,11 @@ class BookingTypeController
         return true;
     }
 
+    public function all_booking_types($request)
+    {
+        return rest_ensure_response(BookingType::query()->all() ?? []);
+    }
+    
     public function index($request)
     {
         $page = $request->get_params()['page'] ?? null;

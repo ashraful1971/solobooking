@@ -129,7 +129,8 @@ class SoloBooking
         wp_enqueue_script('solo-booking-script');
 
         wp_localize_script('solo-booking-script', 'soloBooking', array(
-            'rest_url' => rest_url()
+            'rest_url' => rest_url(),
+            'nonce' => wp_create_nonce('wp_rest'),
         ));
     }
 

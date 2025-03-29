@@ -9,9 +9,9 @@ class AuthMiddleware implements Middleware
 {
     public function handle($request)
     {
-        // if ( ! current_user_can( 'read' ) ) {
-        // 	return new WP_Error( 'rest_forbidden', esc_html__( 'You cannot view the post resource.' ), array( 'status' => 403 ) );
-        // }
+        if ( ! current_user_can( 'manage_options' ) ) {
+        	return new WP_Error( 'rest_forbidden', esc_html__( 'You are not authorized for this action.' ), array( 'status' => 403 ) );
+        }
         return true;
     }
 }

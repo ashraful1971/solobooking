@@ -13,7 +13,13 @@ const useFetchOption = () => {
       setIsLoading(true);
 
       const res = await fetch(
-        `${getBaseURL()}/wp-json/solo-booking/v1/options`
+        `${getBaseURL()}/wp-json/solo-booking/v1/options`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-WP-Nonce": soloBooking.nonce, // Access the nonce
+          },
+        }
       );
 
       const settingsArray = await res.json();

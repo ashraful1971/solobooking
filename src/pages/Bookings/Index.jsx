@@ -40,8 +40,8 @@ const BookingTypes = () => {
       filter: (val) => <>{convertTo12HourFormat(val)}</>,
     },
     {
-      name: "date",
-      label: "Date",
+      name: "created_at",
+      label: "Booked At",
       filter: (val) => prettyDate(val),
     },
   ];

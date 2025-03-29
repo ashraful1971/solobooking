@@ -12458,9 +12458,9 @@ const useFetchBookingTypes = () => {
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const fetchData = async () => {
       setIsLoading(true);
-      const res = await fetch(`${soloBooking?.rest_url}solo-booking/v1/booking_types`);
+      const res = await fetch(`${soloBooking?.rest_url}solo-booking/v1/all_booking_types`);
       const data = await res.json();
-      setBookingTypes(data?.items);
+      setBookingTypes(data);
       setIsLoading(false);
     };
     fetchData();

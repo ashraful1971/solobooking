@@ -11496,7 +11496,12 @@ const useFetchOption = () => {
   (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
     const fetchData = async () => {
       setIsLoading(true);
-      const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.getBaseURL)()}/wp-json/solo-booking/v1/options`);
+      const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_1__.getBaseURL)()}/wp-json/solo-booking/v1/options`, {
+        headers: {
+          "Content-Type": "application/json",
+          "X-WP-Nonce": soloBooking.nonce // Access the nonce
+        }
+      });
       const settingsArray = await res.json();
       const settingsObj = {};
       settingsArray?.forEach(item => {
@@ -11549,7 +11554,12 @@ const useForm = initialData => {
   const get = async (endpoint, options = {}) => {
     try {
       setIsLoading(true);
-      const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/${endpoint}`);
+      const res = await fetch(`${soloBooking?.rest_url}solo-booking/v1/${endpoint}`, {
+        headers: {
+          "Content-Type": "application/json",
+          "X-WP-Nonce": soloBooking.nonce // Access the nonce
+        }
+      });
       const data = await res.json();
       setData(data);
       if (options?.successCallback) {
@@ -11563,8 +11573,12 @@ const useForm = initialData => {
   const post = async (endpoint, options = {}) => {
     try {
       setIsLoading(true);
-      const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/${endpoint}`, {
+      const res = await fetch(`${soloBooking?.rest_url}solo-booking/v1/${endpoint}`, {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-WP-Nonce": soloBooking.nonce // Access the nonce
+        },
         body: JSON.stringify(data)
       });
       const result = await res.json();
@@ -11592,8 +11606,12 @@ const useForm = initialData => {
   const put = async (endpoint, options = {}) => {
     try {
       setIsLoading(true);
-      const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/${endpoint}`, {
+      const res = await fetch(`${soloBooking?.rest_url}solo-booking/v1/${endpoint}`, {
         method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "X-WP-Nonce": soloBooking.nonce // Access the nonce
+        },
         body: JSON.stringify(data)
       });
       const result = await res.json();
@@ -11621,8 +11639,12 @@ const useForm = initialData => {
   const destroy = async (endpoint, options = {}) => {
     try {
       setIsLoading(true);
-      const res = await fetch(`${(0,_lib_utils__WEBPACK_IMPORTED_MODULE_2__.getBaseURL)()}/wp-json/solo-booking/v1/${endpoint}`, {
-        method: "DELETE"
+      const res = await fetch(`${soloBooking?.rest_url}solo-booking/v1/${endpoint}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          "X-WP-Nonce": soloBooking.nonce // Access the nonce
+        }
       });
       const result = await res.json();
       if (!res.ok) {
@@ -12404,8 +12426,8 @@ const BookingTypes = () => {
       children: (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.convertTo12HourFormat)(val)
     })
   }, {
-    name: "date",
-    label: "Date",
+    name: "created_at",
+    label: "Booked At",
     filter: val => (0,_lib_utils__WEBPACK_IMPORTED_MODULE_0__.prettyDate)(val)
   }];
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_components_Resource__WEBPACK_IMPORTED_MODULE_2__["default"], {
@@ -12601,8 +12623,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _components_DashChart__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/DashChart */ "./src/pages/Dashboard/components/DashChart.jsx");
 /* harmony import */ var _components_UpcomingBookings_jsx__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/UpcomingBookings.jsx */ "./src/pages/Dashboard/components/UpcomingBookings.jsx.jsx");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _hooks_useForm__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @/hooks/useForm */ "./src/hooks/useForm.jsx");
+/* harmony import */ var react_icons_lu__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! react-icons/lu */ "./node_modules/react-icons/lu/index.mjs");
+/* harmony import */ var react_icons_im__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! react-icons/im */ "./node_modules/react-icons/im/index.mjs");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__);
+
+
+
 
 
 
@@ -12610,28 +12638,46 @@ __webpack_require__.r(__webpack_exports__);
 
 
 const Dashboard = () => {
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_0__["default"], {
+  const {
+    data,
+    get,
+    isLoading
+  } = (0,_hooks_useForm__WEBPACK_IMPORTED_MODULE_5__["default"])();
+  (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useEffect)(() => {
+    get('dashboard');
+  }, []);
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_PageContainer__WEBPACK_IMPORTED_MODULE_0__["default"], {
     title: "Dashboard",
-    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
       className: "sb-space-y-6",
-      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
         className: "sb-grid sb-grid-cols-4 sb-gap-5",
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
           title: "Total Bookings",
-          number: 46
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
+          description: 'Total number of bookings',
+          icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(react_icons_im__WEBPACK_IMPORTED_MODULE_7__.ImCalendar, {}),
+          number: isLoading ? '...' : data?.total_bookings
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
           title: "Approved Bookings",
-          number: 13
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
+          description: 'Total number of approved bookings',
+          icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(react_icons_lu__WEBPACK_IMPORTED_MODULE_8__.LuCalendarCheck, {}),
+          number: isLoading ? '...' : data?.approved_bookings
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
           title: "Pending Bookings",
-          number: 23
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
+          description: 'Total number of pending bookings',
+          icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(react_icons_lu__WEBPACK_IMPORTED_MODULE_8__.LuCalendarPlus, {}),
+          number: isLoading ? '...' : data?.pending_bookings
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_pages_Dashboard_components_DashCard__WEBPACK_IMPORTED_MODULE_1__["default"], {
           title: "Estimated Revenue",
-          number: "$340"
+          description: 'Total estimated revenue',
+          icon: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(react_icons_lu__WEBPACK_IMPORTED_MODULE_8__.LuDollarSign, {}),
+          number: isLoading ? '...' : '$' + data?.total_revenue
         })]
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
         className: "sb-flex sb-gap-5",
-        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_DashChart__WEBPACK_IMPORTED_MODULE_3__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_components_UpcomingBookings_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {})]
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_DashChart__WEBPACK_IMPORTED_MODULE_3__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)(_components_UpcomingBookings_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {
+          bookings: data?.upcoming_bookings
+        })]
       })]
     })
   });
@@ -12655,7 +12701,9 @@ __webpack_require__.r(__webpack_exports__);
 
 const DashCard = ({
   title,
-  number
+  description,
+  number,
+  icon = null
 }) => {
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
     className: "sb-rounded-xl sb-border bg-card text-card-foreground sb-shadow",
@@ -12664,18 +12712,9 @@ const DashCard = ({
       children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("h3", {
         className: "sb-tracking-tight sb-text-sm sb-font-medium",
         children: title
-      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("svg", {
-        xmlns: "http://www.w3.org/2000/svg",
-        viewBox: "0 0 24 24",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-        "stroke-width": "2",
-        className: "sb-h-4 sb-w-4 text-muted-foreground",
-        children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
-          d: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
-        })
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
+        className: "sb-text-3xl",
+        children: icon
       })]
     }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
       className: "sb-p-6 sb-pt-0",
@@ -12684,7 +12723,7 @@ const DashCard = ({
         children: number
       }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("p", {
         className: "sb-text-xs text-muted-foreground",
-        children: "+20.1% from last month"
+        children: description
       })]
     })]
   });
@@ -13265,8 +13304,7 @@ __webpack_require__.r(__webpack_exports__);
 
 
 const UpcomingBooking = ({
-  title,
-  number
+  bookings
 }) => {
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)(_components_ui_card__WEBPACK_IMPORTED_MODULE_0__.Card, {
     className: "sb-grow",
@@ -13278,9 +13316,42 @@ const UpcomingBooking = ({
         children: "These are the upcoming appointments"
       })]
     }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(_components_ui_card__WEBPACK_IMPORTED_MODULE_0__.CardContent, {
-      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("p", {
-        children: "Card Content"
-      })
+      children: bookings?.length > 0 && bookings?.map(booking => /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)("div", {
+        className: "sb-flex sb-items-center sb-p-4 sb-bg-white sb-rounded-lg sb-shadow-md hover:sb-shadow-md sb-transition-shadow sb-border sb-border-gray-100 sb-mb-2",
+        children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)("div", {
+          className: "sb-flex sb-items-center sb-flex-1 sb-min-w-0",
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("div", {
+            className: "sb-flex sb-items-center sb-justify-center sb-w-10 sb-h-10 sb-rounded-full sb-bg-indigo-100 sb-text-indigo-600 sb-font-semibold sb-mr-3 sb-flex-shrink-0",
+            children: booking?.name?.charAt(0)
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)("div", {
+            className: "sb-flex sb-flex-col sb-min-w-0 sb-mr-4",
+            children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)("div", {
+              className: "sb-flex sb-items-center",
+              children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("h3", {
+                className: "sb-text-sm sb-font-medium sb-text-gray-900 sb-truncate",
+                children: booking.name
+              }), booking?.isNew && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("span", {
+                className: "sb-ml-2 sb-px-2 sb-py-0.5 sb-text-xs sb-rounded-full sb-bg-green-100 sb-text-green-800",
+                children: "New"
+              })]
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)("p", {
+              className: "sb-text-xs sb-text-gray-500 sb-truncate",
+              children: [booking.booking_type_id, " \u2022 ", booking.start_time, " - ", booking.end_time]
+            })]
+          })]
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)("div", {
+          className: "sb-flex sb-flex-col sb-items-end sb-ml-4 sb-flex-shrink-0",
+          children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("span", {
+            className: "sb-text-sm sb-font-semibold sb-text-gray-900",
+            children: booking.start_time
+          }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("span", {
+            className: "sb-text-xs sb-text-gray-500",
+            children: booking.date
+          })]
+        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("div", {
+          className: `sb-ml-4 sb-w-2 sb-h-2 sb-rounded-full sb-flex-shrink-0 ${booking.status === "approved" ? "sb-bg-green-500" : booking.status === "pending" ? "sb-bg-yellow-500" : "sb-bg-red-500"}`
+        })]
+      }))
     })]
   });
 };

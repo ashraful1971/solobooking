@@ -145,6 +145,13 @@ class QueryBuilder
         return $this->connection->get_var($sql);
     }
 
+    public function sum(string $column): int|null
+    {
+        $this->select(['SUM(' . $column . ')']);
+        $sql = $this->connection->prepare($this->buildQuery(), $this->bindings);
+        return $this->connection->get_var($sql);
+    }
+
     public function create($data): bool
     {
         $formats = array_map(function ($value) {
