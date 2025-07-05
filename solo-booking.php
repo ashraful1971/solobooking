@@ -23,11 +23,16 @@ require_once 'routes/api.php';
 // Imports
 
 use Techimium\SoloBooking\Application;
+use Techimium\SoloBooking\Core\View;
 use Techimium\SoloBooking\Hooks\Actions\EnqueueScriptsAdmin;
 use Techimium\SoloBooking\Hooks\Actions\RegisterAdminMenu;
 use Techimium\SoloBooking\Hooks\Actions\RegisterLanguageDomain;
 use Techimium\SoloBooking\Hooks\Actions\RegisterRestApi;
 use Techimium\SoloBooking\Hooks\Actions\SMTPConfig;
+use Techimium\SoloBooking\Hooks\ActivationActions\RegisterSiteRoutes;
+use Techimium\SoloBooking\Hooks\DeactivationAction\FlushRewriteRules;
+use Techimium\SoloBooking\Hooks\Filters\MailFromAddress;
+use Techimium\SoloBooking\Hooks\Filters\MailFromName;
 use Techimium\SoloBooking\Migrations\CreateBookingsTable;
 use Techimium\SoloBooking\Migrations\CreateBookingTypesTable;
 use Techimium\SoloBooking\Migrations\CreateOptionsTable;
@@ -42,10 +47,18 @@ define('SOLO_BOOKING_WORKING_DIRECTORY', dirname(SOLO_BOOKING_PLUGIN_FILE));
 define('SOLO_BOOKING_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('SOLO_BOOKING_PLUGIN_URL', plugins_url('', __FILE__));
 
+View::set_plugin_path(__DIR__ . '/resources/views');
+View::set_theme_path(get_stylesheet_directory() . '/solo-booking');
+
+
 // App Class
 Application::getInstance()
-    ->with_activation_actions([])
-    ->with_deactivation_actions([])
+    ->with_activation_actions([
+        RegisterSiteRoutes::class
+    ])
+    ->with_deactivation_actions([
+        FlushRewriteRules::class
+    ])
     ->with_migrations([
         CreateBookingTypesTable::class,
         CreateBookingsTable::class,
@@ -57,7 +70,9 @@ Application::getInstance()
         RegisterRestApi::class,
         EnqueueScriptsAdmin::class,
         RegisterLanguageDomain::class,
-        SMTPConfig::class
+        SMTPConfig::class,
+        MailFromAddress::class,
+        MailFromName::class
     ])
     ->with_shortcodes([
         BookingForm::class

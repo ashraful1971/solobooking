@@ -3,7 +3,7 @@
 namespace Techimium\SoloBooking\Hooks\Filters;
 
 use Techimium\SoloBooking\Hooks\BaseHook;
-use Techimium\SoloBooking\Services\Utils;
+use Techimium\SoloBooking\App\Services\Utils;
 
 class BundleScriptAsModule extends BaseHook
 {

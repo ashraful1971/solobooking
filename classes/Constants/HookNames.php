@@ -1,0 +1,9 @@
+<?php
+
+namespace Techimium\SoloBooking\Constants;
+
+class HookNames
+{
+    public const WP_MAIL_FROM = 'wp_mail_from';
+    public const WP_MAIL_FROM_NAME = 'wp_mail_from_name';
+}

@@ -1,0 +1,17 @@
+<?php
+
+namespace Techimium\SoloBooking\App\Http\Middlewares;
+
+use Techimium\SoloBooking\Contracts\Middleware;
+use WP_Error;
+
+class AuthMiddleware implements Middleware
+{
+    public function handle($request)
+    {
+        if ( ! current_user_can( 'manage_options' ) ) {
+        	return new WP_Error( 'rest_forbidden', esc_html__( 'You are not authorized for this action.' ), array( 'status' => 403 ) );
+        }
+        return true;
+    }
+}

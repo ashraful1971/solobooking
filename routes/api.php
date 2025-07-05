@@ -1,12 +1,12 @@
 <?php
 
-use Techimium\SoloBooking\Controllers\BookingController;
-use Techimium\SoloBooking\Controllers\BookingTypeController;
-use Techimium\SoloBooking\Controllers\DashboardController;
-use Techimium\SoloBooking\Controllers\OptionController;
-use Techimium\SoloBooking\Controllers\PaymentController;
-use Techimium\SoloBooking\Middlewares\AuthMiddleware;
-use Techimium\SoloBooking\Services\Route;
+use Techimium\SoloBooking\App\Http\Controllers\BookingController;
+use Techimium\SoloBooking\App\Http\Controllers\BookingTypeController;
+use Techimium\SoloBooking\App\Http\Controllers\DashboardController;
+use Techimium\SoloBooking\App\Http\Controllers\OptionController;
+use Techimium\SoloBooking\App\Http\Controllers\PaymentController;
+use Techimium\SoloBooking\App\Http\Middlewares\AuthMiddleware;
+use Techimium\SoloBooking\Core\Route;
 
 Route::set_namespace('/solo-booking/v1');
 

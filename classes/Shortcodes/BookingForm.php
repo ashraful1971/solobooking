@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\Shortcodes;
 
-use Techimium\SoloBooking\Models\Option;
+use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Shortcodes\Shortcode;
 
 class BookingForm extends Shortcode

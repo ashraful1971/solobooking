@@ -3,7 +3,7 @@
 namespace Techimium\SoloBooking\Hooks\Actions;
 
 use Techimium\SoloBooking\Hooks\BaseHook;
-use Techimium\SoloBooking\Services\Route;
+use Techimium\SoloBooking\Core\Route;
 
 class RegisterRestApi extends BaseHook
 {

@@ -7,7 +7,7 @@ use Techimium\SoloBooking\Contracts\Migration;
 use Exception;
 use Techimium\SoloBooking\Contracts\Shortcode;
 use Techimium\SoloBooking\Hooks\BaseHook;
-use Techimium\SoloBooking\Services\Log;
+use Techimium\SoloBooking\Core\Log;
 
 class Application
 {

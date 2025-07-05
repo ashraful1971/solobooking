@@ -28,11 +28,11 @@ class EnqueueScriptsAdmin extends BaseHook
 
     public function handle(...$args)
     {
-        $this->registerScripts();
-        $this->registerStyles();
+        $this->register_scripts();
+        $this->register_styles();
     }
 
-    protected function registerScripts()
+    protected function register_scripts()
     {
         $asset = include(SOLO_BOOKING_PLUGIN_PATH . '/build/index.asset.php');
         wp_register_script(
@@ -53,7 +53,7 @@ class EnqueueScriptsAdmin extends BaseHook
         ));
     }
 
-    protected function registerStyles()
+    protected function register_styles()
     {
         wp_register_style(
             'solo-booking-style',
