@@ -1,6 +1,6 @@
 <?php
 
-namespace Techimium\SoloBooking;
+namespace Techimium\SoloBooking\Core;
 
 class Validation {
 

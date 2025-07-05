@@ -1,6 +1,6 @@
 <?php
 
-namespace Techimium\SoloBooking;
+namespace Techimium\SoloBooking\Core;
 
 use Techimium\SoloBooking\Core\Contracts\Action;
 use Techimium\SoloBooking\Core\Contracts\Migration;

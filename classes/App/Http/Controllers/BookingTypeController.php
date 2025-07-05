@@ -6,7 +6,7 @@ use Techimium\SoloBooking\Core\Response;
 use Exception;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\App\Models\BookingType;
-use Techimium\SoloBooking\Validation;
+use Techimium\SoloBooking\Core\Validation;
 
 class BookingTypeController
 {

@@ -14,7 +14,7 @@ use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment as ModelsPayment;
 use Techimium\SoloBooking\App\Services\SlotGenerator;
-use Techimium\SoloBooking\Validation;
+use Techimium\SoloBooking\Core\Validation;
 
 class BookingController
 {

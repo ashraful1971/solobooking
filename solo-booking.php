@@ -22,7 +22,7 @@ require_once 'routes/api.php';
 
 // Imports
 
-use Techimium\SoloBooking\Application;
+use Techimium\SoloBooking\Core\Application;
 use Techimium\SoloBooking\Core\View;
 use Techimium\SoloBooking\Hooks\Actions\EnqueueScriptsAdmin;
 use Techimium\SoloBooking\Hooks\Actions\RegisterAdminMenu;

@@ -6,7 +6,7 @@ use Exception;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\Validation;
+use Techimium\SoloBooking\Core\Validation;
 
 class PaymentController
 {
