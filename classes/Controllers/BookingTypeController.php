@@ -2,10 +2,11 @@
 
 namespace Techimium\SoloBooking\Controllers;
 
+use Techimium\SoloBooking\Core\Response;
 use Exception;
+use Techimium\SoloBooking\Contracts\Request;
 use Techimium\SoloBooking\Models\BookingType;
 use Techimium\SoloBooking\Validation;
-use WP_REST_Response;
 
 class BookingTypeController
 {
@@ -29,61 +30,65 @@ class BookingTypeController
         return rest_ensure_response(BookingType::query()->all() ?? []);
     }
     
-    public function index($request)
+    public function index(Request $request)
     {
-        $page = $request->get_params()['page'] ?? null;
-        return rest_ensure_response(BookingType::query()->paginate($page) ?? []);
+        $page = $request->page ?? 1;
+
+        return Response::create()->json([
+            'success' => true,
+            'data' => BookingType::query()->paginate($page)
+        ], Response::OK);
     }
 
-    public function store($request)
+    public function store(Request $request)
     {
-        $body = $request->get_body();
+        $data = $request->get_body();
 
-        $data = json_decode($body, true);
+        $this->validateData($data);
+        $data = BookingType::query()->create($data);
 
-        try {
-            $this->validateData($data);
-            $data = BookingType::query()->create($data);
-            return rest_ensure_response($data ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
-        }
+        return Response::create()->json([
+            'success' => true,
+            'message' => __('Booking type has been created', 'solo-booking'),
+            'data' => $data
+        ], Response::CREATED);
     }
 
-    public function show($request)
+    public function show(Request $request)
     {
-        try {
-            $id = (int) $request['id'];
-            $data = BookingType::query()->find($id);
-            return rest_ensure_response($data ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
-        }
+        $id = (int) $request->id;
+        $data = BookingType::query()->find($id);
+
+        return Response::create()->json([
+            'success' => true,
+            'data' => $data
+        ], Response::OK);
     }
 
-    public function update($request)
+    public function update(Request $request)
     {
-        $id = (int) $request['id'];
-        $body = $request->get_body();
-        $data = json_decode($body, true);
+        $id = (int) $request->id;
+        $data = $request->get_body();
 
-        try {
-            $this->validateData($data);
-            BookingType::query()->where('id', $id)->update($data);
-            return rest_ensure_response($data ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
-        }
+        $this->validateData($data);
+        BookingType::query()->where('id', $id)->update($data);
+
+         return Response::create()->json([
+            'success' => true,
+            'message' => __('Booking type has been updated', 'solo-booking'),
+            'data' => $data
+        ], Response::OK);
     }
 
-    public function destroy($request)
+    public function destroy(Request $request)
     {
-        try {
-            $id = (int) $request['id'];
-            BookingType::query()->where('id', $id)->delete();
-            return rest_ensure_response([] ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
-        }
+        $id = (int) $request->id;
+        BookingType::query()->where('id', $id)->delete();
+
+        return Response::create()->json([
+            'success' => true,
+            'message' => __('Booking type has been deleted', 'solo-booking'),
+            'data' => []
+        ], Response::OK);
     }
 }

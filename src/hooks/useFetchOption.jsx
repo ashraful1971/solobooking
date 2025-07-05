@@ -24,8 +24,8 @@ const useFetchOption = () => {
 
       const settingsArray = await res.json();
       const settingsObj = {};
-      settingsArray?.forEach((item) => {
-        settingsObj[item.key] = item.value;
+      settingsArray?.data?.forEach((item) => {
+        settingsObj[item.name] = item.value;
       });
 
       setSettings(settingsObj || {});

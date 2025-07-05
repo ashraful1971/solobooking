@@ -5,16 +5,16 @@ namespace Techimium\SoloBooking\Controllers;
 use DateTimeImmutable;
 use Exception;
 use Stripe\Webhook;
+use Techimium\SoloBooking\Contracts\Request;
+use Techimium\SoloBooking\Core\Response;
 use Techimium\SoloBooking\Enums\PaymentMethod;
 use Techimium\SoloBooking\Services\Payment;
 use Techimium\SoloBooking\Models\Booking;
 use Techimium\SoloBooking\Models\BookingType;
 use Techimium\SoloBooking\Models\Option;
 use Techimium\SoloBooking\Models\Payment as ModelsPayment;
-use Techimium\SoloBooking\Services\Log;
 use Techimium\SoloBooking\Services\SlotGenerator;
 use Techimium\SoloBooking\Validation;
-use WP_REST_Response;
 
 class BookingController
 {
@@ -37,18 +37,21 @@ class BookingController
         return true;
     }
 
-    public function index($request)
+    public function index(Request $request)
     {
-        $page = $request->get_params()['page'] ?? null;
-        return rest_ensure_response(Booking::query()->paginate($page) ?? []);
+        $page = $request->page ?? 1;
+
+        return Response::create()->json([
+            'success' => true,
+            'data' => Booking::query()->paginate($page)
+        ], Response::OK);
     }
 
-    public function availability_slots($request)
+    public function availability_slots(Request $request)
     {
-        $query_params = $request->get_query_params();
-        $month = $query_params['month'];
-        $year = $query_params['year'] ?? date('Y');
-        $bookingType = BookingType::query()->find($query_params['type']);
+        $month = $request->month;
+        $year = $request->year ?? date('Y');
+        $bookingType = BookingType::query()->find($request->type);
 
         $availability = Option::get('availability');
         $availability = $availability ? json_decode($availability, true) : [
@@ -66,202 +69,195 @@ class BookingController
 
         $slots = new SlotGenerator($availability, $customAvailability, $bookingType->duration, 0, $month, $year);
 
-        try {
-            return rest_ensure_response($slots->generateMonthlySlots() ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
-        }
+        return Response::create()->json([
+            'success' => true,
+            'data' => $slots->generateMonthlySlots() ?? []
+        ], Response::OK);
     }
 
-    public function store($request)
+    public function store(Request $request)
     {
-        $body = $request->get_body();
+        $data = $request->get_body();
 
-        $data = json_decode($body, true);
+        $this->validateData($data);
 
-        try {
-            $this->validateData($data);
+        $bookingType = BookingType::query()->find((int)$data['booking_type_id']);
 
-            $bookingType = BookingType::query()->find((int)$data['booking_type_id']);
+        [$startTime, $endTime] = explode('-', $data['start_time']);
 
-            [$startTime, $endTime] = explode('-', $data['start_time']);
+        $slotStart = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $startTime);
+        $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $endTime);
 
-            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $startTime);
-            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $endTime);
-
-            $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
-            if ($isBooked) {
-                throw new Exception('Slot is already booked');
-            }
-
-            $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
-            $data['amount'] = $bookingType->price;
-            $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
-            $data['start_time'] = $slotStart->format('H:i');
-            $data['end_time'] = $slotEnd->format('H:i');
-
-            Booking::query()->create($data);
-
-            return rest_ensure_response($data ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
+        $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
+        if ($isBooked) {
+            throw new Exception('Slot is already booked');
         }
+
+        $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
+        $data['amount'] = $bookingType->price;
+        $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
+        $data['start_time'] = $slotStart->format('H:i');
+        $data['end_time'] = $slotEnd->format('H:i');
+
+        Booking::query()->create($data);
+
+        return Response::create()->json([
+            'success' => true,
+            'message' => __('Booking has been created', 'solo-booking'),
+            'data' => $data
+        ], Response::CREATED);
     }
 
-    public function book($request)
+    public function book(Request $request)
     {
-        $body = $request->get_body();
-
-        $data = json_decode($body, true);
+        $data = $request->get_body();
 
 
-        try {
-            $this->validateData($data);
+        $this->validateData($data);
 
-            $bookingType = BookingType::query()->find((int)$data['booking_type_id']);
-            $payable = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
-            $paymentMethod = isset($data['payment_method']) ? $data['payment_method'] : null;
-            [$startTime, $endTime] = explode('-', $data['start_time']);
+        $bookingType = BookingType::query()->find((int)$data['booking_type_id']);
+        $payable = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
+        $paymentMethod = isset($data['payment_method']) ? $data['payment_method'] : null;
+        [$startTime, $endTime] = explode('-', $data['start_time']);
 
-            if ($payable > 0 && !$paymentMethod) {
-                throw new Exception('Payment method is required');
-            }
-
-            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $startTime);
-            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $endTime);
-
-            $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
-            if ($isBooked) {
-                throw new Exception('Slot is already booked');
-            }
-
-            $data['status'] = isset($data['status']) ? $data['status'] : ($payable > 0 ? 'pending' : 'approved');
-            $data['amount'] = $bookingType->price;
-            $data['paid_amount'] = $payable;
-            $data['start_time'] = $slotStart->format('H:i');
-            $data['end_time'] = $slotEnd->format('H:i');
-
-            unset($data['payment_method']);
-
-            $id = Booking::query()->create($data);
-
-            if ($payable > 0 && $paymentMethod !== PaymentMethod::CASH->value) {
-                $payment = new Payment($paymentMethod);
-                $clientSecret = $payment->create($payable, $id);
-                return rest_ensure_response($clientSecret ?? []);
-            }
-
-            return rest_ensure_response([
-                'status' => 'success',
-                'message' => 'Booking created successfully',
-            ]);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
+        if ($payable > 0 && !$paymentMethod) {
+            throw new Exception('Payment method is required');
         }
+
+        $slotStart = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $startTime);
+        $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $endTime);
+
+        $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
+        if ($isBooked) {
+            throw new Exception('Slot is already booked');
+        }
+
+        $data['status'] = isset($data['status']) ? $data['status'] : ($payable > 0 ? 'pending' : 'approved');
+        $data['amount'] = $bookingType->price;
+        $data['paid_amount'] = $payable;
+        $data['start_time'] = $slotStart->format('H:i');
+        $data['end_time'] = $slotEnd->format('H:i');
+
+        unset($data['payment_method']);
+
+        $id = Booking::query()->create($data);
+
+        if ($payable > 0 && $paymentMethod !== PaymentMethod::CASH->value) {
+            $payment = new Payment($paymentMethod);
+            $clientSecret = $payment->create($payable, $id);
+            return rest_ensure_response($clientSecret ?? []);
+        }
+
+        return Response::create()->json([
+            'success' => true,
+            'message' => __('Booking has been created', 'solo-booking'),
+            'data' => $data
+        ], Response::CREATED);
     }
 
-    public function webhook($request)
+    public function webhook(Request $request)
     {
-        $body = $request->get_body();
-        $data = json_decode($body, true);
-        $sig_header = $request->get_header('Stripe-Signature');
+        $data = $request->all();
+        $body = file_get_contents('php://input');
+        $sig_header = $request->header('Stripe-Signature');
 
         $endpoint_secret = Option::get('stripe_webhook_secret');
 
-        try {
-            $event = Webhook::constructEvent(
-                $body,
-                $sig_header,
-                $endpoint_secret
-            );
+        $event = Webhook::constructEvent(
+            $body,
+            $sig_header,
+            $endpoint_secret
+        );
 
-            // Handle the event
-            switch ($event->type) {
-                case 'payment_intent.succeeded':
-                    $paymentIntent = $event->data->object;
+        // Handle the event
+        switch ($event->type) {
+            case 'payment_intent.succeeded':
+                $paymentIntent = $event->data->object;
 
-                    $booking = Booking::query()->find($paymentIntent['metadata']['order_id']);
-                    if ($booking && $booking->status != 'approved') {
-                        $id = ModelsPayment::query()->create([
-                            'amount' => round($paymentIntent['amount'] / 100, 2),
-                            'method' => 'stripe',
-                            'transaction_id' => $paymentIntent['id'],
-                            'status' => 'completed',
-                            'data' => json_encode($paymentIntent),
-                        ]);
-                        Booking::query()->where('id', $paymentIntent['metadata']['order_id'])->update([
-                            'payment_id' => $id,
-                            'status' => 'approved',
-                        ]);
-                    }
-                default:
-                    echo 'Received unknown event type ' . $event->type;
-            }
-
-            return rest_ensure_response(['type' => 'success'] ?? []);
-        } catch (Exception $e) {
-            Log::error($e->getMessage());
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
-        }
-    }
-
-    public function show($request)
-    {
-        try {
-            $id = (int) $request['id'];
-            $data = BookingType::query()->find($id);
-            return rest_ensure_response($data ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
-        }
-    }
-
-    public function update($request)
-    {
-        $id = (int) $request['id'];
-        $body = $request->get_body();
-        $data = json_decode($body, true);
-
-        try {
-            $this->validateData($data);
-
-            $bookingType = BookingType::query()->find((int)$data['booking_type_id']);
-
-            $startEndArray = explode('-', $data['start_time']);
-            
-            if (count($startEndArray) > 1) {
-                [$startTime, $endTime] = $startEndArray;
-                $slotStart = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $startTime);
-                $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $endTime);
-
-                $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
-                if ($isBooked) {
-                    throw new Exception('Slot is already booked');
+                $booking = Booking::query()->find($paymentIntent['metadata']['order_id']);
+                if ($booking && $booking->status != 'approved') {
+                    $id = ModelsPayment::query()->create([
+                        'amount' => round($paymentIntent['amount'] / 100, 2),
+                        'method' => 'stripe',
+                        'transaction_id' => $paymentIntent['id'],
+                        'status' => 'completed',
+                        'data' => json_encode($paymentIntent),
+                    ]);
+                    Booking::query()->where('id', $paymentIntent['metadata']['order_id'])->update([
+                        'payment_id' => $id,
+                        'status' => 'approved',
+                    ]);
                 }
-
-                $data['start_time'] = $slotStart->format('H:i');
-                $data['end_time'] = $slotEnd->format('H:i');
-            }
-
-            $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
-            $data['amount'] = $bookingType->price;
-            $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
-
-            Booking::query()->where('id', $id)->update($data);
-            return rest_ensure_response($data ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
+            default:
+                echo 'Received unknown event type ' . $event->type;
         }
+
+        return Response::create()->json([
+            'success' => true,
+            'message' => __('Booking has been updated', 'solo-booking'),
+            'data' => $data
+        ], Response::OK);
     }
 
-    public function destroy($request)
+
+    public function show(Request $request)
     {
-        try {
-            $id = (int) $request['id'];
-            Booking::query()->where('id', $id)->delete();
-            return rest_ensure_response([] ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
+        $id = (int) $request->id;
+        $data = BookingType::query()->find($id);
+
+        return Response::create()->json([
+            'success' => true,
+            'data' => $data
+        ], Response::OK);
+    }
+
+    public function update(Request $request)
+    {
+        $id = (int) $request->id;
+        $data = $request->get_body();
+
+        $this->validateData($data);
+
+        $bookingType = BookingType::query()->find((int)$data['booking_type_id']);
+
+        $startEndArray = explode('-', $data['start_time']);
+
+        if (count($startEndArray) > 1) {
+            [$startTime, $endTime] = $startEndArray;
+            $slotStart = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $startTime);
+            $slotEnd = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data['date'] . ' ' . $endTime);
+
+            $isBooked = Booking::isBooked($slotStart, $slotStart->modify("+{$bookingType->duration} minute"));
+            if ($isBooked) {
+                throw new Exception('Slot is already booked');
+            }
+
+            $data['start_time'] = $slotStart->format('H:i');
+            $data['end_time'] = $slotEnd->format('H:i');
         }
+
+        $data['status'] = isset($data['status']) ? $data['status'] : 'pending';
+        $data['amount'] = $bookingType->price;
+        $data['paid_amount'] = $bookingType->price == 0 ? 0 : ($bookingType->deposit_type == 'fixed' ? $bookingType->deposit_amount : $bookingType->deposit_amount * $bookingType->price / 100);
+
+        Booking::query()->where('id', $id)->update($data);
+
+        return Response::create()->json([
+            'success' => true,
+            'message' => __('Booking has been updated', 'solo-booking'),
+            'data' => $data
+        ], Response::OK);
+    }
+
+    public function destroy(Request $request)
+    {
+        $id = (int) $request->id;
+        Booking::query()->where('id', $id)->delete();
+
+        return Response::create()->json([
+            'success' => true,
+            'message' => __('Booking has been deleted', 'solo-booking'),
+            'data' => []
+        ], Response::OK);
     }
 }

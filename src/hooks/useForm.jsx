@@ -25,7 +25,7 @@ const useForm = (initialData) => {
 
       const data = await res.json();
 
-      setData(data);
+      setData(data?.data);
 
       if (options?.successCallback) {
         options?.successCallback();

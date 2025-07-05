@@ -8,7 +8,7 @@ use Techimium\SoloBooking\Controllers\PaymentController;
 use Techimium\SoloBooking\Middlewares\AuthMiddleware;
 use Techimium\SoloBooking\Services\Route;
 
-Route::setNamespace('/solo-booking/v1');
+Route::set_namespace('/solo-booking/v1');
 
 Route::get('dashboard', [DashboardController::class, 'index']);
 

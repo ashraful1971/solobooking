@@ -12,12 +12,18 @@ const useFetchBookingTypes = () => {
       setIsLoading(true);
 
       const res = await fetch(
-        `${getBaseURL()}/wp-json/solo-booking/v1/booking_types`
+        `${getBaseURL()}/wp-json/solo-booking/v1/booking_types`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-WP-Nonce": soloBooking.nonce, // Access the nonce
+          },
+        }
       );
 
       const data = await res.json()
 
-      setBookingTypes(data?.items);
+      setBookingTypes(data?.data?.results);
       setIsLoading(false);
     };
 

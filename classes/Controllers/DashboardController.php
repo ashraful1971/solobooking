@@ -2,6 +2,7 @@
 
 namespace Techimium\SoloBooking\Controllers;
 
+use Techimium\SoloBooking\Core\Response;
 use Techimium\SoloBooking\Enums\BookingStatus;
 use Techimium\SoloBooking\Models\Booking;
 
@@ -18,6 +19,9 @@ class DashboardController
 
         $data['upcoming_bookings'] = Booking::query()->where('date', date('Y-m-d'))->get();
 
-        return rest_ensure_response($data ?? []);
+        return Response::create()->json([
+            'success' => true,
+            'data' => $data
+        ], Response::OK);
     }
 }

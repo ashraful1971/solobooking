@@ -3,6 +3,8 @@
 namespace Techimium\SoloBooking\Controllers;
 
 use Exception;
+use Techimium\SoloBooking\Contracts\Request;
+use Techimium\SoloBooking\Core\Response;
 use Techimium\SoloBooking\Models\Payment;
 use Techimium\SoloBooking\Validation;
 use WP_REST_Response;
@@ -24,35 +26,39 @@ class PaymentController
         return true;
     }
 
-    public function index($request)
+    public function index(Request $request)
     {
-        $page = $request->get_params()['page'] ?? null;
-        return rest_ensure_response(Payment::query()->paginate($page) ?? []);
+        $page = $request->page ?? 1;
+
+        return Response::create()->json([
+            'success' => true,
+            'data' => Payment::query()->paginate($page) ?? []
+        ], Response::OK);
     }
 
     public function update($request)
     {
-        $id = (int) $request['id'];
-        $body = $request->get_body();
-        $data = json_decode($body, true);
+        $id = (int) $request;
+        $data = $request->get_body();
 
-        try {
-            $this->validateData($data);
-            Payment::query()->where('id', $id)->update($data);
-            return rest_ensure_response($data ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
-        }
+        $this->validateData($data);
+        Payment::query()->where('id', $id)->update($data);
+
+        return Response::create()->json([
+            'success' => true,
+            'data' => $data ?? []
+        ], Response::OK);
     }
 
     public function destroy($request)
     {
-        try {
-            $id = (int) $request['id'];
-            Payment::query()->where('id', $id)->delete();
-            return rest_ensure_response([] ?? []);
-        } catch (Exception $e) {
-            return new WP_REST_Response(['message' => $e->getMessage()], 403);
-        }
+        $id = (int) $request->id;
+        Payment::query()->where('id', $id)->delete();
+
+        return Response::create()->json([
+            'success' => true,
+            'message' => 'Payment has been deleted',
+            'data' => []
+        ], Response::OK);
     }
 }

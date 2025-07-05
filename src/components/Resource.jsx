@@ -42,8 +42,12 @@ const Resource = ({
   };
 
   const pageLinks = () => {
+    if (!data) return null;
+
+    const lastPage = Math.ceil(data.total / data.limit);
     const items = [];
-    for (let i = 1; i <= data?.last_page; i++) {
+
+    for (let i = 1; i <= lastPage; i++) {
       items.push(
         <button
           key={i}
@@ -57,6 +61,7 @@ const Resource = ({
         </button>
       );
     }
+
     return items;
   };
 
@@ -97,11 +102,11 @@ const Resource = ({
             </>
           )}
           {!isLoading &&
-            (data?.items?.length
-              ? data?.items?.map((record, i) => (
+            (data?.results?.length
+              ? data?.results?.map((record, i) => (
                   <TableRow key={record?.id}>
                     <TableCell>
-                      {data?.per_page * (currentPage - 1) + i + 1}
+                      {data?.limit * (currentPage - 1) + i + 1}
                     </TableCell>
 
                     {columns?.map((item) => {
@@ -147,7 +152,8 @@ const Resource = ({
         </div>
       )}
 
-      {updateComponent !== null && updateComponent(activeRecord, setActiveRecord, fetchData)}
+      {updateComponent !== null &&
+        updateComponent(activeRecord, setActiveRecord, fetchData)}
     </PageContainer>
   );
 };

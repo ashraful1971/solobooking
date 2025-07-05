@@ -29,7 +29,9 @@ const CalenderInput = ({
       `${getBaseURL()}/wp-json/solo-booking/v1/bookings/slots/?month=${month.getMonth() + 1}&year=${month.getFullYear()}&type=${bookingType}`
     );
 
-    setTimeSlots(await res.json());
+    const timeSlots = await res.json();
+
+    setTimeSlots(timeSlots?.data);
     setIsLoading(false);
   };
 
