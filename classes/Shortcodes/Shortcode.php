@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\Shortcodes;
 
-use Techimium\SoloBooking\Contracts\Shortcode as ShortcodeContract;
+use Techimium\SoloBooking\Core\Contracts\Shortcode as ShortcodeContract;
 use Exception;
 
 abstract class Shortcode implements ShortcodeContract

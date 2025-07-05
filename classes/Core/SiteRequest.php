@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\Core;
 
-use Techimium\SoloBooking\Contracts\Request;
+use Techimium\SoloBooking\Core\Contracts\Request;
 
 class SiteRequest implements Request
 {

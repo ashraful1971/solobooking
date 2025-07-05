@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\App\Http\Controllers;
 
-use Techimium\SoloBooking\Contracts\Request;
+use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
 use Techimium\SoloBooking\App\Models\Option;
 

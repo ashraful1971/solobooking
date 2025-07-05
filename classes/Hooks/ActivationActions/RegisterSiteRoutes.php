@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\Hooks\ActivationActions;
 
-use Techimium\SoloBooking\Contracts\Action;
+use Techimium\SoloBooking\Core\Contracts\Action;
 use Techimium\SoloBooking\Core\SiteRouter;
 
 class RegisterSiteRoutes implements Action

@@ -4,7 +4,7 @@ namespace Techimium\SoloBooking\App\Services;
 
 use Exception;
 use Stripe\StripeClient;
-use Techimium\SoloBooking\Contracts\PaymentGateway;
+use Techimium\SoloBooking\Core\Contracts\PaymentGateway;
 use Techimium\SoloBooking\App\Models\Option;
 
 class Stripe implements PaymentGateway{

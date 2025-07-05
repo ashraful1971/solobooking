@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\Core;
 
-use Techimium\SoloBooking\Contracts\Response as BaseResponse;
+use Techimium\SoloBooking\Core\Contracts\Response as BaseResponse;
 use stdClass;
 use WP_REST_Response;
 

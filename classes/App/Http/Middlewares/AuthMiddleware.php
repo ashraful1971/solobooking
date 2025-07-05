@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\App\Http\Middlewares;
 
-use Techimium\SoloBooking\Contracts\Middleware;
+use Techimium\SoloBooking\Core\Contracts\Middleware;
 use WP_Error;
 
 class AuthMiddleware implements Middleware

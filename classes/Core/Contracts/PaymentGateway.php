@@ -1,6 +1,6 @@
 <?php
 
-namespace Techimium\SoloBooking\Contracts;
+namespace Techimium\SoloBooking\Core\Contracts;
 
 interface PaymentGateway
 {

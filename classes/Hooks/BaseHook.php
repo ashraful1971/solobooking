@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\Hooks;
 
-use Techimium\SoloBooking\Contracts\HookSubscriber;
+use Techimium\SoloBooking\Core\Contracts\HookSubscriber;
 
 /**
  * Class BaseHook

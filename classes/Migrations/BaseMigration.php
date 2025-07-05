@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\Migrations;
 
-use Techimium\SoloBooking\Contracts\Migration;
+use Techimium\SoloBooking\Core\Contracts\Migration;
 
 /**
  * Class BaseMigration

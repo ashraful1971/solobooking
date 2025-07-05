@@ -2,10 +2,10 @@
 
 namespace Techimium\SoloBooking;
 
-use Techimium\SoloBooking\Contracts\Action;
-use Techimium\SoloBooking\Contracts\Migration;
+use Techimium\SoloBooking\Core\Contracts\Action;
+use Techimium\SoloBooking\Core\Contracts\Migration;
 use Exception;
-use Techimium\SoloBooking\Contracts\Shortcode;
+use Techimium\SoloBooking\Core\Contracts\Shortcode;
 use Techimium\SoloBooking\Hooks\BaseHook;
 use Techimium\SoloBooking\Core\Log;
 

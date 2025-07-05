@@ -5,7 +5,7 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 use DateTimeImmutable;
 use Exception;
 use Stripe\Webhook;
-use Techimium\SoloBooking\Contracts\Request;
+use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
 use Techimium\SoloBooking\Enums\PaymentMethod;
 use Techimium\SoloBooking\App\Services\Payment;

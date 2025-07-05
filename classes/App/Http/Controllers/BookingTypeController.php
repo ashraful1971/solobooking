@@ -4,7 +4,7 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 
 use Techimium\SoloBooking\Core\Response;
 use Exception;
-use Techimium\SoloBooking\Contracts\Request;
+use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\Validation;
 

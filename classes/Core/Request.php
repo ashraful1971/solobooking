@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\Core;
 
-use Techimium\SoloBooking\Contracts\Request as BaseRequest;
+use Techimium\SoloBooking\Core\Contracts\Request as BaseRequest;
 use WP_REST_Request;
 
 /**

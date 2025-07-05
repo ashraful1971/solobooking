@@ -3,7 +3,7 @@
 namespace Techimium\SoloBooking\App\Http\Controllers;
 
 use Exception;
-use Techimium\SoloBooking\Contracts\Request;
+use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\Validation;

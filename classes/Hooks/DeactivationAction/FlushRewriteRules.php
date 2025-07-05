@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\Hooks\DeactivationAction;
 
-use Techimium\SoloBooking\Contracts\Action;
+use Techimium\SoloBooking\Core\Contracts\Action;
 
 class FlushRewriteRules implements Action
 {

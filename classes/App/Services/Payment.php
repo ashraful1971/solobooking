@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\App\Services;
 
-use Techimium\SoloBooking\Contracts\PaymentGateway;
+use Techimium\SoloBooking\Core\Contracts\PaymentGateway;
 
 class Payment
 {
