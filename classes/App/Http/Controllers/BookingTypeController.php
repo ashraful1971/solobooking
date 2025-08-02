@@ -25,9 +25,12 @@ class BookingTypeController
         return true;
     }
 
-    public function all_booking_types($request)
+    public function all_booking_types(Request $request)
     {
-        return rest_ensure_response(BookingType::query()->all() ?? []);
+        return Response::create()->json([
+            'success' => true,
+            'data' => BookingType::query()->all()
+        ], Response::OK);
     }
     
     public function index(Request $request)

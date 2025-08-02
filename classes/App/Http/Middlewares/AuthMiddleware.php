@@ -12,6 +12,7 @@ class AuthMiddleware implements Middleware
         if ( ! current_user_can( 'manage_options' ) ) {
         	return new WP_Error( 'rest_forbidden', esc_html__( 'You are not authorized for this action.' ), array( 'status' => 403 ) );
         }
+        
         return true;
     }
 }

@@ -25,7 +25,7 @@ const Dashboard = () => {
         </div>
 
         <div className="sb-flex sb-gap-5">
-          <DashChart />
+          {/* <DashChart /> */}
           <UpcomingBooking bookings={data?.upcoming_bookings} />
         </div>
       </div>

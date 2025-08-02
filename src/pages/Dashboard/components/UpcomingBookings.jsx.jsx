@@ -6,20 +6,21 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { convertTo12HourFormat } from "@/lib/utils";
 
 const UpcomingBooking = ({ bookings }) => {
   return (
-    <Card className="sb-grow">
+    <Card className="sb-grow sb-shadow-[0_0_50px_0_rgba(0,0,0,0.05)]">
       <CardHeader>
         <CardTitle className="sb-text-lg sb-font-bold">
           Upcoming Bookings
         </CardTitle>
         <CardDescription>These are the upcoming appointments</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="sb-space-y-4">
         {bookings?.length > 0 &&
           bookings?.map((booking) => (
-            <div className="sb-flex sb-items-center sb-p-4 sb-bg-white sb-rounded-lg sb-shadow-md hover:sb-shadow-md sb-transition-shadow sb-border sb-border-gray-100 sb-mb-2">
+            <div className="sb-flex sb-items-center sb-p-4 sb-bg-gray-50 sb-rounded-lg sb-border sb-border-gray-200 sb-mb-2">
               {/* Booking Info */}
               <div className="sb-flex sb-items-center sb-flex-1 sb-min-w-0">
                 {/* Avatar/Initial */}
@@ -40,7 +41,7 @@ const UpcomingBooking = ({ bookings }) => {
                     )}
                   </div>
                   <p className="sb-text-xs sb-text-gray-500 sb-truncate">
-                    {booking.booking_type_id} • {booking.start_time} - {booking.end_time}
+                    {booking.service} • {convertTo12HourFormat(booking.start_time)} - {convertTo12HourFormat(booking.end_time)}
                   </p>
                 </div>
               </div>
@@ -48,7 +49,7 @@ const UpcomingBooking = ({ bookings }) => {
               {/* Time/Date */}
               <div className="sb-flex sb-flex-col sb-items-end sb-ml-4 sb-flex-shrink-0">
                 <span className="sb-text-sm sb-font-semibold sb-text-gray-900">
-                  {booking.start_time}
+                  {convertTo12HourFormat(booking.start_time)}
                 </span>
                 <span className="sb-text-xs sb-text-gray-500">
                   {booking.date}

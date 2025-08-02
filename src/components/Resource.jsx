@@ -70,7 +70,8 @@ const Resource = ({
       title={pageTitle}
       buttonComponent={createComponent !== null && createComponent(fetchData)}
     >
-      <Table>
+      <div className="sb-bg-white sb-px-4 sb-rounded sb-shadow-[0_0_50px_0_rgba(0,0,0,0.05)]">
+        <Table>
         {/* <TableCaption>A list of your recent invoices.</TableCaption> */}
         <TableHeader>
           <TableRow>
@@ -142,9 +143,10 @@ const Resource = ({
                     </TableCell>
                   </TableRow>
                 ))
-              : "No data found")}
+              : <div className="sb-p-4">No data found</div>)}
         </TableBody>
       </Table>
+      </div>
 
       {data?.last_page !== false && data?.last_page > 1 && (
         <div className="sb-flex sb-items-center sb-justify-end sb-gap-2 sb-mt-6">
