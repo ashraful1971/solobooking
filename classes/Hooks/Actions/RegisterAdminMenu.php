@@ -3,7 +3,10 @@
 namespace Techimium\SoloBooking\Hooks\Actions;
 
 use Techimium\SoloBooking\Hooks\BaseHook;
+use Techimium\SoloBooking\Menus\BookingTypes;
 use Techimium\SoloBooking\Menus\Home;
+use Techimium\SoloBooking\Menus\Menu;
+use Techimium\SoloBooking\Menus\Root;
 
 class RegisterAdminMenu extends BaseHook
 {
@@ -19,6 +22,15 @@ class RegisterAdminMenu extends BaseHook
 
     public function handle(...$args)
     {
-        (new Home())->add();
+        $menus = require_once SOLO_BOOKING_PLUGIN_PATH . '/configs/menu.php';
+
+        foreach ($menus as $menu) {
+            if(!class_exists($menu)) continue;
+            if(!is_subclass_of($menu, Menu::class)) continue;
+            
+            (new $menu())->add();
+        }
+
+        remove_submenu_page('solo-booking', 'solo-booking');
     }
 }

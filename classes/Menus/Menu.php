@@ -47,7 +47,10 @@ abstract class Menu
      *
      * @return callable
      */
-    abstract public function callback(): callable;
+    public function callback(): callable
+    {
+        return function () {};
+    }
 
     /**
      * Optional icon for main menu.
@@ -80,26 +83,12 @@ abstract class Menu
     }
 
     /**
-     * Whether this menu should be added.
-     *
-     * @return bool
-     */
-    public function is_displayable(): bool
-    {
-        return true;
-    }
-
-    /**
      * Add the menu to WordPress admin.
      *
      * @return void
      */
     public function add(): void
     {
-        if (! $this->is_displayable()) {
-            return;
-        }
-
         if ($this->type() === static::MAIN_MENU) {
             add_menu_page(
                 $this->page_title(),

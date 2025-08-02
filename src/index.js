@@ -1,22 +1,23 @@
 // src/index.js
-import { createRoot, useContext, useState } from '@wordpress/element';
+import { createRoot } from '@wordpress/element';
 import domReady from '@wordpress/dom-ready'
-import useGetRoutes from './hooks/useGetRoutes';
-import AppContext, { AppContextProvider } from './context/AppContext';
+import { AppContextProvider } from './context/AppContext';
 import { Toaster } from "@/components/ui/toaster"
 import './input.css'
+import { HashRouter, Route, Routes } from 'react-router';
+import Dashboard from './pages/Dashboard/Dashboard';
+import BookingTypes from './pages/BookingTypes/Index';
+import { routes } from './config/routes';
 
 const App = () => {
-    const context = useContext(AppContext)
-    const routes = useGetRoutes()
-
-    const page = routes[context.activeRoute].page
-
     return (
-        <>
-         {page}
-         <Toaster />
-        </>
+        <Routes>
+            {
+                routes.map((route, index) => (
+                    <Route key={route.path} path={route.path} element={<route.component />} />
+                ))
+            }
+        </Routes>
     )
 };
 
@@ -27,8 +28,11 @@ domReady(() => {
     );
 
     root.render(
-        <AppContextProvider>
-            <App />
-        </AppContextProvider>
+        <HashRouter>
+            <AppContextProvider>
+                <App />
+                <Toaster />
+            </AppContextProvider>
+        </HashRouter>
     );
 })

@@ -2,7 +2,7 @@
 
 namespace Techimium\SoloBooking\Menus;
 
-class Home extends Menu
+class Root extends Menu
 {
     public function type(): string
     {
