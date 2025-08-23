@@ -16,7 +16,7 @@ const useFetchBookingTypes = () => {
 
       const data = await res.json()
 
-      setBookingTypes(data);
+      setBookingTypes(data?.data);
       setIsLoading(false);
     };
 

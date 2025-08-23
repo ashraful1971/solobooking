@@ -38,7 +38,9 @@ const CalenderInput = ({
       }&year=${month.getFullYear()}&type=${bookingType}`
     );
 
-    setTimeSlots(await res.json());
+    const response = await res.json();
+
+    setTimeSlots(response?.data);
     setIsLoading(false);
   };
 
