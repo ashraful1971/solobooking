@@ -59,7 +59,7 @@ SelectScrollDownButton.displayName =
   SelectPrimitive.ScrollDownButton.displayName
 
 const SelectContent = React.forwardRef(({ className, children, position = "popper", ...props }, ref) => (
-  <SelectPrimitive.Portal>
+  <SelectPrimitive.Portal container={window.siteShadowRoot ?? document.body}>
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
