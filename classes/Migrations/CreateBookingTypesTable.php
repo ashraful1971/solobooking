@@ -6,7 +6,7 @@ namespace Techimium\SoloBooking\Migrations;
 
 class CreateBookingTypesTable extends BaseMigration {
 
-	protected $table_name = 'booking_types';
+	protected string $table_name = 'sb_booking_types';
 
 	public function up(): void {
 		global $wpdb;
