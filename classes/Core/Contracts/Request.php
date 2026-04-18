@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\Core\Contracts;
 
 /**
@@ -9,100 +11,100 @@ namespace Techimium\SoloBooking\Core\Contracts;
  *
  * @since 3.0.0
  */
-interface Request
-{
-    /**
-     * Get the HTTP method of the request (GET, POST, etc).
-     *
-     * @since 3.0.0
-     *
-     * @return string
-     */
-    public function get_method();
+interface Request {
 
-    /**
-     * Get the requested route or endpoint.
-     *
-     * @since 3.0.0
-     *
-     * @return string
-     */
-    public function get_route();
+	/**
+	 * Get the HTTP method of the request (GET, POST, etc).
+	 *
+	 * @since 3.0.0
+	 *
+	 * @return string
+	 */
+	public function get_method();
 
-    /**
-     * Get all HTTP headers from the request.
-     *
-     * @since 3.0.0
-     *
-     * @return array
-     */
-    public function get_headers();
-    
-    /**
-     * Get all HTTP body from the request.
-     *
-     * @since 3.0.0
-     *
-     * @return array
-     */
-    public function get_body();
-    
-    /**
-     * Get a HTTP headers from the request.
-     *
-     * @param string $key
-     *
-     * @return array
-     */
-    public function header(string $key);
+	/**
+	 * Get the requested route or endpoint.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @return string
+	 */
+	public function get_route();
 
-    /**
-     * Get all request input attributes.
-     *
-     * @since 3.0.0
-     *
-     * @return array
-     */
-    public function all();
+	/**
+	 * Get all HTTP headers from the request.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @return array
+	 */
+	public function get_headers();
 
-    /**
-     * Get request data excluding specified attributes.
-     *
-     * @since 3.0.0
-     *
-     * @param array $attributes Keys to exclude.
-     * @return array
-     */
-    public function except(array $attributes);
+	/**
+	 * Get all HTTP body from the request.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @return array
+	 */
+	public function get_body();
 
-    /**
-     * Get a single attribute by key.
-     *
-     * @since 3.0.0
-     *
-     * @param string $key The key to retrieve.
-     * @return mixed|null
-     */
-    public function only(string $key);
+	/**
+	 * Get a HTTP headers from the request.
+	 *
+	 * @param string $key
+	 *
+	 * @return array
+	 */
+	public function header( string $key );
 
-    /**
-     * Alias of `only()`. Get input value by key.
-     *
-     * @since 3.0.0
-     *
-     * @param string $key The key to retrieve.
-     * @return mixed|null
-     */
-    public function input(string $key);
+	/**
+	 * Get all request input attributes.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @return array
+	 */
+	public function all();
 
-    /**
-     * Get a value from the request with optional default.
-     *
-     * @since 3.0.0
-     *
-     * @param string $key     The key to retrieve.
-     * @param mixed  $default Default value if the key doesn't exist.
-     * @return mixed
-     */
-    public function get(string $key, $default = null);
+	/**
+	 * Get request data excluding specified attributes.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @param array $attributes Keys to exclude.
+	 * @return array
+	 */
+	public function except( array $attributes );
+
+	/**
+	 * Get a single attribute by key.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @param string $key The key to retrieve.
+	 * @return mixed|null
+	 */
+	public function only( string $key );
+
+	/**
+	 * Alias of `only()`. Get input value by key.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @param string $key The key to retrieve.
+	 * @return mixed|null
+	 */
+	public function input( string $key );
+
+	/**
+	 * Get a value from the request with optional default.
+	 *
+	 * @since 3.0.0
+	 *
+	 * @param string $key     The key to retrieve.
+	 * @param mixed  $default Default value if the key doesn't exist.
+	 * @return mixed
+	 */
+	public function get( string $key, $default = null );
 }

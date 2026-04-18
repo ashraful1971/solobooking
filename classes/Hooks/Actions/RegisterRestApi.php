@@ -1,28 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\Hooks\Actions;
 
 use Techimium\SoloBooking\Hooks\BaseHook;
 use Techimium\SoloBooking\Core\Route;
 
-class RegisterRestApi extends BaseHook
-{
-    public function get_name()
-    {
-        return 'rest_api_init';
-    }
+class RegisterRestApi extends BaseHook {
 
-    public function get_type()
-    {
-        return static::ACTION;
-    }
+	public function get_name() {
+		return 'rest_api_init';
+	}
 
-    public function handle(...$args)
-    {
-        $routes = Route::get_routes();
+	public function get_type() {
+		return static::ACTION;
+	}
 
-        foreach ($routes as $route) {
-            $route->register();
-        }
-    }
+	public function handle( ...$args ) {
+		$routes = Route::get_routes();
+
+		foreach ( $routes as $route ) {
+			$route->register();
+		}
+	}
 }

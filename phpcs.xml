@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<ruleset name="SoloBooking">
+    <description>PHPCS ruleset for the Solo Booking plugin.</description>
+
+    <file>classes/</file>
+    <file>solo-booking.php</file>
+
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/build/*</exclude-pattern>
+
+    <config name="testVersion" value="8.1-"/>
+
+    <rule ref="WordPress">
+        <!-- PSR-4 file naming — class files are StudlyCaps, not dash-separated -->
+        <exclude name="WordPress.Files.FileName"/>
+
+        <!-- PSR-4 namespaced code doesn't prefix globals -->
+        <exclude name="WordPress.NamingConventions.PrefixAllGlobals"/>
+
+        <!-- We use PSR camelCase for methods and variables, not snake_case -->
+        <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
+        <exclude name="WordPress.NamingConventions.ValidVariableName"/>
+
+        <!-- Doc comment requirements are too verbose for a modern OOP codebase -->
+        <exclude name="Squiz.Commenting.FileComment"/>
+        <exclude name="Squiz.Commenting.ClassComment"/>
+        <exclude name="Squiz.Commenting.FunctionComment"/>
+        <exclude name="Squiz.Commenting.VariableComment"/>
+        <exclude name="Squiz.Commenting.InlineComment"/>
+        <exclude name="Generic.Commenting.DocComment"/>
+
+        <!-- Yoda conditions are optional and impede readability -->
+        <exclude name="WordPress.PHP.YodaConditions"/>
+
+        <!-- PHP 8.x union types and named args are fine -->
+        <exclude name="Universal.Operators.DisallowShortTernary"/>
+
+        <!-- Exception messages are not HTML output — no escaping needed -->
+        <exclude name="WordPress.Security.EscapeOutput.ExceptionNotEscaped"/>
+
+        <!-- QueryBuilder intentionally uses direct DB queries — it IS the abstraction layer -->
+        <exclude name="WordPress.DB.DirectDatabaseQuery"/>
+
+        <!-- FunctionCommentThrowTag is separate from FunctionComment and equally noisy -->
+        <exclude name="Squiz.Commenting.FunctionCommentThrowTag"/>
+
+        <!-- Framework patterns (hooks, interfaces) legitimately have unused params -->
+        <exclude name="Generic.CodeAnalysis.UnusedFunctionParameter"/>
+
+        <!-- WP_Filesystem is not appropriate for internal plugin logging -->
+        <exclude name="WordPress.WP.AlternativeFunctions.file_system_operations_fopen"/>
+        <exclude name="WordPress.WP.AlternativeFunctions.file_system_operations_fwrite"/>
+        <exclude name="WordPress.WP.AlternativeFunctions.file_system_operations_fclose"/>
+    </rule>
+
+    <!-- Every file must declare strict types -->
+    <rule ref="Generic.PHP.RequireStrictTypes"/>
+
+    <!-- Tabs for indentation (WordPress standard) -->
+    <rule ref="Generic.WhiteSpace.DisallowSpaceIndent"/>
+
+    <!-- Max line length -->
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="120"/>
+            <property name="absoluteLineLimit" value="0"/>
+        </properties>
+    </rule>
+
+    <!-- Text domain must always be 'solo-booking' -->
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="solo-booking"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>

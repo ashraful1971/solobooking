@@ -1,55 +1,37 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\Migrations;
 
-/**
- * Class CreatePaymentsTable
- * 
- * @since 3.0.0
- */
-class CreatePaymentsTable extends BaseMigration
-{
-    /**
-     * The unprefixed name of the database table.
-     *
-     * @var string
-     */
-    protected $table_name = 'payments';
+class CreatePaymentsTable extends BaseMigration {
 
-    /**
-     * Run the migration.
-     *
-     * @return void
-     */
-    public function up()
-    {
-        global $wpdb;
+	protected $table_name = 'payments';
 
-        $charset_collate = $wpdb->get_charset_collate();
-        $table_name = $this->get_table_name();
+	public function up(): void {
+		global $wpdb;
 
-        $sql = "CREATE TABLE $table_name (
-            `id` bigint NOT NULL AUTO_INCREMENT,
-            `amount` decimal(10, 2) DEFAULT 0,
+		$charset_collate = $wpdb->get_charset_collate();
+		$table_name      = $this->get_table_name();
+
+		// transaction_id is nullable — cash payments have no gateway transaction.
+		$sql = "CREATE TABLE $table_name (
+            `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+            `amount` decimal(10,2) NOT NULL DEFAULT 0.00,
             `method` varchar(50) NOT NULL,
-            `transaction_id` varchar(255) NOT NULL,
-            `status` enum('pending', 'completed', 'rejected') NOT NULL,
-            `data` json NOT NULL,
-            `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
-            `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            PRIMARY KEY  (`id`)
+            `transaction_id` varchar(255) DEFAULT NULL,
+            `status` enum('pending','completed','rejected') NOT NULL DEFAULT 'pending',
+            `data` json,
+            `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY  (`id`),
+            KEY `idx_status` (`status`)
         ) $charset_collate;";
 
-        $this->add_table($sql);
-    }
+		$this->add_table( $sql );
+	}
 
-    /**
-     * Reverse the migration.
-     *
-     * @return void
-     */
-    public function down()
-    {
-        // $this->drop_table($this->get_table_name());
-    }
+	public function down(): void {
+		$this->drop_table( $this->get_table_name() );
+	}
 }

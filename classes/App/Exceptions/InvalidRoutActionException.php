@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\App\Exceptions;
 
 use Exception;
@@ -7,7 +9,7 @@ use Exception;
 /**
  * Exception thrown when a route action is invalid or improperly defined.
  */
-class InvalidRoutActionException extends Exception
-{
-    // You can extend this later with custom message formatting or logging.
+class InvalidRoutActionException extends Exception {
+
+	// You can extend this later with custom message formatting or logging.
 }

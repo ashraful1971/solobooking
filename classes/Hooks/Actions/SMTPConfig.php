@@ -1,46 +1,45 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\Hooks\Actions;
 
 use Techimium\SoloBooking\Hooks\BaseHook;
 use PHPMailer\PHPMailer\PHPMailer;
 
-class SMTPConfig extends BaseHook
-{
-    public function get_name()
-    {
-        return 'phpmailer_init';
-    }
+class SMTPConfig extends BaseHook {
 
-    public function get_type()
-    {
-        return static::ACTION;
-    }
+	public function get_name() {
+		return 'phpmailer_init';
+	}
 
-    public function handle(...$args)
-    {
-        if (empty($args)) {
-            return;
-        }
+	public function get_type() {
+		return static::ACTION;
+	}
 
-        $phpmailer = $args[0];
+	public function handle( ...$args ) {
+		if ( empty( $args ) ) {
+			return;
+		}
 
-        if (!$phpmailer instanceof PHPMailer) {
-            return;
-        }
+		$phpmailer = $args[0];
 
-        $options = get_option('smtp_options', null);
+		if ( ! $phpmailer instanceof PHPMailer ) {
+			return;
+		}
 
-        if (empty($options)) {
-            return;
-        }
+		$options = get_option( 'smtp_options', null );
 
-        $phpmailer->isSMTP();
-        $phpmailer->Host       = $options['host'] ?? '';
-        $phpmailer->SMTPAuth   = !empty($options['smtp_auth']);
-        $phpmailer->Port       = (int) ($options['port'] ?? 587);
-        $phpmailer->Username   = $options['username'] ?? '';
-        $phpmailer->Password   = $options['password'] ?? '';
-        $phpmailer->SMTPSecure = $options['encryption'] ?? 'tls';
-    }
+		if ( empty( $options ) ) {
+			return;
+		}
+
+		$phpmailer->isSMTP();
+		$phpmailer->Host       = $options['host'] ?? '';
+		$phpmailer->SMTPAuth   = ! empty( $options['smtp_auth'] );
+		$phpmailer->Port       = (int) ( $options['port'] ?? 587 );
+		$phpmailer->Username   = $options['username'] ?? '';
+		$phpmailer->Password   = $options['password'] ?? '';
+		$phpmailer->SMTPSecure = $options['encryption'] ?? 'tls';
+	}
 }

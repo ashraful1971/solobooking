@@ -1,57 +1,37 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\Migrations;
 
-/**
- * Class CreateBookingTypesTable
- * 
- * @since 3.0.0
- */
-class CreateBookingTypesTable extends BaseMigration
-{
-    /**
-     * The unprefixed name of the database table.
-     *
-     * @var string
-     */
-    protected $table_name = 'booking_types';
+class CreateBookingTypesTable extends BaseMigration {
 
-    /**
-     * Run the migration.
-     *
-     * @return void
-     */
-    public function up()
-    {
-        global $wpdb;
+	protected $table_name = 'booking_types';
 
-        $charset_collate = $wpdb->get_charset_collate();
-        $table_name = $this->get_table_name();
+	public function up(): void {
+		global $wpdb;
 
-        $sql = "CREATE TABLE $table_name (
-            `id` bigint NOT NULL AUTO_INCREMENT,
+		$charset_collate = $wpdb->get_charset_collate();
+		$table_name      = $this->get_table_name();
+
+		$sql = "CREATE TABLE $table_name (
+            `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
             `name` varchar(255) NOT NULL,
-            `description` text NOT NULL,
-            `price` decimal(10, 2) NOT NULL,
-            `duration` int NOT NULL,
-            `deposit_type` enum('fixed', 'percent') NOT NULL,
-            `deposit_amount` decimal(10, 2) NOT NULL,
-            `buffer_time` int DEFAULT 0,
-            `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
-            `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            `description` text,
+            `price` decimal(10,2) NOT NULL DEFAULT 0.00,
+            `duration` int UNSIGNED NOT NULL,
+            `deposit_type` enum('fixed','percent') NOT NULL DEFAULT 'fixed',
+            `deposit_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+            `buffer_time` int UNSIGNED NOT NULL DEFAULT 0,
+            `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY  (`id`)
         ) $charset_collate;";
 
-        $this->add_table($sql);
-    }
+		$this->add_table( $sql );
+	}
 
-    /**
-     * Reverse the migration.
-     *
-     * @return void
-     */
-    public function down()
-    {
-        // $this->drop_table($this->get_table_name());
-    }
+	public function down(): void {
+		$this->drop_table( $this->get_table_name() );
+	}
 }

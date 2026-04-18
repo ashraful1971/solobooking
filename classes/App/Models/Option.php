@@ -1,19 +1,20 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\App\Models;
 
-class Option extends Model
-{
-    protected static $table_name = 'sb_options';
+class Option extends Model {
 
-    public static function get(string $name)
-    {
-        $option = self::query()->where('name', $name)->first();
+	protected static $table_name = 'sb_options';
 
-        if(!$option) {
-            return null;
-        }
+	public static function get( string $name ) {
+		$option = self::query()->where( 'name', $name )->first();
 
-        return $option->value;
-    }
+		if ( ! $option ) {
+			return null;
+		}
+
+		return $option->value;
+	}
 }

@@ -1,23 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\Core\Contracts;
 
-interface Shortcode
-{
-    /**
-     * Get the shortcode name.
-     *
-     * @return string
-     */
-    public function get_name();
+interface Shortcode {
 
-    /**
-     * The shortcode callback function.
-     *
-     * @param array $attributes
-     * @param string $content
-     * @param string $shortcode_tag
-     * @return string
-     */
-    public function callback($attributes, string $content = '', string $shortcode_tag = '');
+	/**
+	 * Get the shortcode name.
+	 *
+	 * @return string
+	 */
+	public function get_name();
+
+	/**
+	 * The shortcode callback function.
+	 *
+	 * @param array  $attributes
+	 * @param string $content
+	 * @param string $shortcode_tag
+	 * @return string
+	 */
+	public function callback( $attributes, string $content = '', string $shortcode_tag = '' );
 }

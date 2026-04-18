@@ -1,62 +1,48 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\Migrations;
 
-/**
- * Class CreateBookingsTable
- * 
- * @since 3.0.0
- */
-class CreateBookingsTable extends BaseMigration
-{
-    /**
-     * The unprefixed name of the database table.
-     *
-     * @var string
-     */
-    protected $table_name = 'bookings';
+class CreateBookingsTable extends BaseMigration {
 
-    /**
-     * Run the migration.
-     *
-     * @return void
-     */
-    public function up()
-    {
-        global $wpdb;
+	protected $table_name = 'bookings';
 
-        $charset_collate = $wpdb->get_charset_collate();
-        $table_name = $this->get_table_name();
+	public function up(): void {
+		global $wpdb;
 
-        $sql = "CREATE TABLE $table_name (
-            `id` bigint NOT NULL AUTO_INCREMENT,
-            `booking_type_id` bigint NOT NULL,
-            `payment_id` bigint NOT NULL,
+		$charset_collate = $wpdb->get_charset_collate();
+		$table_name      = $this->get_table_name();
+
+		// Status enum kept in sync with Enums\BookingStatus.
+		// payment_id is nullable — cash bookings have no payment record.
+		$sql = "CREATE TABLE $table_name (
+            `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+            `booking_type_id` bigint UNSIGNED NOT NULL,
+            `payment_id` bigint UNSIGNED DEFAULT NULL,
             `name` varchar(255) NOT NULL,
-            `phone` varchar(255) NOT NULL,
+            `phone` varchar(30) NOT NULL,
             `email` varchar(255) NOT NULL,
-            `description` text NOT NULL,
-            `amount` decimal(10, 2) DEFAULT 0,
-            `paid_amount` decimal(10, 2) DEFAULT 0,
-            `date` date DEFAULT CURRENT_DATE,
+            `description` text,
+            `amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+            `paid_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+            `date` date NOT NULL,
             `start_time` time NOT NULL,
             `end_time` time NOT NULL,
-            `status` enum('pending', 'approved', 'cancelled') NOT NULL,
-            `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
-            `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            PRIMARY KEY  (`id`)
+            `status` enum('pending','approved','rejected','cancelled','expired') NOT NULL DEFAULT 'pending',
+            `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY  (`id`),
+            KEY `idx_booking_type_id` (`booking_type_id`),
+            KEY `idx_date` (`date`),
+            KEY `idx_status` (`status`),
+            KEY `idx_created_at` (`created_at`)
         ) $charset_collate;";
 
-        $this->add_table($sql);
-    }
+		$this->add_table( $sql );
+	}
 
-    /**
-     * Reverse the migration.
-     *
-     * @return void
-     */
-    public function down()
-    {
-        // $this->drop_table($this->get_table_name());
-    }
+	public function down(): void {
+		$this->drop_table( $this->get_table_name() );
+	}
 }

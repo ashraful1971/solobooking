@@ -1,38 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\Core;
 
 use Exception;
-use Techimium\SoloBooking\Core\Response;
+use Techimium\SoloBooking\App\Exceptions\ValidationException;
 
-class ApiExceptionHandler
-{
-    public static function get_response(Exception $exception)
-    {
-        // if ($exception instanceof ValidationException) {
-        //     $response = [
-        //         'message' => $exception->getMessage(),
-        //         'errors' => $exception->get_errors(),
-        //     ];
+class ApiExceptionHandler {
 
-        //     return cf_response()->json($response, Response::UNPROCESSABLE_ENTITY);
-        // }
+	public static function get_response( Exception $exception ): Response {
+		if ( $exception instanceof ValidationException ) {
+			return Response::create()->json(
+				array( 'message' => $exception->getMessage() ),
+				Response::UNPROCESSABLE_ENTITY,
+			);
+		}
 
-        return static::fallback_response($exception);
-    }
+		$status = (int) $exception->getCode();
 
-    protected static function fallback_response(Exception $exception)
-    {
-        $status_code = (int) $exception->getCode();
+		if ( $status < 100 || $status > 599 ) {
+			$status = Response::INTERNAL_SERVER_ERROR;
+		}
 
-        if ($status_code < 100 || $status_code > 599) {
-            $status_code = Response::INTERNAL_SERVER_ERROR; // fallback to 500
-        }
-
-        $response = [
-            'message' => $exception->getMessage(),
-        ];
-
-        return Response::create()->json($response, $status_code);
-    }
+		return Response::create()->json(
+			array( 'message' => $exception->getMessage() ),
+			$status,
+		);
+	}
 }

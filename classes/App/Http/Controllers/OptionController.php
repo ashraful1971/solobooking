@@ -1,59 +1,69 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\App\Http\Controllers;
 
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
 use Techimium\SoloBooking\App\Models\Option;
 
-class OptionController
-{
-    public function index(Request $request)
-    {
-        $data = Option::query()->all();
+class OptionController {
 
-        return Response::create()->json([
-            'success' => true,
-            'data' => $data
-        ], Response::OK);
-    }
+	public function index( Request $request ) {
+		$data = Option::query()->all();
 
-    public function store(Request $request)
-    {
-        $options = $request->get_body();
+		return Response::create()->json(
+			array(
+				'success' => true,
+				'data'    => $data,
+			),
+			Response::OK
+		);
+	}
 
-        foreach ($options as $key => $option) {
-            if (is_array($option)) {
-                $option = json_encode($option);
-            }
+	public function store( Request $request ) {
+		$options = $request->get_body();
 
-            $record = Option::query()->where('name', $key)->first();
+		foreach ( $options as $key => $option ) {
+			if ( is_array( $option ) ) {
+				$option = wp_json_encode( $option );
+			}
 
-            if ($record) {
-                Option::query()->where('id', $record->id)->update(['value' => $option]);
-            } else {
-                Option::query()->create([
-                    'name' => $key,
-                    'value' => $option,
-                ]);
-            }
-        }
+			$record = Option::query()->where( 'name', $key )->first();
 
-        return Response::create()->json([
-            'success' => true,
-            'message' => __('Options has been updated!', 'solo-booking'),
-            'data' => []
-        ], Response::OK);
-    }
+			if ( $record ) {
+				Option::query()->where( 'id', $record->id )->update( array( 'value' => $option ) );
+			} else {
+				Option::query()->create(
+					array(
+						'name'  => $key,
+						'value' => $option,
+					)
+				);
+			}
+		}
 
-    public function show($request)
-    {
-        $id = (int) $request->id;
-        $data = Option::query()->find($id);
+		return Response::create()->json(
+			array(
+				'success' => true,
+				'message' => __( 'Options has been updated!', 'solo-booking' ),
+				'data'    => array(),
+			),
+			Response::OK
+		);
+	}
 
-        return Response::create()->json([
-            'success' => true,
-            'data' => $data
-        ], Response::OK);
-    }
+	public function show( $request ) {
+		$id   = (int) $request->id;
+		$data = Option::query()->find( $id );
+
+		return Response::create()->json(
+			array(
+				'success' => true,
+				'data'    => $data,
+			),
+			Response::OK
+		);
+	}
 }

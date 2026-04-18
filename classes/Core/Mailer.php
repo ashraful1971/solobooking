@@ -1,95 +1,88 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\Core;
 
 use InvalidArgumentException;
 
-abstract class Mailer
-{
-    protected $to;
-    protected $subject;
-    protected $headers = [];
-    protected $attachments = [];
-    protected $data = [];
+abstract class Mailer {
 
-    protected $is_plain_text = false;
+	protected $to;
+	protected $subject;
+	protected $headers     = array();
+	protected $attachments = array();
+	protected $data        = array();
 
-    public function to($email)
-    {
-        $this->to = $email;
-        return $this;
-    }
+	protected $is_plain_text = false;
 
-    public function subject($subject)
-    {
-        $this->subject = $subject;
-        return $this;
-    }
+	public function to( $email ) {
+		$this->to = $email;
+		return $this;
+	}
 
-    public function with(array $data)
-    {
-        $this->data = $data;
-        return $this;
-    }
+	public function subject( $subject ) {
+		$this->subject = $subject;
+		return $this;
+	}
 
-    public function attach($path)
-    {
-        $this->attachments[] = $path;
-        return $this;
-    }
+	public function with( array $data ) {
+		$this->data = $data;
+		return $this;
+	}
 
-    public function header($header)
-    {
-        $this->headers[] = $header;
-        return $this;
-    }
+	public function attach( $path ) {
+		$this->attachments[] = $path;
+		return $this;
+	}
 
-    public function plain_text()
-    {
-        $this->is_plain_text = true;
+	public function header( $header ) {
+		$this->headers[] = $header;
+		return $this;
+	}
 
-        return $this;
-    }
+	public function plain_text() {
+		$this->is_plain_text = true;
 
-    public function html()
-    {
-        $this->is_plain_text = false;
+		return $this;
+	}
 
-        return $this;
-    }
+	public function html() {
+		$this->is_plain_text = false;
 
-    public function send()
-    {
-        if ($this->is_plain_text) {
-            $this->header('Content-Type: text/plain');
-        } else {
-            $this->header('Content-Type: text/html; charset=UTF-8');
-        }
+		return $this;
+	}
 
-        if (empty($this->to)) {
-            throw new InvalidArgumentException(__('Recipient email (to) is required.', 'crowdfunding'));
-        }
+	public function send() {
+		if ( $this->is_plain_text ) {
+			$this->header( 'Content-Type: text/plain' );
+		} else {
+			$this->header( 'Content-Type: text/html; charset=UTF-8' );
+		}
 
-        if (empty($this->subject)) {
-            throw new InvalidArgumentException(__('Email subject is required.', 'crowdfunding'));
-        }
+		if ( empty( $this->to ) ) {
+			throw new InvalidArgumentException( __( 'Recipient email (to) is required.', 'solo-booking' ) );
+		}
 
-        if (empty($this->body())) {
-            throw new InvalidArgumentException(__('Email body content is empty.', 'crowdfunding'));
-        }
-        return wp_mail(
-            $this->to,
-            $this->subject,
-            $this->body(),
-            $this->headers,
-            $this->attachments
-        );
-    }
+		if ( empty( $this->subject ) ) {
+			throw new InvalidArgumentException( __( 'Email subject is required.', 'solo-booking' ) );
+		}
 
-    abstract protected function view();
+		if ( empty( $this->body() ) ) {
+			throw new InvalidArgumentException( __( 'Email body content is empty.', 'solo-booking' ) );
+		}
+		return wp_mail(
+			$this->to,
+			$this->subject,
+			$this->body(),
+			$this->headers,
+			$this->attachments
+		);
+	}
 
-    protected function body()
-    {
-        return View::render($this->view(), $this->data);
-    }
+	abstract protected function view();
+
+	protected function body() {
+		return View::render( $this->view(), $this->data );
+	}
 }

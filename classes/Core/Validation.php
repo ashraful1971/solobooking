@@ -1,235 +1,195 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\Core;
 
 class Validation {
 
-    private static $instance;
+	private bool $isValid = true;
+	private string $error = '';
+	private array $data;
+	private array $options;
 
-    private $isValid = true;
-    private $error;
-    
-    private $data;
-    private $options;
+	public function __construct( array $data, array $options ) {
+		$this->data    = $data;
+		$this->options = $options;
+	}
 
-    /**
-     * Constructor
-     *
-     * @param array $data
-     * @param array $options
-     */
-    public function __construct(array $data, array $options)
-    {
-        $this->data = $data;
-        $this->options = $options;
-    }
+	public static function make( array $data, array $options ): self {
+		$instance = new self( $data, $options );
+		$instance->preprocessData();
+		$instance->validate();
 
-    /**
-     * Check if the validation has failed
-     *
-     * @return boolean
-     */
-    public function failed(): bool
-    {
-        return !$this->isValid;
-    }
-    
-    /**
-     * Make the validation and return the instance
-     *
-     * @param array $data
-     * @param array $options
-     * @return Validation
-     */
-    public static function make(array $data, array $options): self
-    {
-        self::$instance = new self($data, $options);
+		return $instance;
+	}
 
-        self::$instance->preprocessData();
+	public function failed(): bool {
+		return ! $this->isValid;
+	}
 
-        self::$instance->validate();
+	public function getMessage(): string {
+		return $this->error;
+	}
 
-        return self::$instance;
-    }
+	public function validatedData(): array {
+		return $this->data;
+	}
 
-    /**
-     * Get the error message
-     *
-     * @return string
-     */
-    public function getMessage(): string
-    {
-        return $this->error;
-    }
-    
-    /**
-     * Get the validated and sanitized data
-     *
-     * @return array
-     */
-    public function validatedData(): array
-    {
-        return $this->data;
-    }
+	// ── Core ────────────────────────────────────────────────────────────────
 
-    /**
-     * Run the valildation process
-     *
-     * @return boolean
-     */
-    private function validate(): bool
-    {
-        foreach($this->options as $key => $validationRules){
-            foreach($validationRules as $rule){
-                $this->checkValidationRule($key, $rule);
+	private function validate(): bool {
+		foreach ( $this->options as $key => $rules ) {
+			// If the field is nullable and absent/empty, skip all its rules
+			$nullable = in_array( 'nullable', $rules, true );
+			$missing  = ! isset( $this->data[ $key ] )
+				|| $this->data[ $key ] === ''
+				|| $this->data[ $key ] === null;
 
-                if($this->failed()){
-                    return false;
-                }
-            }
-        }
+			if ( $nullable && $missing ) {
+				continue;
+			}
 
-        return true;
-    }
+			foreach ( $rules as $rule ) {
+				if ( $rule === 'nullable' ) {
+					continue;
+				}
 
-    /**
-     * Check a specific validation rule
-     *
-     * @param string $key
-     * @param string $type
-     * @return void
-     */
-    private function checkValidationRule(string $key, string $type): void
-    {
-        switch($type) {
-            case 'required':
-                $this->isRequired($key);
-                break;
-            case 'email':
-                $this->isEmail($key);
-                break;
-            case 'password':
-                $this->isPassword($key);
-                break;
-            case 'confirm':
-                $this->isConfirmed($key);
-                break;
-            default:
-                break;
-        }
-    }
+				$this->checkValidationRule( $key, $rule );
 
-    /**
-     * Preprocess the data to avoid bugs
-     *
-     * @return void
-     */
-    private function preprocessData(): void
-    {
-        foreach($this->data as $key => $value){
-            if(!is_string($value)){
-                return;
-            }
-            $this->data[$key] = trim($this->data[$key]);
-            $this->data[$key] = htmlspecialchars($this->data[$key]);
-        }
-    }
+				if ( $this->failed() ) {
+					return false;
+				}
+			}
+		}
 
-    /**
-     * Check if the field is required
-     *
-     * @param string $key
-     * @return void
-     */
-    private function isRequired(string $key): void
-    {
-        if(empty($this->data[$key])){
-            $this->isValid = false;
-            $this->error = "$key is required!";
-        }
-    }
+		return true;
+	}
 
-    /**
-     * Check if the email is valid
-     *
-     * @param string $key
-     * @return void
-     */
-    private function isEmail(string $key): void
-    {
-        if(!filter_var($this->data[$key], FILTER_VALIDATE_EMAIL)){
-            $this->isValid = false;
-            $this->error = "$key is not a valid email!";
-        }
-    }
-    
-    /**
-     * Check if the pasword is good
-     *
-     * @param string $key
-     * @return void
-     */
-    private function isPassword(string $key): void
-    {
-        $password = $this->data[$key];
+	private function checkValidationRule( string $key, string $rule ): void {
+		// Split parametric rules like "min:5" or "in:a,b,c"
+		[$name, $param] = array_pad( explode( ':', $rule, 2 ), 2, null );
 
-        $minLength = 8;
-        $hasUppercase = preg_match("#[A-Z]+#", $password);
-        $hasLowercase = preg_match("#[a-z]+#", $password);
-        $hasNumber = preg_match("#[0-9]+#", $password);
-        $hasSpecialChar = preg_match("#\W+#", $password);
+		match ( $name ) {
+			'required' => $this->isRequired( $key ),
+			'email'    => $this->isEmail( $key ),
+			'integer'  => $this->isInteger( $key ),
+			'numeric'  => $this->isNumeric( $key ),
+			'date'     => $this->isDate( $key ),
+			'min'      => $this->hasMin( $key, (int) $param ),
+			'max'      => $this->hasMax( $key, (int) $param ),
+			'in'       => $this->isIn( $key, explode( ',', $param ?? '' ) ),
+			'password' => $this->isPassword( $key ),
+			'confirm'  => $this->isConfirmed( $key ),
+			default    => null,
+		};
+	}
 
-        if(!(strlen($password) >= $minLength && $hasUppercase && $hasLowercase && $hasNumber && $hasSpecialChar)){
-            $this->isValid = false;
-        }
+	private function preprocessData(): void {
+		foreach ( $this->data as $key => $value ) {
+			if ( is_string( $value ) ) {
+				$this->data[ $key ] = trim( $value );
+			}
+		}
+	}
 
-        if(!(strlen($password) >= $minLength)){
-            $this->error = "$key should be at least $minLength characters long.";
-            return;
-        }
+	// ── Rules ────────────────────────────────────────────────────────────────
 
-        if(!$hasUppercase){
-            $this->error = "$key should contain uppercase letter.";
-            return;
-        }
-        
-        if(!$hasLowercase){
-            $this->error = "$key should contain lowercase letter.";
-            return;
-        }
-        
-        if(!$hasNumber){
-            $this->error = "$key should contain number.";
-            return;
-        }
-        
-        if(!$hasSpecialChar){
-            $this->error = "$key should contain special character.";
-            return;
-        }
-    }
-    
-    /**
-     * check if the field is confirmed
-     *
-     * @param string $key
-     * @return void
-     */
-    private function isConfirmed(string $key): void
-    {
-        if(empty($this->data[$key])){
-            $this->isValid = false;
-            $this->error = "$key is required!";
-        }
-        
-        elseif(empty($this->data['confirm_' . $key])){
-            $this->isValid = false;
-            $this->error = "confirm_$key is required!";
-        }
+	private function isRequired( string $key ): void {
+		if ( empty( $this->data[ $key ] ) ) {
+			$this->fail( "$key is required." );
+		}
+	}
 
-        elseif($this->data[$key] !== $this->data['confirm_' . $key]){
-            $this->isValid = false;
-            $this->error = "$key doesn't match!";
-        }
-    }
+	private function isEmail( string $key ): void {
+		if ( ! filter_var( $this->data[ $key ] ?? '', FILTER_VALIDATE_EMAIL ) ) {
+			$this->fail( "$key must be a valid email address." );
+		}
+	}
+
+	private function isInteger( string $key ): void {
+		if ( isset( $this->data[ $key ] ) && filter_var( $this->data[ $key ], FILTER_VALIDATE_INT ) === false ) {
+			$this->fail( "$key must be an integer." );
+		}
+	}
+
+	private function isNumeric( string $key ): void {
+		if ( isset( $this->data[ $key ] ) && ! is_numeric( $this->data[ $key ] ) ) {
+			$this->fail( "$key must be a number." );
+		}
+	}
+
+	private function isDate( string $key ): void {
+		if ( isset( $this->data[ $key ] ) && strtotime( $this->data[ $key ] ) === false ) {
+			$this->fail( "$key must be a valid date." );
+		}
+	}
+
+	private function hasMin( string $key, int $min ): void {
+		$value = $this->data[ $key ] ?? null;
+		if ( $value === null ) {
+			return;
+		}
+		$measure = is_numeric( $value ) ? (float) $value : mb_strlen( (string) $value );
+		if ( $measure < $min ) {
+			$this->fail( "$key must be at least $min." );
+		}
+	}
+
+	private function hasMax( string $key, int $max ): void {
+		$value = $this->data[ $key ] ?? null;
+		if ( $value === null ) {
+			return;
+		}
+		$measure = is_numeric( $value ) ? (float) $value : mb_strlen( (string) $value );
+		if ( $measure > $max ) {
+			$this->fail( "$key must not exceed $max." );
+		}
+	}
+
+	private function isIn( string $key, array $allowed ): void {
+		if ( isset( $this->data[ $key ] ) && ! in_array( (string) $this->data[ $key ], $allowed, true ) ) {
+			$this->fail( "$key must be one of: " . implode( ', ', $allowed ) . '.' );
+		}
+	}
+
+	private function isPassword( string $key ): void {
+		$password  = $this->data[ $key ] ?? '';
+		$minLength = 8;
+
+		if ( strlen( $password ) < $minLength ) {
+			$this->fail( "$key must be at least $minLength characters." );
+			return;
+		}
+		if ( ! preg_match( '#[A-Z]#', $password ) ) {
+			$this->fail( "$key must contain an uppercase letter." );
+			return;
+		}
+		if ( ! preg_match( '#[a-z]#', $password ) ) {
+			$this->fail( "$key must contain a lowercase letter." );
+			return;
+		}
+		if ( ! preg_match( '#[0-9]#', $password ) ) {
+			$this->fail( "$key must contain a number." );
+			return;
+		}
+		if ( ! preg_match( '#\W#', $password ) ) {
+			$this->fail( "$key must contain a special character." );
+		}
+	}
+
+	private function isConfirmed( string $key ): void {
+		if ( empty( $this->data[ $key ] ) ) {
+			$this->fail( "$key is required." );
+		} elseif ( empty( $this->data[ "confirm_{$key}" ] ) ) {
+			$this->fail( "confirm_{$key} is required." );
+		} elseif ( $this->data[ $key ] !== $this->data[ "confirm_{$key}" ] ) {
+			$this->fail( "$key confirmation does not match." );
+		}
+	}
+
+	private function fail( string $message ): void {
+		$this->isValid = false;
+		$this->error   = $message;
+	}
 }

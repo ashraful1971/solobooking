@@ -1,23 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\App\Models;
 
 use Techimium\SoloBooking\Core\QueryBuilder;
 
-class Model
-{
-    protected static $table_name;
+class Model {
 
-    public static function query(): QueryBuilder
-    {
-        return QueryBuilder::query()
-            ->table(static::$table_name);
-    }
+	protected static $table_name;
 
-    protected static function getTableName(string $name): string
-    {
-        global $wpdb;
+	public static function query(): QueryBuilder {
+		return QueryBuilder::query()
+			->table( static::$table_name );
+	}
 
-        return $wpdb->prefix . $name;
-    }
+	public static function tableName(): string {
+		return static::getTableName( static::$table_name );
+	}
+
+	protected static function getTableName( string $name ): string {
+		global $wpdb;
+
+		return $wpdb->prefix . $name;
+	}
 }

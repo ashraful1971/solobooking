@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Techimium\SoloBooking\Core\Contracts;
 
 /**
@@ -14,12 +16,12 @@ namespace Techimium\SoloBooking\Core\Contracts;
  *
  * @since 3.0.0
  */
-interface Action
-{
-    /**
-     * Execute the action logic.
-     *
-     * @return void
-     */
-    public function handle();
+interface Action {
+
+	/**
+	 * Execute the action logic.
+	 *
+	 * @return void
+	 */
+	public function handle();
 }
