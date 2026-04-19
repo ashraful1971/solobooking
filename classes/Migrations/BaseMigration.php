@@ -10,7 +10,7 @@ abstract class BaseMigration implements Migration {
 
 	protected string $table_name;
 
-	public static function instance(): static {
+	public static function instance(): self {
 		return new static();
 	}
 

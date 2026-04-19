@@ -26,8 +26,8 @@ class Booking extends Model {
 			$wpdb->prepare(
 				'SELECT date, start_time, end_time FROM %i WHERE status IN (%s, %s) AND date BETWEEN %s AND %s',
 				$table,
-				BookingStatus::APPROVED->value,
-				BookingStatus::PENDING->value,
+				BookingStatus::APPROVED,
+				BookingStatus::PENDING,
 				$firstDay,
 				$lastDay,
 			),
@@ -57,8 +57,8 @@ class Booking extends Model {
                 )',
 			array(
 				static::getTableName( static::$table_name ),
-				BookingStatus::APPROVED->value,
-				BookingStatus::PENDING->value,
+				BookingStatus::APPROVED,
+				BookingStatus::PENDING,
 				$start->format( 'Y-m-d' ),
 				$start->format( 'H:i:s' ),
 				$start->format( 'H:i:s' ),

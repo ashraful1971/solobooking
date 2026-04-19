@@ -7,19 +7,34 @@ namespace Techimium\SoloBooking\App\Services;
 use DateInterval;
 use DatePeriod;
 use DateTimeImmutable;
-use DateTimeZone;
 
 class SlotGenerator {
 
+	private array $availability;
+	private array $customAvailability;
+	private int $duration;
+	private int $buffer;
+	private int $month;
+	private int $year;
+	private array $bookedSlots;
+
 	public function __construct(
-		private readonly array $availability,
-		private readonly array $customAvailability,
-		private readonly int $duration,
-		private readonly int $buffer,
-		private readonly int $month,
-		private readonly int $year,
-		private readonly array $bookedSlots = array(),
-	) {}
+		array $availability,
+		array $customAvailability,
+		int $duration,
+		int $buffer,
+		int $month,
+		int $year,
+		array $bookedSlots = array()
+	) {
+		$this->availability       = $availability;
+		$this->customAvailability = $customAvailability;
+		$this->duration           = $duration;
+		$this->buffer             = $buffer;
+		$this->month              = $month;
+		$this->year               = $year;
+		$this->bookedSlots        = $bookedSlots;
+	}
 
 	public function generateMonthlySlots(): array {
 		$tz        = wp_timezone();

@@ -75,7 +75,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 | Layer | Technology |
 |---|---|
-| PHP | 8.1+, PSR-4 via Composer, namespace `Techimium\SoloBooking` |
+| PHP | 7.4+ minimum, PSR-4 via Composer, namespace `Techimium\SoloBooking` |
 | Frontend | React (via `@wordpress/scripts`), TypeScript (Phase 9+) |
 | Styling | Tailwind v4 CSS-first config (`ui/src/input.css`) |
 | Components | Shadcn/ui (new-york), Radix UI primitives |
@@ -136,7 +136,7 @@ solo-booking/
 - **Models** — extend `Model`. Static query scopes for reusable queries. No HTTP awareness.
 - **Migrations** — always implement `down()`. Use `$wpdb->get_charset_collate()`. Follow `dbDelta` spacing rules (two spaces before PRIMARY KEY).
 - **Hooks** — extend `BaseHook`. Return type of `get_type()` is `BaseHook::ACTION` or `BaseHook::FILTER`.
-- **Enums** — use `BookingStatus` and `PaymentMethod` enums everywhere. Never raw strings for status values.
+- **Status constants** — use `BookingStatus` and `PaymentMethod` class constants everywhere (e.g. `BookingStatus::PENDING`). Never raw strings for status values. These are final classes with string constants, NOT PHP 8.1 enums — do not convert back to enums.
 - **No comments** unless the WHY is non-obvious. No multi-line docblocks on simple methods.
 
 ### Phase Progress

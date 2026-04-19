@@ -13,7 +13,11 @@ if ( ! function_exists( 'app' ) ) {
 	 *   app(MyService::class)          → resolved MyService instance
 	 *   app(MyService::class, ['x'=>1])→ resolved with primitive overrides
 	 */
-	function app( string $abstract = null, array $parameters = array() ): mixed {
+	/**
+	 * @param string|null $abstract
+	 * @return mixed
+	 */
+	function app( ?string $abstract = null, array $parameters = array() ) {
 		$application = Application::getInstance();
 
 		if ( $abstract === null ) {

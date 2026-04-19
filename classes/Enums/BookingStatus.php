@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Enums;
 
-enum BookingStatus: string {
+final class BookingStatus {
 
-	case PENDING   = 'pending';
-	case APPROVED  = 'approved';
-	case REJECTED  = 'rejected';
-	case CANCELLED = 'cancelled';
-	case EXPIRED   = 'expired';
+	const PENDING   = 'pending';
+	const APPROVED  = 'approved';
+	const REJECTED  = 'rejected';
+	const CANCELLED = 'cancelled';
+	const EXPIRED   = 'expired';
 
-	public function isFinal(): bool {
-		return match ( $this ) {
-			self::APPROVED, self::REJECTED, self::CANCELLED, self::EXPIRED => true,
-			default => false,
-		};
+	public static function isFinal( string $status ): bool {
+		return in_array( $status, array( self::APPROVED, self::REJECTED, self::CANCELLED, self::EXPIRED ), true );
 	}
 }

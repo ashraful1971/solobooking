@@ -17,9 +17,12 @@ use Techimium\SoloBooking\Core\Response;
 
 class BookingController {
 
-	public function __construct(
-		private readonly BookingService $bookingService,
-	) {}
+	/** @var BookingService */
+	private $bookingService;
+
+	public function __construct( BookingService $bookingService ) {
+		$this->bookingService = $bookingService;
+	}
 
 	public function index( Request $request ): Response {
 		$page = (int) ( $request->page ?? 1 );
@@ -111,7 +114,10 @@ class BookingController {
 		);
 	}
 
-	public function book( Request $request ): mixed {
+	/**
+	 * @return Response|\WP_REST_Response
+	 */
+	public function book( Request $request ) {
 		$data   = ( new PublicBookingRequest() )->validate( $request->get_body() );
 		$result = $this->bookingService->createFromPublic( $data );
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Enums;
 
-enum PaymentMethod: string {
+final class PaymentMethod {
 
-	case STRIPE = 'stripe';
-	case CASH   = 'cash';
+	const STRIPE = 'stripe';
+	const CASH   = 'cash';
 }

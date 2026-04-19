@@ -31,8 +31,10 @@ class Container {
 	/**
 	 * Register a binding. $concrete may be a class name or a factory closure.
 	 * Omit $concrete to bind a class to itself (useful for singletons).
+	 *
+	 * @param Closure|string|null $concrete
 	 */
-	public function bind( string $abstract, Closure|string|null $concrete = null, bool $shared = false ): void {
+	public function bind( string $abstract, $concrete = null, bool $shared = false ): void {
 		$this->bindings[ $abstract ] = array(
 			'concrete' => $concrete ?? $abstract,
 			'shared'   => $shared,
@@ -42,15 +44,19 @@ class Container {
 	/**
 	 * Register a shared (singleton) binding.
 	 * The first resolution is cached; subsequent calls return the same instance.
+	 *
+	 * @param Closure|string|null $concrete
 	 */
-	public function singleton( string $abstract, Closure|string|null $concrete = null ): void {
+	public function singleton( string $abstract, $concrete = null ): void {
 		$this->bind( $abstract, $concrete, true );
 	}
 
 	/**
 	 * Register an already-constructed instance as a permanent singleton.
+	 *
+	 * @param mixed $instance
 	 */
-	public function instance( string $abstract, mixed $instance ): void {
+	public function instance( string $abstract, $instance ): void {
 		$this->instances[ $abstract ] = $instance;
 	}
 
@@ -68,8 +74,10 @@ class Container {
 	 *   1. Pre-built / singleton instance
 	 *   2. Explicit binding (concrete class or factory closure)
 	 *   3. Auto-wiring: reflect $abstract directly if no binding exists
+	 *
+	 * @return mixed
 	 */
-	public function make( string $abstract, array $parameters = array() ): mixed {
+	public function make( string $abstract, array $parameters = array() ) {
 		if ( isset( $this->instances[ $abstract ] ) ) {
 			return $this->instances[ $abstract ];
 		}
@@ -98,7 +106,11 @@ class Container {
 
 	// ── Internals ────────────────────────────────────────────────────────────
 
-	protected function build( Closure|string $concrete, array $parameters ): mixed {
+	/**
+	 * @param Closure|string $concrete
+	 * @return mixed
+	 */
+	protected function build( $concrete, array $parameters ) {
 		if ( $concrete instanceof Closure ) {
 			return $concrete( $this, $parameters );
 		}
@@ -153,8 +165,11 @@ class Container {
 				continue;
 			}
 
+			$declaringClass = $param->getDeclaringClass();
+			$className      = $declaringClass !== null ? $declaringClass->getName() : 'unknown';
+
 			throw new RuntimeException(
-				"Cannot resolve \${$param->getName()} in [{$param->getDeclaringClass()?->getName()}]: " .
+				"Cannot resolve \${$param->getName()} in [{$className}]: " .
 				'no binding, no type hint, and no default value.'
 			);
 		}

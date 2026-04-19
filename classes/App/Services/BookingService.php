@@ -29,7 +29,7 @@ class BookingService {
 
 		$this->assertSlotAvailable( $start, $bookingType->duration );
 
-		$data['status']      = $data['status'] ?? BookingStatus::PENDING->value;
+		$data['status']      = $data['status'] ?? BookingStatus::PENDING;
 		$data['amount']      = $bookingType->price;
 		$data['paid_amount'] = $this->calculateDeposit( $bookingType );
 		$data['start_time']  = $start->format( 'H:i' );
@@ -62,7 +62,7 @@ class BookingService {
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'] );
 		$this->assertSlotAvailable( $start, $bookingType->duration );
 
-		$data['status']      = $payable > 0 ? BookingStatus::PENDING->value : BookingStatus::APPROVED->value;
+		$data['status']      = $payable > 0 ? BookingStatus::PENDING : BookingStatus::APPROVED;
 		$data['amount']      = $bookingType->price;
 		$data['paid_amount'] = $payable;
 		$data['start_time']  = $start->format( 'H:i' );
@@ -76,7 +76,7 @@ class BookingService {
 		$this->invalidateSlotsCache( $bookingType->id, $data['date'] );
 
 		$clientSecret = null;
-		if ( $payable > 0 && $paymentMethod !== PaymentMethod::CASH->value ) {
+		if ( $payable > 0 && $paymentMethod !== PaymentMethod::CASH ) {
 			$clientSecret = ( new Payment( $paymentMethod ) )->create( $payable, (string) $bookingId );
 		}
 
@@ -100,7 +100,7 @@ class BookingService {
 			$intent  = $event->data->object;
 			$booking = Booking::query()->find( $intent['metadata']['order_id'] );
 
-			if ( $booking && $booking->status !== BookingStatus::APPROVED->value ) {
+			if ( $booking && $booking->status !== BookingStatus::APPROVED ) {
 				$paymentId = PaymentModel::query()->create(
 					array(
 						'amount'         => round( $intent['amount'] / 100, 2 ),
@@ -114,7 +114,7 @@ class BookingService {
 				Booking::query()->where( 'id', $intent['metadata']['order_id'] )->update(
 					array(
 						'payment_id' => $paymentId,
-						'status'     => BookingStatus::APPROVED->value,
+						'status'     => BookingStatus::APPROVED,
 					)
 				);
 

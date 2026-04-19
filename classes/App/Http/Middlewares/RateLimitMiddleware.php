@@ -12,7 +12,10 @@ class RateLimitMiddleware implements Middleware {
 	private const MAX_REQUESTS   = 5;
 	private const WINDOW_SECONDS = 60;
 
-	public function handle( $request ): bool|WP_Error {
+	/**
+	 * @return bool|\WP_Error
+	 */
+	public function handle( $request ) {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- REMOTE_ADDR is server-set, not user input
 		$ip    = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 		$key   = 'sb_rate_' . md5( $ip );

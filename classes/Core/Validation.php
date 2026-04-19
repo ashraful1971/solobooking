@@ -70,19 +70,38 @@ class Validation {
 		// Split parametric rules like "min:5" or "in:a,b,c"
 		[$name, $param] = array_pad( explode( ':', $rule, 2 ), 2, null );
 
-		match ( $name ) {
-			'required' => $this->isRequired( $key ),
-			'email'    => $this->isEmail( $key ),
-			'integer'  => $this->isInteger( $key ),
-			'numeric'  => $this->isNumeric( $key ),
-			'date'     => $this->isDate( $key ),
-			'min'      => $this->hasMin( $key, (int) $param ),
-			'max'      => $this->hasMax( $key, (int) $param ),
-			'in'       => $this->isIn( $key, explode( ',', $param ?? '' ) ),
-			'password' => $this->isPassword( $key ),
-			'confirm'  => $this->isConfirmed( $key ),
-			default    => null,
-		};
+		switch ( $name ) {
+			case 'required':
+				$this->isRequired( $key );
+				break;
+			case 'email':
+				$this->isEmail( $key );
+				break;
+			case 'integer':
+				$this->isInteger( $key );
+				break;
+			case 'numeric':
+				$this->isNumeric( $key );
+				break;
+			case 'date':
+				$this->isDate( $key );
+				break;
+			case 'min':
+				$this->hasMin( $key, (int) $param );
+				break;
+			case 'max':
+				$this->hasMax( $key, (int) $param );
+				break;
+			case 'in':
+				$this->isIn( $key, explode( ',', $param ?? '' ) );
+				break;
+			case 'password':
+				$this->isPassword( $key );
+				break;
+			case 'confirm':
+				$this->isConfirmed( $key );
+				break;
+		}
 	}
 
 	private function preprocessData(): void {
