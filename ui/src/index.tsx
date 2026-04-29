@@ -5,13 +5,16 @@ import { Toaster } from '@/components/ui/toaster';
 import './input.css';
 import { HashRouter, Route, Routes } from 'react-router';
 import { routes } from './config/routes';
+import AppLayout from './layout/AppLayout';
 
 const App = () => (
-  <Routes>
-    {routes.map(route => (
-      <Route key={route.path} path={route.path} element={<route.component />} />
-    ))}
-  </Routes>
+  <AppLayout>
+    <Routes>
+      {routes.map(route => (
+        <Route key={route.path} path={route.path} element={<route.component />} />
+      ))}
+    </Routes>
+  </AppLayout>
 );
 
 domReady(() => {
