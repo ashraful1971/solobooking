@@ -1,6 +1,7 @@
 import { useState } from '@wordpress/element';
 import { toast } from '@/components/ui/use-toast';
 import useFetchOption from '@/hooks/useFetchOption';
+import Skeleton from '@/components/atoms/Skeleton';
 import ProfilePanel from './panels/ProfilePanel';
 import AvailabilityPanel from './panels/AvailabilityPanel';
 import PaymentsPanel from './panels/PaymentsPanel';
@@ -24,6 +25,42 @@ const TABS: Tab[] = [
   { key: 'notifications', label: 'Notifications', icon: 'bell'     },
   { key: 'booking-form',  label: 'Booking Form',  icon: 'list'     },
 ];
+
+const SettingsPanelSkeleton = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div>
+      <Skeleton width={90} height={11} style={{ marginBottom: 20 }} />
+      <div className="sb-grid-2" style={{ gap: 14 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <Skeleton width={52} height={10} />
+          <Skeleton width="100%" height={38} radius={8} />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <Skeleton width={64} height={10} />
+          <Skeleton width="100%" height={38} radius={8} />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <Skeleton width={44} height={10} />
+          <Skeleton width="100%" height={38} radius={8} />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <Skeleton width={58} height={10} />
+          <Skeleton width="100%" height={38} radius={8} />
+        </div>
+      </div>
+    </div>
+    <div style={{ borderTop: '1px solid var(--sb-border)', paddingTop: 24 }}>
+      <Skeleton width={80} height={11} style={{ marginBottom: 16 }} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <Skeleton width={60} height={10} />
+        <Skeleton width="100%" height={80} radius={8} />
+      </div>
+    </div>
+    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+      <Skeleton width={100} height={36} radius={9} />
+    </div>
+  </div>
+);
 
 const Settings = () => {
   const [activeTab, setActiveTab] = useState<TabKey>('profile');
@@ -119,11 +156,7 @@ const Settings = () => {
           gap: 24,
         }}>
           {fetchLoading ? (
-            <>
-              {[180, 120, 90].map(h => (
-                <div key={h} style={{ height: h, borderRadius: 10, background: 'var(--sb-border)', opacity: 0.5 }} />
-              ))}
-            </>
+            <SettingsPanelSkeleton />
           ) : (
             <div key={activeTab} className="sb-tab-enter">
               {activeTab === 'profile'       && <ProfilePanel       {...panelProps} />}

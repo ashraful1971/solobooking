@@ -1,242 +1,220 @@
 import { useEffect, useState } from "@wordpress/element";
-import { Switch } from "./ui/switch";
+import Icon from "@/components/atoms/Icon";
+import Toggle from "@/components/atoms/Toggle";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  capitalizeFirstLetter,
   compareTimeString,
   convertTo12HourFormat,
   generateTimeSlots,
   getISODateString,
 } from "@/lib/utils";
-import { Input } from "./ui/input";
-import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 
-const defaultSlots = [
-  {
-    start: "09:00:00",
-    end: "21:00:00",
-  },
-];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
-const defaultAvailability = [
-  {
-    date: getISODateString(new Date()),
-    status: true,
-    slots: [{ ...defaultSlots[0] }],
-  },
-];
+const parseDateParts = (dateStr) => {
+  if (!dateStr) return { month: '—', day: '—', dow: '—' };
+  const d = new Date(dateStr + 'T00:00:00');
+  return { month: MONTHS[d.getMonth()], day: d.getDate(), dow: DAYS[d.getDay()] };
+};
 
-const CustomAvailabilityInput = ({ label, name, value, onChange, minuteInterval = 15 }) => {
-  let valueData = value;
-  if (valueData && typeof valueData === "string") {
-    valueData = JSON.parse(valueData);
-  }
+const defaultEntry = () => ({
+  date: getISODateString(new Date()),
+  status: true,
+  slots: [{ start: '09:00:00', end: '17:00:00' }],
+});
 
-  const [availability, setAvailability] = useState(
-    valueData ? valueData : JSON.parse(JSON.stringify(defaultAvailability))
-  );
+const CustomAvailabilityInput = ({ name, value, onChange, minuteInterval = 15 }) => {
+  let parsed = value;
+  if (parsed && typeof parsed === 'string') parsed = JSON.parse(parsed);
 
-  const timeSlots = generateTimeSlots("00:00:00", "23:59:59", minuteInterval);
+  const [availability, setAvailability] = useState(parsed ?? [defaultEntry()]);
+  const timeSlots = generateTimeSlots('00:00:00', '23:59:59', minuteInterval);
 
-  useEffect(() => {
-    onChange(name, availability);
-  }, [availability]);
+  useEffect(() => { onChange(name, availability); }, [availability]);
 
-  const handleSlotChange = (dateIndex, index, type, value) => {
-    const data = availability;
-    data[dateIndex]["slots"][index] = {
-      ...data[dateIndex]["slots"][index],
-      start: type === "start" ? value : data[dateIndex]["slots"][index]?.start,
-      end: type === "end" ? value : data[dateIndex]["slots"][index]?.end,
-    };
+  const update = (fn) => setAvailability(prev => {
+    const next = JSON.parse(JSON.stringify(prev));
+    fn(next);
+    return next;
+  });
 
-    setAvailability([...data]);
-  };
-
-  const handleDateChange = (dateIndex, date) => {
-    const data = availability;
-    data[dateIndex]["date"] = date;
-    setAvailability([...data]);
-  };
-
-  const addAvailability = () => {
-    setAvailability([
-      ...availability,
-      ...JSON.parse(JSON.stringify(defaultAvailability)),
-    ]);
-  };
-
-  const removeAvailability = (dateIndex) => {
-    setAvailability(availability?.filter((item, i) => i !== dateIndex));
-  };
-
-  const addSlot = (dateIndex) => {
-    const data = availability;
-    data[dateIndex] = {
-      ...availability[dateIndex],
-      slots: [...availability[dateIndex]["slots"], { ...defaultSlots[0] }],
-    };
-
-    setAvailability([...data]);
-  };
-
-  const removeSlot = (dateIndex, i) => {
-    const data = availability;
-    data[dateIndex] = {
-      ...availability[dateIndex],
-      slots: availability[dateIndex]["slots"]?.filter(
-        (item, index) => index !== i
-      ),
-    };
-
-    setAvailability([...data]);
-  };
-
-  const toggleDate = (dateIndex, status) => {
-    const data = availability;
-    data[dateIndex] = {
-      ...data[dateIndex],
-      status: status,
-    };
-    setAvailability([...data]);
-  };
+  const handleDateChange   = (di, date)         => update(d => { d[di].date = date; });
+  const toggleDate         = (di, status)        => update(d => { d[di].status = status; });
+  const addSlot            = (di)                => update(d => { d[di].slots.push({ start: '09:00:00', end: '17:00:00' }); });
+  const removeSlot         = (di, si)            => update(d => { d[di].slots = d[di].slots.filter((_, i) => i !== si); });
+  const removeAvailability = (di)                => update(d => { d.splice(di, 1); });
+  const addAvailability    = ()                  => setAvailability(prev => [...prev, defaultEntry()]);
+  const handleSlotChange   = (di, si, type, val) => update(d => { d[di].slots[si][type] = val; });
 
   return (
-    <div className="space-y-2">
-      <label className="text-black font-bold text-lg" htmlFor={name}>
-        {label}
-      </label>
-      <div className="space-y-5">
-      {availability?.map((item, index) => (
-        <div key={index}>
-          <div className="bg-white rounded shadow-[0px_2px_20px_0px_rgba(0,0,0,0.1)]">
-            <div className="p-4">
-              <div className="w-full flex items-center justify-between gap-5 text-gray-800 font-medium mt-2">
-                <div className="flex items-center gap-2">
-                  <Switch
-                    checked={item?.status}
-                    onCheckedChange={(val) => toggleDate(index, val)}
-                  />
-                  <div
-                    className={`text-xs ${
-                      item?.status === true
-                        ? "text-green-500"
-                        : "text-red-500"
-                    }`}
-                  >
-                    {item.status === true ? "Available" : "Unavailable"}
-                  </div>
-                </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {availability.map((item, di) => {
+        const { month, day, dow } = parseDateParts(item.date);
+        return (
+          <div
+            key={di}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '72px 1fr',
+              border: '1px solid var(--sb-border)',
+              borderRadius: 12,
+              overflow: 'hidden',
+              boxShadow: 'var(--sb-shadow-sm)',
+              background: 'var(--sb-card)',
+            }}
+          >
+            {/* ── Date tile ── */}
+            <div style={{
+              position: 'relative',
+              background: item.status ? 'var(--sb-accent)' : 'rgba(0,0,0,0.06)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 2,
+              padding: '14px 4px',
+              cursor: 'pointer',
+            }}>
+              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: item.status ? 'rgba(255,255,255,0.7)' : 'var(--sb-muted)' }}>
+                {month}
+              </span>
+              <span style={{ fontSize: 26, fontWeight: 700, lineHeight: 1, color: item.status ? '#fff' : 'var(--sb-text)' }}>
+                {day}
+              </span>
+              <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', color: item.status ? 'rgba(255,255,255,0.55)' : 'var(--sb-subtle)' }}>
+                {dow}
+              </span>
+              {/* Invisible date picker overlay */}
+              <input
+                type="date"
+                value={item.date}
+                onChange={e => handleDateChange(di, e.target.value)}
+                style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
+              />
+            </div>
 
-                <div className="grow flex items-center gap-4">
-                  <div className="w-full text-xs">Custom Date</div>
-                  <Input
-                    className="border-gray-300 w-auto"
-                    type="date"
-                    name="date"
-                    value={item?.date}
-                    onChange={(e) => handleDateChange(index, e.target.value)}
-                  />
-                </div>
+            {/* ── Right panel ── */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              {/* Status row */}
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                padding: '10px 14px',
+                borderBottom: item.status ? '1px solid var(--sb-border)' : 'none',
+                background: 'rgba(0,0,0,0.015)',
+              }}>
+                <Toggle value={item.status} onChange={val => toggleDate(di, val)} small />
+                <span style={{
+                  fontSize: 12, fontWeight: 600, flex: 1,
+                  color: item.status ? 'var(--sb-green)' : 'var(--sb-red)',
+                }}>
+                  {item.status ? 'Available' : 'Unavailable'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeAvailability(di)}
+                  style={{ background: 'none', border: 'none', padding: '4px 6px', cursor: 'pointer', color: 'var(--sb-subtle)', display: 'flex', borderRadius: 6, transition: 'color 0.15s, background 0.15s' }}
+                  onMouseEnter={e => { e.currentTarget.style.color = 'var(--sb-red)'; e.currentTarget.style.background = 'var(--sb-red-light)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.color = 'var(--sb-subtle)'; e.currentTarget.style.background = 'none'; }}
+                >
+                  <Icon name="trash" size={13} />
+                </button>
               </div>
 
-              {item.status === true && (
-                <div className="space-y-2 mt-2">
-                  {item?.slots?.map((slot, i) => (
-                    <div className="flex items-center gap-4">
-                      <Select
-                        value={slot?.start}
-                        onValueChange={(val) =>
-                          handleSlotChange(index, i, "start", val)
-                        }
-                      >
-                        <SelectTrigger className="w-[100px]">
-                          <SelectValue placeholder="Start" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {timeSlots?.map((timeSlot) => (
-                            <SelectItem key={timeSlot} value={timeSlot}>
-                              {convertTo12HourFormat(timeSlot)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <div>-</div>
-                      <Select
-                        value={
-                          compareTimeString(slot?.end, slot?.start).greater()
-                            ? slot?.end
-                            : undefined
-                        }
-                        onValueChange={(val) =>
-                          handleSlotChange(index, i, "end", val)
-                        }
-                      >
-                        <SelectTrigger className="w-[100px]">
-                          <SelectValue placeholder="End" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {timeSlots?.map(
-                            (timeSlot) =>
-                              compareTimeString(
-                                timeSlot,
-                                slot?.start
-                              ).greater() && (
-                                <SelectItem key={timeSlot} value={timeSlot}>
-                                  {convertTo12HourFormat(timeSlot)}
-                                </SelectItem>
-                              )
-                          )}
-                          <SelectItem value="23:59:59">{convertTo12HourFormat('23:59:59')}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <div>
-                        {i === 0 ? (
-                          <button
-                            className="flex items-center justify-center text-black text-lg font-bold size-9 rounded hover:bg-slate-100 transition-all"
-                            onClick={() => addSlot(index)}
-                          >
-                            <PlusIcon />
-                          </button>
-                        ) : (
-                          <button
-                            className="flex items-center justify-center text-black text-lg font-bold size-9 rounded hover:bg-red-200 transition-all"
-                            onClick={() => removeSlot(index, i)}
-                          >
-                            <TrashIcon />
-                          </button>
-                        )}
+              {/* Slots */}
+              {item.status && (
+                <div style={{ padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 7 }}>
+                  {item.slots.map((slot, si) => {
+                    const endSlots  = timeSlots.filter(t => compareTimeString(t, slot.start).greater());
+                    const endValue  = compareTimeString(slot.end, slot.start).greater() ? slot.end : '';
+                    const isFirst   = si === 0;
+                    return (
+                      <div key={si} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                        <select
+                          value={slot.start}
+                          onChange={e => handleSlotChange(di, si, 'start', e.target.value)}
+                          style={selectStyle}
+                        >
+                          {timeSlots.map(t => <option key={t} value={t}>{convertTo12HourFormat(t)}</option>)}
+                        </select>
+
+                        <span style={{ fontSize: 11, color: 'var(--sb-subtle)', flexShrink: 0 }}>→</span>
+
+                        <select
+                          value={endValue}
+                          onChange={e => handleSlotChange(di, si, 'end', e.target.value)}
+                          style={selectStyle}
+                        >
+                          {!endValue && <option value="">Select</option>}
+                          {endSlots.map(t => <option key={t} value={t}>{convertTo12HourFormat(t)}</option>)}
+                          <option value="23:59:59">{convertTo12HourFormat('23:59:59')}</option>
+                        </select>
+
+                        <button
+                          type="button"
+                          onClick={() => isFirst ? addSlot(di) : removeSlot(di, si)}
+                          style={{
+                            flexShrink: 0,
+                            width: 28, height: 28,
+                            borderRadius: 7,
+                            border: 'none',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            background: isFirst ? 'var(--sb-accent-light)' : 'var(--sb-red-light)',
+                            color: isFirst ? 'var(--sb-accent)' : 'var(--sb-red)',
+                          }}
+                        >
+                          <Icon name={isFirst ? 'plus' : 'trash'} size={12} stroke={isFirst ? 'var(--sb-accent)' : 'var(--sb-red)'} />
+                        </button>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
-
-            <button
-              className="flex items-center justify-center gap-2 bg-red-100 w-full text-red-700 text-center text-xs font-bold px-4 py-2 rounded-b"
-              onClick={() => removeAvailability(index)}
-            >
-              <TrashIcon /> Remove
-            </button>
           </div>
-        </div>
-      ))}
+        );
+      })}
+
+      {/* Add date */}
       <button
+        type="button"
         onClick={addAvailability}
-        className="flex items-center justify-center gap-2 w-full text-xs font-bold bg-green-100 text-green-800 px-4 py-2 rounded"
+        style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+          width: '100%', padding: '9px',
+          border: '1.5px dashed var(--sb-border)',
+          borderRadius: 10,
+          background: 'transparent',
+          color: 'var(--sb-muted)',
+          fontSize: 13, fontWeight: 500,
+          cursor: 'pointer', fontFamily: 'inherit',
+          transition: 'border-color 0.15s, color 0.15s',
+        }}
+        onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--sb-accent)'; e.currentTarget.style.color = 'var(--sb-accent)'; }}
+        onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--sb-border)'; e.currentTarget.style.color = 'var(--sb-muted)'; }}
       >
-        <PlusIcon/> Add
+        <Icon name="plus" size={13} /> Add Date
       </button>
     </div>
-    </div>
   );
+};
+
+const selectStyle = {
+  flex: 1,
+  fontSize: 12.5,
+  padding: '6px 8px',
+  borderRadius: 7,
+  border: '1px solid var(--sb-border)',
+  background: 'var(--sb-bg)',
+  color: 'var(--sb-text)',
+  outline: 'none',
+  fontFamily: 'inherit',
+  cursor: 'pointer',
+  minWidth: 0,
 };
 
 export default CustomAvailabilityInput;

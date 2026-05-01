@@ -1,38 +1,22 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from "@/components/ui/select";
-
-const SelectInput = ({ label, name, value, options, onChange }) => {
-  return (
-    <div className="space-y-2">
-      <label className="text-black font-bold text-lg" htmlFor="name">
+const SelectInput = ({ label, name, value, options, onChange }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    {label && (
+      <label style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--sb-muted)' }}>
         {label}
       </label>
-      <Select
-        className="border-gray-300"
-        name={name}
-        value={value || null}
-        id={name}
-        onValueChange={(val) => onChange(name, val)}
-      >
-        <SelectTrigger className="w-[180px]">
-          <SelectValue placeholder="Select" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={null}>Select</SelectItem>
-          {options?.map((option) => (
-            <SelectItem key={option?.id} value={option?.id}>
-              {option?.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  );
-};
+    )}
+    <select
+      className="sb-input"
+      name={name}
+      value={value !== undefined && value !== null ? String(value) : ''}
+      onChange={e => onChange(name, e.target.value)}
+    >
+      <option value="">Select</option>
+      {options?.map(o => (
+        <option key={o.id} value={String(o.id)}>{o.name}</option>
+      ))}
+    </select>
+  </div>
+);
 
 export default SelectInput;

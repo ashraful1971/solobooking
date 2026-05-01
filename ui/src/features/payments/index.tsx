@@ -3,7 +3,7 @@ import useForm from '@/hooks/useForm';
 import PageHeader from '@/components/molecules/PageHeader';
 import Badge from '@/components/atoms/Badge';
 import Icon from '@/components/atoms/Icon';
-import Spinner from '@/components/atoms/Spinner';
+import Skeleton from '@/components/atoms/Skeleton';
 import { prettyDate } from '@/lib/utils';
 import type { PaginatedResponse } from '@/types/api';
 
@@ -19,6 +19,19 @@ interface Payment {
 
 const TABLE_COLS = '2fr 1.2fr 1fr 0.9fr 1.2fr';
 const MIN_TABLE_WIDTH = 560;
+
+const PaymentRowSkeleton = () => (
+  <div style={{ display: 'grid', gridTemplateColumns: TABLE_COLS, padding: '14px 20px', borderBottom: '1px solid var(--sb-border)', alignItems: 'center' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <Skeleton width={32} height={32} radius={8} />
+      <Skeleton width={130} height={12} />
+    </div>
+    <Skeleton width={60} height={12} />
+    <Skeleton width={48} height={14} />
+    <Skeleton width={64} height={22} radius={99} />
+    <Skeleton width={88} height={12} />
+  </div>
+);
 
 const Payments = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -55,9 +68,7 @@ const Payments = () => {
 
             {/* Rows */}
             {isLoading && results.length === 0 ? (
-              <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>
-                <Spinner size={24} />
-              </div>
+              [0,1,2,3,4,5].map(i => <PaymentRowSkeleton key={i} />)
             ) : results.length === 0 ? (
               <EmptyPayments />
             ) : (

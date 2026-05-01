@@ -5,7 +5,7 @@ import TabBar from '@/components/molecules/TabBar';
 import Avatar from '@/components/atoms/Avatar';
 import Badge from '@/components/atoms/Badge';
 import Icon from '@/components/atoms/Icon';
-import Spinner from '@/components/atoms/Spinner';
+import Skeleton from '@/components/atoms/Skeleton';
 import BookingDrawer, { type Booking } from './components/BookingDrawer';
 import { convertTo12HourFormat, prettyDate } from '@/lib/utils';
 import type { PaginatedResponse } from '@/types/api';
@@ -20,6 +20,26 @@ const STATUS_TABS = [
 
 const TABLE_COLS = '2fr 1.5fr 1.2fr 0.8fr 0.9fr 80px';
 const MIN_TABLE_WIDTH = 640;
+
+const BookingRowSkeleton = () => (
+  <div style={{ display: 'grid', gridTemplateColumns: TABLE_COLS, padding: '14px 20px', borderBottom: '1px solid var(--sb-border)', alignItems: 'center' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <Skeleton width={30} height={30} radius={15} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+        <Skeleton width={100} height={12} />
+        <Skeleton width={72} height={10} />
+      </div>
+    </div>
+    <Skeleton width={90} height={12} />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+      <Skeleton width={72} height={12} />
+      <Skeleton width={52} height={10} />
+    </div>
+    <Skeleton width={40} height={13} />
+    <Skeleton width={64} height={22} radius={99} />
+    <Skeleton width={32} height={28} radius={6} />
+  </div>
+);
 
 const Bookings = () => {
   const [filter, setFilter] = useState('all');
@@ -107,9 +127,7 @@ const Bookings = () => {
 
             {/* Rows */}
             {isLoading && filtered.length === 0 ? (
-              <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>
-                <Spinner size={24} />
-              </div>
+              [0,1,2,3,4,5].map(i => <BookingRowSkeleton key={i} />)
             ) : filtered.length === 0 ? (
               <div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--sb-muted)', fontSize: 14 }}>
                 No bookings found

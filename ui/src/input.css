@@ -107,38 +107,69 @@ body.sb-app .is-dismissible {
 }
 
 /* ── Shared Form Inputs ─────────────────────────── */
-.sb-input {
+/* Scoped under #solo-booking to beat WP admin specificity */
+#solo-booking .sb-input {
+  box-sizing: border-box;
   width: 100%;
   font-size: 13.5px;
   padding: 9px 12px;
   border-radius: var(--sb-radius-sm);
-  border: 1px solid var(--sb-border);
-  background: var(--sb-bg);
-  color: var(--sb-text);
-  outline: none;
+  border: 1px solid var(--sb-border) !important;
+  background: var(--sb-bg) !important;
+  color: var(--sb-text) !important;
+  outline: none !important;
+  box-shadow: none !important;
   display: block;
-  font-family: 'DM Sans', sans-serif;
-  transition: border-color 0.15s;
+  font-family: 'DM Sans', sans-serif !important;
+  transition: border-color 0.15s, box-shadow 0.15s;
   line-height: 1.4;
+  height: auto;
+  min-height: unset;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
-.sb-input:focus {
-  border-color: var(--sb-accent);
-  box-shadow: 0 0 0 3px oklch(0.68 0.13 52 / 0.12);
+#solo-booking .sb-input:focus {
+  border-color: var(--sb-accent) !important;
+  box-shadow: 0 0 0 3px oklch(0.68 0.13 52 / 0.12) !important;
 }
 
-.sb-input::placeholder {
+#solo-booking .sb-input::placeholder {
   color: var(--sb-subtle);
+  opacity: 1;
 }
 
-textarea.sb-input {
+#solo-booking textarea.sb-input {
   resize: none;
   height: 80px;
   line-height: 1.6;
 }
 
-select.sb-input {
+#solo-booking select.sb-input {
   cursor: pointer;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a877f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+}
+
+#solo-booking input[type="number"].sb-input {
+  -moz-appearance: textfield;
+}
+#solo-booking input[type="number"].sb-input::-webkit-inner-spin-button,
+#solo-booking input[type="number"].sb-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#solo-booking input[type="date"].sb-input,
+#solo-booking input[type="time"].sb-input {
+  cursor: pointer;
+}
+
+#solo-booking input[type="search"].sb-input::-webkit-search-decoration,
+#solo-booking input[type="search"].sb-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
 }
 
 /* ── Shared Buttons ─────────────────────────────── */
@@ -231,6 +262,25 @@ input[type="range"] {
 /* ── Spinner ────────────────────────────────────── */
 .sb-spin {
   animation: sb-spin 0.75s linear infinite;
+}
+
+/* ── Skeleton shimmer ───────────────────────────── */
+@keyframes sb-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+.sb-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.055) 25%,
+    rgba(0, 0, 0, 0.10)  50%,
+    rgba(0, 0, 0, 0.055) 75%
+  );
+  background-size: 200% 100%;
+  animation: sb-shimmer 1.6s ease-in-out infinite;
+  border-radius: 6px;
+  flex-shrink: 0;
 }
 
 /* ── Motion keyframes ───────────────────────────── */

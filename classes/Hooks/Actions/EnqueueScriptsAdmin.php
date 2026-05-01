@@ -55,11 +55,12 @@ class EnqueueScriptsAdmin extends BaseHook {
 	}
 
 	protected function register_styles() {
+		$asset = include SOLO_BOOKING_PLUGIN_PATH . '/build/index.asset.php';
 		wp_register_style(
 			'solo-booking-style',
 			SOLO_BOOKING_PLUGIN_URL . '/build/index.css',
 			array(),
-			'1.0',
+			$asset['version'],
 			'all'
 		);
 		wp_enqueue_style( 'solo-booking-style' );

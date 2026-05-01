@@ -2,10 +2,35 @@ import { useState, useEffect } from '@wordpress/element';
 import useForm from '@/hooks/useForm';
 import PageHeader from '@/components/molecules/PageHeader';
 import Icon from '@/components/atoms/Icon';
-import Spinner from '@/components/atoms/Spinner';
+import Skeleton from '@/components/atoms/Skeleton';
 import BookingTypeCard, { type BookingType } from './components/BookingTypeCard';
 import BookingTypeModal from './components/BookingTypeModal';
 import type { PaginatedResponse } from '@/types/api';
+
+const BookingTypeCardSkeleton = () => (
+  <div style={{ background: 'var(--sb-card)', borderRadius: 'var(--sb-radius)', boxShadow: 'var(--sb-shadow-sm)', border: '1px solid var(--sb-border)', overflow: 'hidden' }}>
+    <Skeleton width="100%" height={4} radius={0} />
+    <div style={{ padding: '18px 20px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, paddingRight: 12 }}>
+          <Skeleton width={120} height={14} />
+          <Skeleton width="80%" height={11} />
+          <Skeleton width="60%" height={11} />
+        </div>
+        <Skeleton width={36} height={20} radius={99} />
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
+        <Skeleton width={58} height={26} radius={6} />
+        <Skeleton width={50} height={26} radius={6} />
+        <Skeleton width={80} height={26} radius={6} />
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--sb-border)' }}>
+        <Skeleton width={60} height={30} radius={8} />
+        <Skeleton width={68} height={30} radius={8} style={{ marginLeft: 'auto' }} />
+      </div>
+    </div>
+  </div>
+);
 
 const BookingTypes = () => {
   const [modalRecord, setModalRecord] = useState<BookingType | null | 'new'>(null);
@@ -40,8 +65,8 @@ const BookingTypes = () => {
       />
 
       {isLoading && results.length === 0 ? (
-        <div style={{ display: 'flex', justifyContent: 'center', padding: 80 }}>
-          <Spinner size={28} />
+        <div className="sb-grid-2" style={{ gap: 14 }}>
+          {[0,1,2,3].map(i => <BookingTypeCardSkeleton key={i} />)}
         </div>
       ) : results.length === 0 ? (
         <EmptyState onAdd={openCreate} />
