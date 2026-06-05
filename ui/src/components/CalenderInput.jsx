@@ -55,7 +55,7 @@ const CalenderInput = ({
       <div>
         <Calendar
           mode="single"
-          selected={new Date(value)}
+          selected={value ? new Date(value + 'T00:00:00') : undefined}
           onSelect={(date) => handleChange(date, "date")}
           onMonthChange={setMonth}
           disabled={[

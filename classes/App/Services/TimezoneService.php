@@ -12,8 +12,11 @@ class TimezoneService {
 
 	public function getBusinessTimezone(): DateTimeZone {
 		$name = Option::get( 'business_timezone' ) ?? wp_timezone_string();
-
-		return new DateTimeZone( $name );
+		try {
+			return new DateTimeZone( $name );
+		} catch ( \Exception $e ) {
+			return new DateTimeZone( 'UTC' );
+		}
 	}
 
 	public function getMode(): string {

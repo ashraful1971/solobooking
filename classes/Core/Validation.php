@@ -33,7 +33,7 @@ class Validation {
 	}
 
 	public function validatedData(): array {
-		return $this->data;
+		return array_intersect_key( $this->data, $this->options );
 	}
 
 	// ── Core ────────────────────────────────────────────────────────────────
@@ -88,6 +88,9 @@ class Validation {
 				break;
 			case 'time_range':
 				$this->isTimeRange( $key );
+				break;
+			case 'timezone':
+				$this->isTimezone( $key );
 				break;
 			case 'min':
 				$this->hasMin( $key, (int) $param );
@@ -153,8 +156,21 @@ class Validation {
 	}
 
 	private function isTimeRange( string $key ): void {
-		if ( ! preg_match( '/^\d{2}:\d{2}:\d{2}-\d{2}:\d{2}:\d{2}$/', $this->data[ $key ] ?? '' ) ) {
+		$value = $this->data[ $key ] ?? '';
+		if ( ! preg_match( '/^\d{2}:\d{2}:\d{2}-\d{2}:\d{2}:\d{2}$/', $value ) ) {
 			$this->fail( "$key must be in HH:MM:SS-HH:MM:SS format." );
+			return;
+		}
+		[ $start, $end ] = explode( '-', $value, 2 );
+		if ( $start >= $end ) {
+			$this->fail( "$key start time must be before end time." );
+		}
+	}
+
+	private function isTimezone( string $key ): void {
+		$value = $this->data[ $key ] ?? '';
+		if ( $value !== '' && ! in_array( $value, timezone_identifiers_list(), true ) ) {
+			$this->fail( "$key must be a valid IANA timezone." );
 		}
 	}
 

@@ -183,9 +183,10 @@ class BookingController {
 
 		return Response::create()->json(
 			array(
-				'success'     => true,
-				'data'        => $data,
-				'business_tz' => $this->tzService->getBusinessTimezone()->getName(),
+				'success'       => true,
+				'data'          => $data,
+				'business_tz'   => $this->tzService->getBusinessTimezone()->getName(),
+				'timezone_mode' => $this->tzService->getMode(),
 			),
 			Response::OK
 		);

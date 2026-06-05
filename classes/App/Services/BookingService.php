@@ -51,9 +51,9 @@ class BookingService {
 		$slotDate = $data['date'];
 		unset( $data['date'], $data['start_time'] );
 
-		Booking::query()->create( $data );
+		$bookingId = Booking::query()->create( $data );
 
-		do_action( 'solo_booking/booking_created', $data );
+		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ) );
 		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
 
 		return $data;
@@ -97,7 +97,7 @@ class BookingService {
 
 		$bookingId = Booking::query()->create( $data );
 
-		do_action( 'solo_booking/booking_created', $data );
+		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ) );
 		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
 
 		$clientSecret = null;

@@ -11,7 +11,13 @@ export function getBaseURL(): string {
 }
 
 export function prettyDate(dateString: string): string {
-  return format(new Date(dateString), 'MMM dd, yyyy');
+  // Date-only strings (YYYY-MM-DD) are parsed as UTC midnight by JS spec.
+  // Appending T00:00:00 forces local-timezone parsing, avoiding off-by-one day
+  // for users in negative UTC offset zones.
+  const d = dateString.length === 10
+    ? new Date(dateString + 'T00:00:00')
+    : new Date(dateString);
+  return format(d, 'MMM dd, yyyy');
 }
 
 export function capitalizeFirstLetter(string: string): string {

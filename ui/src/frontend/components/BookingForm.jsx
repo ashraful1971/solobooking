@@ -13,7 +13,9 @@ const BookingForm = () => {
   const [checkoutInfo, setCheckoutInfo] = useState();
   const { bookingTypes, invalidateState } = useFetchBookingTypes();
 
-  const { data, setData, isLoading, post } = useForm();
+  const { data, setData, isLoading, post } = useForm({
+    customer_tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  });
 
   const handleChange = (name, value) => {
     setData(oldData => ({
@@ -112,9 +114,9 @@ const BookingForm = () => {
                 <div className="flex justify-start gap-4">
                   <div
                     className={`cursor-pointer flex flex-col gap-2 justify-center items-center bg-white px-6 py-3 rounded-md border ${
-                      data?.payment_method === "card" ? "border-black" : ""
+                      data?.payment_method === "stripe" ? "border-black" : ""
                     }`}
-                    onClick={() => handleChange("payment_method", "card")}
+                    onClick={() => handleChange("payment_method", "stripe")}
                   >
                     <LuCreditCard className="text-xl" />
                     <span className="text-xs font-medium">Card</span>

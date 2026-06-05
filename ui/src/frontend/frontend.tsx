@@ -8,7 +8,7 @@ domReady(() => {
   const container = document.getElementById('solo-booking');
   if (!container) return;
 
-  const shadowRoot = container.attachShadow({ mode: 'open' });
+  const shadowRoot = container.attachShadow({ mode: process.env.NODE_ENV === 'development' ? 'open' : 'closed' });
   const shadowWrapper = document.createElement('div');
   shadowRoot.appendChild(shadowWrapper);
   window.siteShadowRoot = shadowRoot;

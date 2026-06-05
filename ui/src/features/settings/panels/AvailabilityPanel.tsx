@@ -109,7 +109,6 @@ const AvailabilityPanel = ({ settings, onChange, onSave, isLoading }: Availabili
             Override your weekly schedule for specific dates — special events, early starts, or late finishes. These take priority over regular hours.
           </div>
           <CustomAvailabilityInput
-            label=""
             name="custom_availability"
             value={settings.custom_availability}
             minuteInterval={timeInterval}

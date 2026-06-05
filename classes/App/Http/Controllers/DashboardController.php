@@ -20,11 +20,12 @@ class DashboardController {
 
 		$upcomingBookings = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT b.name AS name, b.start_local AS start_local, b.end_local AS end_local, b.status AS status, bt.name AS service
+				"SELECT b.name AS name, b.start_local AS start_local, b.end_local AS end_local, b.status AS status, bt.name AS service
 				 FROM %i AS b
 				 INNER JOIN %i AS bt ON b.booking_type_id = bt.id
+				 WHERE b.start_local >= NOW() AND b.status IN ('approved','pending')
 				 ORDER BY b.start_local ASC
-				 LIMIT 10',
+				 LIMIT 10",
 				$bookingsTable,
 				$bookingTypesTable
 			)

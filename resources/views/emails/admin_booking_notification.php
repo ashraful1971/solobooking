@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 0; }
+.wrap { max-width: 560px; margin: 32px auto; background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid #e0e0e0; }
+.header { background: #1a1a1a; color: #fff; padding: 28px 32px; }
+.header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+.body { padding: 28px 32px; color: #333; }
+.body p { margin: 0 0 16px; line-height: 1.6; }
+.details { background: #f9f9f9; border-radius: 6px; padding: 18px 20px; margin: 20px 0; }
+.row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+.row:last-child { border-bottom: none; }
+.label { color: #888; }
+.value { font-weight: 600; color: #1a1a1a; }
+.footer { padding: 20px 32px; font-size: 12px; color: #aaa; border-top: 1px solid #eee; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>New Booking</h1>
+  </div>
+  <div class="body">
+    <p>A new booking has been submitted:</p>
+    <div class="details">
+      <div class="row">
+        <span class="label">Name</span>
+        <span class="value"><?php echo esc_html( $booking->name ); ?></span>
+      </div>
+      <div class="row">
+        <span class="label">Email</span>
+        <span class="value"><?php echo esc_html( $booking->email ); ?></span>
+      </div>
+      <?php if ( ! empty( $booking->phone ) ) : ?>
+      <div class="row">
+        <span class="label">Phone</span>
+        <span class="value"><?php echo esc_html( $booking->phone ); ?></span>
+      </div>
+      <?php endif; ?>
+      <div class="row">
+        <span class="label">Date &amp; Time</span>
+        <span class="value"><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $booking->start_local ) ) ); ?></span>
+      </div>
+      <div class="row">
+        <span class="label">Status</span>
+        <span class="value"><?php echo esc_html( ucfirst( $booking->status ) ); ?></span>
+      </div>
+      <?php if ( (float) $booking->amount > 0 ) : ?>
+      <div class="row">
+        <span class="label">Amount</span>
+        <span class="value">$<?php echo esc_html( number_format( (float) $booking->amount, 2 ) ); ?></span>
+      </div>
+      <?php endif; ?>
+    </div>
+    <p>Log in to your dashboard to review and approve this booking.</p>
+  </div>
+  <div class="footer">
+    <?php echo esc_html( get_bloginfo( 'name' ) ); ?> · Solo Booking
+  </div>
+</div>
+</body>
+</html>

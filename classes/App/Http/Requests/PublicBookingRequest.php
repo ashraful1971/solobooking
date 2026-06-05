@@ -15,6 +15,7 @@ class PublicBookingRequest extends FormRequest {
 			'date'            => array( 'required', 'date' ),
 			'start_time'      => array( 'required', 'time_range' ),
 			'payment_method'  => array( 'nullable', 'in:stripe,cash' ),
+			'customer_tz'     => array( 'nullable', 'timezone' ),
 		);
 	}
 }

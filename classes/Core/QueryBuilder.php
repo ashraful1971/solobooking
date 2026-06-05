@@ -676,7 +676,7 @@ class QueryBuilder {
 			case 'update':
 				$this->query = 'UPDATE ' . $this->table . ' SET ';
 				foreach ( $this->set_clauses as $key => $value ) {
-					$this->query .= $key . ' = ' . $this->get_placeholder_by_value( $value ) . ', ';
+					$this->query .= '`' . esc_sql( $key ) . '` = ' . $this->get_placeholder_by_value( $value ) . ', ';
 					$this->add_binding( $value );
 				}
 				$this->query = rtrim( $this->query, ', ' );
