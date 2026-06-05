@@ -1,0 +1,375 @@
+/* Tailwind v4 — CSS-first configuration */
+@import "tailwindcss";
+
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap');
+
+/* Class-based dark mode */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Tailwind theme extensions ──────────────────── */
+@theme {
+  --breakpoint-2xl: 1400px;
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  max-width: var(--breakpoint-2xl);
+}
+
+@keyframes accordion-down {
+  from { height: 0; }
+  to   { height: var(--radix-accordion-content-height); }
+}
+
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to   { height: 0; }
+}
+
+@keyframes sb-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── SoloBooking Design Tokens ──────────────────── */
+:root {
+  --sb-bg:           #f7f5f2;
+  --sb-sidebar:      #100f0d;
+  --sb-sidebar-w:    234px;
+  --sb-card:         #ffffff;
+  --sb-border:       rgba(0, 0, 0, 0.07);
+  --sb-text:         #1a1815;
+  --sb-muted:        #8a877f;
+  --sb-subtle:       #b8b4ac;
+
+  --sb-accent:       oklch(0.68 0.13 52);
+  --sb-accent-light: oklch(0.96 0.04 52);
+  --sb-accent-dark:  oklch(0.52 0.13 52);
+
+  --sb-teal:         oklch(0.65 0.10 195);
+  --sb-teal-light:   oklch(0.95 0.04 195);
+
+  --sb-red:          oklch(0.62 0.14 25);
+  --sb-red-light:    oklch(0.96 0.04 25);
+
+  --sb-green:        oklch(0.65 0.12 152);
+  --sb-green-light:  oklch(0.95 0.04 152);
+
+  --sb-shadow-sm:    0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 8px rgba(0, 0, 0, 0.04);
+  --sb-shadow:       0 2px 4px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.06);
+  --sb-shadow-lg:    0 8px 24px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.06);
+
+  --sb-radius:       14px;
+  --sb-radius-sm:    8px;
+}
+
+/* ── WordPress Admin Full-screen Override ───────── */
+body.sb-app #wpcontent,
+body.sb-app #wpbody,
+body.sb-app #wpbody-content {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+body.sb-app #adminmenuwrap,
+body.sb-app #adminmenuback {
+  display: none !important;
+}
+
+body.sb-app #wpadminbar {
+  display: none !important;
+}
+
+body.sb-app html {
+  margin-top: 0 !important;
+}
+
+body.sb-app #wpcontent {
+  margin-left: 0 !important;
+}
+
+body.sb-app .notice,
+body.sb-app .update-nag,
+body.sb-app .updated,
+body.sb-app .is-dismissible {
+  display: none !important;
+}
+
+/* ── Plugin Root ────────────────────────────────── */
+#solo-booking {
+  background: var(--sb-bg);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--sb-text);
+  min-height: 100vh;
+}
+
+/* ── Shared Form Inputs ─────────────────────────── */
+/* Scoped under #solo-booking to beat WP admin specificity */
+#solo-booking .sb-input {
+  box-sizing: border-box;
+  width: 100%;
+  font-size: 13.5px;
+  padding: 9px 12px;
+  border-radius: var(--sb-radius-sm);
+  border: 1px solid var(--sb-border) !important;
+  background: var(--sb-bg) !important;
+  color: var(--sb-text) !important;
+  outline: none !important;
+  box-shadow: none !important;
+  display: block;
+  font-family: 'DM Sans', sans-serif !important;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  line-height: 1.4;
+  height: auto;
+  min-height: unset;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+#solo-booking .sb-input:focus {
+  border-color: var(--sb-accent) !important;
+  box-shadow: 0 0 0 3px oklch(0.68 0.13 52 / 0.12) !important;
+}
+
+#solo-booking .sb-input::placeholder {
+  color: var(--sb-subtle);
+  opacity: 1;
+}
+
+#solo-booking textarea.sb-input {
+  resize: none;
+  height: 80px;
+  line-height: 1.6;
+}
+
+#solo-booking select.sb-input {
+  cursor: pointer;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a877f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+}
+
+#solo-booking input[type="number"].sb-input {
+  -moz-appearance: textfield;
+}
+#solo-booking input[type="number"].sb-input::-webkit-inner-spin-button,
+#solo-booking input[type="number"].sb-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#solo-booking input[type="date"].sb-input,
+#solo-booking input[type="time"].sb-input {
+  cursor: pointer;
+}
+
+#solo-booking input[type="search"].sb-input::-webkit-search-decoration,
+#solo-booking input[type="search"].sb-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* ── Shared Buttons ─────────────────────────────── */
+.sb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: opacity 0.15s, background 0.15s;
+  white-space: nowrap;
+  border: none;
+}
+
+.sb-btn-primary {
+  background: var(--sb-accent);
+  color: #fff;
+  padding: 9px 22px;
+  font-size: 13.5px;
+}
+
+.sb-btn-primary:hover    { opacity: 0.9; }
+.sb-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+.sb-btn:active:not(:disabled) { transform: scale(0.97); transition: transform 0.08s; }
+
+.sb-btn-secondary {
+  background: none;
+  border: 1px solid var(--sb-border) !important;
+  color: var(--sb-text);
+  padding: 9px 18px;
+  font-size: 13.5px;
+}
+
+.sb-btn-secondary:hover { background: rgba(0, 0, 0, 0.04); }
+
+.sb-btn-ghost {
+  background: var(--sb-card);
+  border: 1px solid var(--sb-border) !important;
+  color: var(--sb-muted);
+  padding: 6px 12px;
+  font-size: 12.5px;
+  border-radius: var(--sb-radius-sm) !important;
+}
+
+.sb-btn-ghost:hover { color: var(--sb-text); background: var(--sb-bg); }
+
+.sb-btn-danger {
+  background: none;
+  border: 1px solid rgba(0, 0, 0, 0.07) !important;
+  color: var(--sb-red);
+  padding: 6px 12px;
+  font-size: 12.5px;
+  border-radius: var(--sb-radius-sm) !important;
+}
+
+/* ── Card ───────────────────────────────────────── */
+.sb-card {
+  background: var(--sb-card);
+  border-radius: var(--sb-radius);
+  box-shadow: var(--sb-shadow-sm);
+  border: 1px solid var(--sb-border);
+}
+
+/* ── Modal Overlay ──────────────────────────────── */
+.sb-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  backdrop-filter: blur(4px);
+}
+
+/* ── Scrollbar ──────────────────────────────────── */
+::-webkit-scrollbar        { width: 5px; height: 5px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: rgba(0, 0, 0, 0.12); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.2); }
+
+/* ── Range Input ────────────────────────────────── */
+input[type="range"] {
+  accent-color: var(--sb-accent);
+}
+
+/* ── Spinner ────────────────────────────────────── */
+.sb-spin {
+  animation: sb-spin 0.75s linear infinite;
+}
+
+/* ── Skeleton shimmer ───────────────────────────── */
+@keyframes sb-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+.sb-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.055) 25%,
+    rgba(0, 0, 0, 0.10)  50%,
+    rgba(0, 0, 0, 0.055) 75%
+  );
+  background-size: 200% 100%;
+  animation: sb-shimmer 1.6s ease-in-out infinite;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+/* ── Motion keyframes ───────────────────────────── */
+@keyframes sb-fade-in        { from { opacity: 0; }                                         to { opacity: 1; } }
+@keyframes sb-fade-out       { from { opacity: 1; }                                         to { opacity: 0; } }
+@keyframes sb-scale-in       { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes sb-scale-out      { from { opacity: 1; transform: scale(1) translateY(0); }      to { opacity: 0; transform: scale(0.96) translateY(8px); } }
+@keyframes sb-slide-right-in { from { opacity: 0; transform: translateX(32px); }            to { opacity: 1; transform: translateX(0); } }
+@keyframes sb-slide-right-out{ from { opacity: 1; transform: translateX(0); }               to { opacity: 0; transform: translateX(32px); } }
+@keyframes sb-page-in        { from { opacity: 0; transform: translateY(12px); }            to { opacity: 1; transform: translateY(0); } }
+@keyframes sb-tab-in         { from { opacity: 0; transform: translateY(4px); }             to { opacity: 1; transform: translateY(0); } }
+
+/* ── Animation utility classes ──────────────────── */
+.sb-overlay-enter { animation: sb-fade-in         0.18s ease                           forwards; }
+.sb-overlay-exit  { animation: sb-fade-out        0.15s ease-in                        forwards; }
+.sb-modal-enter   { animation: sb-scale-in        0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sb-modal-exit    { animation: sb-scale-out       0.15s ease-in                        forwards; }
+.sb-drawer-enter  { animation: sb-slide-right-in  0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.sb-drawer-exit   { animation: sb-slide-right-out 0.18s ease-in                        forwards; }
+.sb-tab-enter     { animation: sb-tab-in          0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+/* ── Responsive Layout ──────────────────────────── */
+.sb-page {
+  padding: 32px 36px;
+  animation: sb-page-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.sb-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 28px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* 4-col → 2-col → 1-col */
+.sb-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+/* 2-col → 1-col */
+.sb-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+/* main content + fixed right sidebar */
+.sb-grid-sidebar {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 16px;
+}
+
+/* settings left-nav + panel */
+.sb-grid-settings {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 20px;
+}
+
+/* horizontal scroll wrapper for tables */
+.sb-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* tabbar wraps on narrow */
+.sb-tabbar-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+@media (max-width: 1100px) {
+  .sb-grid-4      { grid-template-columns: repeat(2, 1fr); }
+  .sb-grid-sidebar { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 782px) {
+  .sb-page        { padding: 20px 18px; }
+  .sb-grid-2      { grid-template-columns: 1fr; }
+  .sb-grid-settings { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .sb-page        { padding: 16px 14px; }
+  .sb-grid-4      { grid-template-columns: 1fr; }
+}

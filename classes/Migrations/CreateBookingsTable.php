@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\Migrations;
+
+class CreateBookingsTable extends BaseMigration {
+
+	protected string $table_name = 'sb_bookings';
+
+	public function up(): void {
+		global $wpdb;
+
+		$charset_collate = $wpdb->get_charset_collate();
+		$table_name      = $this->get_table_name();
+
+		// Status enum kept in sync with Enums\BookingStatus.
+		// payment_id is nullable — cash bookings have no payment record.
+		$sql = "CREATE TABLE $table_name (
+            `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+            `booking_type_id` bigint UNSIGNED NOT NULL,
+            `payment_id` bigint UNSIGNED DEFAULT NULL,
+            `name` varchar(255) NOT NULL,
+            `phone` varchar(30) NOT NULL,
+            `email` varchar(255) NOT NULL,
+            `description` text,
+            `amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+            `paid_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+            `date` date NOT NULL,
+            `start_time` time NOT NULL,
+            `end_time` time NOT NULL,
+            `status` enum('pending','approved','rejected','cancelled','expired') NOT NULL DEFAULT 'pending',
+            `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY  (`id`),
+            KEY `idx_booking_type_id` (`booking_type_id`),
+            KEY `idx_date` (`date`),
+            KEY `idx_status` (`status`),
+            KEY `idx_created_at` (`created_at`)
+        ) $charset_collate;";
+
+		$this->add_table( $sql );
+	}
+
+	public function down(): void {
+		$this->drop_table( $this->get_table_name() );
+	}
+}

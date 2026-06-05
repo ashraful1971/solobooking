@@ -1,25 +1,30 @@
 <?php
 
-use Techimium\SoloBooking\Controllers\BookingController;
-use Techimium\SoloBooking\Controllers\BookingTypeController;
-use Techimium\SoloBooking\Controllers\DashboardController;
-use Techimium\SoloBooking\Controllers\OptionController;
-use Techimium\SoloBooking\Controllers\PaymentController;
-use Techimium\SoloBooking\Middlewares\AuthMiddleware;
-use Techimium\SoloBooking\Services\Route;
+use Techimium\SoloBooking\App\Http\Controllers\BookingController;
+use Techimium\SoloBooking\App\Http\Controllers\BookingTypeController;
+use Techimium\SoloBooking\App\Http\Controllers\DashboardController;
+use Techimium\SoloBooking\App\Http\Controllers\OptionController;
+use Techimium\SoloBooking\App\Http\Controllers\PaymentController;
+use Techimium\SoloBooking\App\Http\Middlewares\AuthMiddleware;
+use Techimium\SoloBooking\App\Http\Middlewares\RateLimitMiddleware;
+use Techimium\SoloBooking\Core\Route;
 
-Route::setNamespace('/solo-booking/v1');
+Route::set_namespace('/solo-booking/v1');
 
-Route::get('dashboard', [DashboardController::class, 'index']);
+// Admin routes
+Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(AuthMiddleware::class);
 
-Route::get('all_booking_types', [BookingTypeController::class, 'all_booking_types']);
 Route::resource('booking_types', BookingTypeController::class, AuthMiddleware::class);
-Route::get('bookings/slots', [BookingController::class, 'availability_slots']);
-
 Route::resource('bookings', BookingController::class, AuthMiddleware::class);
-Route::get('bookings/slots', [BookingController::class, 'availability_slots']);
-Route::post('bookings/book', [BookingController::class, 'book']);
-Route::post('stripe/webhook', [BookingController::class, 'webhook']);
+Route::get('/options', [OptionController::class, 'index'])->middleware(AuthMiddleware::class);
+Route::post('/options', [OptionController::class, 'store'])->middleware(AuthMiddleware::class);
+Route::get('/options/{id}', [OptionController::class, 'show'])->where('id', '\d+')->middleware(AuthMiddleware::class);
 
-Route::resource('payments', PaymentController::class, AuthMiddleware::class, ['index', 'update', 'destroy']);
-Route::resource('options', OptionController::class, AuthMiddleware::class, ['index', 'store', 'show']);
+Route::get('/payments', [PaymentController::class, 'index'])->middleware(AuthMiddleware::class);
+Route::delete('/payments/{id}', [PaymentController::class, 'destroy'])->where('id', '\d+')->middleware(AuthMiddleware::class);
+
+// Public routes
+Route::get('/all_booking_types', [BookingTypeController::class, 'all_booking_types']);
+Route::get('/bookings/slots', [BookingController::class, 'availability_slots']);
+Route::post('/bookings/book', [BookingController::class, 'book'])->middleware(RateLimitMiddleware::class);
+Route::post('/stripe/webhook', [BookingController::class, 'webhook']);

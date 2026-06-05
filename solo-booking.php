@@ -10,24 +10,86 @@
  * Text Domain: solo-booking
  */
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
+declare(strict_types=1);
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
 }
 
 // Autoloader
 require_once 'vendor/autoload.php';
 
+// Global helpers (app(), etc.)
+require_once 'classes/Core/helpers.php';
+
 // Routes
 require_once 'routes/api.php';
 
 // Imports
-use Techimium\SoloBooking\SoloBooking;
+
+use Techimium\SoloBooking\Core\Application;
+use Techimium\SoloBooking\Core\View;
+use Techimium\SoloBooking\Hooks\Actions\EnqueueScriptsAdmin;
+use Techimium\SoloBooking\Hooks\Actions\RegisterAdminMenu;
+use Techimium\SoloBooking\Hooks\Actions\RegisterLanguageDomain;
+use Techimium\SoloBooking\Hooks\Actions\RegisterRestApi;
+use Techimium\SoloBooking\Hooks\Actions\SMTPConfig;
+use Techimium\SoloBooking\Hooks\ActivationActions\RegisterSiteRoutes;
+use Techimium\SoloBooking\Hooks\DeactivationAction\FlushRewriteRules;
+use Techimium\SoloBooking\Hooks\Filters\MailFromAddress;
+use Techimium\SoloBooking\Hooks\Filters\MailFromName;
+use Techimium\SoloBooking\Migrations\CreateBookingsTable;
+use Techimium\SoloBooking\Migrations\CreateBookingTypesTable;
+use Techimium\SoloBooking\Migrations\CreateOptionsTable;
+use Techimium\SoloBooking\Migrations\CreatePaymentsTable;
+use Techimium\SoloBooking\Shortcodes\BookingForm;
 
 // Constants
-define('SOLO_BOOKING_PLUGIN_FILE', __FILE__);
-define('SOLO_BOOKING_PLUGIN_PATH', plugin_dir_path(__FILE__));
-define('SOLO_BOOKING_PLUGIN_URL', plugins_url('', __FILE__));
+define( 'SOLO_BOOKING_VERSION', '1.0.0' );
+define( 'SOLO_BOOKING_DEV_MODE', true );
+define( 'SOLO_BOOKING_PLUGIN_FILE', __FILE__ );
+define( 'SOLO_BOOKING_WORKING_DIRECTORY', dirname( SOLO_BOOKING_PLUGIN_FILE ) );
+define( 'SOLO_BOOKING_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
+define( 'SOLO_BOOKING_PLUGIN_URL', plugins_url( '', __FILE__ ) );
 
-// Plugin Class
-SoloBooking::init();
+View::set_plugin_path( __DIR__ . '/resources/views' );
+View::set_theme_path( get_stylesheet_directory() . '/solo-booking' );
 
+
+// App Class
+Application::getInstance()
+	->with_activation_actions(
+		array(
+			RegisterSiteRoutes::class,
+		)
+	)
+	->with_deactivation_actions(
+		array(
+			FlushRewriteRules::class,
+		)
+	)
+	->with_migrations(
+		array(
+			CreateBookingTypesTable::class,
+			CreateBookingsTable::class,
+			CreatePaymentsTable::class,
+			CreateOptionsTable::class,
+		)
+	)
+	->with_hooks(
+		array(
+			RegisterAdminMenu::class,
+			RegisterRestApi::class,
+			EnqueueScriptsAdmin::class,
+			RegisterLanguageDomain::class,
+			SMTPConfig::class,
+			MailFromAddress::class,
+			MailFromName::class,
+		)
+	)
+	->with_shortcodes(
+		array(
+			BookingForm::class,
+		)
+	)
+	->boot();

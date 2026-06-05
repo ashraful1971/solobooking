@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\App\Services;
+
+use Stripe\StripeClient;
+use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\Core\Contracts\PaymentGateway;
+
+class Stripe implements PaymentGateway {
+
+	private StripeClient $client;
+
+	public function __construct() {
+		$this->client = new StripeClient( Option::get( 'stripe_secret_key' ) );
+	}
+
+	public function create( float $amount, string $orderId ): string {
+		$response = $this->client->paymentIntents->create(
+			array(
+				'amount'               => round( $amount * 100 ),
+				'currency'             => 'usd',
+				'payment_method_types' => array( 'card' ),
+				'metadata'             => array( 'order_id' => $orderId ),
+			)
+		);
+
+		return $response['client_secret'];
+	}
+}
