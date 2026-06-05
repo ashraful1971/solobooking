@@ -65,6 +65,7 @@ export function convertTo12HourTimeRangeFormat(timeRangeString: string): string 
   return `${format(start, 'hh:mma')} - ${format(end, 'hh:mma')}`;
 }
 
+/** @deprecated Use getFormattedDate() instead — this returns a UTC date, not local. */
 export function getISODateString(date: Date | string): string {
   return new Date(date).toISOString().substring(0, 10);
 }

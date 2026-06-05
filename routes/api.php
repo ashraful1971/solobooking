@@ -6,6 +6,7 @@ use Techimium\SoloBooking\App\Http\Controllers\DashboardController;
 use Techimium\SoloBooking\App\Http\Controllers\OptionController;
 use Techimium\SoloBooking\App\Http\Controllers\PaymentController;
 use Techimium\SoloBooking\App\Http\Middlewares\AuthMiddleware;
+use Techimium\SoloBooking\App\Http\Middlewares\PublicBookingMiddleware;
 use Techimium\SoloBooking\App\Http\Middlewares\RateLimitMiddleware;
 use Techimium\SoloBooking\Core\Route;
 
@@ -26,5 +27,6 @@ Route::delete('/payments/{id}', [PaymentController::class, 'destroy'])->where('i
 // Public routes
 Route::get('/all_booking_types', [BookingTypeController::class, 'all_booking_types']);
 Route::get('/bookings/slots', [BookingController::class, 'availability_slots']);
-Route::post('/bookings/book', [BookingController::class, 'book'])->middleware(RateLimitMiddleware::class);
+Route::post('/bookings/book', [BookingController::class, 'book'])->middleware(PublicBookingMiddleware::class);
+Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel'])->where('id', '\d+')->middleware(AuthMiddleware::class);
 Route::post('/stripe/webhook', [BookingController::class, 'webhook']);

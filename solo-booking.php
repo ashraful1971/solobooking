@@ -30,12 +30,16 @@ require_once 'routes/api.php';
 use Techimium\SoloBooking\Core\Application;
 use Techimium\SoloBooking\Core\View;
 use Techimium\SoloBooking\Hooks\Actions\EnqueueScriptsAdmin;
+use Techimium\SoloBooking\Hooks\Actions\ExpirePendingBookings;
 use Techimium\SoloBooking\Hooks\Actions\RegisterAdminMenu;
 use Techimium\SoloBooking\Hooks\Actions\RegisterLanguageDomain;
 use Techimium\SoloBooking\Hooks\Actions\RegisterRestApi;
 use Techimium\SoloBooking\Hooks\Actions\SMTPConfig;
 use Techimium\SoloBooking\Hooks\ActivationActions\RegisterSiteRoutes;
+use Techimium\SoloBooking\Hooks\ActivationActions\ScheduleCronJobs;
+use Techimium\SoloBooking\Hooks\ActivationActions\SeedDefaultOptions;
 use Techimium\SoloBooking\Hooks\DeactivationAction\FlushRewriteRules;
+use Techimium\SoloBooking\Hooks\DeactivationAction\UnscheduleCronJobs;
 use Techimium\SoloBooking\Hooks\Filters\MailFromAddress;
 use Techimium\SoloBooking\Hooks\Filters\MailFromName;
 use Techimium\SoloBooking\Migrations\CreateBookingsTable;
@@ -61,11 +65,14 @@ Application::getInstance()
 	->with_activation_actions(
 		array(
 			RegisterSiteRoutes::class,
+			SeedDefaultOptions::class,
+			ScheduleCronJobs::class,
 		)
 	)
 	->with_deactivation_actions(
 		array(
 			FlushRewriteRules::class,
+			UnscheduleCronJobs::class,
 		)
 	)
 	->with_migrations(
@@ -85,6 +92,7 @@ Application::getInstance()
 			SMTPConfig::class,
 			MailFromAddress::class,
 			MailFromName::class,
+			ExpirePendingBookings::class,
 		)
 	)
 	->with_shortcodes(

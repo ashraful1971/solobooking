@@ -86,6 +86,9 @@ class Validation {
 			case 'date':
 				$this->isDate( $key );
 				break;
+			case 'time_range':
+				$this->isTimeRange( $key );
+				break;
 			case 'min':
 				$this->hasMin( $key, (int) $param );
 				break;
@@ -139,8 +142,19 @@ class Validation {
 	}
 
 	private function isDate( string $key ): void {
-		if ( isset( $this->data[ $key ] ) && strtotime( $this->data[ $key ] ) === false ) {
-			$this->fail( "$key must be a valid date." );
+		$value = $this->data[ $key ] ?? '';
+		if ( ! preg_match( '/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', $value ) ) {
+			$this->fail( "$key must be a valid date in YYYY-MM-DD format." );
+			return;
+		}
+		if ( ! checkdate( (int) substr( $value, 5, 2 ), (int) substr( $value, 8, 2 ), (int) substr( $value, 0, 4 ) ) ) {
+			$this->fail( "$key is not a valid calendar date." );
+		}
+	}
+
+	private function isTimeRange( string $key ): void {
+		if ( ! preg_match( '/^\d{2}:\d{2}:\d{2}-\d{2}:\d{2}:\d{2}$/', $this->data[ $key ] ?? '' ) ) {
+			$this->fail( "$key must be in HH:MM:SS-HH:MM:SS format." );
 		}
 	}
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Http\Controllers;
 
+use DateTimeImmutable;
 use Exception;
 use Techimium\SoloBooking\App\Http\Requests\PublicBookingRequest;
 use Techimium\SoloBooking\App\Http\Requests\StoreBookingRequest;
@@ -12,16 +13,19 @@ use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\BookingService;
 use Techimium\SoloBooking\App\Services\SlotGenerator;
+use Techimium\SoloBooking\App\Services\TimezoneService;
 use Techimium\SoloBooking\Core\Contracts\Request;
+use Techimium\SoloBooking\Core\Log;
 use Techimium\SoloBooking\Core\Response;
 
 class BookingController {
 
-	/** @var BookingService */
-	private $bookingService;
+	private BookingService $bookingService;
+	private TimezoneService $tzService;
 
-	public function __construct( BookingService $bookingService ) {
+	public function __construct( BookingService $bookingService, TimezoneService $tzService ) {
 		$this->bookingService = $bookingService;
+		$this->tzService      = $tzService;
 	}
 
 	public function index( Request $request ): Response {
@@ -63,39 +67,15 @@ class BookingController {
 	}
 
 	public function update( Request $request ): Response {
-		$id   = (int) $request->id;
-		$data = ( new StoreBookingRequest() )->validate( $request->get_body() );
-
-		$bookingType   = BookingType::query()->find( (int) $data['booking_type_id'] );
-		$startEndArray = explode( '-', $data['start_time'] );
-
-		if ( count( $startEndArray ) > 1 ) {
-			[$startTime, $endTime] = $startEndArray;
-			$slotStart             = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $data['date'] . ' ' . $startTime );
-			$slotEnd               = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $data['date'] . ' ' . $endTime );
-
-			if ( Booking::isBooked( $slotStart, $slotStart->modify( "+{$bookingType->duration} minute" ) ) ) {
-				throw new Exception( 'This time slot is already booked.', 409 );
-			}
-
-			$data['start_time'] = $slotStart->format( 'H:i' );
-			$data['end_time']   = $slotEnd->format( 'H:i' );
-		}
-
-		$data['amount']      = $bookingType->price;
-		$data['paid_amount'] = $bookingType->price == 0
-			? 0
-			: ( $bookingType->deposit_type === 'fixed'
-				? $bookingType->deposit_amount
-				: $bookingType->deposit_amount * $bookingType->price / 100 );
-
-		Booking::query()->where( 'id', $id )->update( $data );
+		$id      = (int) $request->id;
+		$data    = ( new StoreBookingRequest() )->validate( $request->get_body() );
+		$updated = $this->bookingService->updateFromAdmin( $id, $data );
 
 		return Response::create()->json(
 			array(
 				'success' => true,
 				'message' => __( 'Booking has been updated', 'solo-booking' ),
-				'data'    => $data,
+				'data'    => $updated,
 			),
 			Response::OK
 		);
@@ -108,6 +88,19 @@ class BookingController {
 			array(
 				'success' => true,
 				'message' => __( 'Booking has been deleted', 'solo-booking' ),
+				'data'    => array(),
+			),
+			Response::OK
+		);
+	}
+
+	public function cancel( Request $request ): Response {
+		$this->bookingService->cancel( (int) $request->id );
+
+		return Response::create()->json(
+			array(
+				'success' => true,
+				'message' => __( 'Booking has been cancelled', 'solo-booking' ),
 				'data'    => array(),
 			),
 			Response::OK
@@ -136,8 +129,10 @@ class BookingController {
 	}
 
 	public function availability_slots( Request $request ): Response {
-		$month       = (int) ( $request->month ?? gmdate( 'n' ) );
-		$year        = (int) ( $request->year ?? gmdate( 'Y' ) );
+		$now   = new DateTimeImmutable( 'now', $this->tzService->getBusinessTimezone() );
+		$month = (int) ( $request->month ?? $now->format( 'n' ) );
+		$year  = (int) ( $request->year ?? $now->format( 'Y' ) );
+
 		$bookingType = BookingType::query()->find( (int) $request->type );
 
 		$cacheKey = "sb_slots_{$bookingType->id}_{$year}_{$month}";
@@ -166,26 +161,51 @@ class BookingController {
 		$availability       = json_decode( Option::get( 'availability' ) ?? '', true ) ?? $defaultAvailability;
 		$customAvailability = json_decode( Option::get( 'custom_availability' ) ?? '', true ) ?? array();
 		$bookedSlots        = Booking::getBookedSlotsForMonth( $month, $year );
+		$buffer             = (int) ( Option::get( 'buffer_after' ) ?? 0 );
+		$minNotice          = (int) ( Option::get( 'min_notice' ) ?? 1 );
+		$maxAdvance         = (int) ( Option::get( 'max_advance' ) ?? 30 );
 
-		$slots = new SlotGenerator( $availability, $customAvailability, $bookingType->duration, 0, $month, $year, $bookedSlots );
+		$slots = new SlotGenerator(
+			$availability,
+			$customAvailability,
+			$bookingType->duration,
+			$buffer,
+			$month,
+			$year,
+			$bookedSlots,
+			$this->tzService,
+			$minNotice,
+			$maxAdvance
+		);
 		$data  = $slots->generateMonthlySlots() ?? array();
 
 		set_transient( $cacheKey, $data, 5 * MINUTE_IN_SECONDS );
 
 		return Response::create()->json(
 			array(
-				'success' => true,
-				'data'    => $data,
+				'success'     => true,
+				'data'        => $data,
+				'business_tz' => $this->tzService->getBusinessTimezone()->getName(),
 			),
 			Response::OK
 		);
 	}
 
 	public function webhook( Request $request ): Response {
-		$payload   = file_get_contents( 'php://input' );
-		$signature = $request->header( 'Stripe-Signature' );
+		$payload = file_get_contents( 'php://input' );
+		$sig     = $request->header( 'Stripe-Signature' );
+		$sig     = is_array( $sig ) ? ( $sig[0] ?? '' ) : (string) ( $sig ?? '' );
 
-		$this->bookingService->handleWebhook( $payload, $signature );
+		try {
+			$this->bookingService->handleWebhook( $payload, $sig );
+		} catch ( \Stripe\Exception\SignatureVerificationException $e ) {
+			return Response::create()->json( array( 'message' => 'Invalid signature.' ), 400 );
+		} catch ( \UnexpectedValueException $e ) {
+			return Response::create()->json( array( 'message' => 'Invalid payload.' ), 400 );
+		} catch ( Exception $e ) {
+			Log::error( 'Webhook error: ' . $e->getMessage() );
+			return Response::create()->json( array( 'message' => 'Internal error.' ), 500 );
+		}
 
 		return Response::create()->json(
 			array(

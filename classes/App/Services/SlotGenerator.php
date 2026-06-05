@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Services;
 use DateInterval;
 use DatePeriod;
 use DateTimeImmutable;
+use DateTimeZone;
 
 class SlotGenerator {
 
@@ -17,6 +18,9 @@ class SlotGenerator {
 	private int $month;
 	private int $year;
 	private array $bookedSlots;
+	private TimezoneService $tz;
+	private int $minNotice;
+	private int $maxAdvance;
 
 	public function __construct(
 		array $availability,
@@ -25,7 +29,10 @@ class SlotGenerator {
 		int $buffer,
 		int $month,
 		int $year,
-		array $bookedSlots = array()
+		array $bookedSlots = array(),
+		?TimezoneService $tz = null,
+		int $minNotice = 1,
+		int $maxAdvance = 30
 	) {
 		$this->availability       = $availability;
 		$this->customAvailability = $customAvailability;
@@ -34,18 +41,27 @@ class SlotGenerator {
 		$this->month              = $month;
 		$this->year               = $year;
 		$this->bookedSlots        = $bookedSlots;
+		$this->tz                 = $tz ?? new TimezoneService();
+		$this->minNotice          = max( 0, $minNotice );
+		$this->maxAdvance         = max( 1, $maxAdvance );
 	}
 
 	public function generateMonthlySlots(): array {
-		$tz        = wp_timezone();
-		$lastDay   = cal_days_in_month( CAL_GREGORIAN, $this->month, $this->year );
-		$startDate = new DateTimeImmutable( sprintf( '%04d-%02d-01', $this->year, $this->month ), $tz );
-		$endDate   = new DateTimeImmutable( sprintf( '%04d-%02d-%02d', $this->year, $this->month, $lastDay ), $tz );
+		$businessTz = $this->tz->getBusinessTimezone();
+		$lastDay    = cal_days_in_month( CAL_GREGORIAN, $this->month, $this->year );
+		$startDate  = new DateTimeImmutable( sprintf( '%04d-%02d-01', $this->year, $this->month ), $businessTz );
+		$endDate    = new DateTimeImmutable( sprintf( '%04d-%02d-%02d', $this->year, $this->month, $lastDay ), $businessTz );
+		$now        = new DateTimeImmutable( 'now', $businessTz );
+		$cutoff     = $now->modify( "+{$this->maxAdvance} days" );
 
 		$period = new DatePeriod( $startDate, new DateInterval( 'P1D' ), $endDate->modify( '+1 day' ) );
 		$dates  = array();
 
 		foreach ( $period as $date ) {
+			if ( $date > $cutoff ) {
+				break;
+			}
+
 			$key          = $date->format( 'Y-m-d' );
 			$dayName      = strtolower( $date->format( 'l' ) );
 			$availability = $this->availability[ $dayName ] ?? array();
@@ -60,32 +76,30 @@ class SlotGenerator {
 
 			if ( $override !== null ) {
 				if ( $override['status'] === true ) {
-					$dates[ $key ] = $this->generateDailySlots( $date, $override['slots'] );
+					$dates[ $key ] = $this->generateDailySlots( $date, $override['slots'], $businessTz );
 				}
 			} elseif ( ! empty( $availability ) ) {
-				$dates[ $key ] = $this->generateDailySlots( $date, $availability );
+				$dates[ $key ] = $this->generateDailySlots( $date, $availability, $businessTz );
 			}
 		}
 
 		return $dates;
 	}
 
-	private function generateDailySlots( DateTimeImmutable $date, array $timeRanges ): array {
+	private function generateDailySlots( DateTimeImmutable $date, array $timeRanges, DateTimeZone $businessTz ): array {
 		$daySlots      = array();
-		$now           = new DateTimeImmutable( 'now', wp_timezone() );
+		$now           = new DateTimeImmutable( 'now', $businessTz );
 		$isToday       = $date->format( 'Y-m-d' ) === $now->format( 'Y-m-d' );
 		$totalInterval = $this->duration + $this->buffer;
 		$dateStr       = $date->format( 'Y-m-d' );
 
 		foreach ( $timeRanges as $timeRange ) {
-			$rangeStart = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$dateStr {$timeRange['start']}" );
-			$rangeEnd   = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$dateStr {$timeRange['end']}" );
+			$rangeStart = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$dateStr {$timeRange['start']}", $businessTz );
+			$rangeEnd   = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$dateStr {$timeRange['end']}", $businessTz );
 
-			// For today: earliest bookable slot is the next full hour (1h lead time)
 			if ( $isToday ) {
-				$nextHour   = (int) $now->format( 'H' ) + 1;
-				$todayStart = $now->setTime( $nextHour, 0, 0 );
-				$current    = $todayStart > $rangeStart ? $todayStart : $rangeStart;
+				$earliest = $now->modify( "+{$this->minNotice} hour" );
+				$current  = $earliest > $rangeStart ? $earliest : $rangeStart;
 			} else {
 				$current = $rangeStart;
 			}

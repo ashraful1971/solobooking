@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Techimium\SoloBooking\App\Models;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Techimium\SoloBooking\Enums\BookingStatus;
 
 class Booking extends Model {
@@ -42,36 +43,47 @@ class Booking extends Model {
 		return $byDate;
 	}
 
-	public static function isBooked( DateTimeImmutable $start, DateTimeImmutable $end ) {
+	/**
+	 * Check whether a UTC time window overlaps any approved/pending booking.
+	 * Uses the standard half-open interval overlap: start_utc < end AND end_utc > start.
+	 *
+	 * @param DateTimeImmutable $start    Start of the proposed slot (any timezone; converted to UTC internally).
+	 * @param DateTimeImmutable $end      End of the proposed slot.
+	 * @param int|null          $excludeId Booking ID to exclude (used when updating an existing booking).
+	 */
+	public static function isBooked( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId = null ): bool {
 		global $wpdb;
 
-		$st = $wpdb->prepare(
-			'SELECT COUNT(*) AS booked_count FROM %i
-            WHERE (status = %s OR status = %s) AND date = %s
-              AND (
-                    (%s BETWEEN start_time AND end_time AND %s != end_time) 
-                        OR 
-                   ( %s BETWEEN start_time AND end_time AND %s != start_time )
-                        OR 
-                    start_time <= %s AND end_time >= %s
-                )',
-			array(
-				static::getTableName( static::$table_name ),
+		$utc  = new DateTimeZone( 'UTC' );
+		$sUtc = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		$eUtc = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+
+		$table = static::getTableName( static::$table_name );
+
+		if ( $excludeId !== null ) {
+			$sql = $wpdb->prepare(
+				'SELECT COUNT(*) FROM %i WHERE status IN (%s, %s) AND start_utc < %s AND end_utc > %s AND id != %d',
+				$table,
 				BookingStatus::APPROVED,
 				BookingStatus::PENDING,
-				$start->format( 'Y-m-d' ),
-				$start->format( 'H:i:s' ),
-				$start->format( 'H:i:s' ),
-				$end->format( 'H:i:s' ),
-				$end->format( 'H:i:s' ),
-				$start->format( 'H:i:s' ),
-				$end->format( 'H:i:s' ),
-			)
-		);
+				$eUtc,
+				$sUtc,
+				$excludeId
+			);
+		} else {
+			$sql = $wpdb->prepare(
+				'SELECT COUNT(*) FROM %i WHERE status IN (%s, %s) AND start_utc < %s AND end_utc > %s',
+				$table,
+				BookingStatus::APPROVED,
+				BookingStatus::PENDING,
+				$eUtc,
+				$sUtc
+			);
+		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $st is the result of $wpdb->prepare() above
-		$result = $wpdb->get_row( $st );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql is the result of $wpdb->prepare() above
+		$count = $wpdb->get_var( $sql );
 
-		return $result->booked_count > 0;
+		return (int) $count > 0;
 	}
 }

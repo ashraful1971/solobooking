@@ -20,15 +20,19 @@ class CreateBookingsTable extends BaseMigration {
             `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
             `booking_type_id` bigint UNSIGNED NOT NULL,
             `payment_id` bigint UNSIGNED DEFAULT NULL,
-            `name` varchar(255) NOT NULL,
+            `name` varchar(150) NOT NULL,
             `phone` varchar(30) NOT NULL,
-            `email` varchar(255) NOT NULL,
+            `email` varchar(254) NOT NULL,
             `description` text,
             `amount` decimal(10,2) NOT NULL DEFAULT 0.00,
             `paid_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
             `date` date NOT NULL,
             `start_time` time NOT NULL,
             `end_time` time NOT NULL,
+            `start_utc` datetime NOT NULL,
+            `end_utc` datetime NOT NULL,
+            `business_tz` varchar(50) NOT NULL DEFAULT 'UTC',
+            `customer_tz` varchar(50) DEFAULT NULL,
             `status` enum('pending','approved','rejected','cancelled','expired') NOT NULL DEFAULT 'pending',
             `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
             `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -36,7 +40,8 @@ class CreateBookingsTable extends BaseMigration {
             KEY `idx_booking_type_id` (`booking_type_id`),
             KEY `idx_date` (`date`),
             KEY `idx_status` (`status`),
-            KEY `idx_created_at` (`created_at`)
+            KEY `idx_created_at` (`created_at`),
+            KEY `idx_start_utc` (`start_utc`)
         ) $charset_collate;";
 
 		$this->add_table( $sql );

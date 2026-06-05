@@ -16,8 +16,7 @@ class RateLimitMiddleware implements Middleware {
 	 * @return bool|\WP_Error
 	 */
 	public function handle( $request ) {
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- REMOTE_ADDR is server-set, not user input
-		$ip    = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+		$ip    = $this->getClientIp();
 		$key   = 'sb_rate_' . md5( $ip );
 		$count = (int) get_transient( $key );
 
@@ -32,5 +31,16 @@ class RateLimitMiddleware implements Middleware {
 		set_transient( $key, $count + 1, self::WINDOW_SECONDS );
 
 		return true;
+	}
+
+	private function getClientIp(): string {
+		if ( defined( 'TRUSTED_PROXY' ) && TRUSTED_PROXY ) {
+			$forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			if ( $forwarded ) {
+				return trim( explode( ',', $forwarded )[0] );
+			}
+		}
+
+		return $_SERVER['REMOTE_ADDR'] ?? 'unknown'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 	}
 }

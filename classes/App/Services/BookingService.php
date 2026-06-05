@@ -5,21 +5,29 @@ declare(strict_types=1);
 namespace Techimium\SoloBooking\App\Services;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Exception;
+use InvalidArgumentException;
 use Stripe\Webhook;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment as PaymentModel;
+use Techimium\SoloBooking\Core\Log;
 use Techimium\SoloBooking\Enums\BookingStatus;
 use Techimium\SoloBooking\Enums\PaymentMethod;
 
 class BookingService {
 
+	private TimezoneService $tzService;
+
+	public function __construct( TimezoneService $tzService ) {
+		$this->tzService = $tzService;
+	}
+
 	/**
 	 * Create a booking from the admin panel.
-	 * Status may be supplied by the caller; defaults to pending.
 	 *
 	 * @return array Created booking data
 	 */
@@ -27,13 +35,18 @@ class BookingService {
 		$bookingType   = BookingType::query()->find( (int) $data['booking_type_id'] );
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'] );
 
-		$this->assertSlotAvailable( $start, $bookingType->duration );
+		$this->assertSlotAvailable( $start, $end );
 
-		$data['status']      = $data['status'] ?? BookingStatus::PENDING;
-		$data['amount']      = $bookingType->price;
-		$data['paid_amount'] = $this->calculateDeposit( $bookingType );
-		$data['start_time']  = $start->format( 'H:i' );
-		$data['end_time']    = $end->format( 'H:i' );
+		$utc = new DateTimeZone( 'UTC' );
+
+		$data['status']       = $data['status'] ?? BookingStatus::PENDING;
+		$data['amount']       = $bookingType->price;
+		$data['paid_amount']  = $this->calculateDeposit( $bookingType );
+		$data['start_time']   = $start->format( 'H:i' );
+		$data['end_time']     = $end->format( 'H:i' );
+		$data['start_utc']    = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		$data['end_utc']      = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		$data['business_tz']  = $this->tzService->getBusinessTimezone()->getName();
 
 		Booking::query()->create( $data );
 
@@ -45,7 +58,6 @@ class BookingService {
 
 	/**
 	 * Create a booking from the public booking form.
-	 * If payment is required and the method is not cash, returns the Stripe client secret.
 	 *
 	 * @return array{booking_id: int, client_secret: string|null}
 	 * @throws ValidationException
@@ -60,13 +72,22 @@ class BookingService {
 		}
 
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'] );
-		$this->assertSlotAvailable( $start, $bookingType->duration );
+		$this->assertSlotAvailable( $start, $end );
+
+		$utc = new DateTimeZone( 'UTC' );
 
 		$data['status']      = $payable > 0 ? BookingStatus::PENDING : BookingStatus::APPROVED;
 		$data['amount']      = $bookingType->price;
 		$data['paid_amount'] = $payable;
 		$data['start_time']  = $start->format( 'H:i' );
 		$data['end_time']    = $end->format( 'H:i' );
+		$data['start_utc']   = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		$data['end_utc']     = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		$data['business_tz'] = $this->tzService->getBusinessTimezone()->getName();
+
+		if ( isset( $data['customer_tz'] ) ) {
+			$data['customer_tz'] = sanitize_text_field( $data['customer_tz'] );
+		}
 
 		unset( $data['payment_method'] );
 
@@ -87,8 +108,63 @@ class BookingService {
 	}
 
 	/**
+	 * Update a booking from the admin panel.
+	 *
+	 * @throws Exception
+	 */
+	public function updateFromAdmin( int $id, array $data ): array {
+		$bookingType = BookingType::query()->find( (int) $data['booking_type_id'] );
+
+		$startEndArray = explode( '-', $data['start_time'], 2 );
+		if ( count( $startEndArray ) > 1 ) {
+			[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'] );
+			$this->assertSlotAvailable( $start, $end, $id );
+
+			$utc = new DateTimeZone( 'UTC' );
+
+			$data['start_time']  = $start->format( 'H:i' );
+			$data['end_time']    = $end->format( 'H:i' );
+			$data['start_utc']   = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+			$data['end_utc']     = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+			$data['business_tz'] = $this->tzService->getBusinessTimezone()->getName();
+		}
+
+		$data['amount']      = $bookingType->price;
+		$data['paid_amount'] = $bookingType->price == 0
+			? 0
+			: ( $bookingType->deposit_type === 'fixed'
+				? $bookingType->deposit_amount
+				: $bookingType->deposit_amount * $bookingType->price / 100 );
+
+		Booking::query()->where( 'id', $id )->update( $data );
+
+		$this->invalidateSlotsCache( $bookingType->id, $data['date'] );
+
+		return $data;
+	}
+
+	/**
+	 * Cancel a booking.
+	 *
+	 * @throws Exception
+	 */
+	public function cancel( int $id ): void {
+		$booking = Booking::query()->find( $id );
+		if ( ! $booking ) {
+			throw new Exception( 'Booking not found.', 404 );
+		}
+		if ( BookingStatus::isFinal( $booking->status ) ) {
+			throw new Exception( 'Cannot cancel a booking with status: ' . $booking->status, 409 );
+		}
+
+		Booking::query()->where( 'id', $id )->update( array( 'status' => BookingStatus::CANCELLED ) );
+		$this->invalidateSlotsCache( $booking->booking_type_id, $booking->date );
+
+		do_action( 'solo_booking/booking_cancelled', $booking );
+	}
+
+	/**
 	 * Handle an incoming Stripe webhook.
-	 * Verifies the signature, then records the payment and approves the booking.
 	 *
 	 * @throws \UnexpectedValueException|\Stripe\Exception\SignatureVerificationException
 	 */
@@ -100,56 +176,80 @@ class BookingService {
 			$intent  = $event->data->object;
 			$booking = Booking::query()->find( $intent['metadata']['order_id'] );
 
-			if ( $booking && $booking->status !== BookingStatus::APPROVED ) {
-				$paymentId = PaymentModel::query()->create(
-					array(
-						'amount'         => round( $intent['amount'] / 100, 2 ),
-						'method'         => 'stripe',
-						'transaction_id' => $intent['id'],
-						'status'         => 'completed',
-						'data'           => wp_json_encode( $intent ),
-					)
-				);
-
-				Booking::query()->where( 'id', $intent['metadata']['order_id'] )->update(
-					array(
-						'payment_id' => $paymentId,
-						'status'     => BookingStatus::APPROVED,
-					)
-				);
-
-				do_action( 'solo_booking/payment_completed', $booking, $paymentId );
+			if ( ! $booking || $booking->status === BookingStatus::APPROVED ) {
+				return;
 			}
+
+			$existing = PaymentModel::query()->where( 'transaction_id', $intent['id'] )->first();
+			if ( $existing ) {
+				return;
+			}
+
+			$paymentId = PaymentModel::query()->create(
+				array(
+					'amount'         => round( $intent['amount'] / 100, 2 ),
+					'method'         => 'stripe',
+					'transaction_id' => $intent['id'],
+					'status'         => 'completed',
+					'data'           => wp_json_encode( $intent ),
+				)
+			);
+
+			Booking::query()->where( 'id', $intent['metadata']['order_id'] )->update(
+				array(
+					'payment_id' => $paymentId,
+					'status'     => BookingStatus::APPROVED,
+				)
+			);
+
+			do_action( 'solo_booking/payment_completed', $booking, $paymentId );
+		}
+
+		if ( $event->type === 'payment_intent.payment_failed' ) {
+			$booking = Booking::query()->find( $event->data->object['metadata']['order_id'] ?? 0 );
+			if ( $booking && $booking->status === BookingStatus::PENDING ) {
+				Booking::query()->where( 'id', $booking->id )->update( array( 'status' => BookingStatus::REJECTED ) );
+			}
+		}
+
+		if ( $event->type === 'charge.refunded' ) {
+			PaymentModel::query()
+				->where( 'transaction_id', $event->data->object['payment_intent'] )
+				->update( array( 'status' => 'refunded' ) );
 		}
 	}
 
 	// ── Private helpers ───────────────────────────────────────────────────────
 
 	/**
-	 * Parse a "HH:MM:SS-HH:MM:SS" slot string into a [start, end] DateTimeImmutable pair.
+	 * Parse a "HH:MM:SS-HH:MM:SS" slot string into a [start, end] DateTimeImmutable pair
+	 * in the business timezone.
 	 *
 	 * @return array{0: DateTimeImmutable, 1: DateTimeImmutable}
+	 * @throws InvalidArgumentException
 	 */
 	private function parseSlot( string $date, string $slotString ): array {
-		[$startTime, $endTime] = explode( '-', $slotString );
+		[$startTime, $endTime] = explode( '-', $slotString, 2 );
+		$tz                    = $this->tzService->getBusinessTimezone();
+		$start                 = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$date $startTime", $tz );
+		$end                   = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$date $endTime", $tz );
 
-		return array(
-			DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$date $startTime" ),
-			DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$date $endTime" ),
-		);
+		if ( $start === false || $end === false ) {
+			throw new InvalidArgumentException( 'Could not parse slot time.' );
+		}
+
+		return array( $start, $end );
 	}
 
 	/** @throws Exception */
-	private function assertSlotAvailable( DateTimeImmutable $start, int $duration ): void {
-		$end = $start->modify( "+{$duration} minute" );
-
-		if ( Booking::isBooked( $start, $end ) ) {
+	private function assertSlotAvailable( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId = null ): void {
+		if ( Booking::isBooked( $start, $end, $excludeId ) ) {
 			throw new Exception( 'This time slot is already booked.', 409 );
 		}
 	}
 
 	private function invalidateSlotsCache( int $bookingTypeId, string $date ): void {
-		$d = new DateTimeImmutable( $date );
+		$d = new DateTimeImmutable( $date, $this->tzService->getBusinessTimezone() );
 		delete_transient( "sb_slots_{$bookingTypeId}_{$d->format('Y')}_{$d->format('n')}" );
 	}
 

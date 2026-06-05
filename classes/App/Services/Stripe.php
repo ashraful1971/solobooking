@@ -20,7 +20,7 @@ class Stripe implements PaymentGateway {
 		$response = $this->client->paymentIntents->create(
 			array(
 				'amount'               => round( $amount * 100 ),
-				'currency'             => 'usd',
+				'currency'             => strtolower( Option::get( 'currency' ) ?? 'USD' ),
 				'payment_method_types' => array( 'card' ),
 				'metadata'             => array( 'order_id' => $orderId ),
 			)

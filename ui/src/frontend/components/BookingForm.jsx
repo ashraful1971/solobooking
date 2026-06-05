@@ -6,7 +6,6 @@ import TextInput from "@/components/TextInput";
 import Button from "@/components/Button";
 import { LuCreditCard } from "react-icons/lu";
 import { MdMoney } from "react-icons/md";
-import { ImPaypal } from "react-icons/im";
 import { useState } from "@wordpress/element";
 import StripeCheckout from "./StripeCheckout";
 
@@ -119,15 +118,6 @@ const BookingForm = () => {
                   >
                     <LuCreditCard className="text-xl" />
                     <span className="text-xs font-medium">Card</span>
-                  </div>
-                  <div
-                    className={`cursor-pointer flex flex-col gap-2 justify-center items-center bg-white px-6 py-3 rounded-md border ${
-                      data?.payment_method === "paypal" ? "border-black" : ""
-                    }`}
-                    onClick={() => handleChange("payment_method", "paypal")}
-                  >
-                    <ImPaypal className="text-xl" />
-                    <span className="text-xs font-medium">Paypal</span>
                   </div>
                   <div
                     className={`cursor-pointer flex flex-col gap-2 justify-center items-center bg-white px-6 py-3 rounded-md border ${

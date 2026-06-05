@@ -5,7 +5,7 @@ import {
   compareTimeString,
   convertTo12HourFormat,
   generateTimeSlots,
-  getISODateString,
+  getFormattedDate,
 } from "@/lib/utils";
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -18,7 +18,7 @@ const parseDateParts = (dateStr) => {
 };
 
 const defaultEntry = () => ({
-  date: getISODateString(new Date()),
+  date: getFormattedDate(new Date()),
   status: true,
   slots: [{ start: '09:00:00', end: '17:00:00' }],
 });

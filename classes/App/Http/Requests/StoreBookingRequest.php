@@ -9,11 +9,11 @@ class StoreBookingRequest extends FormRequest {
 	public function rules(): array {
 		return array(
 			'booking_type_id' => array( 'required', 'integer' ),
-			'name'            => array( 'required' ),
-			'phone'           => array( 'required' ),
-			'email'           => array( 'required', 'email' ),
+			'name'            => array( 'required', 'max:150' ),
+			'phone'           => array( 'required', 'max:30' ),
+			'email'           => array( 'required', 'email', 'max:254' ),
 			'date'            => array( 'required', 'date' ),
-			'start_time'      => array( 'required' ),
+			'start_time'      => array( 'required', 'time_range' ),
 			'status'          => array( 'nullable', 'in:pending,approved,rejected,cancelled,expired' ),
 		);
 	}

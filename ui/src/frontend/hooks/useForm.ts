@@ -25,7 +25,10 @@ function useForm<T = Record<string, unknown>>(initialData?: T): UseFormReturn<T>
       setIsLoading(true);
       const res = await fetch(`${soloBooking.rest_url}solo-booking/v1/${endpoint}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-SB-Nonce': (window as any).soloBooking?.nonce ?? '',
+        },
         body: JSON.stringify(data),
       });
       const result = await res.json();
