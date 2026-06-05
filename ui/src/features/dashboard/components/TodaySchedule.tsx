@@ -4,7 +4,7 @@ interface ScheduleItem {
   name: string;
   service?: string;
   booking_type?: string;
-  start_time: string;
+  start_local: string;
 }
 
 interface TodayScheduleProps {
@@ -38,7 +38,7 @@ const TodaySchedule = ({ bookings = [] }: TodayScheduleProps) => (
           }} />
           <div>
             <div style={{ fontSize: 12, fontWeight: 600, color: COLORS[i % COLORS.length] }}>
-              {convertTo12HourFormat(s.start_time)}
+              {convertTo12HourFormat(s.start_local.substring(11, 19))}
             </div>
             <div style={{ fontSize: 13, fontWeight: 500 }}>{s.name}</div>
             <div style={{ fontSize: 11.5, color: 'var(--sb-muted)' }}>{s.service || s.booking_type}</div>

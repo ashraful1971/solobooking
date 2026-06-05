@@ -168,8 +168,8 @@ const Bookings = () => {
                   </div>
 
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 500 }}>{prettyDate(b.date)}</div>
-                    <div style={{ fontSize: 12, color: 'var(--sb-muted)' }}>{convertTo12HourFormat(b.start_time)}</div>
+                    <div style={{ fontSize: 13, fontWeight: 500 }}>{prettyDate(b.start_local.substring(0, 10))}</div>
+                    <div style={{ fontSize: 12, color: 'var(--sb-muted)' }}>{convertTo12HourFormat(b.start_local.substring(11, 19))}</div>
                   </div>
 
                   <div style={{ fontWeight: 600, fontSize: 13.5 }}>${b.amount}</div>

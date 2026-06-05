@@ -39,19 +39,22 @@ class BookingService {
 
 		$utc = new DateTimeZone( 'UTC' );
 
-		$data['status']       = $data['status'] ?? BookingStatus::PENDING;
-		$data['amount']       = $bookingType->price;
-		$data['paid_amount']  = $this->calculateDeposit( $bookingType );
-		$data['start_time']   = $start->format( 'H:i' );
-		$data['end_time']     = $end->format( 'H:i' );
-		$data['start_utc']    = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-		$data['end_utc']      = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-		$data['business_tz']  = $this->tzService->getBusinessTimezone()->getName();
+		$data['status']      = $data['status'] ?? BookingStatus::PENDING;
+		$data['amount']      = $bookingType->price;
+		$data['paid_amount'] = $this->calculateDeposit( $bookingType );
+		$data['start_local'] = $start->format( 'Y-m-d H:i:s' );
+		$data['end_local']   = $end->format( 'Y-m-d H:i:s' );
+		$data['start_utc']   = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		$data['end_utc']     = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		$data['business_tz'] = $this->tzService->getBusinessTimezone()->getName();
+
+		$slotDate = $data['date'];
+		unset( $data['date'], $data['start_time'] );
 
 		Booking::query()->create( $data );
 
 		do_action( 'solo_booking/booking_created', $data );
-		$this->invalidateSlotsCache( $bookingType->id, $data['date'] );
+		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
 
 		return $data;
 	}
@@ -79,8 +82,8 @@ class BookingService {
 		$data['status']      = $payable > 0 ? BookingStatus::PENDING : BookingStatus::APPROVED;
 		$data['amount']      = $bookingType->price;
 		$data['paid_amount'] = $payable;
-		$data['start_time']  = $start->format( 'H:i' );
-		$data['end_time']    = $end->format( 'H:i' );
+		$data['start_local'] = $start->format( 'Y-m-d H:i:s' );
+		$data['end_local']   = $end->format( 'Y-m-d H:i:s' );
 		$data['start_utc']   = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
 		$data['end_utc']     = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
 		$data['business_tz'] = $this->tzService->getBusinessTimezone()->getName();
@@ -89,12 +92,13 @@ class BookingService {
 			$data['customer_tz'] = sanitize_text_field( $data['customer_tz'] );
 		}
 
-		unset( $data['payment_method'] );
+		$slotDate = $data['date'];
+		unset( $data['date'], $data['start_time'], $data['payment_method'] );
 
 		$bookingId = Booking::query()->create( $data );
 
 		do_action( 'solo_booking/booking_created', $data );
-		$this->invalidateSlotsCache( $bookingType->id, $data['date'] );
+		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
 
 		$clientSecret = null;
 		if ( $payable > 0 && $paymentMethod !== PaymentMethod::CASH ) {
@@ -122,12 +126,15 @@ class BookingService {
 
 			$utc = new DateTimeZone( 'UTC' );
 
-			$data['start_time']  = $start->format( 'H:i' );
-			$data['end_time']    = $end->format( 'H:i' );
+			$data['start_local'] = $start->format( 'Y-m-d H:i:s' );
+			$data['end_local']   = $end->format( 'Y-m-d H:i:s' );
 			$data['start_utc']   = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
 			$data['end_utc']     = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
 			$data['business_tz'] = $this->tzService->getBusinessTimezone()->getName();
 		}
+
+		$slotDate = $data['date'];
+		unset( $data['date'], $data['start_time'] );
 
 		$data['amount']      = $bookingType->price;
 		$data['paid_amount'] = $bookingType->price == 0
@@ -138,7 +145,7 @@ class BookingService {
 
 		Booking::query()->where( 'id', $id )->update( $data );
 
-		$this->invalidateSlotsCache( $bookingType->id, $data['date'] );
+		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
 
 		return $data;
 	}
@@ -158,7 +165,7 @@ class BookingService {
 		}
 
 		Booking::query()->where( 'id', $id )->update( array( 'status' => BookingStatus::CANCELLED ) );
-		$this->invalidateSlotsCache( $booking->booking_type_id, $booking->date );
+		$this->invalidateSlotsCache( $booking->booking_type_id, substr( (string) $booking->start_local, 0, 10 ) );
 
 		do_action( 'solo_booking/booking_cancelled', $booking );
 	}

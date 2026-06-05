@@ -19,9 +19,8 @@ interface Booking {
   description?: string;
   booking_type_id?: number;
   booking_type?: string;
-  date: string;
-  start_time: string;
-  end_time?: string;
+  start_local: string;
+  end_local?: string;
   status: string;
   amount: string | number;
   paid_amount?: string | number;
@@ -45,7 +44,14 @@ const BookingDrawer = ({ booking, onClose, onSuccess, onDelete }: BookingDrawerP
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    setData(booking ?? {});
+    const formData = booking ? {
+      ...booking,
+      date: booking.start_local?.substring(0, 10),
+      start_time: booking.start_local && booking.end_local
+        ? `${booking.start_local.substring(11)}-${booking.end_local.substring(11)}`
+        : booking.start_local?.substring(11),
+    } : {};
+    setData(formData);
     setMode('view');
     setIsClosing(false);
   }, [booking?.id]);
@@ -137,9 +143,9 @@ const BookingDrawer = ({ booking, onClose, onSuccess, onDelete }: BookingDrawerP
             <>
               <div style={{ background: 'var(--sb-bg)', borderRadius: 12, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <Row label="Service" value={booking.booking_type ?? `Type #${booking.booking_type_id}`} />
-                <Row label="Date"    value={prettyDate(booking.date)} />
-                <Row label="Time"    value={convertTo12HourFormat(booking.start_time)} />
-                {booking.end_time && <Row label="End" value={convertTo12HourFormat(booking.end_time)} />}
+                <Row label="Date"    value={prettyDate(booking.start_local.substring(0, 10))} />
+                <Row label="Time"    value={convertTo12HourFormat(booking.start_local.substring(11, 19))} />
+                {booking.end_local && <Row label="End" value={convertTo12HourFormat(booking.end_local.substring(11, 19))} />}
                 <Row label="Amount"  value={`$${booking.amount}`} />
                 {booking.paid_amount !== undefined && <Row label="Paid" value={`$${booking.paid_amount}`} />}
                 <Row label="Status"  value={<Badge status={booking.status} />} />
@@ -187,7 +193,7 @@ const BookingDrawer = ({ booking, onClose, onSuccess, onDelete }: BookingDrawerP
                 </FormField>
                 <SelectInput label="Booking Type" name="booking_type_id" value={inputs.booking_type_id} options={bookingTypes} onChange={handleChange} />
                 {inputs.booking_type_id && (
-                  <CalenderInput label="Date & Time" name="date" time_name="start_time" value={inputs.date} time_value={inputs.start_time} end_time={inputs.end_time} bookingType={inputs.booking_type_id} onChange={handleChange} />
+                  <CalenderInput label="Date & Time" name="date" time_name="start_time" value={inputs['date'] as string} time_value={inputs['start_time'] as string} bookingType={inputs.booking_type_id} onChange={handleChange} />
                 )}
                 <SelectInput
                   label="Status"

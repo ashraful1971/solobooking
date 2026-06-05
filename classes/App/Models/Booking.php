@@ -20,12 +20,12 @@ class Booking extends Model {
 		global $wpdb;
 
 		$table    = static::getTableName( static::$table_name );
-		$firstDay = sprintf( '%04d-%02d-01', $year, $month );
-		$lastDay  = sprintf( '%04d-%02d-%02d', $year, $month, cal_days_in_month( CAL_GREGORIAN, $month, $year ) );
+		$firstDay = sprintf( '%04d-%02d-01 00:00:00', $year, $month );
+		$lastDay  = sprintf( '%04d-%02d-%02d 23:59:59', $year, $month, cal_days_in_month( CAL_GREGORIAN, $month, $year ) );
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT date, start_time, end_time FROM %i WHERE status IN (%s, %s) AND date BETWEEN %s AND %s',
+				'SELECT DATE(start_local) AS date, TIME(start_local) AS start_time, TIME(end_local) AS end_time FROM %i WHERE status IN (%s, %s) AND start_local BETWEEN %s AND %s',
 				$table,
 				BookingStatus::APPROVED,
 				BookingStatus::PENDING,

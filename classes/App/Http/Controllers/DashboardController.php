@@ -18,13 +18,12 @@ class DashboardController {
 		$bookingsTable     = Booking::tableName();
 		$bookingTypesTable = BookingType::tableName();
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from model constants
 		$upcomingBookings = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT b.name AS name, b.start_time AS start_time, b.end_time AS end_time, b.date AS date, b.status AS status, bt.name AS service
+				'SELECT b.name AS name, b.start_local AS start_local, b.end_local AS end_local, b.status AS status, bt.name AS service
 				 FROM %i AS b
 				 INNER JOIN %i AS bt ON b.booking_type_id = bt.id
-				 ORDER BY b.date ASC, b.start_time ASC
+				 ORDER BY b.start_local ASC
 				 LIMIT 10',
 				$bookingsTable,
 				$bookingTypesTable

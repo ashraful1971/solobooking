@@ -7,8 +7,7 @@ interface Booking {
   name: string;
   service?: string;
   booking_type?: string;
-  date: string;
-  start_time: string;
+  start_local: string;
   duration?: number;
   amount: string | number;
   status: string;
@@ -79,7 +78,7 @@ const UpcomingBookings = ({ bookings = [], onViewAll }: UpcomingBookingsProps) =
           </div>
           <div style={{ textAlign: 'right', flexShrink: 0 }}>
             <div style={{ fontSize: 12, color: 'var(--sb-muted)', marginBottom: 4 }}>
-              {prettyDate(b.date)}, {convertTo12HourFormat(b.start_time)}
+              {prettyDate(b.start_local.substring(0, 10))}, {convertTo12HourFormat(b.start_local.substring(11, 19))}
             </div>
             <Badge status={b.status} />
           </div>
