@@ -14,6 +14,7 @@ use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment as PaymentModel;
+use Techimium\SoloBooking\App\Models\ScheduleException;
 use Techimium\SoloBooking\Core\DB;
 use Techimium\SoloBooking\Core\Log;
 use Techimium\SoloBooking\Enums\BookingStatus;
@@ -311,6 +312,10 @@ class BookingService {
 	private function assertSlotAvailable( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId = null ): void {
 		if ( Booking::isBooked( $start, $end, $excludeId ) ) {
 			throw new Exception( 'This time slot is already booked.', 409 );
+		}
+
+		if ( ScheduleException::overlapsBlock( $start, $end ) ) {
+			throw new Exception( 'This time slot is unavailable.', 409 );
 		}
 	}
 

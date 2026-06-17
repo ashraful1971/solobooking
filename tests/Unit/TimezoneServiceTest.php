@@ -63,4 +63,51 @@ final class TimezoneServiceTest extends TestCase {
 		$this->assertNotNull( $dt );
 		$this->assertSame( '2024-03-10 09:00:00', $dt->format( 'Y-m-d H:i:s' ) );
 	}
+
+	/**
+	 * @dataProvider splitProvider
+	 */
+	public function test_split_to_local_days( string $zone, string $startUtc, string $endUtc, array $expected ): void {
+		$this->assertSame( $expected, $this->service( $zone )->splitToLocalDays( $startUtc, $endUtc ) );
+	}
+
+	public function splitProvider(): array {
+		return array(
+			'same day'                => array(
+				'UTC',
+				'2024-06-15 14:00:00',
+				'2024-06-15 18:00:00',
+				array( '2024-06-15' => array( array( '14:00:00', '18:00:00' ) ) ),
+			),
+			'full day to 24:00'       => array(
+				'UTC',
+				'2024-06-10 00:00:00',
+				'2024-06-11 00:00:00',
+				array( '2024-06-10' => array( array( '00:00:00', '24:00:00' ) ) ),
+			),
+			'spans three days'        => array(
+				'UTC',
+				'2024-06-10 12:00:00',
+				'2024-06-12 06:00:00',
+				array(
+					'2024-06-10' => array( array( '12:00:00', '24:00:00' ) ),
+					'2024-06-11' => array( array( '00:00:00', '24:00:00' ) ),
+					'2024-06-12' => array( array( '00:00:00', '06:00:00' ) ),
+				),
+			),
+			'projected into business tz' => array(
+				'America/New_York',
+				'2024-06-10 04:00:00',
+				'2024-06-10 08:00:00',
+				array( '2024-06-10' => array( array( '00:00:00', '04:00:00' ) ) ),
+			),
+		);
+	}
+
+	public function test_split_is_empty_for_inverted_interval(): void {
+		$this->assertSame(
+			array(),
+			$this->service( 'UTC' )->splitToLocalDays( '2024-06-10 10:00:00', '2024-06-10 09:00:00' )
+		);
+	}
 }

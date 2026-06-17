@@ -5,6 +5,7 @@ use Techimium\SoloBooking\App\Http\Controllers\BookingTypeController;
 use Techimium\SoloBooking\App\Http\Controllers\DashboardController;
 use Techimium\SoloBooking\App\Http\Controllers\OptionController;
 use Techimium\SoloBooking\App\Http\Controllers\PaymentController;
+use Techimium\SoloBooking\App\Http\Controllers\ScheduleExceptionController;
 use Techimium\SoloBooking\App\Http\Middlewares\AuthMiddleware;
 use Techimium\SoloBooking\App\Http\Middlewares\PublicBookingMiddleware;
 use Techimium\SoloBooking\App\Http\Middlewares\RateLimitMiddleware;
@@ -23,6 +24,10 @@ Route::get('/options/{id}', [OptionController::class, 'show'])->where('id', '\d+
 
 Route::get('/payments', [PaymentController::class, 'index'])->middleware(AuthMiddleware::class);
 Route::delete('/payments/{id}', [PaymentController::class, 'destroy'])->where('id', '\d+')->middleware(AuthMiddleware::class);
+
+Route::get('/schedule_exceptions', [ScheduleExceptionController::class, 'index'])->middleware(AuthMiddleware::class);
+Route::post('/schedule_exceptions', [ScheduleExceptionController::class, 'store'])->middleware(AuthMiddleware::class);
+Route::delete('/schedule_exceptions/{id}', [ScheduleExceptionController::class, 'destroy'])->where('id', '\d+')->middleware(AuthMiddleware::class);
 
 // Public routes
 Route::get('/all_booking_types', [BookingTypeController::class, 'all_booking_types']);

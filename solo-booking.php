@@ -47,6 +47,7 @@ use Techimium\SoloBooking\Migrations\CreateBookingsTable;
 use Techimium\SoloBooking\Migrations\CreateBookingTypesTable;
 use Techimium\SoloBooking\Migrations\CreateOptionsTable;
 use Techimium\SoloBooking\Migrations\CreatePaymentsTable;
+use Techimium\SoloBooking\Migrations\CreateScheduleExceptionsTable;
 use Techimium\SoloBooking\Migrations\HardenSchema;
 use Techimium\SoloBooking\Migrations\ConvertMoneyToCents;
 use Techimium\SoloBooking\Shortcodes\BookingForm;
@@ -84,6 +85,7 @@ Application::getInstance()
 			CreateBookingsTable::class,
 			CreatePaymentsTable::class,
 			CreateOptionsTable::class,
+			CreateScheduleExceptionsTable::class,
 			HardenSchema::class,
 			ConvertMoneyToCents::class,
 		)

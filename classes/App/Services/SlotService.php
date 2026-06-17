@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Services;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\App\Models\ScheduleException;
+use Techimium\SoloBooking\Enums\ExceptionType;
 
 /**
  * Owns availability/slot generation: building the configured SlotGenerator,
@@ -35,6 +39,19 @@ class SlotService {
 		set_transient( $cacheKey, $slots, 5 * MINUTE_IN_SECONDS );
 
 		return $slots;
+	}
+
+	/**
+	 * Drop every cached month of slots (across all booking types) — used after a
+	 * schedule exception changes, which can affect any type's availability.
+	 */
+	public function flushCache(): void {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- options table name, literal patterns
+		$wpdb->query(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_sb_slots_%' OR option_name LIKE '_transient_timeout_sb_slots_%'"
+		);
 	}
 
 	/**
@@ -69,8 +86,16 @@ class SlotService {
 	}
 
 	private function buildGenerator( object $bookingType, int $month, int $year, array $booked ): SlotGenerator {
-		$availability       = json_decode( Option::get( 'availability' ) ?? '', true ) ?? $this->defaultAvailability();
-		$customAvailability = json_decode( Option::get( 'custom_availability' ) ?? '', true ) ?? array();
+		$availability = json_decode( Option::get( 'availability' ) ?? '', true ) ?? $this->defaultAvailability();
+
+		[$customAvailability, $blockBusy] = $this->loadExceptions( $month, $year );
+
+		// Blocks (time-off / busy) are always subtracted, alongside any bookings.
+		foreach ( $blockBusy as $date => $ranges ) {
+			foreach ( $ranges as $range ) {
+				$booked[ $date ][] = $range;
+			}
+		}
 
 		return new SlotGenerator(
 			$availability,
@@ -84,6 +109,49 @@ class SlotService {
 			(int) ( Option::get( 'min_notice' ) ?? 1 ),
 			(int) ( Option::get( 'max_advance' ) ?? 30 )
 		);
+	}
+
+	/**
+	 * Load schedule exceptions for the month and project them onto the local grid:
+	 * 'open' rows become custom-hours overrides, 'block' rows become busy ranges.
+	 *
+	 * @return array{0: array, 1: array} [customAvailability, blockBusyByDate]
+	 */
+	private function loadExceptions( int $month, int $year ): array {
+		$tz         = $this->tz->getBusinessTimezone();
+		$utc        = new DateTimeZone( 'UTC' );
+		$monthStart = new DateTimeImmutable( sprintf( '%04d-%02d-01 00:00:00', $year, $month ), $tz );
+		$rangeStart = $monthStart->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		$rangeEnd   = $monthStart->modify( '+1 month' )->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+
+		$openByDate = array();
+		$blocks     = array();
+
+		foreach ( ScheduleException::overlappingUtc( $rangeStart, $rangeEnd ) as $ex ) {
+			foreach ( $this->tz->splitToLocalDays( $ex['start_utc'], $ex['end_utc'] ) as $date => $ranges ) {
+				foreach ( $ranges as $range ) {
+					if ( $ex['type'] === ExceptionType::OPEN ) {
+						$openByDate[ $date ][] = array(
+							'start' => $range[0],
+							'end'   => $range[1],
+						);
+					} else {
+						$blocks[ $date ][] = $range;
+					}
+				}
+			}
+		}
+
+		$customAvailability = array();
+		foreach ( $openByDate as $date => $slots ) {
+			$customAvailability[] = array(
+				'date'   => $date,
+				'status' => true,
+				'slots'  => $slots,
+			);
+		}
+
+		return array( $customAvailability, $blocks );
 	}
 
 	private function defaultAvailability(): array {

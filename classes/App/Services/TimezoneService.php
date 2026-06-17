@@ -67,4 +67,38 @@ class TimezoneService {
 
 		return null === $dt ? null : $dt->setTimezone( new DateTimeZone( 'UTC' ) );
 	}
+
+	/**
+	 * Split a UTC interval into per-business-local-day wall-time ranges:
+	 * ['Y-m-d' => [[startWall, endWall], ...]]. A segment running to local midnight
+	 * is marked with an end of "24:00:00" so wall-time comparisons treat it as
+	 * end-of-day. Used to project blocks / busy events onto the slot grid.
+	 */
+	public function splitToLocalDays( string $startUtc, string $endUtc ): array {
+		$utc   = new DateTimeZone( 'UTC' );
+		$tz    = $this->getBusinessTimezone();
+		$start = ( new DateTimeImmutable( $startUtc, $utc ) )->setTimezone( $tz );
+		$end   = ( new DateTimeImmutable( $endUtc, $utc ) )->setTimezone( $tz );
+
+		if ( $end <= $start ) {
+			return array();
+		}
+
+		$result = array();
+		$cursor = $start;
+
+		while ( $cursor < $end ) {
+			$nextMidnight = $cursor->modify( 'midnight' )->modify( '+1 day' );
+			$segmentEnd   = $end < $nextMidnight ? $end : $nextMidnight;
+			$endWall      = $segmentEnd->getTimestamp() === $nextMidnight->getTimestamp()
+				? '24:00:00'
+				: $segmentEnd->format( 'H:i:s' );
+
+			$result[ $cursor->format( 'Y-m-d' ) ][] = array( $cursor->format( 'H:i:s' ), $endWall );
+
+			$cursor = $nextMidnight;
+		}
+
+		return $result;
+	}
 }
