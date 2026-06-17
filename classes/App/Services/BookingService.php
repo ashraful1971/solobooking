@@ -22,9 +22,11 @@ use Techimium\SoloBooking\Enums\PaymentMethod;
 class BookingService {
 
 	private TimezoneService $tzService;
+	private SlotService $slotService;
 
-	public function __construct( TimezoneService $tzService ) {
-		$this->tzService = $tzService;
+	public function __construct( TimezoneService $tzService, SlotService $slotService ) {
+		$this->tzService   = $tzService;
+		$this->slotService = $slotService;
 	}
 
 	/**
@@ -79,6 +81,8 @@ class BookingService {
 		if ( $payable > 0 && ! $paymentMethod ) {
 			throw new ValidationException( 'Payment method is required.' );
 		}
+
+		$this->slotService->assertBookable( $bookingType, $data['date'], $data['start_time'] );
 
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 

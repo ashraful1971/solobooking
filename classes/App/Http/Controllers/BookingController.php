@@ -10,9 +10,8 @@ use Techimium\SoloBooking\App\Http\Requests\PublicBookingRequest;
 use Techimium\SoloBooking\App\Http\Requests\StoreBookingRequest;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
-use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\BookingService;
-use Techimium\SoloBooking\App\Services\SlotGenerator;
+use Techimium\SoloBooking\App\Services\SlotService;
 use Techimium\SoloBooking\App\Services\TimezoneService;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Log;
@@ -22,10 +21,12 @@ class BookingController {
 
 	private BookingService $bookingService;
 	private TimezoneService $tzService;
+	private SlotService $slotService;
 
-	public function __construct( BookingService $bookingService, TimezoneService $tzService ) {
+	public function __construct( BookingService $bookingService, TimezoneService $tzService, SlotService $slotService ) {
 		$this->bookingService = $bookingService;
 		$this->tzService      = $tzService;
+		$this->slotService    = $slotService;
 	}
 
 	public function index( Request $request ): Response {
@@ -135,56 +136,10 @@ class BookingController {
 
 		$bookingType = BookingType::query()->find( (int) $request->type );
 
-		$cacheKey = "sb_slots_{$bookingType->id}_{$year}_{$month}";
-		$cached   = get_transient( $cacheKey );
-
-		if ( $cached !== false ) {
-			return Response::create()->json(
-				array(
-					'success' => true,
-					'data'    => $cached,
-				),
-				Response::OK
-			);
-		}
-
-		$defaultAvailability = array_fill_keys(
-			array( 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' ),
-			array(
-				array(
-					'start' => '09:00:00',
-					'end'   => '21:00:00',
-				),
-			)
-		);
-
-		$availability       = json_decode( Option::get( 'availability' ) ?? '', true ) ?? $defaultAvailability;
-		$customAvailability = json_decode( Option::get( 'custom_availability' ) ?? '', true ) ?? array();
-		$bookedSlots        = Booking::getBookedSlotsForMonth( $month, $year );
-		$buffer             = (int) ( Option::get( 'buffer_after' ) ?? 0 );
-		$minNotice          = (int) ( Option::get( 'min_notice' ) ?? 1 );
-		$maxAdvance         = (int) ( Option::get( 'max_advance' ) ?? 30 );
-
-		$slots = new SlotGenerator(
-			$availability,
-			$customAvailability,
-			$bookingType->duration,
-			$buffer,
-			$month,
-			$year,
-			$bookedSlots,
-			$this->tzService,
-			$minNotice,
-			$maxAdvance
-		);
-		$data  = $slots->generateMonthlySlots() ?? array();
-
-		set_transient( $cacheKey, $data, 5 * MINUTE_IN_SECONDS );
-
 		return Response::create()->json(
 			array(
 				'success'       => true,
-				'data'          => $data,
+				'data'          => $this->slotService->getMonthlySlots( $bookingType, $month, $year ),
 				'business_tz'   => $this->tzService->getBusinessTimezone()->getName(),
 				'timezone_mode' => $this->tzService->getMode(),
 			),
