@@ -157,10 +157,10 @@ are in place. Current hardening/finishing status:
 | Payment integrity | Reserve-then-pay, Stripe idempotency key, free slot on failure | ✅ Done |
 | Server-side validation | Reject slots the business doesn't actually offer (`SlotService`) | ✅ Done |
 | Architecture cleanup | Rate-limit dedup, Log fallback, PHP 7.4 floor + compat lint | ✅ Done |
-| Money → integer cents | Schema + API + UI in cents (`Money`/`Pricing` helpers ready) | ⏳ With frontend |
-| Frontend modernization | Central API client, TanStack Query, finish Settings, full TS | ⏳ Next |
-| Blocked dates / time off | Unified `sb_schedule_exceptions` table + owner UI | ⏳ Planned |
+| Money → integer cents | Schema + API + UI all in cents; migration up/down validated on MySQL | ✅ Done |
+| Frontend modernization | Central API client + money helpers ✅; TanStack Query, finish Settings, full TS | ⏳ In progress |
+| Blocked dates / time off | Unified `sb_schedule_exceptions` table, slot engine + REST API ✅; owner UI pending | ✅ Backend |
 | Google Calendar sync | OAuth, busy-event import, booking push | ⏳ Planned |
-| Release polish | Uninstall cleanup, i18n, a11y, readme.txt, QA | ⏳ Planned |
+| Release polish | Uninstall cleanup ✅; i18n, a11y, readme.txt, QA | ⏳ In progress |
 
 > No Zustand: TanStack Query owns server state; UI state stays local.
