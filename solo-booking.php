@@ -47,6 +47,7 @@ use Techimium\SoloBooking\Migrations\CreateBookingsTable;
 use Techimium\SoloBooking\Migrations\CreateBookingTypesTable;
 use Techimium\SoloBooking\Migrations\CreateOptionsTable;
 use Techimium\SoloBooking\Migrations\CreatePaymentsTable;
+use Techimium\SoloBooking\Migrations\HardenSchema;
 use Techimium\SoloBooking\Shortcodes\BookingForm;
 
 // Constants
@@ -82,6 +83,7 @@ Application::getInstance()
 			CreateBookingsTable::class,
 			CreatePaymentsTable::class,
 			CreateOptionsTable::class,
+			HardenSchema::class,
 		)
 	)
 	->with_hooks(

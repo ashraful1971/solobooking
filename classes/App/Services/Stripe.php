@@ -23,7 +23,8 @@ class Stripe implements PaymentGateway {
 				'currency'             => strtolower( Option::get( 'currency' ) ?? 'USD' ),
 				'payment_method_types' => array( 'card' ),
 				'metadata'             => array( 'order_id' => $orderId ),
-			)
+			),
+			array( 'idempotency_key' => 'sb_pi_' . $orderId )
 		);
 
 		return $response['client_secret'];

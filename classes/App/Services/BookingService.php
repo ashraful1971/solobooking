@@ -8,11 +8,13 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
 use Stripe\Webhook;
+use Throwable;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment as PaymentModel;
+use Techimium\SoloBooking\Core\DB;
 use Techimium\SoloBooking\Core\Log;
 use Techimium\SoloBooking\Enums\BookingStatus;
 use Techimium\SoloBooking\Enums\PaymentMethod;
@@ -34,8 +36,6 @@ class BookingService {
 		$bookingType   = BookingType::query()->find( (int) $data['booking_type_id'] );
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 
-		$this->assertSlotAvailable( $start, $end );
-
 		$utc = new DateTimeZone( 'UTC' );
 
 		$data['status']      = $data['status'] ?? BookingStatus::PENDING;
@@ -50,7 +50,14 @@ class BookingService {
 		$slotDate = $data['date'];
 		unset( $data['date'], $data['start_time'] );
 
-		$bookingId = Booking::query()->create( $data );
+		$bookingId = (int) $this->withSlotGuard(
+			$start,
+			$end,
+			null,
+			function () use ( $data ) {
+				return Booking::query()->create( $data );
+			}
+		);
 
 		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ) );
 		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
@@ -74,7 +81,6 @@ class BookingService {
 		}
 
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
-		$this->assertSlotAvailable( $start, $end );
 
 		$utc = new DateTimeZone( 'UTC' );
 
@@ -94,14 +100,29 @@ class BookingService {
 		$slotDate = $data['date'];
 		unset( $data['date'], $data['start_time'], $data['payment_method'] );
 
-		$bookingId = Booking::query()->create( $data );
+		$bookingId = (int) $this->withSlotGuard(
+			$start,
+			$end,
+			null,
+			function () use ( $data ) {
+				return Booking::query()->create( $data );
+			}
+		);
 
 		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ) );
 		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
 
 		$clientSecret = null;
 		if ( $payable > 0 && $paymentMethod !== PaymentMethod::CASH ) {
-			$clientSecret = ( new Payment( $paymentMethod ) )->create( $payable, (string) $bookingId );
+			try {
+				$clientSecret = ( new Payment( $paymentMethod ) )->create( $payable, (string) $bookingId );
+			} catch ( Throwable $e ) {
+				// Payment setup failed: release the held slot now instead of leaving
+				// an orphan pending booking for the expiry cron to clean up later.
+				Booking::query()->where( 'id', $bookingId )->update( array( 'status' => BookingStatus::EXPIRED ) );
+				$this->invalidateSlotsCache( $bookingType->id, $slotDate );
+				throw $e;
+			}
 		}
 
 		return array(
@@ -118,10 +139,10 @@ class BookingService {
 	public function updateFromAdmin( int $id, array $data ): array {
 		$bookingType = BookingType::query()->find( (int) $data['booking_type_id'] );
 
-		$startEndArray = explode( '-', $data['start_time'], 2 );
-		if ( count( $startEndArray ) > 1 ) {
+		$start = null;
+		$end   = null;
+		if ( strpos( $data['start_time'], '-' ) !== false ) {
 			[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
-			$this->assertSlotAvailable( $start, $end, $id );
 
 			$utc = new DateTimeZone( 'UTC' );
 
@@ -136,13 +157,16 @@ class BookingService {
 		unset( $data['date'], $data['start_time'] );
 
 		$data['amount']      = $bookingType->price;
-		$data['paid_amount'] = $bookingType->price == 0
-			? 0
-			: ( $bookingType->deposit_type === 'fixed'
-				? $bookingType->deposit_amount
-				: $bookingType->deposit_amount * $bookingType->price / 100 );
+		$data['paid_amount'] = $this->calculateDeposit( $bookingType );
 
-		Booking::query()->where( 'id', $id )->update( $data );
+		$this->withSlotGuard(
+			$start,
+			$end,
+			$id,
+			function () use ( $id, $data ) {
+				return Booking::query()->where( 'id', $id )->update( $data );
+			}
+		);
 
 		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
 
@@ -191,21 +215,27 @@ class BookingService {
 				return;
 			}
 
-			$paymentId = PaymentModel::query()->create(
-				array(
-					'amount'         => round( $intent['amount'] / 100, 2 ),
-					'method'         => 'stripe',
-					'transaction_id' => $intent['id'],
-					'status'         => 'completed',
-					'data'           => wp_json_encode( $intent ),
-				)
-			);
+			$paymentId = DB::transaction(
+				function () use ( $intent ) {
+					$paymentId = PaymentModel::query()->create(
+						array(
+							'amount'         => round( $intent['amount'] / 100, 2 ),
+							'method'         => PaymentMethod::STRIPE,
+							'transaction_id' => $intent['id'],
+							'status'         => 'completed',
+							'data'           => wp_json_encode( $intent ),
+						)
+					);
 
-			Booking::query()->where( 'id', $intent['metadata']['order_id'] )->update(
-				array(
-					'payment_id' => $paymentId,
-					'status'     => BookingStatus::APPROVED,
-				)
+					Booking::query()->where( 'id', $intent['metadata']['order_id'] )->update(
+						array(
+							'payment_id' => $paymentId,
+							'status'     => BookingStatus::APPROVED,
+						)
+					);
+
+					return $paymentId;
+				}
 			);
 
 			do_action( 'solo_booking/payment_completed', $booking, $paymentId );
@@ -245,6 +275,31 @@ class BookingService {
 		}
 
 		return array( $start, $start->modify( "+{$durationMinutes} minute" ) );
+	}
+
+	/**
+	 * Run a slot conflict-check and the write atomically, serialized against other
+	 * booking writes by an advisory lock so two requests can never claim the same
+	 * time. When $start/$end are null only the write runs (e.g. a non-time update).
+	 *
+	 * @return mixed
+	 */
+	private function withSlotGuard( ?DateTimeImmutable $start, ?DateTimeImmutable $end, ?int $excludeId, callable $write ) {
+		return DB::withLock(
+			'booking',
+			5,
+			function () use ( $start, $end, $excludeId, $write ) {
+				return DB::transaction(
+					function () use ( $start, $end, $excludeId, $write ) {
+						if ( $start !== null && $end !== null ) {
+							$this->assertSlotAvailable( $start, $end, $excludeId );
+						}
+
+						return $write();
+					}
+				);
+			}
+		);
 	}
 
 	/** @throws Exception */
