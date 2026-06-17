@@ -23,7 +23,12 @@ class SeedDefaultOptions implements Action {
 		foreach ( self::DEFAULTS as $name => $value ) {
 			if ( Option::get( $name ) === null ) {
 				$actual = $name === 'business_timezone' ? wp_timezone_string() : $value;
-				Option::query()->create( array( 'name' => $name, 'value' => $actual ) );
+				Option::query()->create(
+					array(
+						'name'  => $name,
+						'value' => $actual,
+					)
+				);
 			}
 		}
 	}

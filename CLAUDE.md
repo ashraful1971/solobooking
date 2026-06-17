@@ -127,7 +127,9 @@ solo-booking/
 - **Tailwind prefix removed** — v4 uses no prefix; Shadow DOM isolates the customer form.
 - **`build/` at plugin root** — PHP enqueues from `SOLO_BOOKING_PLUGIN_PATH/build/`. Webpack output path set to `../build` relative to `ui/`.
 - **Text domain** — always `'solo-booking'`, never `'crowdfunding'` (legacy leftover).
-- **Migration order** — `CreateBookingTypesTable → CreateBookingsTable → CreatePaymentsTable → CreateOptionsTable`. `undo_migrations()` runs them in reverse.
+- **Migration order** — `CreateBookingTypesTable → CreateBookingsTable → CreatePaymentsTable → CreateOptionsTable → HardenSchema`. `undo_migrations()` runs them in reverse. Tables are InnoDB (transactions + FKs).
+- **Concurrency** — booking time writes go through `BookingService::withSlotGuard()` (MySQL advisory lock via `Core\DB::withLock` + a transaction). Never insert/update a booking's slot outside it, or double-booking becomes possible.
+- **Timezone** — UTC is authoritative (stored alongside the business-local copy). Parse business wall-clock times ONLY via `TimezoneService::parseWallTime()`, which returns null for non-existent spring-forward times. A slot's end always derives from the booking-type duration, never the client.
 
 ### Conventions
 
@@ -137,19 +139,28 @@ solo-booking/
 - **Migrations** — always implement `down()`. Use `$wpdb->get_charset_collate()`. Follow `dbDelta` spacing rules (two spaces before PRIMARY KEY).
 - **Hooks** — extend `BaseHook`. Return type of `get_type()` is `BaseHook::ACTION` or `BaseHook::FILTER`.
 - **Status constants** — use `BookingStatus` and `PaymentMethod` class constants everywhere (e.g. `BookingStatus::PENDING`). Never raw strings for status values. These are final classes with string constants, NOT PHP 8.1 enums — do not convert back to enums.
+- **Deposit type** — use `DepositType::FIXED` / `DepositType::PERCENT` constants, never raw `'fixed'` / `'percent'` strings.
+- **Money** — stored/computed as integer minor units (cents) via `Support\Money` and `Support\Pricing`. Never float math for amounts. (Schema conversion lands with the frontend money rework.)
+- **PHP 7.4 floor** — target PHP 7.4+. No `match`, enums, `readonly`, nullsafe `?->`, constructor promotion, or named args. `PHPCompatibilityWP` enforces this in lint (`testVersion 7.4-`).
 - **No comments** unless the WHY is non-obvious. No multi-line docblocks on simple methods.
 
-### Phase Progress
+### Production-Readiness Roadmap
 
-| # | Phase | Status |
+The framework, service layer, DI, migrations, SlotGenerator and security basics
+are in place. Current hardening/finishing status:
+
+| Phase | Scope | Status |
 |---|---|---|
-| 1 | Move frontend tooling into `ui/` | ✅ Done |
-| 2 | Update all packages to latest | ✅ Done |
-| 3 | Fix migration bug + DB schema hardening | ✅ Done |
-| 4 | Lightweight DI container | ✅ Done |
-| 5 | Service layer + Form Requests + expanded validation | ⏳ Next |
-| 6 | SlotGenerator refactor + transient caching | — |
-| 7 | Security hardening (rate limiting, webhook sig, permissions) | — |
-| 8 | Frontend — TanStack Query + Zustand | — |
-| 9 | Full TypeScript migration | — |
-| 10 | Code quality tooling (ESLint, PHPCS, PHPUnit) | — |
+| Tests & CI | Focused PHPUnit unit suite (tz/DST, slots, money) + lint/compat | ✅ Harness + core tests |
+| Data integrity | InnoDB, FKs, indexes, transactions + advisory lock → no double-booking | ✅ Done |
+| Timezone / DST | Centralized parsing, spring-forward handling, DST test matrix | ✅ Done |
+| Payment integrity | Reserve-then-pay, Stripe idempotency key, free slot on failure | ✅ Done |
+| Server-side validation | Reject slots the business doesn't actually offer (`SlotService`) | ✅ Done |
+| Architecture cleanup | Rate-limit dedup, Log fallback, PHP 7.4 floor + compat lint | ✅ Done |
+| Money → integer cents | Schema + API + UI in cents (`Money`/`Pricing` helpers ready) | ⏳ With frontend |
+| Frontend modernization | Central API client, TanStack Query, finish Settings, full TS | ⏳ Next |
+| Blocked dates / time off | Unified `sb_schedule_exceptions` table + owner UI | ⏳ Planned |
+| Google Calendar sync | OAuth, busy-event import, booking push | ⏳ Planned |
+| Release polish | Uninstall cleanup, i18n, a11y, readme.txt, QA | ⏳ Planned |
+
+> No Zustand: TanStack Query owns server state; UI state stays local.
