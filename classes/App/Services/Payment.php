@@ -20,7 +20,7 @@ class Payment {
 		}
 	}
 
-	public function create( float $amount, string $orderId ) {
+	public function create( int $amount, string $orderId ) {
 		return $this->paymentGateway->create( $amount, $orderId );
 	}
 }

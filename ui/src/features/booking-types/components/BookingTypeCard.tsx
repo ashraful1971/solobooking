@@ -1,6 +1,7 @@
 import Icon from '@/components/atoms/Icon';
 import Toggle from '@/components/atoms/Toggle';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
+import { formatMoney } from '@/lib/money';
 
 interface BookingType {
   id: number;
@@ -69,10 +70,10 @@ const BookingTypeCard = ({ type, colorIndex, onEdit, onDelete }: BookingTypeCard
         {/* Meta tags */}
         <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
           <MetaTag icon="clock" label={formatDuration(type.duration)} />
-          <MetaTag icon="dollar" label={`$${type.price}`} />
+          <MetaTag icon="dollar" label={formatMoney(type.price)} />
           {type.buffer_time ? <MetaTag icon="zap" label={`${type.buffer_time}m buffer`} /> : null}
           {type.deposit_type && type.deposit_amount ? (
-            <MetaTag icon="card" label={`${type.deposit_type === 'percent' ? `${type.deposit_amount}%` : `$${type.deposit_amount}`} deposit`} />
+            <MetaTag icon="card" label={`${type.deposit_type === 'percent' ? `${type.deposit_amount}%` : formatMoney(type.deposit_amount ?? 0)} deposit`} />
           ) : null}
           {type.bookings_count !== undefined && (
             <MetaTag icon="users" label={`${type.bookings_count} bookings`} />

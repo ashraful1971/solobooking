@@ -6,5 +6,5 @@ namespace Techimium\SoloBooking\Core\Contracts;
 
 interface PaymentGateway {
 
-	public function create( float $amount, string $orderId );
+	public function create( int $amount, string $orderId );
 }

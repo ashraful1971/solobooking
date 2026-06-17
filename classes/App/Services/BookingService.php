@@ -18,6 +18,7 @@ use Techimium\SoloBooking\Core\DB;
 use Techimium\SoloBooking\Core\Log;
 use Techimium\SoloBooking\Enums\BookingStatus;
 use Techimium\SoloBooking\Enums\PaymentMethod;
+use Techimium\SoloBooking\Support\Pricing;
 
 class BookingService {
 
@@ -41,7 +42,7 @@ class BookingService {
 		$utc = new DateTimeZone( 'UTC' );
 
 		$data['status']      = $data['status'] ?? BookingStatus::PENDING;
-		$data['amount']      = $bookingType->price;
+		$data['amount']      = (int) $bookingType->price;
 		$data['paid_amount'] = $this->calculateDeposit( $bookingType );
 		$data['start_local'] = $start->format( 'Y-m-d H:i:s' );
 		$data['end_local']   = $end->format( 'Y-m-d H:i:s' );
@@ -89,7 +90,7 @@ class BookingService {
 		$utc = new DateTimeZone( 'UTC' );
 
 		$data['status']      = $payable > 0 ? BookingStatus::PENDING : BookingStatus::APPROVED;
-		$data['amount']      = $bookingType->price;
+		$data['amount']      = (int) $bookingType->price;
 		$data['paid_amount'] = $payable;
 		$data['start_local'] = $start->format( 'Y-m-d H:i:s' );
 		$data['end_local']   = $end->format( 'Y-m-d H:i:s' );
@@ -160,7 +161,7 @@ class BookingService {
 		$slotDate = $data['date'];
 		unset( $data['date'], $data['start_time'] );
 
-		$data['amount']      = $bookingType->price;
+		$data['amount']      = (int) $bookingType->price;
 		$data['paid_amount'] = $this->calculateDeposit( $bookingType );
 
 		$this->withSlotGuard(
@@ -223,7 +224,7 @@ class BookingService {
 				function () use ( $intent ) {
 					$paymentId = PaymentModel::query()->create(
 						array(
-							'amount'         => round( $intent['amount'] / 100, 2 ),
+							'amount'         => (int) $intent['amount'],
 							'method'         => PaymentMethod::STRIPE,
 							'transaction_id' => $intent['id'],
 							'status'         => 'completed',
@@ -318,13 +319,11 @@ class BookingService {
 		delete_transient( "sb_slots_{$bookingTypeId}_{$d->format('Y')}_{$d->format('n')}" );
 	}
 
-	private function calculateDeposit( object $bookingType ): float {
-		if ( (float) $bookingType->price === 0.0 ) {
-			return 0.0;
-		}
-
-		return $bookingType->deposit_type === 'fixed'
-			? (float) $bookingType->deposit_amount
-			: (float) $bookingType->deposit_amount * (float) $bookingType->price / 100;
+	private function calculateDeposit( object $bookingType ): int {
+		return Pricing::deposit(
+			(int) $bookingType->price,
+			(string) $bookingType->deposit_type,
+			(int) $bookingType->deposit_amount
+		);
 	}
 }

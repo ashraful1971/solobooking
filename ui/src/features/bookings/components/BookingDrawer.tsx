@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
+import { formatMoney } from '@/lib/money';
 import useForm from '@/hooks/useForm';
 import useFetchBookingTypes from '@/hooks/useFetchBookingTypes';
 import Avatar from '@/components/atoms/Avatar';
@@ -146,8 +147,8 @@ const BookingDrawer = ({ booking, onClose, onSuccess, onDelete }: BookingDrawerP
                 <Row label="Date"    value={prettyDate(booking.start_local.substring(0, 10))} />
                 <Row label="Time"    value={convertTo12HourFormat(booking.start_local.substring(11, 19))} />
                 {booking.end_local && <Row label="End" value={convertTo12HourFormat(booking.end_local.substring(11, 19))} />}
-                <Row label="Amount"  value={`$${booking.amount}`} />
-                {booking.paid_amount !== undefined && <Row label="Paid" value={`$${booking.paid_amount}`} />}
+                <Row label="Amount"  value={formatMoney(Number(booking.amount ?? 0))} />
+                {booking.paid_amount !== undefined && <Row label="Paid" value={formatMoney(Number(booking.paid_amount ?? 0))} />}
                 <Row label="Status"  value={<Badge status={booking.status} />} />
               </div>
 

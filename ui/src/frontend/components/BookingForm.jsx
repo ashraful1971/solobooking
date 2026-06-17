@@ -8,6 +8,7 @@ import { LuCreditCard } from "react-icons/lu";
 import { MdMoney } from "react-icons/md";
 import { useState } from "@wordpress/element";
 import StripeCheckout from "./StripeCheckout";
+import { depositCents, formatMoney } from "@/lib/money";
 
 const BookingForm = () => {
   const [checkoutInfo, setCheckoutInfo] = useState();
@@ -31,7 +32,7 @@ const BookingForm = () => {
         invalidateState();
       },
       resetData: true,
-      successToast: !(payableAmount > 0) || data?.payment_method === "cash",
+      successToast: !(payableCents > 0) || data?.payment_method === "cash",
     });
 
     if (res && typeof res === "string") {
@@ -43,11 +44,13 @@ const BookingForm = () => {
     (item) => item.id === data?.booking_type_id
   );
 
-  const payableAmount = parseFloat(
-    selectedBookingType?.deposit_type === "fixed"
-      ? selectedBookingType.price
-      : (selectedBookingType?.price / 100) * selectedBookingType?.deposit_amount
-  );
+  const payableCents = selectedBookingType
+    ? depositCents(
+        Number(selectedBookingType.price),
+        selectedBookingType.deposit_type,
+        Number(selectedBookingType.deposit_amount)
+      )
+    : 0;
 
   return (
     <div className="flex justify-center items-start gap-5">
@@ -102,7 +105,7 @@ const BookingForm = () => {
             value={data?.description || ""}
           ></TextInput>
 
-          {selectedBookingType && payableAmount > 0 && (
+          {selectedBookingType && payableCents > 0 && (
             <>
               <div className="space-y-2">
                 <label
@@ -135,11 +138,11 @@ const BookingForm = () => {
               <div className="text-sm">
                 <div>
                   <strong>Total Price:</strong>{" "}
-                  {selectedBookingType ? `$${selectedBookingType.price}` : ""}
+                  {selectedBookingType ? formatMoney(Number(selectedBookingType.price)) : ""}
                 </div>
                 <div>
                   <strong>Amount to be paid:</strong>{" "}
-                  {selectedBookingType ? `$${payableAmount?.toFixed(2)}` : ""}
+                  {selectedBookingType ? formatMoney(payableCents) : ""}
                 </div>
               </div>
             </>
@@ -147,7 +150,7 @@ const BookingForm = () => {
 
           <Button disabled={isLoading} loading={isLoading}>
             Book Now{" "}
-            {selectedBookingType ? `($${payableAmount?.toFixed(2)})` : ""}
+            {selectedBookingType ? `(${formatMoney(payableCents)})` : ""}
           </Button>
         </form>
         {checkoutInfo && <StripeCheckout clientSecret={checkoutInfo} />}

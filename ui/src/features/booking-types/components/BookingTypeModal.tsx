@@ -4,6 +4,7 @@ import Icon from '@/components/atoms/Icon';
 import FormField from '@/components/molecules/FormField';
 import Spinner from '@/components/atoms/Spinner';
 import type { BookingType } from './BookingTypeCard';
+import { centsToDecimal, decimalToCents } from '@/lib/money';
 
 interface BookingTypeModalProps {
   record: BookingType | null;
@@ -19,10 +20,22 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
   const isEdit = !!record?.id;
   const { data: inputs, setData, post, put, isLoading } = useForm<Partial<BookingType>>(record ?? {});
   const [isClosing, setIsClosing] = useState(false);
+  // Money is kept in `data` as integer cents; these mirror the raw decimal text
+  // the owner types so the input isn't reformatted mid-keystroke.
+  const [priceInput, setPriceInput] = useState('');
+  const [depositInput, setDepositInput] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setData(record ?? {});
+    setPriceInput(record?.price != null ? centsToDecimal(record.price) : '');
+    setDepositInput(
+      record?.deposit_amount != null
+        ? record.deposit_type === 'fixed'
+          ? centsToDecimal(record.deposit_amount)
+          : String(record.deposit_amount)
+        : ''
+    );
     setIsClosing(false);
   }, [record]);
 
@@ -112,8 +125,8 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
                 min={0}
                 step={0.01}
                 placeholder="0.00"
-                value={inputs.price ?? ''}
-                onChange={e => set('price', e.target.value)}
+                value={priceInput}
+                onChange={e => { setPriceInput(e.target.value); set('price', decimalToCents(e.target.value)); }}
               />
             </FormField>
           </div>
@@ -145,7 +158,7 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
                 <button
                   key={v}
                   type="button"
-                  onClick={() => set('deposit_type', v)}
+                  onClick={() => { set('deposit_type', v); set('deposit_amount', undefined); setDepositInput(''); }}
                   style={{
                     flex: 1, fontSize: 12.5, fontWeight: 500, padding: '8px 6px', borderRadius: 8,
                     border: (inputs.deposit_type ?? '') === v ? '2px solid var(--sb-accent)' : '1px solid var(--sb-border)',
@@ -167,8 +180,11 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
                 type="number"
                 min={0}
                 placeholder={inputs.deposit_type === 'percent' ? '30' : '50.00'}
-                value={inputs.deposit_amount ?? ''}
-                onChange={e => set('deposit_amount', e.target.value)}
+                value={depositInput}
+                onChange={e => {
+                  setDepositInput(e.target.value);
+                  set('deposit_amount', inputs.deposit_type === 'fixed' ? decimalToCents(e.target.value) : Number(e.target.value));
+                }}
               />
             </FormField>
           )}

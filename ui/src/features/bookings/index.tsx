@@ -8,6 +8,7 @@ import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
 import BookingDrawer, { type Booking } from './components/BookingDrawer';
 import { convertTo12HourFormat, prettyDate } from '@/lib/utils';
+import { formatMoney } from '@/lib/money';
 import type { PaginatedResponse } from '@/types/api';
 
 const STATUS_TABS = [
@@ -172,7 +173,7 @@ const Bookings = () => {
                     <div style={{ fontSize: 12, color: 'var(--sb-muted)' }}>{convertTo12HourFormat(b.start_local.substring(11, 19))}</div>
                   </div>
 
-                  <div style={{ fontWeight: 600, fontSize: 13.5 }}>${b.amount}</div>
+                  <div style={{ fontWeight: 600, fontSize: 13.5 }}>{formatMoney(Number(b.amount ?? 0))}</div>
 
                   <div><Badge status={b.status} /></div>
 

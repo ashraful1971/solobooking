@@ -1,6 +1,7 @@
 import Avatar from '@/components/atoms/Avatar';
 import Badge from '@/components/atoms/Badge';
 import { convertTo12HourFormat, prettyDate } from '@/lib/utils';
+import { formatMoney } from '@/lib/money';
 
 interface Booking {
   id: number;
@@ -83,7 +84,7 @@ const UpcomingBookings = ({ bookings = [], onViewAll }: UpcomingBookingsProps) =
             <Badge status={b.status} />
           </div>
           <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--sb-text)', minWidth: 52, textAlign: 'right' }}>
-            ${b.amount}
+            {formatMoney(Number(b.amount ?? 0))}
           </div>
         </div>
       ))

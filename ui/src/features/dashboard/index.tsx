@@ -8,6 +8,7 @@ import Skeleton from '@/components/atoms/Skeleton';
 import UpcomingBookings from './components/UpcomingBookings';
 import TodaySchedule from './components/TodaySchedule';
 import { getBaseURL } from '@/lib/utils';
+import { formatMoney } from '@/lib/money';
 
 interface DashboardData {
   total_bookings: number;
@@ -117,7 +118,7 @@ const Dashboard = () => {
             <StatCard icon="calendar" label="Total Bookings"  value={data?.total_bookings ?? 0}   sub="All time"              sparkData={[3,5,4,7,6,8,data?.total_bookings ?? 0]}           color="var(--sb-accent)" />
             <StatCard icon="check"    label="Approved"        value={data?.approved_bookings ?? 0} sub="Confirmed sessions"   sparkData={[2,3,4,5,4,6,data?.approved_bookings ?? 0]}        color="var(--sb-green)" />
             <StatCard icon="clock"    label="Pending"         value={data?.pending_bookings ?? 0}  sub="Awaiting confirmation" sparkData={[1,2,1,3,2,1,data?.pending_bookings ?? 0]}         color="oklch(0.62 0.13 70)" />
-            <StatCard icon="dollar"   label="Est. Revenue"    value={`$${data?.total_revenue ?? 0}`} sub="Total estimated"   sparkData={[100,200,180,300,280,350,Number(data?.total_revenue ?? 0)]} color="var(--sb-teal)" />
+            <StatCard icon="dollar"   label="Est. Revenue"    value={formatMoney(Number(data?.total_revenue ?? 0))} sub="Total estimated"   sparkData={[100,200,180,300,280,350,Number(data?.total_revenue ?? 0)]} color="var(--sb-teal)" />
           </div>
 
           <div className="sb-grid-sidebar">

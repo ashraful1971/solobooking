@@ -6,6 +6,7 @@ import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
 import { prettyDate } from '@/lib/utils';
 import type { PaginatedResponse } from '@/types/api';
+import { formatMoney } from '@/lib/money';
 
 interface Payment {
   id: number;
@@ -96,7 +97,7 @@ const Payments = () => {
                   </div>
 
                   <div style={{ fontSize: 13, textTransform: 'capitalize' }}>{p.method}</div>
-                  <div style={{ fontWeight: 600, fontSize: 14 }}>${p.amount}</div>
+                  <div style={{ fontWeight: 600, fontSize: 14 }}>{formatMoney(Number(p.amount ?? 0))}</div>
                   <div><Badge status={p.status} /></div>
                   <div style={{ fontSize: 13, color: 'var(--sb-muted)' }}>{prettyDate(p.created_at)}</div>
                 </div>

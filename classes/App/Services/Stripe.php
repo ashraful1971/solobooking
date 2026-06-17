@@ -16,10 +16,10 @@ class Stripe implements PaymentGateway {
 		$this->client = new StripeClient( Option::get( 'stripe_secret_key' ) );
 	}
 
-	public function create( float $amount, string $orderId ): string {
+	public function create( int $amount, string $orderId ): string {
 		$response = $this->client->paymentIntents->create(
 			array(
-				'amount'               => round( $amount * 100 ),
+				'amount'               => $amount,
 				'currency'             => strtolower( Option::get( 'currency' ) ?? 'USD' ),
 				'payment_method_types' => array( 'card' ),
 				'metadata'             => array( 'order_id' => $orderId ),
