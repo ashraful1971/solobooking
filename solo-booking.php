@@ -50,6 +50,7 @@ use Techimium\SoloBooking\Migrations\CreatePaymentsTable;
 use Techimium\SoloBooking\Migrations\CreateScheduleExceptionsTable;
 use Techimium\SoloBooking\Migrations\HardenSchema;
 use Techimium\SoloBooking\Migrations\ConvertMoneyToCents;
+use Techimium\SoloBooking\Hooks\UninstallActions\CleanupTransients;
 use Techimium\SoloBooking\Shortcodes\BookingForm;
 
 // Constants
@@ -77,6 +78,11 @@ Application::getInstance()
 		array(
 			FlushRewriteRules::class,
 			UnscheduleCronJobs::class,
+		)
+	)
+	->with_uninstall_actions(
+		array(
+			CleanupTransients::class,
 		)
 	)
 	->with_migrations(
