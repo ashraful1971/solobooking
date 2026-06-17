@@ -7,7 +7,6 @@ namespace Techimium\SoloBooking\App\Services;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
-use InvalidArgumentException;
 use Stripe\Webhook;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Booking;
@@ -33,7 +32,7 @@ class BookingService {
 	 */
 	public function createFromAdmin( array $data ): array {
 		$bookingType   = BookingType::query()->find( (int) $data['booking_type_id'] );
-		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'] );
+		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 
 		$this->assertSlotAvailable( $start, $end );
 
@@ -74,7 +73,7 @@ class BookingService {
 			throw new ValidationException( 'Payment method is required.' );
 		}
 
-		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'] );
+		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 		$this->assertSlotAvailable( $start, $end );
 
 		$utc = new DateTimeZone( 'UTC' );
@@ -121,7 +120,7 @@ class BookingService {
 
 		$startEndArray = explode( '-', $data['start_time'], 2 );
 		if ( count( $startEndArray ) > 1 ) {
-			[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'] );
+			[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 			$this->assertSlotAvailable( $start, $end, $id );
 
 			$utc = new DateTimeZone( 'UTC' );
@@ -229,23 +228,23 @@ class BookingService {
 	// ── Private helpers ───────────────────────────────────────────────────────
 
 	/**
-	 * Parse a "HH:MM:SS-HH:MM:SS" slot string into a [start, end] DateTimeImmutable pair
-	 * in the business timezone.
+	 * Resolve a slot's start (from the "HH:MM:SS-..." string) in the business
+	 * timezone and derive its end from the booking-type duration. The client's
+	 * end value is intentionally ignored so the duration is always authoritative,
+	 * and a non-existent (DST gap) start time is rejected.
 	 *
 	 * @return array{0: DateTimeImmutable, 1: DateTimeImmutable}
-	 * @throws InvalidArgumentException
+	 * @throws ValidationException
 	 */
-	private function parseSlot( string $date, string $slotString ): array {
-		[$startTime, $endTime] = explode( '-', $slotString, 2 );
-		$tz                    = $this->tzService->getBusinessTimezone();
-		$start                 = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$date $startTime", $tz );
-		$end                   = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$date $endTime", $tz );
+	private function parseSlot( string $date, string $slotString, int $durationMinutes ): array {
+		$startTime = explode( '-', $slotString, 2 )[0];
+		$start     = $this->tzService->parseWallTime( $date, $startTime );
 
-		if ( $start === false || $end === false ) {
-			throw new InvalidArgumentException( 'Could not parse slot time.' );
+		if ( $start === null ) {
+			throw new ValidationException( 'Invalid or unavailable time slot.' );
 		}
 
-		return array( $start, $end );
+		return array( $start, $start->modify( "+{$durationMinutes} minute" ) );
 	}
 
 	/** @throws Exception */

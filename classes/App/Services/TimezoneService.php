@@ -10,23 +10,61 @@ use Techimium\SoloBooking\App\Models\Option;
 
 class TimezoneService {
 
+	private ?DateTimeZone $businessTz;
+
+	/**
+	 * A fixed timezone may be injected (used in tests); otherwise it is resolved
+	 * lazily from the saved option / WordPress setting on first use.
+	 */
+	public function __construct( ?DateTimeZone $businessTz = null ) {
+		$this->businessTz = $businessTz;
+	}
+
 	public function getBusinessTimezone(): DateTimeZone {
-		$name = Option::get( 'business_timezone' ) ?? wp_timezone_string();
-		try {
-			return new DateTimeZone( $name );
-		} catch ( \Exception $e ) {
-			return new DateTimeZone( 'UTC' );
+		if ( $this->businessTz instanceof DateTimeZone ) {
+			return $this->businessTz;
 		}
+
+		$name = Option::get( 'business_timezone' ) ?? wp_timezone_string();
+
+		try {
+			$this->businessTz = new DateTimeZone( $name );
+		} catch ( \Exception $e ) {
+			$this->businessTz = new DateTimeZone( 'UTC' );
+		}
+
+		return $this->businessTz;
 	}
 
 	public function getMode(): string {
 		return Option::get( 'timezone_mode' ) ?? 'business';
 	}
 
-	public function toUtc( string $date, string $time ): DateTimeImmutable {
+	/**
+	 * Parse a wall-clock date ("Y-m-d") + time ("H:i:s") in the business timezone.
+	 *
+	 * Returns null when that wall time does not exist because it falls inside a
+	 * spring-forward DST gap. PHP would silently roll such a time forward; we
+	 * detect it by the formatted result drifting from the requested input.
+	 */
+	public function parseWallTime( string $date, string $time ): ?DateTimeImmutable {
 		$tz = $this->getBusinessTimezone();
+		$dt = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$date $time", $tz );
 
-		return DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$date $time", $tz )
-			->setTimezone( new DateTimeZone( 'UTC' ) );
+		if ( false === $dt || $dt->format( 'Y-m-d H:i:s' ) !== "$date $time" ) {
+			return null;
+		}
+
+		return $dt;
+	}
+
+	/**
+	 * Parse a business-timezone wall time straight to UTC. Null on a non-existent
+	 * (DST gap) wall time.
+	 */
+	public function toUtc( string $date, string $time ): ?DateTimeImmutable {
+		$dt = $this->parseWallTime( $date, $time );
+
+		return null === $dt ? null : $dt->setTimezone( new DateTimeZone( 'UTC' ) );
 	}
 }

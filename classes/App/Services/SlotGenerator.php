@@ -62,9 +62,9 @@ class SlotGenerator {
 				break;
 			}
 
-			$key          = $date->format( 'Y-m-d' );
-			$dayName      = strtolower( $date->format( 'l' ) );
-			$availability = $this->availability[ $dayName ] ?? array();
+			$key     = $date->format( 'Y-m-d' );
+			$dayName = strtolower( $date->format( 'l' ) );
+			$ranges  = $this->availability[ $dayName ] ?? array();
 
 			$override = null;
 			foreach ( $this->customAvailability as $item ) {
@@ -78,54 +78,72 @@ class SlotGenerator {
 				if ( $override['status'] === true ) {
 					$dates[ $key ] = $this->generateDailySlots( $date, $override['slots'], $businessTz );
 				}
-			} elseif ( ! empty( $availability ) ) {
-				$dates[ $key ] = $this->generateDailySlots( $date, $availability, $businessTz );
+			} elseif ( ! empty( $ranges ) ) {
+				$dates[ $key ] = $this->generateDailySlots( $date, $ranges, $businessTz );
 			}
 		}
 
 		return $dates;
 	}
 
+	/**
+	 * Slots are stepped by wall-clock minutes (how the business thinks about its
+	 * schedule). Each candidate start is resolved against the business timezone;
+	 * times that do not exist (spring-forward DST gap) are skipped, and the end is
+	 * derived from the real start instant + duration so it survives DST shifts.
+	 */
 	private function generateDailySlots( DateTimeImmutable $date, array $timeRanges, DateTimeZone $businessTz ): array {
-		$daySlots      = array();
-		$now           = new DateTimeImmutable( 'now', $businessTz );
-		$isToday       = $date->format( 'Y-m-d' ) === $now->format( 'Y-m-d' );
-		$totalInterval = $this->duration + $this->buffer;
-		$dateStr       = $date->format( 'Y-m-d' );
+		$daySlots = array();
+		$now      = new DateTimeImmutable( 'now', $businessTz );
+		$isToday  = $date->format( 'Y-m-d' ) === $now->format( 'Y-m-d' );
+		$earliest = $now->modify( "+{$this->minNotice} hour" );
+		$dateStr  = $date->format( 'Y-m-d' );
+		$step     = $this->duration + $this->buffer;
 
-		foreach ( $timeRanges as $timeRange ) {
-			$rangeStart = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$dateStr {$timeRange['start']}", $businessTz );
-			$rangeEnd   = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$dateStr {$timeRange['end']}", $businessTz );
+		foreach ( $timeRanges as $range ) {
+			$rangeStart = self::toMinutes( $range['start'] );
+			$rangeEnd   = self::toMinutes( $range['end'] );
 
-			if ( $isToday ) {
-				$earliest = $now->modify( "+{$this->minNotice} hour" );
-				$current  = $earliest > $rangeStart ? $earliest : $rangeStart;
-			} else {
-				$current = $rangeStart;
-			}
+			for ( $cursor = $rangeStart; $cursor + $this->duration <= $rangeEnd; $cursor += $step ) {
+				$startWall = self::minutesToTime( $cursor );
+				$startDt   = $this->tz->parseWallTime( $dateStr, $startWall );
 
-			while ( $current->modify( "+{$this->duration} minute" ) <= $rangeEnd ) {
-				if ( ! $this->isBooked( $current ) ) {
-					$daySlots[] = $current->format( 'H:i:s' ) . '-' . $current->modify( "+{$this->duration} minute" )->format( 'H:i:s' );
+				if ( $startDt === null ) {
+					continue;
 				}
-				$current = $current->modify( "+{$totalInterval} minute" );
+
+				if ( $isToday && $startDt < $earliest ) {
+					continue;
+				}
+
+				$endWall = $startDt->modify( "+{$this->duration} minute" )->format( 'H:i:s' );
+
+				if ( ! $this->isBooked( $dateStr, $startWall, $endWall ) ) {
+					$daySlots[] = $startWall . '-' . $endWall;
+				}
 			}
 		}
 
 		return $daySlots;
 	}
 
-	private function isBooked( DateTimeImmutable $slot ): bool {
-		$date      = $slot->format( 'Y-m-d' );
-		$slotStart = $slot->format( 'H:i:s' );
-		$slotEnd   = $slot->modify( "+{$this->duration} minute" )->format( 'H:i:s' );
-
+	private function isBooked( string $date, string $startWall, string $endWall ): bool {
 		foreach ( $this->bookedSlots[ $date ] ?? array() as [$start, $end] ) {
-			if ( $slotStart < $end && $slotEnd > $start ) {
+			if ( $startWall < $end && $endWall > $start ) {
 				return true;
 			}
 		}
 
 		return false;
+	}
+
+	private static function toMinutes( string $time ): int {
+		$parts = explode( ':', $time );
+
+		return (int) $parts[0] * 60 + (int) ( $parts[1] ?? 0 );
+	}
+
+	private static function minutesToTime( int $minutes ): string {
+		return sprintf( '%02d:%02d:00', intdiv( $minutes, 60 ), $minutes % 60 );
 	}
 }
