@@ -1,5 +1,6 @@
 import { useAppContext } from '@/context/AppContext';
 import { useEffect, useState } from '@wordpress/element';
+import { api } from '@/lib/api';
 
 type Settings = Record<string, string>;
 
@@ -18,18 +19,14 @@ const useFetchOption = (): UseFetchOptionReturn => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const res = await fetch(`${soloBooking.rest_url}solo-booking/v1/options`, {
-          headers: {
-            'Content-Type': 'application/json',
-            'X-WP-Nonce': soloBooking.nonce,
-          },
-        });
-        const json = await res.json();
+        const result = await api.get<{ data: { name: string; value: string }[] }>('options');
         const obj: Settings = {};
-        (json?.data ?? []).forEach((item: { name: string; value: string }) => {
+        (result?.data ?? []).forEach(item => {
           obj[item.name] = item.value;
         });
         setSettings(obj);
+      } catch {
+        setSettings({});
       } finally {
         setIsLoading(false);
       }

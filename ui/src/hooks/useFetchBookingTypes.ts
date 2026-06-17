@@ -1,6 +1,7 @@
 import { type BookingType } from '@/types/api';
 import { useAppContext } from '@/context/AppContext';
 import { useEffect, useState } from '@wordpress/element';
+import { api } from '@/lib/api';
 
 interface UseFetchBookingTypesReturn {
   isLoading: boolean;
@@ -17,11 +18,10 @@ const useFetchBookingTypes = (): UseFetchBookingTypesReturn => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const res = await fetch(`${soloBooking.rest_url}solo-booking/v1/all_booking_types`, {
-          headers: { 'X-WP-Nonce': soloBooking.nonce },
-        });
-        const json = await res.json();
-        setBookingTypes(json?.data ?? []);
+        const result = await api.get<{ data: BookingType[] }>('all_booking_types');
+        setBookingTypes(result?.data ?? []);
+      } catch {
+        setBookingTypes([]);
       } finally {
         setIsLoading(false);
       }
