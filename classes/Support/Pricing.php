@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\Support;
+
+use Techimium\SoloBooking\Enums\DepositType;
+
+final class Pricing {
+
+	/**
+	 * Calculate the deposit payable, in integer cents.
+	 *
+	 * @param int    $priceCents   Total service price, in cents.
+	 * @param string $depositType  DepositType::FIXED or DepositType::PERCENT.
+	 * @param int    $depositValue Cents when fixed; whole percent (0-100) when percent.
+	 */
+	public static function deposit( int $priceCents, string $depositType, int $depositValue ): int {
+		if ( $priceCents <= 0 ) {
+			return 0;
+		}
+
+		if ( $depositType === DepositType::PERCENT ) {
+			$percent = max( 0, min( 100, $depositValue ) );
+
+			return (int) round( $priceCents * $percent / 100 );
+		}
+
+		return max( 0, min( $depositValue, $priceCents ) );
+	}
+}
