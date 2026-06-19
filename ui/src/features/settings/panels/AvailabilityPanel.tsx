@@ -6,7 +6,7 @@ import Icon from '@/components/atoms/Icon';
 import Toggle from '@/components/atoms/Toggle';
 import FormField from '@/components/molecules/FormField';
 import WorkingDaysInput from '@/components/WorkingDaysInput';
-import CustomAvailabilityInput from '@/components/CustomAvailabilityInput';
+import ScheduleExceptions from '../components/ScheduleExceptions';
 
 interface AvailabilityPanelProps {
   settings: Record<string, string>;
@@ -17,7 +17,7 @@ interface AvailabilityPanelProps {
 
 const SUB_TABS = [
   { key: 'weekly',    label: 'Weekly Schedule' },
-  { key: 'custom',   label: 'Custom Hours'     },
+  { key: 'custom',   label: 'Time Off'         },
   { key: 'buffer',   label: 'Buffer & Notice'  },
 ];
 
@@ -102,18 +102,13 @@ const AvailabilityPanel = ({ settings, onChange, onSave, isLoading }: Availabili
         </div>
       )}
 
-      {/* ── Custom hours ── */}
+      {/* ── Time off & custom hours ── */}
       {tab === 'custom' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ background: 'var(--sb-bg)', borderRadius: 10, padding: '13px 15px', fontSize: 13, color: 'var(--sb-muted)', lineHeight: 1.6 }}>
-            Override your weekly schedule for specific dates — special events, early starts, or late finishes. These take priority over regular hours.
+            Block out holidays and time off, or set custom hours for a specific date. These override your weekly schedule and save instantly.
           </div>
-          <CustomAvailabilityInput
-            name="custom_availability"
-            value={settings.custom_availability}
-            minuteInterval={timeInterval}
-            onChange={(name: string, val: unknown) => onChange(name, val)}
-          />
+          <ScheduleExceptions />
         </div>
       )}
 

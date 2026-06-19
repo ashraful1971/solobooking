@@ -25,12 +25,33 @@ class ScheduleExceptionController {
 	}
 
 	public function index( Request $request ): Response {
+		$rows = ScheduleException::query()->order_by( 'start_utc', 'ASC' )->get();
+
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => ScheduleException::query()->order_by( 'start_utc', 'ASC' )->get(),
+				'data'    => array_map( array( $this, 'present' ), $rows ),
 			),
 			Response::OK
+		);
+	}
+
+	/**
+	 * Project a stored (UTC) exception into business-local fields for display.
+	 */
+	private function present( object $row ): array {
+		$tz    = $this->tz->getBusinessTimezone();
+		$start = ( new DateTimeImmutable( $row->start_utc, new DateTimeZone( 'UTC' ) ) )->setTimezone( $tz );
+		$end   = ( new DateTimeImmutable( $row->end_utc, new DateTimeZone( 'UTC' ) ) )->setTimezone( $tz );
+
+		return array(
+			'id'      => (int) $row->id,
+			'type'    => $row->type,
+			'title'   => $row->title,
+			'date'    => $start->format( 'Y-m-d' ),
+			'start'   => $start->format( 'H:i' ),
+			'end'     => $end->format( 'H:i' ),
+			'all_day' => $start->format( 'H:i' ) === '00:00' && $end->format( 'H:i' ) === '00:00',
 		);
 	}
 
