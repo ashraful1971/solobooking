@@ -36,7 +36,6 @@ use Techimium\SoloBooking\Hooks\Actions\SendBookingNotification;
 use Techimium\SoloBooking\Hooks\Actions\RegisterLanguageDomain;
 use Techimium\SoloBooking\Hooks\Actions\RegisterRestApi;
 use Techimium\SoloBooking\Hooks\Actions\SMTPConfig;
-use Techimium\SoloBooking\Hooks\ActivationActions\RegisterSiteRoutes;
 use Techimium\SoloBooking\Hooks\ActivationActions\ScheduleCronJobs;
 use Techimium\SoloBooking\Hooks\ActivationActions\SeedDefaultOptions;
 use Techimium\SoloBooking\Hooks\DeactivationAction\FlushRewriteRules;
@@ -69,7 +68,6 @@ View::set_theme_path( get_stylesheet_directory() . '/solo-booking' );
 Application::getInstance()
 	->with_activation_actions(
 		array(
-			RegisterSiteRoutes::class,
 			SeedDefaultOptions::class,
 			ScheduleCronJobs::class,
 		)

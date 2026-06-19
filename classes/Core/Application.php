@@ -287,7 +287,7 @@ class Application extends Container {
 	 *
 	 * Iterates over the given $actions array and runs the `handle` method on each
 	 * action class. If the class does not exist or does not implement the
-	 * `Crowdfunding\Contracts\Action` interface, an exception is thrown.
+	 * Action interface, an exception is thrown.
 	 *
 	 * @param string[] $actions The list of action class names to run
 	 *
