@@ -20,10 +20,15 @@ const SUB_TABS = [
   { key: 'currency',   label: 'Currency'   },
 ];
 
+// Value is the ISO code Stripe expects; label is what the owner sees.
 const CURRENCIES = [
-  'USD — US Dollar ($)', 'EUR — Euro (€)', 'GBP — British Pound (£)',
-  'AUD — Australian Dollar (A$)', 'CAD — Canadian Dollar (C$)',
-  'CHF — Swiss Franc (CHF)', 'JPY — Japanese Yen (¥)', 'INR — Indian Rupee (₹)',
+  { code: 'USD', label: 'USD — US Dollar ($)' },
+  { code: 'EUR', label: 'EUR — Euro (€)' },
+  { code: 'GBP', label: 'GBP — British Pound (£)' },
+  { code: 'AUD', label: 'AUD — Australian Dollar (A$)' },
+  { code: 'CAD', label: 'CAD — Canadian Dollar (C$)' },
+  { code: 'CHF', label: 'CHF — Swiss Franc (CHF)' },
+  { code: 'INR', label: 'INR — Indian Rupee (₹)' },
 ];
 
 interface GatewayCardProps {
@@ -296,8 +301,8 @@ const PaymentsPanel = ({ settings, onChange, onSave, isLoading }: PaymentsPanelP
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             <FormField label="Currency">
-              <select className="sb-input" value={settings.currency ?? 'USD — US Dollar ($)'} onChange={e => onChange('currency', e.target.value)}>
-                {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+              <select className="sb-input" value={settings.currency ?? 'USD'} onChange={e => onChange('currency', e.target.value)}>
+                {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
               </select>
             </FormField>
             <FormField label="Symbol Position">
