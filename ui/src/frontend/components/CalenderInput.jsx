@@ -133,7 +133,7 @@ const CalenderInput = ({
                       </button>
                     ))
                   ) : (
-                    <div>No slots avaialble</div>
+                    <div>No slots available</div>
                   )}
                 </div>
               </PopoverContent>

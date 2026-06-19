@@ -158,8 +158,8 @@ are in place. Current hardening/finishing status:
 | Server-side validation | Reject slots the business doesn't actually offer (`SlotService`) | ✅ Done |
 | Architecture cleanup | Rate-limit dedup, Log fallback, PHP 7.4 floor + compat lint | ✅ Done |
 | Money → integer cents | Schema + API + UI all in cents; migration up/down validated on MySQL | ✅ Done |
-| Frontend modernization | Central API client + money helpers ✅; TanStack Query, finish Settings, full TS | ⏳ In progress |
-| Blocked dates / time off | Unified `sb_schedule_exceptions` table, slot engine + REST API ✅; owner UI pending | ✅ Backend |
+| Frontend modernization | API client, money, trimmed+wired Settings ✅; TanStack Query + full TS migration pending | ⏳ In progress |
+| Blocked dates / time off | Unified `sb_schedule_exceptions` table — engine, REST API, and owner UI | ✅ Done |
 | Google Calendar sync | OAuth, busy-event import, booking push | ⏳ Planned |
 | Release polish | Uninstall cleanup ✅; i18n, a11y, readme.txt, QA | ⏳ In progress |
 
