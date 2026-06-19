@@ -44,6 +44,8 @@ class BookingForm extends Shortcode {
 				'nonce'           => wp_create_nonce( 'solo_booking_public' ),
 				'business_tz'     => Option::get( 'business_timezone' ) ?? wp_timezone_string(),
 				'timezone_mode'   => Option::get( 'timezone_mode' ) ?? 'business',
+				'currency'        => Option::get( 'currency' ) ?: 'USD',
+				'success_message' => Option::get( 'success_message' ) ?: 'Thank you! Your booking is confirmed.',
 			)
 		);
 

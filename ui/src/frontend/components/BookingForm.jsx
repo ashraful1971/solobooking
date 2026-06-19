@@ -9,6 +9,7 @@ import { MdMoney } from "react-icons/md";
 import { useState } from "@wordpress/element";
 import StripeCheckout from "./StripeCheckout";
 import { depositCents, formatMoney } from "@/lib/money";
+import { toast } from "@/components/ui/use-toast";
 
 const BookingForm = () => {
   const [checkoutInfo, setCheckoutInfo] = useState();
@@ -32,11 +33,27 @@ const BookingForm = () => {
         invalidateState();
       },
       resetData: true,
-      successToast: !(payableCents > 0) || data?.payment_method === "cash",
+      successToast: false,
     });
 
-    if (res?.data?.client_secret) {
+    if (!res?.data) {
+      return;
+    }
+
+    if (res.data.client_secret) {
       setCheckoutInfo(res.data.client_secret);
+      return;
+    }
+
+    // Cash / free booking confirmed — redirect if configured, else show the message.
+    const redirect = window.soloBooking?.redirect_url;
+    if (redirect) {
+      window.location.href = redirect;
+    } else {
+      toast({
+        title: "Booking confirmed",
+        description: window.soloBooking?.success_message || "Thank you! Your booking is confirmed.",
+      });
     }
   };
 

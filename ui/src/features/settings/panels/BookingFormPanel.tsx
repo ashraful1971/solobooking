@@ -1,7 +1,6 @@
 import FormField from '@/components/molecules/FormField';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
-import Toggle from '@/components/atoms/Toggle';
 
 interface BookingFormPanelProps {
   settings: Record<string, string>;
@@ -10,60 +9,27 @@ interface BookingFormPanelProps {
   isLoading: boolean;
 }
 
-interface FormFieldConfig {
-  key: string;
-  label: string;
-  desc: string;
-}
-
-const FORM_FIELDS: FormFieldConfig[] = [
-  { key: 'form_phone',    label: 'Phone Number',           desc: 'Optional — client phone for reminders'     },
-  { key: 'form_company',  label: 'Company / Organization', desc: 'Optional — useful for B2B bookings'        },
-  { key: 'form_notes',    label: 'Message / Notes',        desc: 'Optional — let clients share context'      },
-  { key: 'form_referral', label: 'How did you find me?',   desc: 'Optional — track your marketing channels'  },
-];
+const DEFAULT_SUCCESS = 'Thank you! Your booking is confirmed.';
 
 const BookingFormPanel = ({ settings, onChange, onSave, isLoading }: BookingFormPanelProps) => {
-  const successMessage = settings.success_message ?? 'Thank you! Your session is confirmed. You\'ll receive a calendar invite shortly.';
-  const redirectUrl = settings.redirect_url ?? '';
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <SectionHeader title="Booking Form" sub="Customize what information you collect from clients" />
+      <SectionHeader title="Booking Form" sub="What clients see after they book" />
 
-      {/* Field toggles */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {FORM_FIELDS.map(field => (
-          <div key={field.key} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 16px', background: 'var(--sb-bg)', borderRadius: 10, border: '1px solid var(--sb-border)' }}>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 500, fontSize: 13.5, marginBottom: 2 }}>{field.label}</div>
-              <div style={{ fontSize: 12, color: 'var(--sb-muted)' }}>{field.desc}</div>
-            </div>
-            <Toggle
-              value={settings[field.key] !== 'false'}
-              onChange={v => onChange(field.key, String(v))}
-              small
-            />
-          </div>
-        ))}
-      </div>
-
-      {/* Success message */}
-      <FormField label="Success message shown after booking" hint="Displayed to the client once their booking is confirmed.">
+      <FormField label="Success message" hint="Shown after a booking that doesn't redirect.">
         <textarea
           className="sb-input"
-          value={successMessage}
+          value={settings.success_message ?? DEFAULT_SUCCESS}
           onChange={e => onChange('success_message', e.target.value)}
           style={{ height: 90 }}
         />
       </FormField>
 
-      {/* Redirect URL */}
-      <FormField label="Redirect URL after booking" hint="Leave blank to show the success message instead.">
+      <FormField label="Redirect URL after booking" hint="Send clients to this page after booking (must be on your site). Leave blank to show the message above.">
         <input
           className="sb-input"
           placeholder="https://yoursite.com/thank-you"
-          value={redirectUrl}
+          value={settings.redirect_url ?? ''}
           onChange={e => onChange('redirect_url', e.target.value)}
         />
       </FormField>

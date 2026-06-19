@@ -6,6 +6,8 @@ interface SoloBookingConfig {
   redirect_url?: string;
   business_tz?: string;
   timezone_mode?: string;
+  currency?: string;
+  success_message?: string;
 }
 
 declare global {

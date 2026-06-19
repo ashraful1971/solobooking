@@ -16,8 +16,17 @@ export function decimalToCents(value: string | number): number {
   return Number.isFinite(n) ? Math.round(n * 100) : 0;
 }
 
-export function formatMoney(cents: number, symbol = '$'): string {
-  return `${symbol}${centsToDecimal(cents)}`;
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: '$', EUR: '€', GBP: '£', AUD: 'A$', CAD: 'C$', CHF: 'CHF ', INR: '₹',
+};
+
+function currencySymbol(): string {
+  const code = window.soloBooking?.currency;
+  return (code && CURRENCY_SYMBOLS[code]) || '$';
+}
+
+export function formatMoney(cents: number, symbol?: string): string {
+  return `${symbol ?? currencySymbol()}${centsToDecimal(cents)}`;
 }
 
 /**

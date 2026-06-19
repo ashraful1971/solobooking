@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Hooks\Actions;
 
+use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Hooks\BaseHook;
 
 /**
@@ -50,6 +51,7 @@ class EnqueueScriptsAdmin extends BaseHook {
 				'rest_url' => rest_url(),
 				'nonce'    => wp_create_nonce( 'wp_rest' ),
 				'site_url' => get_site_url(),
+				'currency' => Option::get( 'currency' ) ?: 'USD',
 			)
 		);
 	}
