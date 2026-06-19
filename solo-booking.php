@@ -2,12 +2,17 @@
 
 /**
  * Plugin Name: Solo Booking
- * Description: This is a booking plugin
+ * Description: A friendly booking plugin for solo business owners — services, availability, deposits, and Stripe or cash payments.
  * Plugin URI: https://techimum.com
  * Author: Ashraful
  * Author URI: https://mohammadashraful.com
  * Version: 1.0.0
+ * Requires at least: 6.2
+ * Requires PHP: 7.4
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: solo-booking
+ * Domain Path: /languages
  */
 
 declare(strict_types=1);

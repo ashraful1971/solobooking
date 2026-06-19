@@ -50,7 +50,7 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
       <?php if ( (float) $booking->amount > 0 ) : ?>
       <div class="row">
         <span class="label">Amount</span>
-        <span class="value">$<?php echo esc_html( number_format( (float) $booking->amount, 2 ) ); ?></span>
+        <span class="value">$<?php echo esc_html( number_format( (float) $booking->amount / 100, 2 ) ); ?></span>
       </div>
       <?php endif; ?>
     </div>
