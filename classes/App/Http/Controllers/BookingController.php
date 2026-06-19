@@ -108,22 +108,18 @@ class BookingController {
 		);
 	}
 
-	/**
-	 * @return Response|\WP_REST_Response
-	 */
-	public function book( Request $request ) {
+	public function book( Request $request ): Response {
 		$data   = ( new PublicBookingRequest() )->validate( $request->get_body() );
 		$result = $this->bookingService->createFromPublic( $data );
-
-		if ( $result['client_secret'] !== null ) {
-			return rest_ensure_response( array( 'client_secret' => $result['client_secret'] ) );
-		}
 
 		return Response::create()->json(
 			array(
 				'success' => true,
 				'message' => __( 'Booking has been created', 'solo-booking' ),
-				'data'    => array( 'booking_id' => $result['booking_id'] ),
+				'data'    => array(
+					'booking_id'    => $result['booking_id'],
+					'client_secret' => $result['client_secret'],
+				),
 			),
 			Response::CREATED
 		);

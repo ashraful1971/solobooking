@@ -9,7 +9,6 @@ import { DrawerPopup } from "@/components/DrawerPopup";
 import Button from "@/components/Button";
 import { toast } from "@/components/ui/use-toast";
 import { useState } from "@wordpress/element";
-import { set } from "date-fns";
 
 const stripePromise = loadStripe(soloBooking?.stripe_key);
 

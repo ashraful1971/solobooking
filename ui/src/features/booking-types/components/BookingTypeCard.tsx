@@ -21,6 +21,7 @@ interface BookingTypeCardProps {
   colorIndex: number;
   onEdit: (type: BookingType) => void;
   onDelete: (id: number) => void;
+  onToggleActive: (type: BookingType) => void;
 }
 
 const CARD_COLORS = [
@@ -36,9 +37,9 @@ const formatDuration = (min: number) => {
   return `${min}m`;
 };
 
-const BookingTypeCard = ({ type, colorIndex, onEdit, onDelete }: BookingTypeCardProps) => {
+const BookingTypeCard = ({ type, colorIndex, onEdit, onDelete, onToggleActive }: BookingTypeCardProps) => {
   const color = CARD_COLORS[colorIndex % CARD_COLORS.length];
-  const isActive = type.active !== false;
+  const isActive = !!Number(type.active ?? 1);
 
   return (
     <div style={{
@@ -64,7 +65,7 @@ const BookingTypeCard = ({ type, colorIndex, onEdit, onDelete }: BookingTypeCard
               </div>
             )}
           </div>
-          <Toggle value={isActive} onChange={() => onEdit({ ...type, active: !isActive })} small />
+          <Toggle value={isActive} onChange={() => onToggleActive(type)} small />
         </div>
 
         {/* Meta tags */}
@@ -92,7 +93,7 @@ const BookingTypeCard = ({ type, colorIndex, onEdit, onDelete }: BookingTypeCard
           <div style={{ marginLeft: 'auto' }}>
             <ConfirmationDialog
               title="Delete booking type?"
-              description="This cannot be undone. Existing bookings using this type will remain."
+              description="A type with existing bookings is archived instead of deleted, so those bookings are preserved."
               actionCallback={() => onDelete(type.id)}
             >
               <button type="button" className="sb-btn sb-btn-danger">

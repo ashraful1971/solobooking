@@ -1,5 +1,6 @@
 import { useState, useEffect } from '@wordpress/element';
 import useForm from '@/hooks/useForm';
+import { api } from '@/lib/api';
 import PageHeader from '@/components/molecules/PageHeader';
 import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
@@ -49,6 +50,11 @@ const BookingTypes = () => {
 
   const handleDelete = (id: number) => destroy(`booking_types/${id}`, { successCallback: fetchData });
 
+  const handleToggleActive = async (type: BookingType) => {
+    await api.put(`booking_types/${type.id}`, { ...type, active: Number(type.active ?? 1) ? 0 : 1 });
+    fetchData();
+  };
+
   const results = data?.results ?? [];
   const lastPage = data?.total && data?.limit ? Math.ceil(data.total / data.limit) : 1;
 
@@ -80,6 +86,7 @@ const BookingTypes = () => {
                 colorIndex={i}
                 onEdit={openEdit}
                 onDelete={handleDelete}
+                onToggleActive={handleToggleActive}
               />
             ))}
           </div>

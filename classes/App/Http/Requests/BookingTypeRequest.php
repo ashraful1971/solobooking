@@ -14,6 +14,7 @@ class BookingTypeRequest extends FormRequest {
 			'deposit_type'   => array( 'nullable', 'in:fixed,percent' ),
 			'deposit_amount' => array( 'nullable', 'numeric' ),
 			'buffer_time'    => array( 'nullable', 'integer' ),
+			'active'         => array( 'nullable', 'integer' ),
 		);
 	}
 }

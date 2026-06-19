@@ -2,6 +2,10 @@ interface SoloBookingConfig {
   rest_url: string;
   nonce: string;
   plugin_url: string;
+  stripe_key?: string;
+  redirect_url?: string;
+  business_tz?: string;
+  timezone_mode?: string;
 }
 
 declare global {

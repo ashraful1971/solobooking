@@ -35,8 +35,8 @@ const BookingForm = () => {
       successToast: !(payableCents > 0) || data?.payment_method === "cash",
     });
 
-    if (res && typeof res === "string") {
-      setCheckoutInfo(res);
+    if (res?.data?.client_secret) {
+      setCheckoutInfo(res.data.client_secret);
     }
   };
 
