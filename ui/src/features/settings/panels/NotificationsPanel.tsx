@@ -1,6 +1,3 @@
-// TODO: Wire up API — add notification options to the options POST endpoint
-// Keys: notif_new_booking, notif_sms, reminder_hours, reply_to_email
-
 import FormField from '@/components/molecules/FormField';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';

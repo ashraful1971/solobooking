@@ -26,7 +26,8 @@ class SendBookingNotification extends BaseHook {
 
 		$this->notify_admin( $booking );
 
-		if ( Option::get( 'notif_new_booking' ) ) {
+		// Stored as the string 'true'/'false'; default (unset) is on.
+		if ( Option::get( 'notif_new_booking' ) !== 'false' ) {
 			$this->notify_customer( $booking );
 		}
 	}

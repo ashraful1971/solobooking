@@ -9,7 +9,7 @@ use stdClass;
 use WP_REST_Response;
 
 /**
- * Handles standardized REST API responses for the crowdfunding plugin.
+ * Handles standardized REST API responses for the plugin.
  *
  * @since 3.0.0
  */

@@ -1,6 +1,3 @@
-// TODO: Wire up API — add booking form options to the options POST endpoint
-// Keys: form_phone, form_company, form_notes, form_referral, success_message, booking_redirect_url
-
 import FormField from '@/components/molecules/FormField';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
@@ -28,7 +25,7 @@ const FORM_FIELDS: FormFieldConfig[] = [
 
 const BookingFormPanel = ({ settings, onChange, onSave, isLoading }: BookingFormPanelProps) => {
   const successMessage = settings.success_message ?? 'Thank you! Your session is confirmed. You\'ll receive a calendar invite shortly.';
-  const redirectUrl = settings.booking_redirect_url ?? '';
+  const redirectUrl = settings.redirect_url ?? '';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -67,7 +64,7 @@ const BookingFormPanel = ({ settings, onChange, onSave, isLoading }: BookingForm
           className="sb-input"
           placeholder="https://yoursite.com/thank-you"
           value={redirectUrl}
-          onChange={e => onChange('booking_redirect_url', e.target.value)}
+          onChange={e => onChange('redirect_url', e.target.value)}
         />
       </FormField>
 

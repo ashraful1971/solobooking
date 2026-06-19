@@ -8,7 +8,7 @@ use Techimium\SoloBooking\Core\Contracts\Request as BaseRequest;
 use WP_REST_Request;
 
 /**
- * Handles REST API request data abstraction for crowdfunding operations.
+ * Handles REST API request data abstraction.
  *
  * @since 3.0.0
  */
