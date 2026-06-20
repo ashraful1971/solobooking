@@ -233,7 +233,7 @@ class Application extends Container {
 	 *
 	 * Iterates over the migrations array and runs the `up` method on each
 	 * migration class. If the class does not exist or does not implement the
-	 * `Crowdfunding\Contracts\Migration` interface, an exception is thrown.
+	 * Migration interface, an exception is thrown.
 	 *
 	 * @return void
 	 * @throws Exception
@@ -260,7 +260,7 @@ class Application extends Container {
 	 *
 	 * Iterates over the migrations array and runs the `down` method on each
 	 * migration class. If the class does not exist or does not implement the
-	 * `Crowdfunding\Contracts\Migration` interface, an exception is thrown.
+	 * Migration interface, an exception is thrown.
 	 *
 	 * @return void
 	 * @throws Exception

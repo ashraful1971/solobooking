@@ -40,16 +40,10 @@ class BookingService {
 		$bookingType   = BookingType::query()->find( (int) $data['booking_type_id'] );
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 
-		$utc = new DateTimeZone( 'UTC' );
-
 		$data['status']      = $data['status'] ?? BookingStatus::PENDING;
 		$data['amount']      = (int) $bookingType->price;
 		$data['paid_amount'] = $this->calculateDeposit( $bookingType );
-		$data['start_local'] = $start->format( 'Y-m-d H:i:s' );
-		$data['end_local']   = $end->format( 'Y-m-d H:i:s' );
-		$data['start_utc']   = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-		$data['end_utc']     = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-		$data['business_tz'] = $this->tzService->getBusinessTimezone()->getName();
+		$data                = array_merge( $data, $this->scheduleFields( $start, $end ) );
 
 		$slotDate = $data['date'];
 		unset( $data['date'], $data['start_time'] );
@@ -88,16 +82,10 @@ class BookingService {
 
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 
-		$utc = new DateTimeZone( 'UTC' );
-
 		$data['status']      = $payable > 0 ? BookingStatus::PENDING : BookingStatus::APPROVED;
 		$data['amount']      = (int) $bookingType->price;
 		$data['paid_amount'] = $payable;
-		$data['start_local'] = $start->format( 'Y-m-d H:i:s' );
-		$data['end_local']   = $end->format( 'Y-m-d H:i:s' );
-		$data['start_utc']   = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-		$data['end_utc']     = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-		$data['business_tz'] = $this->tzService->getBusinessTimezone()->getName();
+		$data                = array_merge( $data, $this->scheduleFields( $start, $end ) );
 
 		if ( isset( $data['customer_tz'] ) ) {
 			$data['customer_tz'] = sanitize_text_field( $data['customer_tz'] );
@@ -149,14 +137,7 @@ class BookingService {
 		$end   = null;
 		if ( strpos( $data['start_time'], '-' ) !== false ) {
 			[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
-
-			$utc = new DateTimeZone( 'UTC' );
-
-			$data['start_local'] = $start->format( 'Y-m-d H:i:s' );
-			$data['end_local']   = $end->format( 'Y-m-d H:i:s' );
-			$data['start_utc']   = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-			$data['end_utc']     = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-			$data['business_tz'] = $this->tzService->getBusinessTimezone()->getName();
+			$data          = array_merge( $data, $this->scheduleFields( $start, $end ) );
 		}
 
 		$slotDate = $data['date'];
@@ -281,6 +262,25 @@ class BookingService {
 		}
 
 		return array( $start, $start->modify( "+{$durationMinutes} minute" ) );
+	}
+
+	/**
+	 * Serialize a slot's start/end into the booking's local + UTC columns, plus
+	 * the business timezone they were captured in. Centralized so wall-clock →
+	 * UTC conversion for storage happens in exactly one place.
+	 *
+	 * @return array<string, string>
+	 */
+	private function scheduleFields( DateTimeImmutable $start, DateTimeImmutable $end ): array {
+		$utc = new DateTimeZone( 'UTC' );
+
+		return array(
+			'start_local' => $start->format( 'Y-m-d H:i:s' ),
+			'end_local'   => $end->format( 'Y-m-d H:i:s' ),
+			'start_utc'   => $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+			'end_utc'     => $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+			'business_tz' => $this->tzService->getBusinessTimezone()->getName(),
+		);
 	}
 
 	/**
