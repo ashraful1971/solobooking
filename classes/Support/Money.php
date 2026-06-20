@@ -30,4 +30,29 @@ final class Money {
 
 		return $sign . $whole . '.' . $frac;
 	}
+
+	/** Symbols mirror the UI's currency list (ui/src/lib/money.ts). */
+	const SYMBOLS = array(
+		'USD' => '$',
+		'EUR' => '€',
+		'GBP' => '£',
+		'AUD' => 'A$',
+		'CAD' => 'C$',
+		'CHF' => 'CHF ',
+		'INR' => '₹',
+	);
+
+	public static function symbol( string $currency ): string {
+		$code = strtoupper( $currency );
+
+		return self::SYMBOLS[ $code ] ?? ( $code . ' ' );
+	}
+
+	/**
+	 * Format integer cents for display with the currency symbol, e.g.
+	 * (1999, 'EUR') => "€19.99".
+	 */
+	public static function format( int $cents, string $currency = 'USD' ): string {
+		return self::symbol( $currency ) . self::toDecimal( $cents );
+	}
 }

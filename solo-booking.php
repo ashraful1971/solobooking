@@ -38,6 +38,7 @@ use Techimium\SoloBooking\Hooks\Actions\EnqueueScriptsAdmin;
 use Techimium\SoloBooking\Hooks\Actions\ExpirePendingBookings;
 use Techimium\SoloBooking\Hooks\Actions\RegisterAdminMenu;
 use Techimium\SoloBooking\Hooks\Actions\SendBookingNotification;
+use Techimium\SoloBooking\Hooks\Actions\SendPaymentConfirmation;
 use Techimium\SoloBooking\Hooks\Actions\RegisterLanguageDomain;
 use Techimium\SoloBooking\Hooks\Actions\RegisterRestApi;
 use Techimium\SoloBooking\Hooks\Actions\SMTPConfig;
@@ -109,6 +110,7 @@ Application::getInstance()
 			MailFromName::class,
 			ExpirePendingBookings::class,
 			SendBookingNotification::class,
+			SendPaymentConfirmation::class,
 		)
 	)
 	->with_shortcodes(

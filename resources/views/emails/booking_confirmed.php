@@ -26,6 +26,12 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
     <p>Hi <?php echo esc_html( $booking->name ); ?>,</p>
     <p>Your booking has been received. Here are your details:</p>
     <div class="details">
+      <?php if ( ! empty( $service ) ) : ?>
+      <div class="row">
+        <span class="label">Service</span>
+        <span class="value"><?php echo esc_html( $service ); ?></span>
+      </div>
+      <?php endif; ?>
       <div class="row">
         <span class="label">Date &amp; Time</span>
         <span class="value"><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $booking->start_local ) ) ); ?></span>
@@ -43,11 +49,11 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
       <?php if ( (float) $booking->amount > 0 ) : ?>
       <div class="row">
         <span class="label">Amount</span>
-        <span class="value">$<?php echo esc_html( number_format( (float) $booking->amount / 100, 2 ) ); ?></span>
+        <span class="value"><?php echo esc_html( $amount ); ?></span>
       </div>
       <?php endif; ?>
     </div>
-    <p>We will contact you shortly to confirm. If you have any questions, reply to this email.</p>
+    <p>A calendar invite is attached so you can add this to your calendar. If you have any questions, just reply to this email.</p>
   </div>
   <div class="footer">
     <?php echo esc_html( get_bloginfo( 'name' ) ); ?>

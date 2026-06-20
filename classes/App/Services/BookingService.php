@@ -103,11 +103,12 @@ class BookingService {
 			}
 		);
 
-		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ) );
+		$awaitingCardPayment = $payable > 0 && $paymentMethod !== PaymentMethod::CASH;
+		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ), $awaitingCardPayment );
 		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
 
 		$clientSecret = null;
-		if ( $payable > 0 && $paymentMethod !== PaymentMethod::CASH ) {
+		if ( $awaitingCardPayment ) {
 			try {
 				$clientSecret = ( new PaymentProcessor( $paymentMethod ) )->create( $payable, (string) $bookingId );
 			} catch ( Throwable $e ) {
