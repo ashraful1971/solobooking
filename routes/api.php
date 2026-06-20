@@ -8,7 +8,6 @@ use Techimium\SoloBooking\App\Http\Controllers\PaymentController;
 use Techimium\SoloBooking\App\Http\Controllers\ScheduleExceptionController;
 use Techimium\SoloBooking\App\Http\Middlewares\AuthMiddleware;
 use Techimium\SoloBooking\App\Http\Middlewares\PublicBookingMiddleware;
-use Techimium\SoloBooking\App\Http\Middlewares\RateLimitMiddleware;
 use Techimium\SoloBooking\Core\Route;
 
 Route::set_namespace('/solo-booking/v1');
