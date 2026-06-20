@@ -13,7 +13,7 @@ use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
-use Techimium\SoloBooking\App\Models\Payment as PaymentModel;
+use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Models\ScheduleException;
 use Techimium\SoloBooking\Core\DB;
 use Techimium\SoloBooking\Core\Log;
@@ -109,7 +109,7 @@ class BookingService {
 		$clientSecret = null;
 		if ( $payable > 0 && $paymentMethod !== PaymentMethod::CASH ) {
 			try {
-				$clientSecret = ( new Payment( $paymentMethod ) )->create( $payable, (string) $bookingId );
+				$clientSecret = ( new PaymentProcessor( $paymentMethod ) )->create( $payable, (string) $bookingId );
 			} catch ( Throwable $e ) {
 				// Payment setup failed: release the held slot now instead of leaving
 				// an orphan pending booking for the expiry cron to clean up later.
@@ -197,14 +197,14 @@ class BookingService {
 				return;
 			}
 
-			$existing = PaymentModel::query()->where( 'transaction_id', $intent['id'] )->first();
+			$existing = Payment::query()->where( 'transaction_id', $intent['id'] )->first();
 			if ( $existing ) {
 				return;
 			}
 
 			$paymentId = DB::transaction(
 				function () use ( $intent ) {
-					$paymentId = PaymentModel::query()->create(
+					$paymentId = Payment::query()->create(
 						array(
 							'amount'         => (int) $intent['amount'],
 							'method'         => PaymentMethod::STRIPE,
@@ -236,7 +236,7 @@ class BookingService {
 		}
 
 		if ( $event->type === 'charge.refunded' ) {
-			PaymentModel::query()
+			Payment::query()
 				->where( 'transaction_id', $event->data->object['payment_intent'] )
 				->update( array( 'status' => 'refunded' ) );
 		}

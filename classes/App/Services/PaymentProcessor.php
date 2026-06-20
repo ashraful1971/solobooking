@@ -6,7 +6,7 @@ namespace Techimium\SoloBooking\App\Services;
 
 use Techimium\SoloBooking\Core\Contracts\PaymentGateway;
 
-class Payment {
+class PaymentProcessor {
 
 	private PaymentGateway $paymentGateway;
 
