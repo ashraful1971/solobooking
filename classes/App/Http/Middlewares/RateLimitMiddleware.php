@@ -34,13 +34,17 @@ class RateLimitMiddleware implements Middleware {
 	}
 
 	private function getClientIp(): string {
-		if ( defined( 'TRUSTED_PROXY' ) && TRUSTED_PROXY ) {
-			$forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			if ( $forwarded ) {
+		if ( defined( 'TRUSTED_PROXY' ) && TRUSTED_PROXY && isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+			$forwarded = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
+			if ( '' !== $forwarded ) {
 				return trim( explode( ',', $forwarded )[0] );
 			}
 		}
 
-		return $_SERVER['REMOTE_ADDR'] ?? 'unknown'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		if ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
+			return sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
+		}
+
+		return 'unknown';
 	}
 }

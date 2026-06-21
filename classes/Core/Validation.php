@@ -33,7 +33,19 @@ class Validation {
 	}
 
 	public function validatedData(): array {
-		return array_intersect_key( $this->data, $this->options );
+		$validated = array_intersect_key( $this->data, $this->options );
+
+		foreach ( $validated as $key => $value ) {
+			if ( ! is_string( $value ) ) {
+				continue;
+			}
+
+			$validated[ $key ] = in_array( 'email', $this->options[ $key ], true )
+				? sanitize_email( $value )
+				: sanitize_text_field( $value );
+		}
+
+		return $validated;
 	}
 
 	// ── Core ────────────────────────────────────────────────────────────────
