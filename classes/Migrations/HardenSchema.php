@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Migrations;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Hardens the schema once the base tables exist: ensures InnoDB (so transactions
  * and foreign keys work), adds referential integrity, useful composite indexes,

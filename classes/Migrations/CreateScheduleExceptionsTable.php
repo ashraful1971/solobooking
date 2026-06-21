@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Migrations;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Single source of truth for date-specific deviations from the weekly schedule:
  * owner time-off / holidays (type=block), custom hours for a day (type=open),

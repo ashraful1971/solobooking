@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Support;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Money is always stored and passed around as an integer number of minor units
  * (cents). This avoids floating-point rounding errors and matches how Stripe

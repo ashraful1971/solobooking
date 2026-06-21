@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Core\Contracts\Response as BaseResponse;
 use stdClass;
 use WP_REST_Response;

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Http\Requests;
 
+defined( 'ABSPATH' ) || exit;
+
 class PublicBookingRequest extends FormRequest {
 
 	public function rules(): array {

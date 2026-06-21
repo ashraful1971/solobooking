@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Hooks\Actions;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\App\Services\BookingMailer;
 use Techimium\SoloBooking\Hooks\BaseHook;
 

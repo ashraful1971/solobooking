@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Menus\Bookings;
 use Techimium\SoloBooking\Menus\BookingTypes;
 use Techimium\SoloBooking\Menus\Dashboard;

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Enums;
 
+defined( 'ABSPATH' ) || exit;
+
 final class DepositType {
 
 	const FIXED   = 'fixed';

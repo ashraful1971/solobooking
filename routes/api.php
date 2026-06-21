@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\App\Http\Controllers\BookingController;
 use Techimium\SoloBooking\App\Http\Controllers\BookingTypeController;
 use Techimium\SoloBooking\App\Http\Controllers\DashboardController;

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Migrations;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Convert every money column from decimal(10,2) dollars to BIGINT integer cents
  * (minor units), so amounts are exact and match how Stripe represents them.

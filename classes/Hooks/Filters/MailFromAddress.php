@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Hooks\Filters;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Constants\HookNames;
 use Techimium\SoloBooking\Hooks\BaseHook;
 

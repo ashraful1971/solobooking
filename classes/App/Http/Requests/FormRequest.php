@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Http\Requests;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\Core\Validation;
 

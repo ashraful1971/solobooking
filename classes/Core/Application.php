@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 use Exception;
 use Techimium\SoloBooking\Core\Contracts\Action;
 use Techimium\SoloBooking\Core\Contracts\Migration;

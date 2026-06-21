@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Http\Middlewares;
 
+defined( 'ABSPATH' ) || exit;
+
 use WP_Error;
 
 /**

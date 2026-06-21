@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Menus;
 
+defined( 'ABSPATH' ) || exit;
+
 class Payments extends Menu {
 
 	public function type(): string {

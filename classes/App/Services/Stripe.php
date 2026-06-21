@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Services;
 
+defined( 'ABSPATH' ) || exit;
+
 use Stripe\StripeClient;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Core\Contracts\PaymentGateway;

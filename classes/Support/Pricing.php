@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Support;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Enums\DepositType;
 
 final class Pricing {
