@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Services;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Core\Contracts\PaymentGateway;
 
 class PaymentProcessor {
@@ -16,7 +18,7 @@ class PaymentProcessor {
 				$this->paymentGateway = new Stripe();
 				break;
 			default:
-				throw new \Exception( 'Payment method not supported' );
+				throw new \Exception( __( 'Payment method not supported', 'solo-booking' ) );
 		}
 	}
 

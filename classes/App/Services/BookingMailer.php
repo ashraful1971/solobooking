@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Services;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Core\View;
@@ -52,7 +54,8 @@ class BookingMailer {
 
 		wp_mail(
 			get_option( 'admin_email' ),
-			sprintf( '[Solo Booking] New booking from %s', $booking->name ),
+			/* translators: %s: customer name */
+			sprintf( __( '[Solo Booking] New booking from %s', 'solo-booking' ), $booking->name ),
 			$body,
 			$this->headers( $booking->email ),
 			$this->attachments( $ics )

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Shortcodes;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Shortcodes\Shortcode;
 
@@ -45,7 +47,7 @@ class BookingForm extends Shortcode {
 				'business_tz'     => Option::get( 'business_timezone' ) ?? wp_timezone_string(),
 				'timezone_mode'   => Option::get( 'timezone_mode' ) ?? 'business',
 				'currency'        => Option::get( 'currency' ) ?: 'USD',
-				'success_message' => Option::get( 'success_message' ) ?: 'Thank you! Your booking is confirmed.',
+				'success_message' => Option::get( 'success_message' ) ?: __( 'Thank you! Your booking is confirmed.', 'solo-booking' ),
 			)
 		);
 

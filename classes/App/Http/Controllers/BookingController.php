@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Http\Controllers;
 
+defined( 'ABSPATH' ) || exit;
+
 use DateTimeImmutable;
 use Exception;
 use Techimium\SoloBooking\App\Http\Requests\PublicBookingRequest;
@@ -151,12 +153,12 @@ class BookingController {
 		try {
 			$this->bookingService->handleWebhook( $payload, $sig );
 		} catch ( \Stripe\Exception\SignatureVerificationException $e ) {
-			return Response::create()->json( array( 'message' => 'Invalid signature.' ), 400 );
+			return Response::create()->json( array( 'message' => __( 'Invalid signature.', 'solo-booking' ) ), 400 );
 		} catch ( \UnexpectedValueException $e ) {
-			return Response::create()->json( array( 'message' => 'Invalid payload.' ), 400 );
+			return Response::create()->json( array( 'message' => __( 'Invalid payload.', 'solo-booking' ) ), 400 );
 		} catch ( Exception $e ) {
 			Log::error( 'Webhook error: ' . $e->getMessage() );
-			return Response::create()->json( array( 'message' => 'Internal error.' ), 500 );
+			return Response::create()->json( array( 'message' => __( 'Internal error.', 'solo-booking' ) ), 500 );
 		}
 
 		return Response::create()->json(

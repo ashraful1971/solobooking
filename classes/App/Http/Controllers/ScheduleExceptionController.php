@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Http\Controllers;
 
+defined( 'ABSPATH' ) || exit;
+
 use DateTimeImmutable;
 use DateTimeZone;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
@@ -114,7 +116,7 @@ class ScheduleExceptionController {
 			$end   = $this->tz->toUtc( $date, $endTime );
 
 			if ( $start === null || $end === null || $end <= $start ) {
-				throw new ValidationException( 'Invalid time range.' );
+				throw new ValidationException( __( 'Invalid time range.', 'solo-booking' ) );
 			}
 
 			return array( $start->format( 'Y-m-d H:i:s' ), $end->format( 'Y-m-d H:i:s' ) );

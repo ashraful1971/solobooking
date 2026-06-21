@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,47 +21,47 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
 <body>
 <div class="wrap">
   <div class="header">
-    <h1>New Booking</h1>
+    <h1><?php esc_html_e( 'New Booking', 'solo-booking' ); ?></h1>
   </div>
   <div class="body">
-    <p>A new booking has been submitted:</p>
+    <p><?php esc_html_e( 'A new booking has been submitted:', 'solo-booking' ); ?></p>
     <div class="details">
       <div class="row">
-        <span class="label">Name</span>
+        <span class="label"><?php esc_html_e( 'Name', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( $booking->name ); ?></span>
       </div>
       <div class="row">
-        <span class="label">Email</span>
+        <span class="label"><?php esc_html_e( 'Email', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( $booking->email ); ?></span>
       </div>
       <?php if ( ! empty( $booking->phone ) ) : ?>
       <div class="row">
-        <span class="label">Phone</span>
+        <span class="label"><?php esc_html_e( 'Phone', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( $booking->phone ); ?></span>
       </div>
       <?php endif; ?>
       <?php if ( ! empty( $service ) ) : ?>
       <div class="row">
-        <span class="label">Service</span>
+        <span class="label"><?php esc_html_e( 'Service', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( $service ); ?></span>
       </div>
       <?php endif; ?>
       <div class="row">
-        <span class="label">Date &amp; Time</span>
+        <span class="label"><?php esc_html_e( 'Date & Time', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $booking->start_local ) ) ); ?></span>
       </div>
       <div class="row">
-        <span class="label">Status</span>
+        <span class="label"><?php esc_html_e( 'Status', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( ucfirst( $booking->status ) ); ?></span>
       </div>
       <?php if ( (float) $booking->amount > 0 ) : ?>
       <div class="row">
-        <span class="label">Amount</span>
+        <span class="label"><?php esc_html_e( 'Amount', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( $amount ); ?></span>
       </div>
       <?php endif; ?>
     </div>
-    <p>Log in to your dashboard to review and approve this booking.</p>
+    <p><?php esc_html_e( 'Log in to your dashboard to review and approve this booking.', 'solo-booking' ); ?></p>
   </div>
   <div class="footer">
     <?php echo esc_html( get_bloginfo( 'name' ) ); ?> · Solo Booking

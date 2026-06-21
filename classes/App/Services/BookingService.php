@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Services;
 
+defined( 'ABSPATH' ) || exit;
+
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
@@ -75,7 +77,7 @@ class BookingService {
 		$paymentMethod = $data['payment_method'] ?? null;
 
 		if ( $payable > 0 && ! $paymentMethod ) {
-			throw new ValidationException( 'Payment method is required.' );
+			throw new ValidationException( __( 'Payment method is required.', 'solo-booking' ) );
 		}
 
 		$this->slotService->assertBookable( $bookingType, $data['date'], $data['start_time'] );
@@ -169,10 +171,11 @@ class BookingService {
 	public function cancel( int $id ): void {
 		$booking = Booking::query()->find( $id );
 		if ( ! $booking ) {
-			throw new Exception( 'Booking not found.', 404 );
+			throw new Exception( __( 'Booking not found.', 'solo-booking' ), 404 );
 		}
 		if ( BookingStatus::isFinal( $booking->status ) ) {
-			throw new Exception( 'Cannot cancel a booking with status: ' . $booking->status, 409 );
+			/* translators: %s: booking status */
+			throw new Exception( sprintf( __( 'Cannot cancel a booking with status: %s', 'solo-booking' ), $booking->status ), 409 );
 		}
 
 		Booking::query()->where( 'id', $id )->update( array( 'status' => BookingStatus::CANCELLED ) );
@@ -259,7 +262,7 @@ class BookingService {
 		$start     = $this->tzService->parseWallTime( $date, $startTime );
 
 		if ( $start === null ) {
-			throw new ValidationException( 'Invalid or unavailable time slot.' );
+			throw new ValidationException( __( 'Invalid or unavailable time slot.', 'solo-booking' ) );
 		}
 
 		return array( $start, $start->modify( "+{$durationMinutes} minute" ) );
@@ -312,11 +315,11 @@ class BookingService {
 	/** @throws Exception */
 	private function assertSlotAvailable( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId = null ): void {
 		if ( Booking::isBooked( $start, $end, $excludeId ) ) {
-			throw new Exception( 'This time slot is already booked.', 409 );
+			throw new Exception( __( 'This time slot is already booked.', 'solo-booking' ), 409 );
 		}
 
 		if ( ScheduleException::overlapsBlock( $start, $end ) ) {
-			throw new Exception( 'This time slot is unavailable.', 409 );
+			throw new Exception( __( 'This time slot is unavailable.', 'solo-booking' ), 409 );
 		}
 	}
 

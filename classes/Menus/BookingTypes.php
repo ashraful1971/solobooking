@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Menus;
 
+defined( 'ABSPATH' ) || exit;
+
 class BookingTypes extends Menu {
 
 	public function type(): string {
@@ -15,11 +17,11 @@ class BookingTypes extends Menu {
 	}
 
 	public function page_title(): string {
-		return 'Booking Types';
+		return __( 'Booking Types', 'solo-booking' );
 	}
 
 	public function menu_title(): string {
-		return 'Booking Types';
+		return __( 'Booking Types', 'solo-booking' );
 	}
 
 	public function capability(): string {

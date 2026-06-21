@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,40 +21,40 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
 <body>
 <div class="wrap">
   <div class="header">
-    <h1>Booking Confirmed</h1>
+    <h1><?php esc_html_e( 'Booking Confirmed', 'solo-booking' ); ?></h1>
   </div>
   <div class="body">
     <p>Hi <?php echo esc_html( $booking->name ); ?>,</p>
-    <p>Your booking has been received. Here are your details:</p>
+    <p><?php esc_html_e( 'Your booking has been received. Here are your details:', 'solo-booking' ); ?></p>
     <div class="details">
       <?php if ( ! empty( $service ) ) : ?>
       <div class="row">
-        <span class="label">Service</span>
+        <span class="label"><?php esc_html_e( 'Service', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( $service ); ?></span>
       </div>
       <?php endif; ?>
       <div class="row">
-        <span class="label">Date &amp; Time</span>
+        <span class="label"><?php esc_html_e( 'Date & Time', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $booking->start_local ) ) ); ?></span>
       </div>
       <?php if ( ! empty( $booking->end_local ) ) : ?>
       <div class="row">
-        <span class="label">Until</span>
+        <span class="label"><?php esc_html_e( 'Until', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( date_i18n( get_option( 'time_format' ), strtotime( $booking->end_local ) ) ); ?></span>
       </div>
       <?php endif; ?>
       <div class="row">
-        <span class="label">Status</span>
+        <span class="label"><?php esc_html_e( 'Status', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( ucfirst( $booking->status ) ); ?></span>
       </div>
       <?php if ( (float) $booking->amount > 0 ) : ?>
       <div class="row">
-        <span class="label">Amount</span>
+        <span class="label"><?php esc_html_e( 'Amount', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( $amount ); ?></span>
       </div>
       <?php endif; ?>
     </div>
-    <p>A calendar invite is attached so you can add this to your calendar. If you have any questions, just reply to this email.</p>
+    <p><?php esc_html_e( 'A calendar invite is attached so you can add this to your calendar. If you have any questions, just reply to this email.', 'solo-booking' ); ?></p>
   </div>
   <div class="footer">
     <?php echo esc_html( get_bloginfo( 'name' ) ); ?>

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Services;
 
+defined( 'ABSPATH' ) || exit;
+
 use DateTimeImmutable;
 use DateTimeZone;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
@@ -66,7 +68,7 @@ class SlotService {
 		$parsed = $this->tz->parseWallTime( $date, explode( '-', $startTime, 2 )[0] );
 
 		if ( $parsed === null ) {
-			throw new ValidationException( 'Invalid or unavailable time slot.' );
+			throw new ValidationException( __( 'Invalid or unavailable time slot.', 'solo-booking' ) );
 		}
 
 		$month = (int) $parsed->format( 'n' );
@@ -81,7 +83,7 @@ class SlotService {
 		);
 
 		if ( ! in_array( $parsed->format( 'H:i:s' ), $offeredStarts, true ) ) {
-			throw new ValidationException( 'The selected time is no longer available.' );
+			throw new ValidationException( __( 'The selected time is no longer available.', 'solo-booking' ) );
 		}
 	}
 
