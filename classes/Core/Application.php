@@ -102,6 +102,10 @@ class Application extends Container {
 		register_deactivation_hook( SOLO_BOOKING_PLUGIN_FILE, array( $this, 'deactivate' ) );
 		register_uninstall_hook( SOLO_BOOKING_PLUGIN_FILE, array( self::class, 'uninstall' ) );
 
+		// Migrations otherwise only run on activation, so a code update that adds a
+		// table (e.g. schedule exceptions) would never create it on existing sites.
+		add_action( 'plugins_loaded', array( $this, 'maybe_upgrade' ) );
+
 		$this->register_hooks();
 		$this->register_shortcodes();
 	}
@@ -132,6 +136,28 @@ class Application extends Container {
 	public function activate() {
 		$this->run_migrations();
 		$this->run_activation_actions();
+		update_option( 'sb_db_version', SOLO_BOOKING_VERSION );
+	}
+
+	/**
+	 * Run pending migrations after a plugin update. Every migration is idempotent
+	 * (CREATE TABLE via dbDelta, guarded ALTERs, column-type-checked data moves),
+	 * so re-running the whole set when the stored DB version is behind the code
+	 * version is safe and self-healing for sites that updated without reactivating.
+	 *
+	 * @return void
+	 */
+	public function maybe_upgrade() {
+		if ( get_option( 'sb_db_version' ) === SOLO_BOOKING_VERSION ) {
+			return;
+		}
+
+		try {
+			$this->run_migrations();
+			update_option( 'sb_db_version', SOLO_BOOKING_VERSION );
+		} catch ( \Throwable $e ) {
+			Log::error( 'Solo Booking upgrade failed: ' . $e->getMessage() );
+		}
 	}
 
 	/**
