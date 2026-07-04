@@ -1,0 +1,57 @@
+# Files and directories that must NOT ship in the WordPress.org plugin package.
+#
+# The release build is expected to run, in the plugin root:
+#     composer install --no-dev --optimize-autoloader
+#     npm --prefix ui ci && npm --prefix ui run build
+# which produces build/ (React assets) and a runtime-only vendor/ (Stripe), then
+# archive the tree honouring this file — e.g. `wp dist-archive .` or the
+# 10up/action-wordpress-plugin-deploy GitHub Action. build/ and vendor/ are NOT
+# listed here: they are runtime payload and must be present in the package.
+
+# Version control & CI
+/.git
+/.github
+/.gitattributes
+/.gitignore
+/.distignore
+
+# Dev tooling & config
+/composer.json
+/composer.lock
+/phpcs.xml
+/phpunit.xml
+/.phpunit.result.cache
+/CLAUDE.md
+/README.md
+
+# Tests
+/tests
+
+# Frontend source & tooling — only the built output in /build ships
+/ui
+/node_modules
+/package.json
+/package-lock.json
+
+# Unused stylesheets (not enqueued anywhere)
+/assets
+
+# Local logs
+error.log
+
+# Dev-only Composer packages. Needed only if the package was built WITHOUT
+# `composer install --no-dev`; harmless to keep listed otherwise. The runtime
+# vendor payload is vendor/autoload.php, vendor/composer/, and vendor/stripe/.
+/vendor/bin
+/vendor/dealerdirect
+/vendor/doctrine
+/vendor/myclabs
+/vendor/nikic
+/vendor/phar-io
+/vendor/phpcompatibility
+/vendor/phpcsstandards
+/vendor/phpunit
+/vendor/sebastian
+/vendor/squizlabs
+/vendor/theseer
+/vendor/wp-coding-standards
