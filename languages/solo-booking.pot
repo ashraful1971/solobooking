@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
-"POT-Creation-Date: 2026-06-21 04:30:01+0000\n"
+"POT-Creation-Date: 2026-07-04 09:14:02+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -14,297 +14,301 @@ msgstr ""
 "Language: \n"
 "X-Domain: solo-booking\n"
 
-#: resources/views/emails/booking_confirmed.php:56
+#: resources/views/emails/booking_confirmed.php:57
 msgid "A calendar invite is attached so you can add this to your calendar. If you have any questions, just reply to this email."
 msgstr ""
 
-#: resources/views/emails/admin_booking_notification.php:26
+#: resources/views/emails/admin_booking_notification.php:27
 msgid "A new booking has been submitted:"
 msgstr ""
 
-#: resources/views/emails/admin_booking_notification.php:58
-#: resources/views/emails/booking_confirmed.php:51
+#: resources/views/emails/admin_booking_notification.php:59
+#: resources/views/emails/booking_confirmed.php:52
 msgid "Amount"
 msgstr ""
 
-#: resources/views/emails/booking_confirmed.php:23
+#: resources/views/emails/booking_confirmed.php:24
 msgid "Booking Confirmed"
 msgstr ""
 
-#: classes/Menus/BookingTypes.php:18
-#: classes/Menus/BookingTypes.php:22
+#: classes/Menus/BookingTypes.php:20
+#: classes/Menus/BookingTypes.php:24
 msgid "Booking Types"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:104
+#: classes/App/Http/Controllers/BookingController.php:106
 msgid "Booking has been cancelled"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:63
-#: classes/App/Http/Controllers/BookingController.php:118
+#: classes/App/Http/Controllers/BookingController.php:65
+#: classes/App/Http/Controllers/BookingController.php:120
 msgid "Booking has been created"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:91
+#: classes/App/Http/Controllers/BookingController.php:93
 msgid "Booking has been deleted"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:78
+#: classes/App/Http/Controllers/BookingController.php:80
 msgid "Booking has been updated"
 msgstr ""
 
-#: classes/App/Services/BookingService.php:172
+#: classes/App/Services/BookingService.php:174
 msgid "Booking not found."
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingTypeController.php:86
+#: classes/App/Http/Controllers/BookingTypeController.php:88
 msgid "Booking type archived — it has existing bookings."
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingTypeController.php:44
+#: classes/App/Http/Controllers/BookingTypeController.php:46
 msgid "Booking type has been created"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingTypeController.php:89
+#: classes/App/Http/Controllers/BookingTypeController.php:91
 msgid "Booking type has been deleted"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingTypeController.php:72
+#: classes/App/Http/Controllers/BookingTypeController.php:74
 msgid "Booking type has been updated"
 msgstr ""
 
-#: classes/Menus/Bookings.php:18
-#: classes/Menus/Bookings.php:22
+#: classes/Menus/Bookings.php:20
+#: classes/Menus/Bookings.php:24
 msgid "Bookings"
 msgstr ""
 
-#: classes/App/Services/BookingService.php:176
+#: classes/App/Services/BookingService.php:178
 #, php-format
 msgid "Cannot cancel a booking with status: %s"
 msgstr ""
 
-#: classes/Core/Application.php:245
-#: classes/Core/Application.php:272
-#: classes/Core/Application.php:305
-#: classes/Core/Application.php:358
+#: classes/Core/Application.php:273
+#: classes/Core/Application.php:300
+#: classes/Core/Application.php:333
+#: classes/Core/Application.php:386
 #, php-format
 msgid "Class \"%s\" does not exist."
 msgstr ""
 
-#: classes/Core/Application.php:311
+#: classes/Core/Application.php:339
 msgid "Class must implement Action interface."
 msgstr ""
 
-#: classes/Core/Application.php:251
-#: classes/Core/Application.php:278
+#: classes/Core/Application.php:279
+#: classes/Core/Application.php:306
 msgid "Class must implement Migration interface."
 msgstr ""
 
-#: classes/Core/Application.php:364
+#: classes/Core/Application.php:392
 msgid "Class must implement Shortcode interface."
 msgstr ""
 
-#: classes/Core/Route.php:391
+#: classes/Core/Route.php:393
 #, php-format
 msgid "Controller %s not found"
 msgstr ""
 
-#: classes/Menus/Dashboard.php:18
-#: classes/Menus/Dashboard.php:22
+#: classes/Menus/Dashboard.php:20
+#: classes/Menus/Dashboard.php:24
 msgid "Dashboard"
 msgstr ""
 
-#: classes/Core/QueryBuilder.php:593
+#: classes/Core/QueryBuilder.php:602
 msgid "Data for insert cannot be empty"
 msgstr ""
 
-#: classes/Core/QueryBuilder.php:942
+#: classes/Core/QueryBuilder.php:951
 #, php-format
 msgid "Database error: %s"
 msgstr ""
 
-#: resources/views/emails/admin_booking_notification.php:49
-#: resources/views/emails/booking_confirmed.php:36
+#: resources/views/emails/admin_booking_notification.php:50
+#: resources/views/emails/booking_confirmed.php:37
 msgid "Date & Time"
 msgstr ""
 
-#: resources/views/emails/admin_booking_notification.php:33
+#: resources/views/emails/admin_booking_notification.php:34
 msgid "Email"
 msgstr ""
 
-#: classes/Core/Application.php:384
+#: classes/Core/Application.php:412
 #, php-format
 msgid "Hook class %1$s must extend %2$s"
 msgstr ""
 
-#: classes/Core/Application.php:377
+#: classes/Core/Application.php:405
 #, php-format
 msgid "Hook class %s not found"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:159
+#: classes/App/Http/Controllers/BookingController.php:161
 msgid "Internal error."
 msgstr ""
 
-#: classes/Core/Route.php:382
+#: classes/Core/QueryBuilder.php:371
+msgid "Invalid ORDER BY column."
+msgstr ""
+
+#: classes/Core/Route.php:384
 #, php-format
 msgid "Invalid action for route %s"
 msgstr ""
 
-#: classes/App/Http/Middlewares/PublicBookingMiddleware.php:25
+#: classes/App/Http/Middlewares/PublicBookingMiddleware.php:27
 msgid "Invalid or missing nonce."
 msgstr ""
 
-#: classes/App/Services/BookingService.php:263
-#: classes/App/Services/SlotService.php:69
+#: classes/App/Services/BookingService.php:265
+#: classes/App/Services/SlotService.php:71
 msgid "Invalid or unavailable time slot."
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:156
+#: classes/App/Http/Controllers/BookingController.php:158
 msgid "Invalid payload."
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:154
+#: classes/App/Http/Controllers/BookingController.php:156
 msgid "Invalid signature."
 msgstr ""
 
-#: classes/App/Http/Controllers/ScheduleExceptionController.php:117
+#: classes/App/Http/Controllers/ScheduleExceptionController.php:119
 msgid "Invalid time range."
 msgstr ""
 
-#: classes/Core/QueryBuilder.php:463
+#: classes/Core/QueryBuilder.php:472
 msgid "Limit cannot be less than 1"
 msgstr ""
 
-#: resources/views/emails/admin_booking_notification.php:63
+#: resources/views/emails/admin_booking_notification.php:64
 msgid "Log in to your dashboard to review and approve this booking."
 msgstr ""
 
-#: classes/Core/Route.php:400
+#: classes/Core/Route.php:402
 #, php-format
 msgid "Method %1$s not found on %2$s"
 msgstr ""
 
-#: classes/Core/Route.php:428
+#: classes/Core/Route.php:430
 #, php-format
 msgid "Middleware %s not found"
 msgstr ""
 
-#: classes/Core/QueryBuilder.php:855
+#: classes/Core/QueryBuilder.php:864
 #, php-format
 msgid "Missing binding for parameter ':%1$s' in SQL: %2$s"
 msgstr ""
 
-#: resources/views/emails/admin_booking_notification.php:29
+#: resources/views/emails/admin_booking_notification.php:30
 msgid "Name"
 msgstr ""
 
-#: resources/views/emails/admin_booking_notification.php:23
+#: resources/views/emails/admin_booking_notification.php:24
 msgid "New Booking"
 msgstr ""
 
-#: classes/Menus/Options.php:18
-#: classes/Menus/Options.php:22
+#: classes/Menus/Options.php:20
+#: classes/Menus/Options.php:24
 msgid "Options"
 msgstr ""
 
-#: classes/App/Http/Controllers/OptionController.php:75
+#: classes/App/Http/Controllers/OptionController.php:77
 msgid "Options has been updated!"
 msgstr ""
 
-#: classes/App/Http/Controllers/PaymentController.php:31
+#: classes/App/Http/Controllers/PaymentController.php:33
 msgid "Payment has been deleted"
 msgstr ""
 
-#: classes/App/Services/BookingService.php:78
+#: classes/App/Services/BookingService.php:80
 msgid "Payment method is required."
 msgstr ""
 
-#: classes/App/Services/PaymentProcessor.php:19
+#: classes/App/Services/PaymentProcessor.php:21
 msgid "Payment method not supported"
 msgstr ""
 
-#: resources/views/emails/admin_booking_notification.php:38
+#: resources/views/emails/admin_booking_notification.php:39
 msgid "Phone"
 msgstr ""
 
-#: classes/Core/QueryBuilder.php:88
+#: classes/Core/QueryBuilder.php:90
 msgid "Raw SQL query cannot be empty"
 msgstr ""
 
-#: classes/App/Http/Controllers/ScheduleExceptionController.php:92
+#: classes/App/Http/Controllers/ScheduleExceptionController.php:94
 msgid "Schedule exception removed"
 msgstr ""
 
-#: classes/App/Http/Controllers/ScheduleExceptionController.php:78
+#: classes/App/Http/Controllers/ScheduleExceptionController.php:80
 msgid "Schedule exception saved"
 msgstr ""
 
-#: resources/views/emails/admin_booking_notification.php:44
-#: resources/views/emails/booking_confirmed.php:31
+#: resources/views/emails/admin_booking_notification.php:45
+#: resources/views/emails/booking_confirmed.php:32
 msgid "Service"
 msgstr ""
 
-#: classes/Menus/Root.php:14
-#: classes/Menus/Root.php:18
+#: classes/Menus/Root.php:16
+#: classes/Menus/Root.php:20
 msgid "Solo Booking"
 msgstr ""
 
-#: resources/views/emails/admin_booking_notification.php:53
-#: resources/views/emails/booking_confirmed.php:46
+#: resources/views/emails/admin_booking_notification.php:54
+#: resources/views/emails/booking_confirmed.php:47
 msgid "Status"
 msgstr ""
 
-#: classes/Core/QueryBuilder.php:665
+#: classes/Core/QueryBuilder.php:674
 msgid "Table name is required"
 msgstr ""
 
-#: classes/Shortcodes/BookingForm.php:48
+#: classes/Shortcodes/BookingForm.php:50
 msgid "Thank you! Your booking is confirmed."
 msgstr ""
 
-#: classes/App/Services/SlotService.php:84
+#: classes/App/Services/SlotService.php:86
 msgid "The selected time is no longer available."
 msgstr ""
 
-#: classes/App/Services/BookingService.php:316
+#: classes/App/Services/BookingService.php:318
 msgid "This time slot is already booked."
 msgstr ""
 
-#: classes/App/Services/BookingService.php:320
+#: classes/App/Services/BookingService.php:322
 msgid "This time slot is unavailable."
 msgstr ""
 
-#: classes/App/Http/Middlewares/RateLimitMiddleware.php:26
+#: classes/App/Http/Middlewares/RateLimitMiddleware.php:28
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#: resources/views/emails/booking_confirmed.php:41
+#: resources/views/emails/booking_confirmed.php:42
 msgid "Until"
 msgstr ""
 
-#: classes/Core/View.php:40
+#: classes/Core/View.php:42
 #, php-format
 msgid "View not found: %s"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:165
+#: classes/App/Http/Controllers/BookingController.php:167
 msgid "Webhook processed"
 msgstr ""
 
-#: classes/App/Http/Middlewares/AuthMiddleware.php:14
+#: classes/App/Http/Middlewares/AuthMiddleware.php:16
 msgid "You are not authorized for this action."
 msgstr ""
 
-#: resources/views/emails/booking_confirmed.php:27
+#: resources/views/emails/booking_confirmed.php:28
 msgid "Your booking has been received. Here are your details:"
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:76
+#: classes/App/Services/BookingMailer.php:78
 msgid "Your booking is confirmed"
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:56
+#: classes/App/Services/BookingMailer.php:58
 #, php-format
 msgid "[Solo Booking] New booking from %s"
 msgstr ""
