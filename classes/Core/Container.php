@@ -155,9 +155,16 @@ class Container {
 
 			$type = $param->getType();
 
-			// Class/interface type hint → recurse through the container
+			// Class/interface type hint → recurse through the container. An
+			// explicit binding always wins; otherwise an optional param falls
+			// back to its default instead of blind-constructing the class
+			// (e.g. ?DateTimeZone $tz = null must stay null, not autowire).
 			if ( $type instanceof ReflectionNamedType && ! $type->isBuiltin() ) {
-				$resolved[] = $this->make( $type->getName() );
+				if ( $this->bound( $type->getName() ) || ! $param->isDefaultValueAvailable() ) {
+					$resolved[] = $this->make( $type->getName() );
+				} else {
+					$resolved[] = $param->getDefaultValue();
+				}
 				continue;
 			}
 

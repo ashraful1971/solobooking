@@ -20,6 +20,6 @@ class MailFromName extends BaseHook {
 	}
 
 	public function handle( ...$args ) {
-		return bloginfo( 'name' );
+		return get_bloginfo( 'name' );
 	}
 }

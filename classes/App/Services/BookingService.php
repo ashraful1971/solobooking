@@ -60,7 +60,7 @@ class BookingService {
 		);
 
 		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ) );
-		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
+		$this->invalidateSlotsCache( (int) $bookingType->id, $slotDate );
 
 		return $data;
 	}
@@ -107,7 +107,7 @@ class BookingService {
 
 		$awaitingCardPayment = $payable > 0 && $paymentMethod !== PaymentMethod::CASH;
 		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ), $awaitingCardPayment );
-		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
+		$this->invalidateSlotsCache( (int) $bookingType->id, $slotDate );
 
 		$clientSecret = null;
 		if ( $awaitingCardPayment ) {
@@ -117,7 +117,7 @@ class BookingService {
 				// Payment setup failed: release the held slot now instead of leaving
 				// an orphan pending booking for the expiry cron to clean up later.
 				Booking::query()->where( 'id', $bookingId )->update( array( 'status' => BookingStatus::EXPIRED ) );
-				$this->invalidateSlotsCache( $bookingType->id, $slotDate );
+				$this->invalidateSlotsCache( (int) $bookingType->id, $slotDate );
 				throw $e;
 			}
 		}
@@ -158,7 +158,7 @@ class BookingService {
 			}
 		);
 
-		$this->invalidateSlotsCache( $bookingType->id, $slotDate );
+		$this->invalidateSlotsCache( (int) $bookingType->id, $slotDate );
 
 		return $data;
 	}
@@ -173,13 +173,13 @@ class BookingService {
 		if ( ! $booking ) {
 			throw new Exception( __( 'Booking not found.', 'solo-booking' ), 404 );
 		}
-		if ( BookingStatus::isFinal( $booking->status ) ) {
+		if ( BookingStatus::isTerminal( $booking->status ) ) {
 			/* translators: %s: booking status */
 			throw new Exception( sprintf( __( 'Cannot cancel a booking with status: %s', 'solo-booking' ), $booking->status ), 409 );
 		}
 
 		Booking::query()->where( 'id', $id )->update( array( 'status' => BookingStatus::CANCELLED ) );
-		$this->invalidateSlotsCache( $booking->booking_type_id, substr( (string) $booking->start_local, 0, 10 ) );
+		$this->invalidateSlotsCache( (int) $booking->booking_type_id, substr( (string) $booking->start_local, 0, 10 ) );
 
 		do_action( 'solo_booking/booking_cancelled', $booking );
 	}

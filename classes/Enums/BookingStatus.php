@@ -14,7 +14,11 @@ final class BookingStatus {
 	const CANCELLED = 'cancelled';
 	const EXPIRED   = 'expired';
 
-	public static function isFinal( string $status ): bool {
-		return in_array( $status, array( self::APPROVED, self::REJECTED, self::CANCELLED, self::EXPIRED ), true );
+	/**
+	 * Terminal states — no further transitions. APPROVED is deliberately not
+	 * terminal: a confirmed appointment can still be cancelled by the owner.
+	 */
+	public static function isTerminal( string $status ): bool {
+		return in_array( $status, array( self::REJECTED, self::CANCELLED, self::EXPIRED ), true );
 	}
 }
