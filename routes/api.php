@@ -30,9 +30,10 @@ Route::get('/schedule_exceptions', [ScheduleExceptionController::class, 'index']
 Route::post('/schedule_exceptions', [ScheduleExceptionController::class, 'store'])->middleware(AuthMiddleware::class);
 Route::delete('/schedule_exceptions/{id}', [ScheduleExceptionController::class, 'destroy'])->where('id', '\d+')->middleware(AuthMiddleware::class);
 
+Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel'])->where('id', '\d+')->middleware(AuthMiddleware::class);
+
 // Public routes
 Route::get('/all_booking_types', [BookingTypeController::class, 'all_booking_types']);
 Route::get('/bookings/slots', [BookingController::class, 'availability_slots']);
 Route::post('/bookings/book', [BookingController::class, 'book'])->middleware(PublicBookingMiddleware::class);
-Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel'])->where('id', '\d+')->middleware(AuthMiddleware::class);
 Route::post('/stripe/webhook', [BookingController::class, 'webhook']);

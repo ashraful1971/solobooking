@@ -365,6 +365,13 @@ class QueryBuilder {
 	 * @return $this
 	 */
 	public function order_by( string $column, string $order = 'DESC' ) {
+		// Identifiers can't be bound via prepare(); constrain them here so the
+		// builder stays injection-safe even if a caller ever forwards input.
+		if ( ! preg_match( '/^[A-Za-z0-9_.]+$/', $column ) ) {
+			throw new Exception( __( 'Invalid ORDER BY column.', 'solo-booking' ) );
+		}
+
+		$order                    = strtoupper( $order ) === 'ASC' ? 'ASC' : 'DESC';
 		$this->order_by_clauses[] = array( $column, $order );
 
 		return $this;
