@@ -146,8 +146,19 @@ class BookingService {
 		$slotDate = $data['date'];
 		unset( $data['date'], $data['start_time'] );
 
-		$data['amount']      = (int) $bookingType->price;
-		$data['paid_amount'] = $this->calculateDeposit( $bookingType );
+		// Reprice only when the service actually changed — an ordinary edit must
+		// not overwrite the financial record (e.g. a completed Stripe payment)
+		// with the type's *current* price.
+		$existing = Booking::query()->find( $id );
+		if ( ! $existing ) {
+			throw new Exception( __( 'Booking not found.', 'solo-booking' ), 404 );
+		}
+		if ( (int) $existing->booking_type_id !== (int) $bookingType->id ) {
+			$data['amount']      = (int) $bookingType->price;
+			$data['paid_amount'] = $this->calculateDeposit( $bookingType );
+		} else {
+			unset( $data['amount'], $data['paid_amount'] );
+		}
 
 		$this->withSlotGuard(
 			$start,
@@ -190,8 +201,11 @@ class BookingService {
 	 * @throws \UnexpectedValueException|\Stripe\Exception\SignatureVerificationException
 	 */
 	public function handleWebhook( string $payload, string $signature ): void {
-		$secret = Option::get( 'stripe_webhook_secret' );
-		$event  = Webhook::constructEvent( $payload, $signature, $secret );
+		$secret = (string) ( Option::get( 'stripe_webhook_secret' ) ?? '' );
+		if ( '' === $secret ) {
+			throw new \UnexpectedValueException( 'Webhook secret is not configured.' );
+		}
+		$event = Webhook::constructEvent( $payload, $signature, $secret );
 
 		if ( $event->type === 'payment_intent.succeeded' ) {
 			$intent  = $event->data->object;

@@ -19,6 +19,10 @@ class RegisterLanguageDomain extends BaseHook {
 	}
 
 	public function handle( ...$args ) {
-		load_plugin_textdomain( 'solo-booking', false, basename( SOLO_BOOKING_WORKING_DIRECTORY . '/languages/' ) );
+		load_plugin_textdomain(
+			'solo-booking',
+			false,
+			dirname( plugin_basename( SOLO_BOOKING_PLUGIN_FILE ) ) . '/languages'
+		);
 	}
 }

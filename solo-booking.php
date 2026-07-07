@@ -21,14 +21,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+// Paths must be __DIR__-anchored: bare relative requires resolve against the
+// CWD first, and e.g. wp-cli run from a directory containing another
+// composer vendor/ would load a foreign autoloader and fatal the site.
+if ( ! file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
+	add_action(
+		'admin_notices',
+		function () {
+			echo '<div class="notice notice-error"><p>';
+			esc_html_e( 'Solo Booking is missing its vendor directory. Run "composer install" or use a release build.', 'solo-booking' );
+			echo '</p></div>';
+		}
+	);
+
+	return;
+}
+
 // Autoloader
-require_once 'vendor/autoload.php';
+require_once __DIR__ . '/vendor/autoload.php';
 
 // Global helpers (app(), etc.)
-require_once 'classes/Core/helpers.php';
+require_once __DIR__ . '/classes/Core/helpers.php';
 
 // Routes
-require_once 'routes/api.php';
+require_once __DIR__ . '/routes/api.php';
 
 // Imports
 
@@ -41,7 +57,6 @@ use Techimium\SoloBooking\Hooks\Actions\SendBookingNotification;
 use Techimium\SoloBooking\Hooks\Actions\SendPaymentConfirmation;
 use Techimium\SoloBooking\Hooks\Actions\RegisterLanguageDomain;
 use Techimium\SoloBooking\Hooks\Actions\RegisterRestApi;
-use Techimium\SoloBooking\Hooks\Actions\SMTPConfig;
 use Techimium\SoloBooking\Hooks\ActivationActions\ScheduleCronJobs;
 use Techimium\SoloBooking\Hooks\ActivationActions\SeedDefaultOptions;
 use Techimium\SoloBooking\Hooks\DeactivationAction\FlushRewriteRules;
@@ -90,13 +105,18 @@ Application::getInstance()
 	)
 	->with_migrations(
 		array(
+			// ConvertMoneyToCents MUST run before the Create* migrations: legacy
+			// installs still have decimal dollar columns, and dbDelta would coerce
+			// them straight to the bigint declared below — rounding away the cents
+			// before the ×100 conversion. It no-ops when tables are missing (fresh
+			// install) or already bigint, so this order is safe everywhere.
+			ConvertMoneyToCents::class,
 			CreateBookingTypesTable::class,
 			CreateBookingsTable::class,
 			CreatePaymentsTable::class,
 			CreateOptionsTable::class,
 			CreateScheduleExceptionsTable::class,
 			HardenSchema::class,
-			ConvertMoneyToCents::class,
 		)
 	)
 	->with_hooks(
@@ -105,7 +125,6 @@ Application::getInstance()
 			RegisterRestApi::class,
 			EnqueueScriptsAdmin::class,
 			RegisterLanguageDomain::class,
-			SMTPConfig::class,
 			MailFromAddress::class,
 			MailFromName::class,
 			ExpirePendingBookings::class,

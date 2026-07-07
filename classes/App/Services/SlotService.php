@@ -99,11 +99,17 @@ class SlotService {
 			}
 		}
 
+		// Per-service buffer wins; the global buffer_after option is the fallback.
+		$buffer = (int) ( $bookingType->buffer_time ?? 0 );
+		if ( $buffer <= 0 ) {
+			$buffer = (int) ( Option::get( 'buffer_after' ) ?? 0 );
+		}
+
 		return new SlotGenerator(
 			$availability,
 			$customAvailability,
 			(int) $bookingType->duration,
-			(int) ( Option::get( 'buffer_after' ) ?? 0 ),
+			$buffer,
 			$month,
 			$year,
 			$booked,

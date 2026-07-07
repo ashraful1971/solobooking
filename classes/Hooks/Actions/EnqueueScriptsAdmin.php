@@ -10,9 +10,9 @@ use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Hooks\BaseHook;
 
 /**
- * This hook is responsible for enqueueing the admin styles and script.
- *
- * @since 3.0.0
+ * Enqueue the admin app bundle — only on the plugin's own screens. The bundle
+ * ships an unscoped Tailwind preflight, so loading it on foreign admin pages
+ * would restyle them (and waste 350KB per request).
  */
 class EnqueueScriptsAdmin extends BaseHook {
 
@@ -29,12 +29,18 @@ class EnqueueScriptsAdmin extends BaseHook {
 	}
 
 	public function handle( ...$args ) {
+		$hook_suffix = (string) ( $args[0] ?? '' );
+
+		if ( strpos( $hook_suffix, 'solo-booking' ) === false ) {
+			return;
+		}
+
 		$this->register_scripts();
 		$this->register_styles();
 	}
 
 	protected function register_scripts() {
-		$asset = include SOLO_BOOKING_PLUGIN_PATH . '/build/index.asset.php';
+		$asset = include SOLO_BOOKING_PLUGIN_PATH . 'build/index.asset.php';
 		wp_register_script(
 			'solo-booking-bundle',
 			SOLO_BOOKING_PLUGIN_URL . '/build/index.js',
@@ -59,7 +65,7 @@ class EnqueueScriptsAdmin extends BaseHook {
 	}
 
 	protected function register_styles() {
-		$asset = include SOLO_BOOKING_PLUGIN_PATH . '/build/index.asset.php';
+		$asset = include SOLO_BOOKING_PLUGIN_PATH . 'build/index.asset.php';
 		wp_register_style(
 			'solo-booking-style',
 			SOLO_BOOKING_PLUGIN_URL . '/build/index.css',
@@ -67,6 +73,7 @@ class EnqueueScriptsAdmin extends BaseHook {
 			$asset['version'],
 			'all'
 		);
+		wp_style_add_data( 'solo-booking-style', 'rtl', 'replace' );
 		wp_enqueue_style( 'solo-booking-style' );
 	}
 }

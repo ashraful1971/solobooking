@@ -19,7 +19,7 @@ class CreatePaymentsTable extends BaseMigration {
 		// transaction_id is nullable — cash payments have no gateway transaction.
 		$sql = "CREATE TABLE $table_name (
             `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
-            `amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+            `amount` bigint NOT NULL DEFAULT 0,
             `method` varchar(50) NOT NULL,
             `transaction_id` varchar(255) DEFAULT NULL,
             `status` enum('pending','completed','rejected','refunded') NOT NULL DEFAULT 'pending',

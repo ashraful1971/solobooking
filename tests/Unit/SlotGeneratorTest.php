@@ -39,7 +39,7 @@ final class SlotGeneratorTest extends TestCase {
 			30,
 			0,
 			6,
-			2024,
+			2030,
 			array(),
 			$this->tz( 'America/New_York' ),
 			0,
@@ -50,7 +50,7 @@ final class SlotGeneratorTest extends TestCase {
 
 		$this->assertSame(
 			array( '09:00:00-09:30:00', '09:30:00-10:00:00', '10:00:00-10:30:00', '10:30:00-11:00:00' ),
-			$slots['2024-06-03']
+			$slots['2030-06-03']
 		);
 	}
 
@@ -61,7 +61,7 @@ final class SlotGeneratorTest extends TestCase {
 			30,
 			15,
 			6,
-			2024,
+			2030,
 			array(),
 			$this->tz( 'UTC' ),
 			0,
@@ -73,7 +73,7 @@ final class SlotGeneratorTest extends TestCase {
 		// 30 min slot + 15 min buffer = 45 min step.
 		$this->assertSame(
 			array( '09:00:00-09:30:00', '09:45:00-10:15:00', '10:30:00-11:00:00' ),
-			$slots['2024-06-03']
+			$slots['2030-06-03']
 		);
 	}
 
@@ -84,7 +84,7 @@ final class SlotGeneratorTest extends TestCase {
 			30,
 			0,
 			3,
-			2024,
+			2030,
 			array(),
 			$this->tz( 'America/New_York' ),
 			0,
@@ -93,8 +93,8 @@ final class SlotGeneratorTest extends TestCase {
 
 		$slots = $gen->generateMonthlySlots();
 
-		$dstStarts    = $this->startsOf( $slots['2024-03-10'] ); // DST begins this day (02:00 -> 03:00)
-		$normalStarts = $this->startsOf( $slots['2024-03-03'] ); // ordinary day, same schedule
+		$dstStarts    = $this->startsOf( $slots['2030-03-10'] ); // DST begins this day (02:00 -> 03:00)
+		$normalStarts = $this->startsOf( $slots['2030-03-03'] ); // ordinary day, same schedule
 
 		foreach ( $dstStarts as $start ) {
 			$this->assertFalse(
@@ -110,11 +110,11 @@ final class SlotGeneratorTest extends TestCase {
 	public function test_blocked_override_produces_no_slots(): void {
 		$gen = new SlotGenerator(
 			$this->weekly( array( array( 'start' => '09:00:00', 'end' => '11:00:00' ) ) ),
-			array( array( 'date' => '2024-06-10', 'status' => false, 'slots' => array() ) ),
+			array( array( 'date' => '2030-06-10', 'status' => false, 'slots' => array() ) ),
 			30,
 			0,
 			6,
-			2024,
+			2030,
 			array(),
 			$this->tz( 'UTC' ),
 			0,
@@ -123,7 +123,7 @@ final class SlotGeneratorTest extends TestCase {
 
 		$slots = $gen->generateMonthlySlots();
 
-		$this->assertArrayNotHasKey( '2024-06-10', $slots );
+		$this->assertArrayNotHasKey( '2030-06-10', $slots );
 	}
 
 	public function test_custom_override_replaces_day_hours(): void {
@@ -131,7 +131,7 @@ final class SlotGeneratorTest extends TestCase {
 			$this->weekly( array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) ) ),
 			array(
 				array(
-					'date'   => '2024-06-10',
+					'date'   => '2030-06-10',
 					'status' => true,
 					'slots'  => array( array( 'start' => '13:00:00', 'end' => '14:00:00' ) ),
 				),
@@ -139,7 +139,7 @@ final class SlotGeneratorTest extends TestCase {
 			30,
 			0,
 			6,
-			2024,
+			2030,
 			array(),
 			$this->tz( 'UTC' ),
 			0,
@@ -148,7 +148,7 @@ final class SlotGeneratorTest extends TestCase {
 
 		$slots = $gen->generateMonthlySlots();
 
-		$this->assertSame( array( '13:00:00-13:30:00', '13:30:00-14:00:00' ), $slots['2024-06-10'] );
+		$this->assertSame( array( '13:00:00-13:30:00', '13:30:00-14:00:00' ), $slots['2030-06-10'] );
 	}
 
 	public function test_booked_slots_are_excluded(): void {
@@ -158,8 +158,8 @@ final class SlotGeneratorTest extends TestCase {
 			30,
 			0,
 			6,
-			2024,
-			array( '2024-06-03' => array( array( '09:30:00', '10:00:00' ) ) ),
+			2030,
+			array( '2030-06-03' => array( array( '09:30:00', '10:00:00' ) ) ),
 			$this->tz( 'UTC' ),
 			0,
 			100000
@@ -167,7 +167,7 @@ final class SlotGeneratorTest extends TestCase {
 
 		$slots = $gen->generateMonthlySlots();
 
-		$this->assertNotContains( '09:30:00-10:00:00', $slots['2024-06-03'] );
-		$this->assertContains( '09:00:00-09:30:00', $slots['2024-06-03'] );
+		$this->assertNotContains( '09:30:00-10:00:00', $slots['2030-06-03'] );
+		$this->assertContains( '09:00:00-09:30:00', $slots['2030-06-03'] );
 	}
 }

@@ -15,8 +15,8 @@
 /.gitignore
 /.distignore
 
-# Dev tooling & config
-/composer.json
+# Dev tooling & config (composer.json ships — Plugin Check expects it when
+# vendor/ is present; the lock file stays dev-only)
 /composer.lock
 /phpcs.xml
 /phpunit.xml

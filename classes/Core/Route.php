@@ -421,7 +421,9 @@ class Route {
 	 */
 	protected function resolve_middleware() {
 		if ( is_null( $this->middleware ) ) {
-			return null;
+			// Public route. WP requires an explicit permission_callback since 5.5;
+			// null triggers a _doing_it_wrong notice on every REST bootstrap.
+			return '__return_true';
 		}
 
 		if ( ! class_exists( $this->middleware ) ) {

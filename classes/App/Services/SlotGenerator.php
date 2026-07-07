@@ -97,7 +97,6 @@ class SlotGenerator {
 	private function generateDailySlots( DateTimeImmutable $date, array $timeRanges, DateTimeZone $businessTz ): array {
 		$daySlots = array();
 		$now      = new DateTimeImmutable( 'now', $businessTz );
-		$isToday  = $date->format( 'Y-m-d' ) === $now->format( 'Y-m-d' );
 		$earliest = $now->modify( "+{$this->minNotice} hour" );
 		$dateStr  = $date->format( 'Y-m-d' );
 		$step     = $this->duration + $this->buffer;
@@ -114,7 +113,9 @@ class SlotGenerator {
 					continue;
 				}
 
-				if ( $isToday && $startDt < $earliest ) {
+				// Enforce minimum notice against the real instant — this also keeps
+				// past days (and late-night bleed into tomorrow) out of the grid.
+				if ( $startDt < $earliest ) {
 					continue;
 				}
 
@@ -130,6 +131,13 @@ class SlotGenerator {
 	}
 
 	private function isBooked( string $date, string $startWall, string $endWall ): bool {
+		// A slot ending exactly at midnight formats as 00:00:00; compare it as
+		// end-of-day so the lexicographic overlap check stays correct (booked
+		// ranges already use the 24:00:00 sentinel from splitToLocalDays).
+		if ( '00:00:00' === $endWall ) {
+			$endWall = '24:00:00';
+		}
+
 		foreach ( $this->bookedSlots[ $date ] ?? array() as [$start, $end] ) {
 			if ( $startWall < $end && $endWall > $start ) {
 				return true;
