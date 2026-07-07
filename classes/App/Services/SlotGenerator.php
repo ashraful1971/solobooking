@@ -50,8 +50,8 @@ class SlotGenerator {
 
 	public function generateMonthlySlots(): array {
 		$businessTz = $this->tz->getBusinessTimezone();
-		$lastDay    = cal_days_in_month( CAL_GREGORIAN, $this->month, $this->year );
 		$startDate  = new DateTimeImmutable( sprintf( '%04d-%02d-01', $this->year, $this->month ), $businessTz );
+		$lastDay    = (int) $startDate->format( 't' );
 		$endDate    = new DateTimeImmutable( sprintf( '%04d-%02d-%02d', $this->year, $this->month, $lastDay ), $businessTz );
 		$now        = new DateTimeImmutable( 'now', $businessTz );
 		$cutoff     = $now->modify( "+{$this->maxAdvance} days" );
