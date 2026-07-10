@@ -23,6 +23,7 @@ const CalenderInput = ({
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [timeSlots, setTimeSlots] = useState({});
+  const [error, setError] = useState(false);
   const [month, setMonth] = useState(new Date());
 
   useEffect(() => {
@@ -31,21 +32,25 @@ const CalenderInput = ({
 
   const fetchData = async () => {
     setIsLoading(true);
-
-    const res = await fetch(
-      `${soloBooking.rest_url}solo-booking/v1/bookings/slots/?month=${
-        month.getMonth() + 1
-      }&year=${month.getFullYear()}&type=${bookingType}`
-    );
-
-    const response = await res.json();
-
-    setTimeSlots(response?.data);
-    setIsLoading(false);
+    setError(false);
+    try {
+      const res = await fetch(
+        `${soloBooking.rest_url}solo-booking/v1/bookings/slots?month=${
+          month.getMonth() + 1
+        }&year=${month.getFullYear()}&type=${bookingType}`
+      );
+      const response = await res.json();
+      setTimeSlots(response?.data ?? {});
+    } catch {
+      setTimeSlots({});
+      setError(true);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const isDisabled = (day) => {
-    return !timeSlots[getFormattedDate(day)]?.length ? true : false;
+    return !timeSlots?.[getFormattedDate(day)]?.length;
   };
 
   const handleChange = (value, type = "date") => {
@@ -93,6 +98,11 @@ const CalenderInput = ({
                 (day) => isDisabled(day),
               ]}
             />
+            {error && (
+              <div className="px-3 py-2 text-sm text-red-600">
+                Couldn't load available times — please try again.
+              </div>
+            )}
           </PopoverContent>
         </Popover>
 
@@ -122,9 +132,10 @@ const CalenderInput = ({
                       {convertTo12HourFormat(end_time)}
                     </button>
                   )}
-                  {timeSlots ? (
-                    timeSlots[value]?.map((item) => (
+                  {timeSlots?.[value]?.length ? (
+                    timeSlots[value].map((item) => (
                       <button
+                        key={item}
                         disabled={item === time_value}
                         onClick={() => handleChange(item, "time")}
                         className="px-3 py-1 rounded border disabled:bg-black disabled:text-white"
@@ -133,7 +144,7 @@ const CalenderInput = ({
                       </button>
                     ))
                   ) : (
-                    <div>No slots available</div>
+                    <div className="px-3 py-2 text-sm text-gray-500">No times available this day.</div>
                   )}
                 </div>
               </PopoverContent>

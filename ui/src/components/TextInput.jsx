@@ -1,19 +1,19 @@
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 
-const TextInput = ({ label, name, value, placeholder, type="text", onChange }) => {
-  if(type === 'textarea') {
+const TextInput = ({ label, name, value, placeholder, type = "text", maxLength, onChange }) => {
+  if (type === "textarea") {
     return (
       <div className="space-y-2">
-        <label className="text-black font-bold text-lg" htmlFor="name">
+        <label className="text-black font-bold text-lg" htmlFor={name}>
           {label}
         </label>
         <Textarea
           className="border-gray-300"
-          type={type}
           name={name}
           value={value}
           id={name}
+          maxLength={maxLength}
           placeholder={placeholder || `Enter ${name}`}
           onChange={(e) => onChange(e.target.name, e.target.value)}
         />
@@ -23,7 +23,7 @@ const TextInput = ({ label, name, value, placeholder, type="text", onChange }) =
 
   return (
     <div className="space-y-2">
-      <label className="text-black font-bold text-lg" htmlFor="name">
+      <label className="text-black font-bold text-lg" htmlFor={name}>
         {label}
       </label>
       <Input
@@ -32,6 +32,7 @@ const TextInput = ({ label, name, value, placeholder, type="text", onChange }) =
         name={name}
         value={value}
         id={name}
+        maxLength={maxLength}
         placeholder={placeholder || `Enter ${name}`}
         onChange={(e) => onChange(e.target.name, e.target.value)}
       />
