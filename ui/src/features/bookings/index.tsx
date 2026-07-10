@@ -13,10 +13,10 @@ import type { PaginatedResponse } from '@/types/api';
 
 const STATUS_TABS = [
   { key: 'all',       label: 'All'       },
-  { key: 'approved',  label: 'Upcoming'  },
+  { key: 'approved',  label: 'Confirmed' },
   { key: 'pending',   label: 'Pending'   },
-  { key: 'completed', label: 'Completed' },
   { key: 'cancelled', label: 'Cancelled' },
+  { key: 'rejected',  label: 'Rejected'  },
 ];
 
 const TABLE_COLS = '2fr 1.5fr 1.2fr 0.8fr 0.9fr 80px';
@@ -95,7 +95,7 @@ const Bookings = () => {
             <Icon name="search" size={14} stroke="var(--sb-muted)" />
             <input
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
               placeholder="Search bookings…"
               style={{ border: 'none', background: 'none', outline: 'none', fontSize: 13.5, color: 'var(--sb-text)', width: 180, fontFamily: 'inherit' }}
             />
@@ -104,7 +104,7 @@ const Bookings = () => {
       />
 
       <div className="sb-tabbar-wrap">
-        <TabBar tabs={tabsWithCounts} active={filter} onChange={setFilter} />
+        <TabBar tabs={tabsWithCounts} active={filter} onChange={(k: string) => { setFilter(k); setCurrentPage(1); }} />
       </div>
 
       {/* Table card */}

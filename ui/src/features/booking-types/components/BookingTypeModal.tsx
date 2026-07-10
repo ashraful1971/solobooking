@@ -16,9 +16,17 @@ const DURATION_OPTIONS = [15, 30, 45, 60, 90, 120, 180, 240, 480];
 const BUFFER_OPTIONS = [0, 5, 10, 15, 30, 60];
 const CLOSE_MS = 160;
 
+// Seed the defaults the form visibly shows so an untouched "Create" submits
+// valid data instead of 422-ing on the required duration field.
+const withDefaults = (record: BookingType | null): Partial<BookingType> => ({
+  duration: 60,
+  active: 1,
+  ...(record ?? {}),
+});
+
 const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps) => {
   const isEdit = !!record?.id;
-  const { data: inputs, setData, post, put, isLoading } = useForm<Partial<BookingType>>(record ?? {});
+  const { data: inputs, setData, post, put, isLoading } = useForm<Partial<BookingType>>(withDefaults(record));
   const [isClosing, setIsClosing] = useState(false);
   // Money is kept in `data` as integer cents; these mirror the raw decimal text
   // the owner types so the input isn't reformatted mid-keystroke.
@@ -27,7 +35,7 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    setData(record ?? {});
+    setData(withDefaults(record));
     setPriceInput(record?.price != null ? centsToDecimal(record.price) : '');
     setDepositInput(
       record?.deposit_amount != null

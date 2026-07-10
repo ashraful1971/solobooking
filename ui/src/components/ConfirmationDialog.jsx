@@ -9,7 +9,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "./ui/button";
 
 const ConfirmationDialog = ({actionCallback, children, title, description}) => {
   return (
@@ -24,7 +23,8 @@ const ConfirmationDialog = ({actionCallback, children, title, description}) => {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button onClick={actionCallback}>Continue</Button>
+          {/* AlertDialogAction closes the dialog on click, unlike a bare Button. */}
+          <AlertDialogAction onClick={actionCallback}>Continue</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -12,7 +12,7 @@ interface BookingType {
   buffer_time?: number;
   deposit_type?: string;
   deposit_amount?: number;
-  active?: boolean;
+  active?: boolean | number; // wpdb serves 0/1; the toggle coerces on read
   bookings_count?: number;
 }
 

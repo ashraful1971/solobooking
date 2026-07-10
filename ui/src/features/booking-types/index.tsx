@@ -1,6 +1,7 @@
 import { useState, useEffect } from '@wordpress/element';
 import useForm from '@/hooks/useForm';
 import { api } from '@/lib/api';
+import { toast } from '@/components/ui/use-toast';
 import PageHeader from '@/components/molecules/PageHeader';
 import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
@@ -51,8 +52,12 @@ const BookingTypes = () => {
   const handleDelete = (id: number) => destroy(`booking_types/${id}`, { successCallback: fetchData });
 
   const handleToggleActive = async (type: BookingType) => {
-    await api.put(`booking_types/${type.id}`, { ...type, active: Number(type.active ?? 1) ? 0 : 1 });
-    fetchData();
+    try {
+      await api.put(`booking_types/${type.id}`, { ...type, active: Number(type.active ?? 1) ? 0 : 1 });
+      fetchData();
+    } catch (e) {
+      toast({ variant: 'destructive', title: "Couldn't update", description: e instanceof Error ? e.message : '' });
+    }
   };
 
   const results = data?.results ?? [];
