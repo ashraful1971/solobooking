@@ -11,6 +11,8 @@ import SelectInput from '@/components/SelectInput';
 import CalenderInput from '@/components/CalenderInput';
 import { convertTo12HourFormat, prettyDate } from '@/lib/utils';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
+import { api } from '@/lib/api';
+import { toast } from '@/components/ui/use-toast';
 
 interface Booking {
   id: number;
@@ -72,8 +74,23 @@ const BookingDrawer = ({ booking, onClose, onSuccess, onDelete }: BookingDrawerP
   const handleChange = (name: string, value: unknown) =>
     setData(prev => ({ ...prev, [name]: value }));
 
-  const handleSave = () =>
-    put(`bookings/${booking.id}`, { successCallback: () => { onSuccess(); setMode('view'); } });
+  const handleSave = async () => {
+    // Cancelling must go through the dedicated endpoint so the status guard runs
+    // and the cancellation email/hook fires — a plain PUT with status would skip
+    // both. Close on save so the drawer never shows a stale pre-save snapshot.
+    if (inputs.status === 'cancelled' && booking.status !== 'cancelled') {
+      try {
+        await api.patch(`bookings/${booking.id}/cancel`);
+        toast({ title: 'Booking cancelled' });
+        onSuccess();
+        close();
+      } catch (e) {
+        toast({ variant: 'destructive', title: "Couldn't cancel", description: e instanceof Error ? e.message : '' });
+      }
+      return;
+    }
+    put(`bookings/${booking.id}`, { successCallback: () => { onSuccess(); close(); } });
+  };
 
   const backdropClass  = isClosing ? 'sb-overlay-exit'  : 'sb-overlay-enter';
   const drawerClass    = isClosing ? 'sb-drawer-exit'   : 'sb-drawer-enter';
