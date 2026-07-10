@@ -401,13 +401,17 @@ class QueryBuilder {
 		return $this;
 	}
 
+	private function bind( string $sql ): string {
+		return empty( $this->bindings ) ? $sql : $this->db->prepare( $sql, $this->bindings );
+	}
+
 	/**
 	 * Get the prepared SQL query.
 	 *
 	 * @return string
 	 */
 	public function to_sql() {
-		return $this->db->prepare( $this->build_query(), $this->bindings );
+		return $this->bind( $this->build_query() );
 	}
 
 	/**
@@ -417,7 +421,7 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function first() {
-		$sql    = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql    = $this->bind( $this->build_query() );
 		$result = $this->db->get_row( $sql );
 
 		$this->check_error();
@@ -443,7 +447,7 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function get() {
-		$sql    = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql    = $this->bind( $this->build_query() );
 		$result = $this->db->get_results( $sql );
 
 		$this->check_error();
@@ -496,7 +500,7 @@ class QueryBuilder {
 	 */
 	public function count( string $column = '*' ) {
 		$this->select( array( "COUNT({$column})" ) );
-		$sql    = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql    = $this->bind( $this->build_query() );
 		$result = (int) $this->db->get_var( $sql );
 
 		$this->check_error();
@@ -513,7 +517,7 @@ class QueryBuilder {
 	 */
 	public function sum( string $column ) {
 		$this->select( array( 'SUM(' . $column . ')' ) );
-		$sql = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql = $this->bind( $this->build_query() );
 
 		$result = $this->db->get_var( $sql );
 
@@ -531,7 +535,7 @@ class QueryBuilder {
 	 */
 	public function avg( string $column ) {
 		$this->select( array( 'AVG(' . $column . ')' ) );
-		$sql = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql = $this->bind( $this->build_query() );
 
 		$result = $this->db->get_var( $sql );
 
@@ -548,7 +552,7 @@ class QueryBuilder {
 	 */
 	public function max( string $column ) {
 		$this->select( array( 'MAX(' . $column . ')' ) );
-		$sql = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql = $this->bind( $this->build_query() );
 
 		return $this->db->get_var( $sql );
 	}
@@ -561,7 +565,7 @@ class QueryBuilder {
 	 */
 	public function min( string $column ) {
 		$this->select( array( 'MIN(' . $column . ')' ) );
-		$sql = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql = $this->bind( $this->build_query() );
 
 		return $this->db->get_var( $sql );
 	}
@@ -639,7 +643,7 @@ class QueryBuilder {
 	public function update( array $data ) {
 		$this->set_clauses = $data;
 
-		$sql    = $this->db->prepare( $this->build_query( 'update' ), $this->bindings );
+		$sql    = $this->bind( $this->build_query( 'update' ) );
 		$result = $this->db->query( $sql );
 
 		$this->check_error();
@@ -654,7 +658,7 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function delete() {
-		$sql    = $this->db->prepare( $this->build_query( 'delete' ), $this->bindings );
+		$sql    = $this->bind( $this->build_query( 'delete' ) );
 		$result = $this->db->query( $sql );
 
 		$this->check_error();
