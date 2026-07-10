@@ -126,7 +126,7 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
               </select>
             </FormField>
 
-            <FormField label="Price (USD)">
+            <FormField label={`Price (${soloBooking?.currency ?? 'USD'})`}>
               <input
                 className="sb-input"
                 type="number"
@@ -187,6 +187,7 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
                 className="sb-input"
                 type="number"
                 min={0}
+                max={inputs.deposit_type === 'percent' ? 100 : undefined}
                 placeholder={inputs.deposit_type === 'percent' ? '30' : '50.00'}
                 value={depositInput}
                 onChange={e => {
