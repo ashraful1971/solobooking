@@ -52,7 +52,7 @@ class BookingMailer {
 			)
 		);
 
-		wp_mail(
+		$this->sendMail(
 			get_option( 'admin_email' ),
 			/* translators: %s: customer name */
 			sprintf( __( '[Solo Booking] New booking from %s', 'solo-booking' ), $booking->name ),
@@ -73,13 +73,34 @@ class BookingMailer {
 			)
 		);
 
-		wp_mail(
+		$this->sendMail(
 			$booking->email,
 			__( 'Your booking is confirmed', 'solo-booking' ),
 			$body,
 			$this->headers( $replyTo ),
 			$this->attachments( $ics )
 		);
+	}
+
+	/**
+	 * wp_mail with the From address/name overridden for this send only, so the
+	 * plugin never hijacks the From of other site email.
+	 */
+	private function sendMail( string $to, string $subject, string $body, array $headers, array $attachments ): void {
+		$fromAddress = static function () {
+			return get_option( 'admin_email' );
+		};
+		$fromName    = static function () {
+			return get_bloginfo( 'name' );
+		};
+
+		add_filter( 'wp_mail_from', $fromAddress );
+		add_filter( 'wp_mail_from_name', $fromName );
+
+		wp_mail( $to, $subject, $body, $headers, $attachments );
+
+		remove_filter( 'wp_mail_from', $fromAddress );
+		remove_filter( 'wp_mail_from_name', $fromName );
 	}
 
 	private function serviceName( object $booking ): string {

@@ -171,10 +171,9 @@ class Route {
 	 *
 	 * @param string      $endpoint   The route endpoint.
 	 * @param array       $action     The controller and method to handle the route.
-	 * @param string|null $middleware Optional middleware.
 	 * @return static
 	 */
-	public static function post( string $endpoint, array $action, $middleware = null ) {
+	public static function post( string $endpoint, array $action ) {
 		$instance           = new static();
 		$instance->method   = 'post';
 		$instance->endpoint = $endpoint;
@@ -194,10 +193,9 @@ class Route {
 	 *
 	 * @param string      $endpoint   The route endpoint.
 	 * @param array       $action     The controller and method to handle the route.
-	 * @param string|null $middleware Optional middleware.
 	 * @return static
 	 */
-	public static function put( string $endpoint, array $action, $middleware = null ) {
+	public static function put( string $endpoint, array $action ) {
 		$instance           = new static();
 		$instance->method   = 'put';
 		$instance->endpoint = $endpoint;
@@ -217,10 +215,9 @@ class Route {
 	 *
 	 * @param string      $endpoint   The route endpoint.
 	 * @param array       $action     The controller and method to handle the route.
-	 * @param string|null $middleware Optional middleware.
 	 * @return static
 	 */
-	public static function patch( string $endpoint, array $action, $middleware = null ) {
+	public static function patch( string $endpoint, array $action ) {
 		$instance           = new static();
 		$instance->method   = 'patch';
 		$instance->endpoint = $endpoint;
@@ -240,10 +237,9 @@ class Route {
 	 *
 	 * @param string      $endpoint   The route endpoint.
 	 * @param array       $action     The controller and method to handle the route.
-	 * @param string|null $middleware Optional middleware.
 	 * @return static
 	 */
-	public static function delete( string $endpoint, array $action, $middleware = null ) {
+	public static function delete( string $endpoint, array $action ) {
 		$instance           = new static();
 		$instance->method   = 'delete';
 		$instance->endpoint = $endpoint;

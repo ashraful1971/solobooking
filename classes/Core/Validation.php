@@ -115,12 +115,6 @@ class Validation {
 			case 'in':
 				$this->isIn( $key, explode( ',', $param ?? '' ) );
 				break;
-			case 'password':
-				$this->isPassword( $key );
-				break;
-			case 'confirm':
-				$this->isConfirmed( $key );
-				break;
 		}
 	}
 
@@ -213,41 +207,6 @@ class Validation {
 	private function isIn( string $key, array $allowed ): void {
 		if ( isset( $this->data[ $key ] ) && ! in_array( (string) $this->data[ $key ], $allowed, true ) ) {
 			$this->fail( "$key must be one of: " . implode( ', ', $allowed ) . '.' );
-		}
-	}
-
-	private function isPassword( string $key ): void {
-		$password  = $this->data[ $key ] ?? '';
-		$minLength = 8;
-
-		if ( strlen( $password ) < $minLength ) {
-			$this->fail( "$key must be at least $minLength characters." );
-			return;
-		}
-		if ( ! preg_match( '#[A-Z]#', $password ) ) {
-			$this->fail( "$key must contain an uppercase letter." );
-			return;
-		}
-		if ( ! preg_match( '#[a-z]#', $password ) ) {
-			$this->fail( "$key must contain a lowercase letter." );
-			return;
-		}
-		if ( ! preg_match( '#[0-9]#', $password ) ) {
-			$this->fail( "$key must contain a number." );
-			return;
-		}
-		if ( ! preg_match( '#\W#', $password ) ) {
-			$this->fail( "$key must contain a special character." );
-		}
-	}
-
-	private function isConfirmed( string $key ): void {
-		if ( empty( $this->data[ $key ] ) ) {
-			$this->fail( "$key is required." );
-		} elseif ( empty( $this->data[ "confirm_{$key}" ] ) ) {
-			$this->fail( "confirm_{$key} is required." );
-		} elseif ( $this->data[ $key ] !== $this->data[ "confirm_{$key}" ] ) {
-			$this->fail( "$key confirmation does not match." );
 		}
 	}
 

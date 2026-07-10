@@ -12,10 +12,6 @@ abstract class BaseMigration implements Migration {
 
 	protected string $table_name;
 
-	public static function instance(): self {
-		return new static();
-	}
-
 	protected function add_table( string $sql ): void {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta( $sql );

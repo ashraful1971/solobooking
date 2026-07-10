@@ -72,7 +72,7 @@ const CalenderInput = ({
               )}
             >
               <LuCalendarSearch className="mr-2 h-4 w-4" />
-              {value ? format(value, "PPP") : <span>Pick a date</span>}
+              {value ? format(new Date(value + "T00:00:00"), "PPP") : <span>Pick a date</span>}
             </button>
           </PopoverTrigger>
           <PopoverContent className="relative w-auto p-0">
@@ -83,7 +83,7 @@ const CalenderInput = ({
             )}
             <Calendar
               mode="single"
-              selected={new Date(value)}
+              selected={value ? new Date(value + "T00:00:00") : undefined}
               onSelect={(date) => handleChange(date, "date")}
               onMonthChange={setMonth}
               disabled={[

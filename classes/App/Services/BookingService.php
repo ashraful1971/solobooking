@@ -21,6 +21,7 @@ use Techimium\SoloBooking\Core\DB;
 use Techimium\SoloBooking\Core\Log;
 use Techimium\SoloBooking\Enums\BookingStatus;
 use Techimium\SoloBooking\Enums\PaymentMethod;
+use Techimium\SoloBooking\Enums\PaymentStatus;
 use Techimium\SoloBooking\Support\Pricing;
 
 class BookingService {
@@ -227,7 +228,7 @@ class BookingService {
 							'amount'         => (int) $intent['amount'],
 							'method'         => PaymentMethod::STRIPE,
 							'transaction_id' => $intent['id'],
-							'status'         => 'completed',
+							'status'         => PaymentStatus::COMPLETED,
 							'data'           => wp_json_encode( $intent ),
 						)
 					);
@@ -256,7 +257,7 @@ class BookingService {
 		if ( $event->type === 'charge.refunded' ) {
 			Payment::query()
 				->where( 'transaction_id', $event->data->object['payment_intent'] )
-				->update( array( 'status' => 'refunded' ) );
+				->update( array( 'status' => PaymentStatus::REFUNDED ) );
 		}
 	}
 

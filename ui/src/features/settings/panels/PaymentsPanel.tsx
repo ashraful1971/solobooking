@@ -7,6 +7,7 @@ interface PaymentsPanelProps {
   onChange: (key: string, val: string) => void;
   onSave: () => void;
   isLoading: boolean;
+  hasStripeSecret?: boolean;
 }
 
 // Value is the ISO code Stripe expects; label is what the owner sees.
@@ -20,8 +21,9 @@ const CURRENCIES = [
   { code: 'INR', label: 'INR — Indian Rupee (₹)' },
 ];
 
-const PaymentsPanel = ({ settings, onChange, onSave, isLoading }: PaymentsPanelProps) => {
-  const stripeConnected = !!(settings.stripe_publishable_key && settings.stripe_secret_key);
+const PaymentsPanel = ({ settings, onChange, onSave, isLoading, hasStripeSecret = false }: PaymentsPanelProps) => {
+  // The secret is write-only (never echoed back); the server sends a boolean.
+  const stripeConnected = !!settings.stripe_publishable_key && (hasStripeSecret || !!settings.stripe_secret_key);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -50,10 +52,10 @@ const PaymentsPanel = ({ settings, onChange, onSave, isLoading }: PaymentsPanelP
           <input className="sb-input" value={settings.stripe_publishable_key ?? ''} onChange={e => onChange('stripe_publishable_key', e.target.value)} placeholder="pk_live_…" />
         </FormField>
         <FormField label="Secret key">
-          <input className="sb-input" type="password" value={settings.stripe_secret_key ?? ''} onChange={e => onChange('stripe_secret_key', e.target.value)} placeholder="sk_live_…" />
+          <input className="sb-input" type="password" value={settings.stripe_secret_key ?? ''} onChange={e => onChange('stripe_secret_key', e.target.value)} placeholder={hasStripeSecret ? 'Saved — enter a new key to replace' : 'sk_live_…'} />
         </FormField>
         <FormField label="Webhook signing secret">
-          <input className="sb-input" type="password" value={settings.stripe_webhook_secret ?? ''} onChange={e => onChange('stripe_webhook_secret', e.target.value)} placeholder="whsec_…" />
+          <input className="sb-input" type="password" value={settings.stripe_webhook_secret ?? ''} onChange={e => onChange('stripe_webhook_secret', e.target.value)} placeholder={hasStripeSecret ? 'Saved — enter a new secret to replace' : 'whsec_…'} />
         </FormField>
 
         <div style={{ fontSize: 12, color: 'var(--sb-muted)', background: 'rgba(0,0,0,0.03)', borderRadius: 8, padding: '10px 12px', lineHeight: 1.6 }}>

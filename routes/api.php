@@ -33,6 +33,7 @@ Route::delete('/schedule_exceptions/{id}', [ScheduleExceptionController::class, 
 Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel'])->where('id', '\d+')->middleware(AuthMiddleware::class);
 
 // Public routes
+Route::get('/nonce', [BookingController::class, 'nonce']);
 Route::get('/all_booking_types', [BookingTypeController::class, 'all_booking_types']);
 Route::get('/bookings/slots', [BookingController::class, 'availability_slots']);
 Route::post('/bookings/book', [BookingController::class, 'book'])->middleware(PublicBookingMiddleware::class);

@@ -35,10 +35,6 @@ class Root extends Menu {
 	}
 
 	public function icon(): ?string {
-		// $svg = file_get_contents(SOLO_BOOKING_WORKING_DIRECTORY . '/resources/assets/images/logo.svg');
-		// $svg = str_replace('<svg', '<svg style="fill: none"', $svg);
-		// return 'data:image/svg+xml;base64,' . base64_encode($svg);
-
 		return 'dashicons-calendar-alt';
 	}
 

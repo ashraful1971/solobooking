@@ -14,6 +14,7 @@ class StoreBookingRequest extends FormRequest {
 			'name'            => array( 'required', 'max:150' ),
 			'phone'           => array( 'required', 'max:30' ),
 			'email'           => array( 'required', 'email', 'max:254' ),
+			'description'     => array( 'nullable', 'max:2000' ),
 			'date'            => array( 'required', 'date' ),
 			'start_time'      => array( 'required', 'time_range' ),
 			'status'          => array( 'nullable', 'in:pending,approved,rejected,cancelled,expired' ),

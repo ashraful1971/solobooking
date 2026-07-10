@@ -7,14 +7,15 @@ namespace Techimium\SoloBooking\App\Services;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\Core\Contracts\PaymentGateway;
+use Techimium\SoloBooking\Enums\PaymentMethod;
 
 class PaymentProcessor {
 
 	private PaymentGateway $paymentGateway;
 
-	public function __construct( string $paymentMethod = 'stripe' ) {
+	public function __construct( string $paymentMethod = PaymentMethod::STRIPE ) {
 		switch ( $paymentMethod ) {
-			case 'stripe':
+			case PaymentMethod::STRIPE:
 				$this->paymentGateway = new Stripe();
 				break;
 			default:

@@ -23,7 +23,7 @@ class Booking extends Model {
 
 		$table    = static::getTableName( static::$table_name );
 		$firstDay = sprintf( '%04d-%02d-01 00:00:00', $year, $month );
-		$lastDay  = sprintf( '%04d-%02d-%02d 23:59:59', $year, $month, cal_days_in_month( CAL_GREGORIAN, $month, $year ) );
+		$lastDay  = sprintf( '%04d-%02d-%02d 23:59:59', $year, $month, (int) ( new \DateTimeImmutable( sprintf( '%04d-%02d-01', $year, $month ) ) )->format( 't' ) );
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(

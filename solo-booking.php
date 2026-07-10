@@ -61,8 +61,6 @@ use Techimium\SoloBooking\Hooks\ActivationActions\ScheduleCronJobs;
 use Techimium\SoloBooking\Hooks\ActivationActions\SeedDefaultOptions;
 use Techimium\SoloBooking\Hooks\DeactivationAction\FlushRewriteRules;
 use Techimium\SoloBooking\Hooks\DeactivationAction\UnscheduleCronJobs;
-use Techimium\SoloBooking\Hooks\Filters\MailFromAddress;
-use Techimium\SoloBooking\Hooks\Filters\MailFromName;
 use Techimium\SoloBooking\Migrations\CreateBookingsTable;
 use Techimium\SoloBooking\Migrations\CreateBookingTypesTable;
 use Techimium\SoloBooking\Migrations\CreateOptionsTable;
@@ -70,6 +68,7 @@ use Techimium\SoloBooking\Migrations\CreatePaymentsTable;
 use Techimium\SoloBooking\Migrations\CreateScheduleExceptionsTable;
 use Techimium\SoloBooking\Migrations\HardenSchema;
 use Techimium\SoloBooking\Migrations\ConvertMoneyToCents;
+use Techimium\SoloBooking\Hooks\UninstallActions\CleanupOptions;
 use Techimium\SoloBooking\Hooks\UninstallActions\CleanupTransients;
 use Techimium\SoloBooking\Shortcodes\BookingForm;
 
@@ -101,6 +100,7 @@ Application::getInstance()
 	->with_uninstall_actions(
 		array(
 			CleanupTransients::class,
+			CleanupOptions::class,
 		)
 	)
 	->with_migrations(
@@ -125,8 +125,6 @@ Application::getInstance()
 			RegisterRestApi::class,
 			EnqueueScriptsAdmin::class,
 			RegisterLanguageDomain::class,
-			MailFromAddress::class,
-			MailFromName::class,
 			ExpirePendingBookings::class,
 			SendBookingNotification::class,
 			SendPaymentConfirmation::class,

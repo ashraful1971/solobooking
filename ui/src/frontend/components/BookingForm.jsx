@@ -170,7 +170,7 @@ const BookingForm = () => {
             {selectedBookingType ? `(${formatMoney(payableCents)})` : ""}
           </Button>
         </form>
-        {checkoutInfo && <StripeCheckout clientSecret={checkoutInfo} />}
+        {checkoutInfo && <StripeCheckout key={checkoutInfo} clientSecret={checkoutInfo} />}
       </div>
       {/* Left Section End  */}
     </div>

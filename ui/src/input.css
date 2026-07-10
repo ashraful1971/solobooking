@@ -1,8 +1,8 @@
 /* Tailwind v4 — CSS-first configuration */
 @import "tailwindcss";
 
-/* Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap');
+/* Self-contained font stack — no external (Google Fonts) request, which would
+   otherwise fire from every visitor's browser (privacy/GDPR + performance). */
 
 /* Class-based dark mode */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -101,7 +101,7 @@ body.sb-app .is-dismissible {
 /* ── Plugin Root ────────────────────────────────── */
 #solo-booking {
   background: var(--sb-bg);
-  font-family: 'DM Sans', sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   color: var(--sb-text);
   min-height: 100vh;
 }
@@ -120,7 +120,7 @@ body.sb-app .is-dismissible {
   outline: none !important;
   box-shadow: none !important;
   display: block;
-  font-family: 'DM Sans', sans-serif !important;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
   transition: border-color 0.15s, box-shadow 0.15s;
   line-height: 1.4;
   height: auto;
@@ -178,7 +178,7 @@ body.sb-app .is-dismissible {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   font-weight: 500;
   border-radius: 9px;
   cursor: pointer;

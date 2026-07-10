@@ -6,6 +6,7 @@ use Techimium\SoloBooking\Menus\Bookings;
 use Techimium\SoloBooking\Menus\BookingTypes;
 use Techimium\SoloBooking\Menus\Dashboard;
 use Techimium\SoloBooking\Menus\Options;
+use Techimium\SoloBooking\Menus\Payments;
 use Techimium\SoloBooking\Menus\Root;
 
 return [
@@ -13,5 +14,6 @@ return [
     Dashboard::class,
     BookingTypes::class,
     Bookings::class,
+    Payments::class,
     Options::class
 ];

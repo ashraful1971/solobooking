@@ -24,7 +24,7 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
     <h1><?php esc_html_e( 'Booking Confirmed', 'solo-booking' ); ?></h1>
   </div>
   <div class="body">
-    <p>Hi <?php echo esc_html( $booking->name ); ?>,</p>
+    <p><?php /* translators: %s: customer name */ printf( esc_html__( 'Hi %s,', 'solo-booking' ), esc_html( $booking->name ) ); ?></p>
     <p><?php esc_html_e( 'Your booking has been received. Here are your details:', 'solo-booking' ); ?></p>
     <div class="details">
       <?php if ( ! empty( $service ) ) : ?>

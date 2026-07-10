@@ -64,7 +64,7 @@ const SettingsPanelSkeleton = () => (
 
 const Settings = () => {
   const [activeTab, setActiveTab] = useState<TabKey>('profile');
-  const { settings: fetchedSettings, isLoading: fetchLoading } = useFetchOption();
+  const { settings: fetchedSettings, isLoading: fetchLoading, error: fetchError, hasStripeSecret, invalidateState } = useFetchOption();
   const [localSettings, setLocalSettings] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState(false);
 
@@ -157,11 +157,17 @@ const Settings = () => {
         }}>
           {fetchLoading ? (
             <SettingsPanelSkeleton />
+          ) : fetchError ? (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 12 }}>
+              <div style={{ fontSize: 14, fontWeight: 600, color: '#c0392b' }}>Couldn't load your settings</div>
+              <div style={{ fontSize: 13, color: 'var(--sb-muted)' }}>{fetchError}</div>
+              <button type="button" className="sb-btn sb-btn-primary" onClick={invalidateState}>Retry</button>
+            </div>
           ) : (
             <div key={activeTab} className="sb-tab-enter">
               {activeTab === 'profile'       && <ProfilePanel       {...panelProps} />}
               {activeTab === 'availability'  && <AvailabilityPanel  {...panelProps} />}
-              {activeTab === 'payments'      && <PaymentsPanel      {...panelProps} />}
+              {activeTab === 'payments'      && <PaymentsPanel      {...panelProps} hasStripeSecret={hasStripeSecret} />}
               {activeTab === 'notifications' && <NotificationsPanel {...panelProps} />}
               {activeTab === 'booking-form'  && <BookingFormPanel   {...panelProps} />}
             </div>

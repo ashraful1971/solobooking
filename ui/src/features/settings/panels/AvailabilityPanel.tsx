@@ -67,9 +67,7 @@ const BufferChips = ({ value, onChange }: { value: number; onChange: (v: number)
 
 const AvailabilityPanel = ({ settings, onChange, onSave, isLoading }: AvailabilityPanelProps) => {
   const [tab, setTab] = useState('weekly');
-  const bufferBefore = Number(settings.buffer_before ?? 0);
-  const bufferAfter  = Number(settings.buffer_after ?? 0);
-  const timeInterval = Number(settings.time_interval ?? 30);
+  const bufferAfter = Number(settings.buffer_after ?? 0);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -87,18 +85,9 @@ const AvailabilityPanel = ({ settings, onChange, onSave, isLoading }: Availabili
             label=""
             name="availability"
             value={settings.availability}
-            minuteInterval={timeInterval}
+            minuteInterval={30}
             onChange={(name: string, val: unknown) => onChange(name, val)}
           />
-          <div className="sb-grid-2" style={{ marginTop: 8 }}>
-            <FormField label="Time slot interval">
-              <select className="sb-input" value={timeInterval} onChange={e => onChange('time_interval', e.target.value)}>
-                {[10, 15, 20, 30, 45, 60].map(v => (
-                  <option key={v} value={v}>{v} minutes</option>
-                ))}
-              </select>
-            </FormField>
-          </div>
         </div>
       )}
 
@@ -115,16 +104,6 @@ const AvailabilityPanel = ({ settings, onChange, onSave, isLoading }: Availabili
       {/* ── Buffer & notice ── */}
       {tab === 'buffer' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <div>
-            <label style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--sb-muted)', display: 'block', marginBottom: 10 }}>
-              Buffer before sessions
-            </label>
-            <BufferChips value={bufferBefore} onChange={v => onChange('buffer_before', String(v))} />
-            <div style={{ fontSize: 12, color: 'var(--sb-muted)', marginTop: 7 }}>
-              Prep time blocked before each session starts.
-            </div>
-          </div>
-
           <div>
             <label style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--sb-muted)', display: 'block', marginBottom: 10 }}>
               Buffer after sessions

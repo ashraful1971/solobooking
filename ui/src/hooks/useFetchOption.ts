@@ -1,4 +1,3 @@
-import { useAppContext } from '@/context/AppContext';
 import { useEffect, useState } from '@wordpress/element';
 import { api } from '@/lib/api';
 
@@ -6,27 +5,33 @@ type Settings = Record<string, string>;
 
 interface UseFetchOptionReturn {
   isLoading: boolean;
+  error: string | null;
   settings: Settings;
+  hasStripeSecret: boolean;
   invalidateState: () => void;
 }
 
 const useFetchOption = (): UseFetchOptionReturn => {
   const [tick, setTick] = useState(0);
   const [settings, setSettings] = useState<Settings>({});
-  const { isLoading, setIsLoading } = useAppContext();
+  const [hasStripeSecret, setHasStripeSecret] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
+      setError(null);
       try {
-        const result = await api.get<{ data: { name: string; value: string }[] }>('options');
+        const result = await api.get<{ data: { name: string; value: string }[]; has_stripe_secret?: boolean }>('options');
         const obj: Settings = {};
         (result?.data ?? []).forEach(item => {
           obj[item.name] = item.value;
         });
         setSettings(obj);
-      } catch {
-        setSettings({});
+        setHasStripeSecret(Boolean(result?.has_stripe_secret));
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Could not load settings.');
       } finally {
         setIsLoading(false);
       }
@@ -35,7 +40,7 @@ const useFetchOption = (): UseFetchOptionReturn => {
     fetchData();
   }, [tick]);
 
-  return { isLoading, settings, invalidateState: () => setTick(t => t + 1) };
+  return { isLoading, error, settings, hasStripeSecret, invalidateState: () => setTick(t => t + 1) };
 };
 
 export default useFetchOption;

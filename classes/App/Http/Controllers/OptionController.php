@@ -27,13 +27,20 @@ class OptionController {
 			}
 		}
 
-		return Response::create()->json(
+		$response = Response::create()->json(
 			array(
 				'success' => true,
 				'data'    => $data,
 			),
 			Response::OK
 		);
+
+		// json() drops unknown top-level keys, so append after formatting.
+		$payload                      = $response->get_data();
+		$payload['has_stripe_secret'] = (bool) Option::get( 'stripe_secret_key' );
+		$response->set_data( $payload );
+
+		return $response;
 	}
 
 	public function store( Request $request ) {

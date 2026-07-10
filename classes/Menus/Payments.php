@@ -17,11 +17,11 @@ class Payments extends Menu {
 	}
 
 	public function page_title(): string {
-		return 'Payments';
+		return __( 'Payments', 'solo-booking' );
 	}
 
 	public function menu_title(): string {
-		return 'Payments';
+		return __( 'Payments', 'solo-booking' );
 	}
 
 	public function capability(): string {

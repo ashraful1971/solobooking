@@ -17,8 +17,9 @@ class Log {
 	}
 
 	/**
-	 * Append a line to the plugin's error.log, falling back to PHP's error_log
-	 * when the plugin directory is not writable (e.g. locked-down hosting).
+	 * Append a line to error.log in the uploads dir (survives plugin updates,
+	 * unlike the plugin directory), falling back to PHP's error_log when the
+	 * directory is not writable (e.g. locked-down hosting).
 	 *
 	 * @param mixed $msg
 	 */
@@ -28,17 +29,28 @@ class Log {
 		}
 
 		$line = sprintf( '[%s] %s: %s', gmdate( 'Y/m/d H:i:s' ), $level, (string) $msg );
-		$file = SOLO_BOOKING_PLUGIN_PATH . '/error.log';
+		$dir  = trailingslashit( wp_upload_dir()['basedir'] ) . 'solo-booking';
 
-		$writable = file_exists( $file ) ? is_writable( $file ) : is_writable( dirname( $file ) );
-
-		if ( ! $writable ) {
+		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log( 'SoloBooking ' . $line );
 			return;
 		}
 
+		if ( ! file_exists( $dir . '/index.php' ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents( $dir . '/index.php', "<?php // Silence is golden.\n" );
+		}
+
+		$file   = $dir . '/error.log';
 		$handle = fopen( $file, 'a' );
+
+		if ( false === $handle ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( 'SoloBooking ' . $line );
+			return;
+		}
+
 		fwrite( $handle, $line . PHP_EOL );
 		fclose( $handle );
 	}

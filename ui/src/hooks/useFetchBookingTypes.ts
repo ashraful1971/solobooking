@@ -1,10 +1,10 @@
 import { type BookingType } from '@/types/api';
-import { useAppContext } from '@/context/AppContext';
 import { useEffect, useState } from '@wordpress/element';
 import { api } from '@/lib/api';
 
 interface UseFetchBookingTypesReturn {
   isLoading: boolean;
+  error: string | null;
   bookingTypes: BookingType[];
   invalidateState: () => void;
 }
@@ -12,16 +12,18 @@ interface UseFetchBookingTypesReturn {
 const useFetchBookingTypes = (): UseFetchBookingTypesReturn => {
   const [tick, setTick] = useState(0);
   const [bookingTypes, setBookingTypes] = useState<BookingType[]>([]);
-  const { isLoading, setIsLoading } = useAppContext();
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
+      setError(null);
       try {
         const result = await api.get<{ data: BookingType[] }>('all_booking_types');
         setBookingTypes(result?.data ?? []);
-      } catch {
-        setBookingTypes([]);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Could not load services.');
       } finally {
         setIsLoading(false);
       }
@@ -30,7 +32,7 @@ const useFetchBookingTypes = (): UseFetchBookingTypesReturn => {
     fetchData();
   }, [tick]);
 
-  return { isLoading, bookingTypes, invalidateState: () => setTick(t => t + 1) };
+  return { isLoading, error, bookingTypes, invalidateState: () => setTick(t => t + 1) };
 };
 
 export default useFetchBookingTypes;

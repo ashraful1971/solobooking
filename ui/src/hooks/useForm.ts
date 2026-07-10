@@ -1,5 +1,4 @@
 import { toast } from '@/components/ui/use-toast';
-import { useAppContext } from '@/context/AppContext';
 import { useState } from '@wordpress/element';
 import { api } from '@/lib/api';
 
@@ -20,13 +19,14 @@ interface UseFormReturn<T> {
   get: (endpoint: string, options?: FormOptions) => Promise<void>;
   post: (endpoint: string, options?: FormOptions) => Promise<unknown>;
   put: (endpoint: string, options?: FormOptions) => Promise<unknown>;
+  patch: (endpoint: string, options?: FormOptions) => Promise<unknown>;
   destroy: (endpoint: string, options?: FormOptions) => Promise<unknown>;
 }
 
 function useForm<T = Record<string, unknown>>(initialData?: T): UseFormReturn<T> {
   const [data, setData] = useState<T>((initialData ?? {}) as T);
   const [errors, setErrors] = useState<Error | null>(null);
-  const { isLoading, setIsLoading } = useAppContext();
+  const [isLoading, setIsLoading] = useState(false);
 
   const get = async (endpoint: string, options: FormOptions = {}): Promise<void> => {
     try {
@@ -63,10 +63,13 @@ function useForm<T = Record<string, unknown>>(initialData?: T): UseFormReturn<T>
   const put = (endpoint: string, options: FormOptions = {}): Promise<unknown> =>
     mutate(() => api.put<ApiResult>(endpoint, data), options);
 
+  const patch = (endpoint: string, options: FormOptions = {}): Promise<unknown> =>
+    mutate(() => api.patch<ApiResult>(endpoint), options);
+
   const destroy = (endpoint: string, options: FormOptions = {}): Promise<unknown> =>
     mutate(() => api.delete<ApiResult>(endpoint), options);
 
-  return { isLoading, data, errors, setData, get, post, put, destroy };
+  return { isLoading, data, errors, setData, get, post, put, patch, destroy };
 }
 
 export default useForm;

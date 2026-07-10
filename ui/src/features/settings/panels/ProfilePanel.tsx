@@ -1,8 +1,6 @@
 import FormField from '@/components/molecules/FormField';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
-import Avatar from '@/components/atoms/Avatar';
-import Icon from '@/components/atoms/Icon';
 
 interface ProfilePanelProps {
   settings: Record<string, string>;
@@ -11,19 +9,30 @@ interface ProfilePanelProps {
   isLoading: boolean;
 }
 
-const TIMEZONE_OPTIONS = [
+const FALLBACK_TIMEZONES = [
   'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
   'America/Sao_Paulo', 'Europe/London', 'Europe/Paris', 'Europe/Berlin',
   'Asia/Dubai', 'Asia/Kolkata', 'Asia/Singapore', 'Asia/Tokyo',
   'Australia/Sydney', 'Pacific/Auckland',
 ];
 
+const timezoneOptions = (): string[] => {
+  try {
+    const intl = Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] };
+    const zones = intl.supportedValuesOf?.('timeZone');
+    return zones && zones.length ? zones : FALLBACK_TIMEZONES;
+  } catch {
+    return FALLBACK_TIMEZONES;
+  }
+};
+
 const ProfilePanel = ({ settings, onChange, onSave, isLoading }: ProfilePanelProps) => {
   const name = settings.name ?? '';
   const businessName = settings.business_name ?? '';
   const email = settings.admin_email ?? '';
-  const timezone = settings.timezone ?? '';
+  const timezone = settings.business_timezone ?? '';
   const bio = settings.bio ?? '';
+  const zones = timezoneOptions();
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -40,10 +49,10 @@ const ProfilePanel = ({ settings, onChange, onSave, isLoading }: ProfilePanelPro
           <input className="sb-input" type="email" value={email} onChange={e => onChange('admin_email', e.target.value)} placeholder="you@example.com" />
         </FormField>
         <FormField label="Time Zone">
-          <select className="sb-input" value={timezone} onChange={e => onChange('timezone', e.target.value)}>
+          <select className="sb-input" value={timezone} onChange={e => onChange('business_timezone', e.target.value)}>
             <option value="">Select timezone…</option>
-            {TIMEZONE_OPTIONS.map(tz => (
-              <option key={tz} value={tz}>{tz.replace('_', ' ')}</option>
+            {zones.map(tz => (
+              <option key={tz} value={tz}>{tz.replace(/_/g, ' ')}</option>
             ))}
           </select>
         </FormField>
@@ -52,19 +61,6 @@ const ProfilePanel = ({ settings, onChange, onSave, isLoading }: ProfilePanelPro
       <FormField label="Bio (shown on booking page)">
         <textarea className="sb-input" value={bio} onChange={e => onChange('bio', e.target.value)} placeholder="A short description for your clients…" style={{ height: 90 }} />
       </FormField>
-
-      <div>
-        <label style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--sb-muted)', display: 'block', marginBottom: 10 }}>
-          Profile Photo
-        </label>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <Avatar name={name || 'A'} size={52} />
-          <button type="button" className="sb-btn sb-btn-ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Icon name="upload" size={13} /> Upload Photo
-          </button>
-          <span style={{ fontSize: 12, color: 'var(--sb-subtle)' }}>JPG, PNG up to 2MB</span>
-        </div>
-      </div>
 
       <SaveRow onSave={onSave} isLoading={isLoading} />
     </div>

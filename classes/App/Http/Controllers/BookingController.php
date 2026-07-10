@@ -127,12 +127,34 @@ class BookingController {
 		);
 	}
 
+	public function nonce( Request $request ): Response {
+		return Response::create()->json(
+			array(
+				'success' => true,
+				'data'    => array( 'nonce' => wp_create_nonce( 'solo_booking_public' ) ),
+			),
+			Response::OK
+		);
+	}
+
 	public function availability_slots( Request $request ): Response {
 		$now   = new DateTimeImmutable( 'now', $this->tzService->getBusinessTimezone() );
 		$month = (int) ( $request->month ?? $now->format( 'n' ) );
 		$year  = (int) ( $request->year ?? $now->format( 'Y' ) );
+		$month = max( 1, min( 12, $month ) );
+		$year  = max( 2020, min( 2100, $year ) );
 
 		$bookingType = BookingType::query()->find( (int) $request->type );
+
+		if ( ! $bookingType ) {
+			return Response::create()->json(
+				array(
+					'success' => false,
+					'message' => __( 'Unknown booking type.', 'solo-booking' ),
+				),
+				Response::NOT_FOUND
+			);
+		}
 
 		return Response::create()->json(
 			array(
