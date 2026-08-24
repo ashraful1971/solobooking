@@ -1,0 +1,37 @@
+# security-hardening Specification
+
+## Purpose
+Defines defense-in-depth requirements for how Solo Booking handles configured secrets and its
+own log files, independent of any specific known exploit path.
+
+## Requirements
+
+### Requirement: Secret options are never returned in plaintext by any route
+No REST route SHALL return the plaintext value of a secret option (`stripe_secret_key`,
+`stripe_webhook_secret`), regardless of which endpoint is used to request it.
+
+#### Scenario: Fetching a secret option by id
+- **WHEN** an authenticated admin request fetches a single option by id
+      (`GET /options/{id}`) and that option is `stripe_secret_key` or `stripe_webhook_secret`
+- **THEN** the returned value is blank/masked, consistent with how the options list endpoint
+  already behaves
+
+#### Scenario: Fetching a non-secret option by id
+- **WHEN** an authenticated admin request fetches a single option by id that is not a secret
+  option
+- **THEN** the returned value is unchanged from current behavior
+
+### Requirement: Plugin log files are not directly fetchable over HTTP
+The plugin's log directory SHALL be protected against direct HTTP access to its log file,
+using both a server-level access rule where the hosting environment supports it and a
+filename that cannot be trivially guessed.
+
+#### Scenario: Direct request to the log file on Apache/LiteSpeed
+- **WHEN** a direct HTTP request is made for the plugin's log file path on a host that honors
+  `.htaccess`
+- **THEN** the server denies the request rather than returning the file's contents
+
+#### Scenario: Log filename is not a fixed, guessable name
+- **WHEN** the plugin's log directory is listed or inspected
+- **THEN** the log file's name includes a per-install random component, not a fixed name like
+  `error.log`
