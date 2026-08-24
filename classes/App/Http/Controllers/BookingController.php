@@ -32,12 +32,46 @@ class BookingController {
 	}
 
 	public function index( Request $request ): Response {
-		$page = (int) ( $request->page ?? 1 );
+		$page   = (int) ( $request->page ?? 1 );
+		$status = (string) ( $request->status ?? '' );
+		$search = trim( (string) ( $request->search ?? '' ) );
+
+		$query = Booking::query();
+
+		if ( '' !== $status && 'all' !== $status ) {
+			$query = $query->where( 'status', $status );
+		}
+
+		if ( '' !== $search ) {
+			$ids = Booking::search( $search );
+
+			// No matches: short-circuit instead of running `WHERE id IN ()`, which is
+			// invalid SQL — return the same shape `paginate()` would for zero results.
+			if ( empty( $ids ) ) {
+				return Response::create()->json(
+					array(
+						'success' => true,
+						'data'    => array(
+							'results'      => array(),
+							'count'        => 0,
+							'total'        => 0,
+							'limit'        => 10,
+							'current_page' => $page,
+							'has_more'     => false,
+							'counts'       => Booking::countsByStatus(),
+						),
+					),
+					Response::OK
+				);
+			}
+
+			$query = $query->where_in( 'id', $ids );
+		}
 
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => Booking::query()->paginate( $page ),
+				'data'    => array_merge( $query->paginate( $page ), array( 'counts' => Booking::countsByStatus() ) ),
 			),
 			Response::OK
 		);

@@ -15,6 +15,55 @@ class Booking extends Model {
 	protected static $table_name = 'sb_bookings';
 
 	/**
+	 * Find booking IDs whose own name or joined booking type's name matches $term.
+	 * Bypasses QueryBuilder's `where(..., 'LIKE', ...)` (which double-escapes `%`
+	 * and never wraps the term in wildcards) by building the LIKE pattern directly
+	 * with `$wpdb->esc_like()`, the same way the rest of this model hand-writes SQL.
+	 *
+	 * @return int[]
+	 */
+	public static function search( string $term ): array {
+		global $wpdb;
+
+		$bookingsTable = static::tableName();
+		$typesTable    = BookingType::tableName();
+		$like          = '%' . $wpdb->esc_like( $term ) . '%';
+
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				'SELECT b.id FROM %i b LEFT JOIN %i t ON b.booking_type_id = t.id WHERE b.name LIKE %s OR t.name LIKE %s',
+				$bookingsTable,
+				$typesTable,
+				$like,
+				$like
+			)
+		);
+
+		return array_map( 'intval', $ids );
+	}
+
+	/**
+	 * Count bookings grouped by status, across the full dataset (not a single page).
+	 *
+	 * @return array<string,int>
+	 */
+	public static function countsByStatus(): array {
+		global $wpdb;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare( 'SELECT status, COUNT(*) AS count FROM %i GROUP BY status', static::tableName() ),
+			ARRAY_A
+		);
+
+		$counts = array();
+		foreach ( $rows as $row ) {
+			$counts[ $row['status'] ] = (int) $row['count'];
+		}
+
+		return $counts;
+	}
+
+	/**
 	 * Fetch all approved/pending bookings for a calendar month in one query.
 	 * Returns bookings grouped by date: ['Y-m-d' => [['H:i:s', 'H:i:s'], ...]]
 	 */
