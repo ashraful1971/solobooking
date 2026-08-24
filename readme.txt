@@ -24,6 +24,10 @@ Solo Booking is a focused appointment-booking plugin for one-person businesses: 
 
 The customer booking form is rendered in an isolated Shadow DOM so it never clashes with your theme's styles.
 
+= Third Party Services =
+
+If you enable Stripe as a payment option, Solo Booking uses [Stripe](https://stripe.com) to process card payments. When a customer pays by card, their payment and billing details are sent directly to Stripe to process the charge — Solo Booking itself never receives or stores card numbers. Stripe's handling of this data is governed by their [Terms of Service](https://stripe.com/legal) and [Privacy Policy](https://stripe.com/privacy). If you only accept cash, no customer data is ever sent to Stripe.
+
 == Installation ==
 
 1. Upload the plugin to `/wp-content/plugins/solo-booking` (or install through the Plugins screen).
@@ -53,3 +57,4 @@ Yes — block whole days (holidays, vacation) or set custom hours for an individ
 = 1.0.0 =
 * Initial release: services, weekly availability, blocked dates, deposits, Stripe and cash payments, email notifications, and the `[solo-booking]` shortcode.
 * Fix: cash bookings are now approved immediately instead of being marked pending and expired after 24 hours, and are recorded as a payment on the Payments screen.
+* Added a Third Party Services disclosure for Stripe.
