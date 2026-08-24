@@ -120,8 +120,8 @@ const BookingForm = () => {
 
   if (confirmed) {
     return (
-      <div className="flex justify-center items-start gap-5">
-        <div className="basis-1/3 p-6 bg-white rounded border text-center space-y-3">
+      <div className="flex justify-center items-start gap-5 px-4 sm:px-0">
+        <div className="w-full sm:max-w-md md:basis-1/3 p-6 bg-white rounded border text-center space-y-3">
           <div className="mx-auto flex items-center justify-center w-12 h-12 rounded-full bg-green-100 text-green-600 text-2xl">✓</div>
           <h3 className="text-lg font-bold">You're booked!</h3>
           <p className="text-sm text-gray-600">
@@ -147,8 +147,8 @@ const BookingForm = () => {
   }
 
   return (
-    <div className="flex justify-center items-start gap-5">
-      <div className="basis-1/3 p-5 bg-white rounded border">
+    <div className="flex justify-center items-start gap-5 px-4 sm:px-0">
+      <div className="w-full sm:max-w-md md:basis-1/3 p-5 bg-white rounded border">
         {typesError ? (
           <p className="text-sm text-red-600">Couldn't load services — please refresh to try again.</p>
         ) : !typesLoading && bookingTypes.length === 0 ? (
