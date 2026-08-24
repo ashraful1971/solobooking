@@ -135,7 +135,10 @@ class BookingController
                 throw new Exception('Slot is already booked');
             }
 
-            $data['status'] = isset($data['status']) ? $data['status'] : ($payable > 0 ? 'pending' : 'approved');
+            $isCash = $paymentMethod === PaymentMethod::CASH->value;
+            $needsStripePayment = $payable > 0 && !$isCash;
+
+            $data['status'] = isset($data['status']) ? $data['status'] : ($needsStripePayment ? 'pending' : 'approved');
             $data['amount'] = $bookingType->price;
             $data['paid_amount'] = $payable;
             $data['start_time'] = $slotStart->format('H:i');
@@ -145,10 +148,21 @@ class BookingController
 
             $id = Booking::query()->create($data);
 
-            if ($payable > 0 && $paymentMethod !== PaymentMethod::CASH->value) {
+            if ($needsStripePayment) {
                 $payment = new Payment($paymentMethod);
                 $clientSecret = $payment->create($payable, $id);
                 return rest_ensure_response($clientSecret ?? []);
+            }
+
+            if ($payable > 0 && $isCash) {
+                $paymentId = ModelsPayment::query()->create([
+                    'amount' => $payable,
+                    'method' => PaymentMethod::CASH->value,
+                    'transaction_id' => 'cash_' . $id,
+                    'status' => 'completed',
+                    'data' => json_encode(['booking_id' => $id, 'collected_in_person' => true]),
+                ]);
+                Booking::query()->where('id', $id)->update(['payment_id' => $paymentId]);
             }
 
             return rest_ensure_response([
