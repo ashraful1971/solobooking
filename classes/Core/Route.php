@@ -7,7 +7,6 @@ namespace Techimium\SoloBooking\Core;
 defined( 'ABSPATH' ) || exit;
 
 use Closure;
-use Exception;
 use Techimium\SoloBooking\Core\ApiExceptionHandler;
 use Techimium\SoloBooking\App\Exceptions\InvalidMiddlewareException;
 use Techimium\SoloBooking\App\Exceptions\InvalidRoutActionException;
@@ -401,7 +400,7 @@ class Route {
 
 			try {
 				return $controllerInstance->$method( $request );
-			} catch ( Exception $exception ) {
+			} catch ( \Throwable $exception ) {
 				return ApiExceptionHandler::get_response( $exception );
 			}
 		};
