@@ -56,6 +56,7 @@ use Techimium\SoloBooking\Hooks\Actions\RegisterAdminMenu;
 use Techimium\SoloBooking\Hooks\Actions\SendBookingNotification;
 use Techimium\SoloBooking\Hooks\Actions\SendPaymentConfirmation;
 use Techimium\SoloBooking\Hooks\Actions\RegisterLanguageDomain;
+use Techimium\SoloBooking\Hooks\Actions\RegisterPrivacyHooks;
 use Techimium\SoloBooking\Hooks\Actions\RegisterRestApi;
 use Techimium\SoloBooking\Hooks\ActivationActions\ScheduleCronJobs;
 use Techimium\SoloBooking\Hooks\ActivationActions\SeedDefaultOptions;
@@ -128,6 +129,7 @@ Application::getInstance()
 			ExpirePendingBookings::class,
 			SendBookingNotification::class,
 			SendPaymentConfirmation::class,
+			RegisterPrivacyHooks::class,
 		)
 	)
 	->with_shortcodes(
