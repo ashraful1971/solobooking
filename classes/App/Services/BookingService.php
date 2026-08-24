@@ -85,7 +85,8 @@ class BookingService {
 
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 
-		$data['status']      = $payable > 0 ? BookingStatus::PENDING : BookingStatus::APPROVED;
+		$isCashPayment       = $payable > 0 && $paymentMethod === PaymentMethod::CASH;
+		$data['status']      = ( $payable > 0 && $paymentMethod === PaymentMethod::STRIPE ) ? BookingStatus::PENDING : BookingStatus::APPROVED;
 		$data['amount']      = (int) $bookingType->price;
 		$data['paid_amount'] = $payable;
 		$data                = array_merge( $data, $this->scheduleFields( $start, $end ) );
@@ -101,8 +102,21 @@ class BookingService {
 			$start,
 			$end,
 			null,
-			function () use ( $data ) {
-				return Booking::query()->create( $data );
+			function () use ( $data, $isCashPayment, $payable ) {
+				$bookingId = (int) Booking::query()->create( $data );
+
+				if ( $isCashPayment ) {
+					$paymentId = (int) Payment::query()->create(
+						array(
+							'amount' => $payable,
+							'method' => PaymentMethod::CASH,
+							'status' => PaymentStatus::COMPLETED,
+						)
+					);
+					Booking::query()->where( 'id', $bookingId )->update( array( 'payment_id' => $paymentId ) );
+				}
+
+				return $bookingId;
 			}
 		);
 

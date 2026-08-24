@@ -52,3 +52,4 @@ Yes — block whole days (holidays, vacation) or set custom hours for an individ
 
 = 1.0.0 =
 * Initial release: services, weekly availability, blocked dates, deposits, Stripe and cash payments, email notifications, and the `[solo-booking]` shortcode.
+* Fix: cash bookings are now approved immediately instead of being marked pending and expired after 24 hours, and are recorded as a payment on the Payments screen.
