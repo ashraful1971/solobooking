@@ -35,7 +35,10 @@
 }
 
 /* ── SoloBooking Design Tokens ──────────────────── */
-:root {
+/* :host matches the shadow root when this stylesheet is loaded inside the
+   customer form's Shadow DOM (frontend.tsx); it never matches anything in the
+   admin panel's light-DOM bundle, where :root does its normal job. */
+:root, :host {
   --sb-bg:           #f7f5f2;
   --sb-sidebar:      #100f0d;
   --sb-sidebar-w:    234px;
@@ -99,7 +102,10 @@ body.sb-app .is-dismissible {
 }
 
 /* ── Plugin Root ────────────────────────────────── */
-#solo-booking {
+/* :host counterpart so the shadow-DOM customer form gets the same background/
+   font/color as the light-DOM #solo-booking div in the admin panel. */
+#solo-booking,
+:host {
   background: var(--sb-bg);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   color: var(--sb-text);
@@ -107,8 +113,10 @@ body.sb-app .is-dismissible {
 }
 
 /* ── Shared Form Inputs ─────────────────────────── */
-/* Scoped under #solo-booking to beat WP admin specificity */
-#solo-booking .sb-input {
+/* #solo-booking is scoped to beat WP admin specificity in the light-DOM admin
+   panel; :host is its counterpart inside the customer form's Shadow DOM. */
+#solo-booking .sb-input,
+:host .sb-input {
   box-sizing: border-box;
   width: 100%;
   font-size: 13.5px;
@@ -129,23 +137,27 @@ body.sb-app .is-dismissible {
   -webkit-appearance: none;
 }
 
-#solo-booking .sb-input:focus {
+#solo-booking .sb-input:focus,
+:host .sb-input:focus {
   border-color: var(--sb-accent) !important;
   box-shadow: 0 0 0 3px oklch(0.68 0.13 52 / 0.12) !important;
 }
 
-#solo-booking .sb-input::placeholder {
+#solo-booking .sb-input::placeholder,
+:host .sb-input::placeholder {
   color: var(--sb-subtle);
   opacity: 1;
 }
 
-#solo-booking textarea.sb-input {
+#solo-booking textarea.sb-input,
+:host textarea.sb-input {
   resize: none;
   height: 80px;
   line-height: 1.6;
 }
 
-#solo-booking select.sb-input {
+#solo-booking select.sb-input,
+:host select.sb-input {
   cursor: pointer;
   padding-right: 30px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a877f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
@@ -153,22 +165,29 @@ body.sb-app .is-dismissible {
   background-position: right 10px center !important;
 }
 
-#solo-booking input[type="number"].sb-input {
+#solo-booking input[type="number"].sb-input,
+:host input[type="number"].sb-input {
   -moz-appearance: textfield;
 }
 #solo-booking input[type="number"].sb-input::-webkit-inner-spin-button,
-#solo-booking input[type="number"].sb-input::-webkit-outer-spin-button {
+#solo-booking input[type="number"].sb-input::-webkit-outer-spin-button,
+:host input[type="number"].sb-input::-webkit-inner-spin-button,
+:host input[type="number"].sb-input::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
 #solo-booking input[type="date"].sb-input,
-#solo-booking input[type="time"].sb-input {
+#solo-booking input[type="time"].sb-input,
+:host input[type="date"].sb-input,
+:host input[type="time"].sb-input {
   cursor: pointer;
 }
 
 #solo-booking input[type="search"].sb-input::-webkit-search-decoration,
-#solo-booking input[type="search"].sb-input::-webkit-search-cancel-button {
+#solo-booking input[type="search"].sb-input::-webkit-search-cancel-button,
+:host input[type="search"].sb-input::-webkit-search-decoration,
+:host input[type="search"].sb-input::-webkit-search-cancel-button {
   -webkit-appearance: none;
 }
 
