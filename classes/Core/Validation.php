@@ -115,6 +115,13 @@ class Validation {
 			case 'in':
 				$this->isIn( $key, explode( ',', $param ?? '' ) );
 				break;
+			case 'exists':
+				[$table, $column] = array_pad( explode( ',', $param ?? '', 2 ), 2, 'id' );
+				$this->existsInTable( $key, $table, $column );
+				break;
+			case 'active':
+				$this->isActiveInTable( $key, $param ?? '' );
+				break;
 		}
 	}
 
@@ -207,6 +214,49 @@ class Validation {
 	private function isIn( string $key, array $allowed ): void {
 		if ( isset( $this->data[ $key ] ) && ! in_array( (string) $this->data[ $key ], $allowed, true ) ) {
 			$this->fail( "$key must be one of: " . implode( ', ', $allowed ) . '.' );
+		}
+	}
+
+	/**
+	 * "exists:table,column" — the field's value must match a row in $table's $column.
+	 * $table is the unprefixed table name (e.g. "sb_booking_types"), always supplied by
+	 * the rule definition in code, never by request input.
+	 */
+	private function existsInTable( string $key, string $table, string $column ): void {
+		global $wpdb;
+
+		$value = $this->data[ $key ] ?? null;
+		if ( $value === null ) {
+			return;
+		}
+
+		$found = $wpdb->get_var(
+			$wpdb->prepare( 'SELECT 1 FROM %i WHERE %i = %s LIMIT 1', $wpdb->prefix . $table, $column, $value )
+		);
+
+		if ( ! $found ) {
+			$this->fail( "$key does not exist." );
+		}
+	}
+
+	/**
+	 * "active:table" — the field's value must reference a row in $table (unprefixed name)
+	 * whose `active` column is truthy. Assumes $table has an `active` tinyint(1) column.
+	 */
+	private function isActiveInTable( string $key, string $table ): void {
+		global $wpdb;
+
+		$value = $this->data[ $key ] ?? null;
+		if ( $value === null ) {
+			return;
+		}
+
+		$active = $wpdb->get_var(
+			$wpdb->prepare( 'SELECT active FROM %i WHERE id = %s LIMIT 1', $wpdb->prefix . $table, $value )
+		);
+
+		if ( (int) $active !== 1 ) {
+			$this->fail( "$key is not currently available." );
 		}
 	}
 

@@ -40,7 +40,7 @@ class BookingService {
 	 * @return array Created booking data
 	 */
 	public function createFromAdmin( array $data ): array {
-		$bookingType   = BookingType::query()->find( (int) $data['booking_type_id'] );
+		$bookingType   = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 
 		$data['status']      = $data['status'] ?? BookingStatus::PENDING;
@@ -73,7 +73,7 @@ class BookingService {
 	 * @throws ValidationException
 	 */
 	public function createFromPublic( array $data ): array {
-		$bookingType   = BookingType::query()->find( (int) $data['booking_type_id'] );
+		$bookingType   = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
 		$payable       = $this->calculateDeposit( $bookingType );
 		$paymentMethod = $data['payment_method'] ?? null;
 
@@ -149,7 +149,7 @@ class BookingService {
 	 * @throws Exception
 	 */
 	public function updateFromAdmin( int $id, array $data ): array {
-		$bookingType = BookingType::query()->find( (int) $data['booking_type_id'] );
+		$bookingType = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
 
 		$start = null;
 		$end   = null;
@@ -397,5 +397,23 @@ class BookingService {
 			(string) $bookingType->deposit_type,
 			(int) $bookingType->deposit_amount
 		);
+	}
+
+	/**
+	 * Request-layer validation already rejects an unknown booking_type_id before this
+	 * runs, so this only guards the narrow race where the type is deleted between
+	 * validation and this call — turning it into a clean 4xx instead of a null-dereference
+	 * Error.
+	 *
+	 * @throws ValidationException
+	 */
+	private function findBookingTypeOrFail( int $id ): object {
+		$bookingType = BookingType::query()->find( $id );
+
+		if ( ! $bookingType ) {
+			throw new ValidationException( __( 'Booking type not found.', 'solo-booking' ) );
+		}
+
+		return $bookingType;
 	}
 }
