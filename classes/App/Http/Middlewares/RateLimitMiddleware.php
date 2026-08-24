@@ -11,18 +11,24 @@ use WP_Error;
 
 class RateLimitMiddleware implements Middleware {
 
-	private const MAX_REQUESTS   = 5;
-	private const WINDOW_SECONDS = 60;
+	/**
+	 * Transient key prefix, max requests, and window (seconds), overridable per subclass
+	 * so each rate-limited route can track its own budget independently — exhausting one
+	 * route's limit never eats into another's.
+	 */
+	protected string $keyPrefix  = 'sb_rate_';
+	protected int $maxRequests   = 5;
+	protected int $windowSeconds = 60;
 
 	/**
 	 * @return bool|\WP_Error
 	 */
 	public function handle( $request ) {
 		$ip    = $this->getClientIp();
-		$key   = 'sb_rate_' . md5( $ip );
+		$key   = $this->keyPrefix . md5( $ip );
 		$count = (int) get_transient( $key );
 
-		if ( $count >= self::MAX_REQUESTS ) {
+		if ( $count >= $this->maxRequests ) {
 			return new WP_Error(
 				'too_many_requests',
 				esc_html__( 'Too many requests. Please try again later.', 'solo-booking' ),
@@ -30,7 +36,7 @@ class RateLimitMiddleware implements Middleware {
 			);
 		}
 
-		set_transient( $key, $count + 1, self::WINDOW_SECONDS );
+		set_transient( $key, $count + 1, $this->windowSeconds );
 
 		return true;
 	}
