@@ -86,7 +86,8 @@ class BookingService {
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 
 		$isCashPayment       = $payable > 0 && $paymentMethod === PaymentMethod::CASH;
-		$data['status']      = ( $payable > 0 && $paymentMethod === PaymentMethod::STRIPE ) ? BookingStatus::PENDING : BookingStatus::APPROVED;
+		$awaitingCardPayment = $payable > 0 && $paymentMethod === PaymentMethod::STRIPE;
+		$data['status']      = $awaitingCardPayment ? BookingStatus::PENDING : BookingStatus::APPROVED;
 		$data['amount']      = (int) $bookingType->price;
 		$data['paid_amount'] = $payable;
 		$data                = array_merge( $data, $this->scheduleFields( $start, $end ) );
@@ -120,7 +121,6 @@ class BookingService {
 			}
 		);
 
-		$awaitingCardPayment = $payable > 0 && $paymentMethod !== PaymentMethod::CASH;
 		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ), $awaitingCardPayment );
 		$this->invalidateSlotsCache( (int) $bookingType->id, $slotDate );
 
