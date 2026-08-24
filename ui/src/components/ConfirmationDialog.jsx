@@ -1,3 +1,4 @@
+import { __ } from "@wordpress/i18n";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,9 +23,9 @@ const ConfirmationDialog = ({actionCallback, children, title, description}) => {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{__("Cancel", "solo-booking")}</AlertDialogCancel>
           {/* AlertDialogAction closes the dialog on click, unlike a bare Button. */}
-          <AlertDialogAction onClick={actionCallback}>Continue</AlertDialogAction>
+          <AlertDialogAction onClick={actionCallback}>{__("Continue", "solo-booking")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

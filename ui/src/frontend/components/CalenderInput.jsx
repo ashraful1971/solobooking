@@ -1,4 +1,5 @@
 import { useEffect, useState } from "@wordpress/element";
+import { __ } from "@wordpress/i18n";
 import { Calendar } from "@/components/ui/calendar";
 import { cn, convertTo12HourFormat, convertTo12HourTimeRangeFormat, getFormattedDate } from "@/lib/utils";
 import { format } from "date-fns";
@@ -77,7 +78,7 @@ const CalenderInput = ({
               )}
             >
               <LuCalendarSearch className="mr-2 h-4 w-4" />
-              {value ? format(new Date(value + "T00:00:00"), "PPP") : <span>Pick a date</span>}
+              {value ? format(new Date(value + "T00:00:00"), "PPP") : <span>{__("Pick a date", "solo-booking")}</span>}
             </button>
           </PopoverTrigger>
           <PopoverContent className="relative w-auto p-0">
@@ -100,7 +101,7 @@ const CalenderInput = ({
             />
             {error && (
               <div className="px-3 py-2 text-sm text-red-600">
-                Couldn't load available times — please try again.
+                {__("Couldn't load available times — please try again.", "solo-booking")}
               </div>
             )}
           </PopoverContent>
@@ -109,7 +110,7 @@ const CalenderInput = ({
         {value && (
           <>
             <div className="pt-2 text-black font-bold text-lg">
-              Time
+              {__("Time", "solo-booking")}
             </div>
             <Popover>
               <PopoverTrigger asChild>
@@ -121,7 +122,7 @@ const CalenderInput = ({
                   )}
                 >
                   <LuClock className="mr-2 h-4 w-4" />
-                  {time_value ? convertTo12HourTimeRangeFormat(time_value) : <span>Pick a time slot</span>}
+                  {time_value ? convertTo12HourTimeRangeFormat(time_value) : <span>{__("Pick a time slot", "solo-booking")}</span>}
                 </button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0 max-h-[300px] overflow-y-auto">
@@ -144,7 +145,7 @@ const CalenderInput = ({
                       </button>
                     ))
                   ) : (
-                    <div className="px-3 py-2 text-sm text-gray-500">No times available this day.</div>
+                    <div className="px-3 py-2 text-sm text-gray-500">{__("No times available this day.", "solo-booking")}</div>
                   )}
                 </div>
               </PopoverContent>

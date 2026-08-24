@@ -1,4 +1,5 @@
 import { useState, useEffect } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import { api } from '@/lib/api';
 import { toast } from '@/components/ui/use-toast';
 import Icon from '@/components/atoms/Icon';
@@ -44,7 +45,7 @@ const ScheduleExceptions = () => {
 
   const add = async () => {
     if (!date) {
-      toast({ variant: 'destructive', title: 'Pick a date first' });
+      toast({ variant: 'destructive', title: __('Pick a date first', 'solo-booking') });
       return;
     }
     const payload: Record<string, unknown> = { type, date, title: title || null };
@@ -57,10 +58,10 @@ const ScheduleExceptions = () => {
       await api.post('schedule_exceptions', payload);
       setDate('');
       setTitle('');
-      toast({ title: 'Saved' });
+      toast({ title: __('Saved', 'solo-booking') });
       await load();
     } catch (e) {
-      toast({ variant: 'destructive', title: 'Could not save', description: e instanceof Error ? e.message : '' });
+      toast({ variant: 'destructive', title: __('Could not save', 'solo-booking'), description: e instanceof Error ? e.message : '' });
     } finally {
       setSaving(false);
     }
@@ -71,7 +72,7 @@ const ScheduleExceptions = () => {
       await api.delete(`schedule_exceptions/${id}`);
       await load();
     } catch (e) {
-      toast({ variant: 'destructive', title: 'Could not remove', description: e instanceof Error ? e.message : '' });
+      toast({ variant: 'destructive', title: __('Could not remove', 'solo-booking'), description: e instanceof Error ? e.message : '' });
     }
   };
 
@@ -79,7 +80,7 @@ const ScheduleExceptions = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ background: 'var(--sb-bg)', borderRadius: 10, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', gap: 8 }}>
-          {([['block', 'Time off'], ['open', 'Custom hours']] as const).map(([v, label]) => (
+          {([['block', __('Time off', 'solo-booking')], ['open', __('Custom hours', 'solo-booking')]] as const).map(([v, label]) => (
             <button
               key={v}
               type="button"
@@ -99,13 +100,13 @@ const ScheduleExceptions = () => {
 
         <div className="sb-grid-2" style={{ gap: 10 }}>
           <input className="sb-input" type="date" value={date} onChange={e => setDate(e.target.value)} />
-          <input className="sb-input" placeholder="Label (optional)" value={title} onChange={e => setTitle(e.target.value)} />
+          <input className="sb-input" placeholder={__('Label (optional)', 'solo-booking')} value={title} onChange={e => setTitle(e.target.value)} />
         </div>
 
         {type === 'block' && (
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--sb-muted)' }}>
             <input type="checkbox" checked={allDay} onChange={e => setAllDay(e.target.checked)} />
-            Block the whole day
+            {__('Block the whole day', 'solo-booking')}
           </label>
         )}
 
@@ -117,13 +118,13 @@ const ScheduleExceptions = () => {
         )}
 
         <button type="button" className="sb-btn sb-btn-primary" onClick={add} disabled={saving} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <Icon name="plus" size={14} /> Add
+          <Icon name="plus" size={14} /> {__('Add', 'solo-booking')}
         </button>
       </div>
 
       {items.length === 0 ? (
         <div style={{ fontSize: 13, color: 'var(--sb-muted)', textAlign: 'center', padding: '16px 0' }}>
-          No time off or custom hours yet.
+          {__('No time off or custom hours yet.', 'solo-booking')}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -134,12 +135,12 @@ const ScheduleExceptions = () => {
                 background: item.type === 'block' ? 'rgba(192,57,43,0.1)' : 'var(--sb-accent-light)',
                 color: item.type === 'block' ? '#c0392b' : 'var(--sb-accent-dark)',
               }}>
-                {item.type === 'block' ? 'Time off' : 'Custom'}
+                {item.type === 'block' ? __('Time off', 'solo-booking') : __('Custom', 'solo-booking')}
               </span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 500, fontSize: 13.5 }}>{prettyDate(item.date)}</div>
                 <div style={{ fontSize: 12, color: 'var(--sb-muted)' }}>
-                  {item.all_day ? 'All day' : `${item.start} – ${item.end}`}{item.title ? ` · ${item.title}` : ''}
+                  {item.all_day ? __('All day', 'solo-booking') : `${item.start} – ${item.end}`}{item.title ? ` · ${item.title}` : ''}
                 </div>
               </div>
               <button type="button" onClick={() => remove(item.id)} style={{ background: 'none', border: 'none', color: 'var(--sb-muted)', cursor: 'pointer', padding: 4, display: 'flex' }}>

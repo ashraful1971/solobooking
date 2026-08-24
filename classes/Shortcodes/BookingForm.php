@@ -25,6 +25,11 @@ class BookingForm extends Shortcode {
 			)
 		);
 		wp_enqueue_script( 'solo-booking-frontend-script' );
+		wp_set_script_translations(
+			'solo-booking-frontend-script',
+			'solo-booking',
+			SOLO_BOOKING_PLUGIN_PATH . 'languages'
+		);
 
 		$redirect_url = Option::get( 'redirect_url' ) ?? '';
 		if ( $redirect_url ) {

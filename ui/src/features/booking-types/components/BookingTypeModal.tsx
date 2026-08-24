@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
 import useForm from '@/hooks/useForm';
 import Icon from '@/components/atoms/Icon';
 import FormField from '@/components/molecules/FormField';
@@ -90,7 +91,7 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
         {/* Header */}
         <div style={{ padding: '22px 26px 18px', borderBottom: '1px solid var(--sb-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
           <span style={{ fontWeight: 700, fontSize: 16 }}>
-            {isEdit ? 'Edit Booking Type' : 'New Booking Type'}
+            {isEdit ? __('Edit Booking Type', 'solo-booking') : __('New Booking Type', 'solo-booking')}
           </span>
           <button type="button" onClick={close} style={{ background: 'none', border: 'none', color: 'var(--sb-muted)', padding: 4, cursor: 'pointer', display: 'flex' }}>
             <Icon name="x" size={18} />
@@ -99,34 +100,59 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
 
         {/* Body */}
         <div style={{ padding: '22px 26px', display: 'flex', flexDirection: 'column', gap: 18, overflowY: 'auto' }}>
-          <FormField label="Service Name" required>
+          <FormField label={__('Service Name', 'solo-booking')} required>
             <input
               className="sb-input"
-              placeholder="e.g. 60-Min Strategy Call"
+              placeholder={__('e.g. 60-Min Strategy Call', 'solo-booking')}
               value={inputs.name ?? ''}
               onChange={e => set('name', e.target.value)}
             />
           </FormField>
 
-          <FormField label="Description">
+          <FormField label={__('Description', 'solo-booking')}>
             <textarea
               className="sb-input"
-              placeholder="What's included in this session?"
+              placeholder={__("What's included in this session?", 'solo-booking')}
               value={inputs.description ?? ''}
               onChange={e => set('description', e.target.value)}
             />
           </FormField>
 
           <div className="sb-grid-2" style={{ gap: 14 }}>
-            <FormField label="Duration">
+            <FormField label={__('Duration', 'solo-booking')}>
               <select className="sb-input" value={inputs.duration ?? 60} onChange={e => set('duration', Number(e.target.value))}>
                 {DURATION_OPTIONS.map(v => (
-                  <option key={v} value={v}>{v >= 60 ? `${v / 60}h${v % 60 ? ` ${v % 60}m` : ''}` : `${v}m`}</option>
+                  <option key={v} value={v}>
+                    {v >= 60
+                      ? v % 60
+                        ? sprintf(
+                            /* translators: 1: hours, 2: minutes, e.g. "1h 30m" */
+                            __('%1$dh %2$dm', 'solo-booking'),
+                            Math.floor(v / 60),
+                            v % 60
+                          )
+                        : sprintf(
+                            /* translators: %d: hours, e.g. "1h" */
+                            __('%dh', 'solo-booking'),
+                            v / 60
+                          )
+                      : sprintf(
+                          /* translators: %d: minutes, e.g. "45m" */
+                          __('%dm', 'solo-booking'),
+                          v
+                        )}
+                  </option>
                 ))}
               </select>
             </FormField>
 
-            <FormField label={`Price (${soloBooking?.currency ?? 'USD'})`}>
+            <FormField
+              label={sprintf(
+                /* translators: %s: currency code, e.g. "USD" */
+                __('Price (%s)', 'solo-booking'),
+                soloBooking?.currency ?? 'USD'
+              )}
+            >
               <input
                 className="sb-input"
                 type="number"
@@ -139,7 +165,7 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
             </FormField>
           </div>
 
-          <FormField label="Buffer Time After Session">
+          <FormField label={__('Buffer Time After Session', 'solo-booking')}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {BUFFER_OPTIONS.map(v => (
                 <button
@@ -154,15 +180,21 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
                     cursor: 'pointer', fontFamily: 'inherit',
                   }}
                 >
-                  {v === 0 ? 'None' : `${v}m`}
+                  {v === 0
+                    ? __('None', 'solo-booking')
+                    : sprintf(
+                        /* translators: %d: buffer time in minutes */
+                        __('%dm', 'solo-booking'),
+                        v
+                      )}
                 </button>
               ))}
             </div>
           </FormField>
 
-          <FormField label="Deposit Type">
+          <FormField label={__('Deposit Type', 'solo-booking')}>
             <div style={{ display: 'flex', gap: 8 }}>
-              {([{ v: '', label: 'No Deposit' }, { v: 'percent', label: 'Percent (%)' }, { v: 'fixed', label: 'Fixed ($)' }] as const).map(({ v, label }) => (
+              {([{ v: '', label: __('No Deposit', 'solo-booking') }, { v: 'percent', label: __('Percent (%)', 'solo-booking') }, { v: 'fixed', label: __('Fixed ($)', 'solo-booking') }] as const).map(({ v, label }) => (
                 <button
                   key={v}
                   type="button"
@@ -182,7 +214,13 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
           </FormField>
 
           {inputs.deposit_type && (
-            <FormField label={`Deposit Amount ${inputs.deposit_type === 'percent' ? '(%)' : '($)'}`}>
+            <FormField
+              label={sprintf(
+                /* translators: %s: "(%)" for a percentage deposit or "($)" for a fixed-amount deposit */
+                __('Deposit Amount %s', 'solo-booking'),
+                inputs.deposit_type === 'percent' ? __('(%)', 'solo-booking') : __('($)', 'solo-booking')
+              )}
+            >
               <input
                 className="sb-input"
                 type="number"
@@ -202,7 +240,7 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
         {/* Footer */}
         <div style={{ padding: '16px 26px 22px', display: 'flex', justifyContent: 'flex-end', gap: 10, borderTop: '1px solid var(--sb-border)', flexShrink: 0 }}>
           <button type="button" className="sb-btn sb-btn-secondary" onClick={close}>
-            Cancel
+            {__('Cancel', 'solo-booking')}
           </button>
           <button
             type="button"
@@ -212,7 +250,7 @@ const BookingTypeModal = ({ record, onClose, onSuccess }: BookingTypeModalProps)
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
           >
             {isLoading && <Spinner size={14} color="#fff" />}
-            {isEdit ? 'Save Changes' : 'Create Type'}
+            {isEdit ? __('Save Changes', 'solo-booking') : __('Create Type', 'solo-booking')}
           </button>
         </div>
       </div>

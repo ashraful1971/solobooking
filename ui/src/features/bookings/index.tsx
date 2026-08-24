@@ -1,4 +1,5 @@
 import { useState, useEffect } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
 import useForm from '@/hooks/useForm';
 import PageHeader from '@/components/molecules/PageHeader';
 import TabBar from '@/components/molecules/TabBar';
@@ -11,12 +12,12 @@ import { convertTo12HourFormat, prettyDate } from '@/lib/utils';
 import { formatMoney } from '@/lib/money';
 import type { PaginatedResponse } from '@/types/api';
 
-const STATUS_TABS = [
-  { key: 'all',       label: 'All'       },
-  { key: 'approved',  label: 'Confirmed' },
-  { key: 'pending',   label: 'Pending'   },
-  { key: 'cancelled', label: 'Cancelled' },
-  { key: 'rejected',  label: 'Rejected'  },
+const getStatusTabs = () => [
+  { key: 'all',       label: __('All', 'solo-booking')       },
+  { key: 'approved',  label: __('Confirmed', 'solo-booking') },
+  { key: 'pending',   label: __('Pending', 'solo-booking')   },
+  { key: 'cancelled', label: __('Cancelled', 'solo-booking') },
+  { key: 'rejected',  label: __('Rejected', 'solo-booking')  },
 ];
 
 const TABLE_COLS = '2fr 1.5fr 1.2fr 0.8fr 0.9fr 80px';
@@ -89,7 +90,7 @@ const Bookings = () => {
   const lastPage = data?.total && data?.limit ? Math.ceil(data.total / data.limit) : 1;
   const counts = data?.counts ?? {};
 
-  const tabsWithCounts = STATUS_TABS.map(t => ({
+  const tabsWithCounts = getStatusTabs().map(t => ({
     ...t,
     count: t.key === 'all'
       ? Object.values(counts).reduce((sum, n) => sum + n, 0)
@@ -99,8 +100,8 @@ const Bookings = () => {
   return (
     <div className="sb-page" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <PageHeader
-        eyebrow="Manage"
-        title="Bookings"
+        eyebrow={__('Manage', 'solo-booking')}
+        title={__('Bookings', 'solo-booking')}
         actions={
           <div style={{
             display: 'flex',
@@ -116,7 +117,7 @@ const Bookings = () => {
             <input
               value={search}
               onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
-              placeholder="Search bookings…"
+              placeholder={__('Search bookings…', 'solo-booking')}
               style={{ border: 'none', background: 'none', outline: 'none', fontSize: 13.5, color: 'var(--sb-text)', width: 180, fontFamily: 'inherit' }}
             />
           </div>
@@ -139,7 +140,7 @@ const Bookings = () => {
               borderBottom: '1px solid var(--sb-border)',
               background: 'rgba(0,0,0,0.02)',
             }}>
-              {['Client', 'Service', 'Date & Time', 'Amount', 'Status', ''].map(h => (
+              {[__('Client', 'solo-booking'), __('Service', 'solo-booking'), __('Date & Time', 'solo-booking'), __('Amount', 'solo-booking'), __('Status', 'solo-booking'), ''].map(h => (
                 <span key={h} style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--sb-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   {h}
                 </span>
@@ -151,7 +152,7 @@ const Bookings = () => {
               [0,1,2,3,4,5].map(i => <BookingRowSkeleton key={i} />)
             ) : results.length === 0 ? (
               <div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--sb-muted)', fontSize: 14 }}>
-                No bookings found
+                {__('No bookings found', 'solo-booking')}
               </div>
             ) : (
               results.map((b, i) => (
@@ -185,7 +186,11 @@ const Bookings = () => {
                   </div>
 
                   <div style={{ fontSize: 13, color: 'var(--sb-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {b.booking_type as string ?? `Type #${b.booking_type_id}`}
+                    {b.booking_type as string ?? sprintf(
+                      /* translators: %d: booking type id, shown when the type's name can't be resolved */
+                      __('Type #%d', 'solo-booking'),
+                      b.booking_type_id
+                    )}
                   </div>
 
                   <div>

@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import FormField from '@/components/molecules/FormField';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
@@ -9,23 +10,24 @@ interface BookingFormPanelProps {
   isLoading: boolean;
 }
 
-const DEFAULT_SUCCESS = 'Thank you! Your booking is confirmed.';
-
 const BookingFormPanel = ({ settings, onChange, onSave, isLoading }: BookingFormPanelProps) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <SectionHeader title="Booking Form" sub="What clients see after they book" />
+      <SectionHeader title={__('Booking Form', 'solo-booking')} sub={__('What clients see after they book', 'solo-booking')} />
 
-      <FormField label="Success message" hint="Shown after a booking that doesn't redirect.">
+      <FormField label={__('Success message', 'solo-booking')} hint={__("Shown after a booking that doesn't redirect.", 'solo-booking')}>
         <textarea
           className="sb-input"
-          value={settings.success_message ?? DEFAULT_SUCCESS}
+          value={settings.success_message ?? __('Thank you! Your booking is confirmed.', 'solo-booking')}
           onChange={e => onChange('success_message', e.target.value)}
           style={{ height: 90 }}
         />
       </FormField>
 
-      <FormField label="Redirect URL after booking" hint="Send clients to this page after booking (must be on your site). Leave blank to show the message above.">
+      <FormField
+        label={__('Redirect URL after booking', 'solo-booking')}
+        hint={__('Send clients to this page after booking (must be on your site). Leave blank to show the message above.', 'solo-booking')}
+      >
         <input
           className="sb-input"
           placeholder="https://yoursite.com/thank-you"

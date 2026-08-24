@@ -1,4 +1,5 @@
 import { useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import { toast } from '@/components/ui/use-toast';
 import useFetchOption from '@/hooks/useFetchOption';
 import Skeleton from '@/components/atoms/Skeleton';
@@ -18,12 +19,12 @@ interface Tab {
   icon: IconName;
 }
 
-const TABS: Tab[] = [
-  { key: 'profile',       label: 'Profile',       icon: 'users'    },
-  { key: 'availability',  label: 'Availability',  icon: 'calendar' },
-  { key: 'payments',      label: 'Payments',       icon: 'card'     },
-  { key: 'notifications', label: 'Notifications', icon: 'bell'     },
-  { key: 'booking-form',  label: 'Booking Form',  icon: 'list'     },
+const getTabs = (): Tab[] => [
+  { key: 'profile',       label: __('Profile', 'solo-booking'),       icon: 'users'    },
+  { key: 'availability',  label: __('Availability', 'solo-booking'),  icon: 'calendar' },
+  { key: 'payments',      label: __('Payments', 'solo-booking'),      icon: 'card'     },
+  { key: 'notifications', label: __('Notifications', 'solo-booking'), icon: 'bell'     },
+  { key: 'booking-form',  label: __('Booking Form', 'solo-booking'),  icon: 'list'     },
 ];
 
 const SettingsPanelSkeleton = () => (
@@ -83,11 +84,11 @@ const Settings = () => {
         body: JSON.stringify(mergedSettings),
       });
       const result = await res.json();
-      if (!res.ok) throw new Error(result?.message ?? 'Save failed');
-      toast({ title: 'Saved', description: result?.message ?? 'Settings updated.' });
+      if (!res.ok) throw new Error(result?.message ?? __('Save failed', 'solo-booking'));
+      toast({ title: __('Saved', 'solo-booking'), description: result?.message ?? __('Settings updated.', 'solo-booking') });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Something went wrong';
-      toast({ variant: 'destructive', title: 'Error', description: msg });
+      const msg = err instanceof Error ? err.message : __('Something went wrong', 'solo-booking');
+      toast({ variant: 'destructive', title: __('Error', 'solo-booking'), description: msg });
     } finally {
       setIsSaving(false);
     }
@@ -100,15 +101,15 @@ const Settings = () => {
       {/* Page header */}
       <div style={{ marginBottom: 28 }}>
         <div style={{ fontSize: 12, color: 'var(--sb-muted)', marginBottom: 4, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-          Configure
+          {__('Configure', 'solo-booking')}
         </div>
-        <h1 style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', margin: 0 }}>Settings</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', margin: 0 }}>{__('Settings', 'solo-booking')}</h1>
       </div>
 
       <div className="sb-grid-settings">
         {/* Left nav */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {TABS.map(tab => {
+          {getTabs().map(tab => {
             const isActive = activeTab === tab.key;
             return (
               <button
@@ -159,9 +160,9 @@ const Settings = () => {
             <SettingsPanelSkeleton />
           ) : fetchError ? (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 12 }}>
-              <div style={{ fontSize: 14, fontWeight: 600, color: '#c0392b' }}>Couldn't load your settings</div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: '#c0392b' }}>{__("Couldn't load your settings", 'solo-booking')}</div>
               <div style={{ fontSize: 13, color: 'var(--sb-muted)' }}>{fetchError}</div>
-              <button type="button" className="sb-btn sb-btn-primary" onClick={invalidateState}>Retry</button>
+              <button type="button" className="sb-btn sb-btn-primary" onClick={invalidateState}>{__('Retry', 'solo-booking')}</button>
             </div>
           ) : (
             <div key={activeTab} className="sb-tab-enter">
