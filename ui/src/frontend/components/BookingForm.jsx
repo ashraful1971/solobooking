@@ -9,6 +9,7 @@ import { MdMoney } from "react-icons/md";
 import { useEffect, useState } from "@wordpress/element";
 import StripeCheckout from "./StripeCheckout";
 import { depositCents, formatMoney } from "@/lib/money";
+import { prettyDate, convertTo12HourTimeRangeFormat } from "@/lib/utils";
 
 const BookingForm = () => {
   const [checkoutInfo, setCheckoutInfo] = useState();
@@ -87,6 +88,13 @@ const BookingForm = () => {
     }
 
     // Cash / free booking is confirmed immediately.
+    showConfirmation();
+  };
+
+  // Shared by the cash/free path (immediately after submit) and the card path
+  // (after StripeCheckout reports a successful payment) so every successful
+  // booking, regardless of payment method, ends the same way.
+  const showConfirmation = () => {
     const redirect = soloBooking?.redirect_url;
     if (redirect) {
       window.location.href = redirect;
@@ -97,6 +105,11 @@ const BookingForm = () => {
       date: data.date,
       time: data.start_time,
     });
+  };
+
+  const handleCardPaymentSuccess = () => {
+    setCheckoutInfo(undefined);
+    showConfirmation();
   };
 
   const reset = () => {
@@ -117,6 +130,12 @@ const BookingForm = () => {
           {confirmed.service && (
             <p className="text-sm text-gray-800">
               <strong>{confirmed.service}</strong>
+            </p>
+          )}
+          {confirmed.date && (
+            <p className="text-sm text-gray-600">
+              {prettyDate(confirmed.date)}
+              {confirmed.time && <> &middot; {convertTo12HourTimeRangeFormat(confirmed.time)}</>}
             </p>
           )}
           <button type="button" className="text-sm underline text-gray-600" onClick={reset}>
@@ -225,7 +244,9 @@ const BookingForm = () => {
             </Button>
           </form>
         )}
-        {checkoutInfo && <StripeCheckout key={checkoutInfo} clientSecret={checkoutInfo} />}
+        {checkoutInfo && (
+          <StripeCheckout key={checkoutInfo} clientSecret={checkoutInfo} onSuccess={handleCardPaymentSuccess} />
+        )}
       </div>
     </div>
   );

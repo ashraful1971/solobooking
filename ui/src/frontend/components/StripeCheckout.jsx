@@ -12,7 +12,7 @@ import { useState } from "@wordpress/element";
 
 const stripePromise = loadStripe(soloBooking?.stripe_key);
 
-const StripeCheckout = ({ clientSecret }) => {
+const StripeCheckout = ({ clientSecret, onSuccess }) => {
   const [isOpen, setIsOpen] = useState(clientSecret);
 
   const options = {
@@ -22,7 +22,12 @@ const StripeCheckout = ({ clientSecret }) => {
   return (
     <Elements stripe={stripePromise} options={options}>
       <DrawerPopup isOpen={isOpen} onOpenChange={setIsOpen}>
-        <CheckoutForm successCallback={() => setIsOpen(false)} />
+        <CheckoutForm
+          successCallback={() => {
+            setIsOpen(false);
+            onSuccess?.();
+          }}
+        />
       </DrawerPopup>
     </Elements>
   );
