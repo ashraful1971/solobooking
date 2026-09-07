@@ -102,14 +102,21 @@ body.sb-app .is-dismissible {
 }
 
 /* ── Plugin Root ────────────────────────────────── */
-/* :host counterpart so the shadow-DOM customer form gets the same background/
-   font/color as the light-DOM #solo-booking div in the admin panel. */
-#solo-booking,
-:host {
+/* The admin panel is a full-screen app, so it fills the viewport and paints its
+   own background. */
+#solo-booking {
   background: var(--sb-bg);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   color: var(--sb-text);
   min-height: 100vh;
+}
+
+/* The customer form is embedded in someone else's page: it inherits typography
+   so text inside the shadow tree matches, but must NOT paint a full-bleed
+   background or force 100vh — that leaves a large empty block under the form. */
+:host {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--sb-text);
 }
 
 /* ── Shared Form Inputs ─────────────────────────── */
