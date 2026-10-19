@@ -1,4 +1,5 @@
 import { useEffect, useState } from "@wordpress/element";
+import { __ } from "@wordpress/i18n";
 import { Calendar } from "./ui/calendar";
 import { convertTo12HourFormat, convertTo12HourTimeRangeFormat, getFormattedDate } from "@/lib/utils";
 
@@ -33,7 +34,7 @@ const CalenderInput = ({
       setTimeSlots(payload?.data ?? {});
     } catch {
       setTimeSlots({});
-      setError("Couldn't load available times — try again.");
+      setError(__("Couldn't load available times — try again.", "solo-booking"));
     } finally {
       setIsLoading(false);
     }
@@ -72,7 +73,7 @@ const CalenderInput = ({
         />
 
         {error && <p className="text-sm text-red-600">{error}</p>}
-        {isLoading && <p className="text-sm text-gray-500">Loading times…</p>}
+        {isLoading && <p className="text-sm text-gray-500">{__("Loading times…", "solo-booking")}</p>}
 
         <div className="mt-4 flex flex-wrap gap-3 z-0">
           {end_time && time_value?.indexOf("-") == -1 && (

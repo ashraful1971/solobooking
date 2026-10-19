@@ -1,3 +1,4 @@
+import { __, _n, sprintf } from '@wordpress/i18n';
 import Icon from '@/components/atoms/Icon';
 import Toggle from '@/components/atoms/Toggle';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
@@ -32,9 +33,24 @@ const formatDuration = (min: number) => {
   if (min >= 60) {
     const h = Math.floor(min / 60);
     const m = min % 60;
-    return m ? `${h}h ${m}m` : `${h}h`;
+    return m
+      ? sprintf(
+          /* translators: 1: hours, 2: minutes, e.g. "1h 30m" */
+          __('%1$dh %2$dm', 'solo-booking'),
+          h,
+          m
+        )
+      : sprintf(
+          /* translators: %d: hours, e.g. "1h" */
+          __('%dh', 'solo-booking'),
+          h
+        );
   }
-  return `${min}m`;
+  return sprintf(
+    /* translators: %d: minutes, e.g. "45m" */
+    __('%dm', 'solo-booking'),
+    min
+  );
 };
 
 const BookingTypeCard = ({ type, colorIndex, onEdit, onDelete, onToggleActive }: BookingTypeCardProps) => {
@@ -72,12 +88,35 @@ const BookingTypeCard = ({ type, colorIndex, onEdit, onDelete, onToggleActive }:
         <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
           <MetaTag icon="clock" label={formatDuration(type.duration)} />
           <MetaTag icon="dollar" label={formatMoney(type.price)} />
-          {type.buffer_time ? <MetaTag icon="zap" label={`${type.buffer_time}m buffer`} /> : null}
+          {type.buffer_time ? (
+            <MetaTag
+              icon="zap"
+              label={sprintf(
+                /* translators: %d: buffer time in minutes */
+                __('%dm buffer', 'solo-booking'),
+                type.buffer_time
+              )}
+            />
+          ) : null}
           {type.deposit_type && type.deposit_amount ? (
-            <MetaTag icon="card" label={`${type.deposit_type === 'percent' ? `${type.deposit_amount}%` : formatMoney(type.deposit_amount ?? 0)} deposit`} />
+            <MetaTag
+              icon="card"
+              label={sprintf(
+                /* translators: %s: deposit amount, e.g. "20%" or "$10.00" */
+                __('%s deposit', 'solo-booking'),
+                type.deposit_type === 'percent' ? `${type.deposit_amount}%` : formatMoney(type.deposit_amount ?? 0)
+              )}
+            />
           ) : null}
           {type.bookings_count !== undefined && (
-            <MetaTag icon="users" label={`${type.bookings_count} bookings`} />
+            <MetaTag
+              icon="users"
+              label={sprintf(
+                /* translators: %d: number of bookings */
+                _n('%d booking', '%d bookings', type.bookings_count, 'solo-booking'),
+                type.bookings_count
+              )}
+            />
           )}
         </div>
 
@@ -88,16 +127,16 @@ const BookingTypeCard = ({ type, colorIndex, onEdit, onDelete, onToggleActive }:
             className="sb-btn sb-btn-ghost"
             onClick={() => onEdit(type)}
           >
-            <Icon name="edit" size={13} /> Edit
+            <Icon name="edit" size={13} /> {__('Edit', 'solo-booking')}
           </button>
           <div style={{ marginLeft: 'auto' }}>
             <ConfirmationDialog
-              title="Delete booking type?"
-              description="A type with existing bookings is archived instead of deleted, so those bookings are preserved."
+              title={__('Delete booking type?', 'solo-booking')}
+              description={__('A type with existing bookings is archived instead of deleted, so those bookings are preserved.', 'solo-booking')}
               actionCallback={() => onDelete(type.id)}
             >
               <button type="button" className="sb-btn sb-btn-danger">
-                <Icon name="trash" size={13} /> Delete
+                <Icon name="trash" size={13} /> {__('Delete', 'solo-booking')}
               </button>
             </ConfirmationDialog>
           </div>

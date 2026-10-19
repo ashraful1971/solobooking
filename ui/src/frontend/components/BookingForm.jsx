@@ -7,8 +7,10 @@ import Button from "@/components/Button";
 import { LuCreditCard } from "react-icons/lu";
 import { MdMoney } from "react-icons/md";
 import { useEffect, useState } from "@wordpress/element";
+import { __, sprintf } from "@wordpress/i18n";
 import StripeCheckout from "./StripeCheckout";
 import { depositCents, formatMoney } from "@/lib/money";
+import { prettyDate, convertTo12HourTimeRangeFormat } from "@/lib/utils";
 
 const BookingForm = () => {
   const [checkoutInfo, setCheckoutInfo] = useState();
@@ -60,12 +62,12 @@ const BookingForm = () => {
   const timeZoneLabel = soloBooking?.business_tz;
 
   const validate = () => {
-    if (!data?.booking_type_id) return "Please choose a service.";
-    if (!data?.date || !data?.start_time) return "Please pick an available date and time.";
-    if (!data?.name?.trim()) return "Please enter your name.";
-    if (!data?.phone?.trim()) return "Please enter your phone number.";
-    if (!data?.email?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return "Please enter a valid email address.";
-    if (priceCents > 0 && payableCents > 0 && !data?.payment_method) return "Please choose a payment method.";
+    if (!data?.booking_type_id) return __("Please choose a service.", "solo-booking");
+    if (!data?.date || !data?.start_time) return __("Please pick an available date and time.", "solo-booking");
+    if (!data?.name?.trim()) return __("Please enter your name.", "solo-booking");
+    if (!data?.phone?.trim()) return __("Please enter your phone number.", "solo-booking");
+    if (!data?.email?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return __("Please enter a valid email address.", "solo-booking");
+    if (priceCents > 0 && payableCents > 0 && !data?.payment_method) return __("Please choose a payment method.", "solo-booking");
     return "";
   };
 
@@ -87,6 +89,13 @@ const BookingForm = () => {
     }
 
     // Cash / free booking is confirmed immediately.
+    showConfirmation();
+  };
+
+  // Shared by the cash/free path (immediately after submit) and the card path
+  // (after StripeCheckout reports a successful payment) so every successful
+  // booking, regardless of payment method, ends the same way.
+  const showConfirmation = () => {
     const redirect = soloBooking?.redirect_url;
     if (redirect) {
       window.location.href = redirect;
@@ -99,6 +108,11 @@ const BookingForm = () => {
     });
   };
 
+  const handleCardPaymentSuccess = () => {
+    setCheckoutInfo(undefined);
+    showConfirmation();
+  };
+
   const reset = () => {
     setConfirmed(null);
     setCheckoutInfo(undefined);
@@ -107,20 +121,26 @@ const BookingForm = () => {
 
   if (confirmed) {
     return (
-      <div className="flex justify-center items-start gap-5">
-        <div className="basis-1/3 p-6 bg-white rounded border text-center space-y-3">
+      <div className="flex justify-center items-start gap-5 px-4 sm:px-0">
+        <div className="w-full sm:max-w-md md:basis-1/3 p-6 bg-white rounded border text-center space-y-3">
           <div className="mx-auto flex items-center justify-center w-12 h-12 rounded-full bg-green-100 text-green-600 text-2xl">✓</div>
-          <h3 className="text-lg font-bold">You're booked!</h3>
+          <h3 className="text-lg font-bold">{__("You're booked!", "solo-booking")}</h3>
           <p className="text-sm text-gray-600">
-            {soloBooking?.success_message || "Thank you! Your booking is confirmed."}
+            {soloBooking?.success_message || __("Thank you! Your booking is confirmed.", "solo-booking")}
           </p>
           {confirmed.service && (
             <p className="text-sm text-gray-800">
               <strong>{confirmed.service}</strong>
             </p>
           )}
+          {confirmed.date && (
+            <p className="text-sm text-gray-600">
+              {prettyDate(confirmed.date)}
+              {confirmed.time && <> &middot; {convertTo12HourTimeRangeFormat(confirmed.time)}</>}
+            </p>
+          )}
           <button type="button" className="text-sm underline text-gray-600" onClick={reset}>
-            Book another
+            {__("Book another", "solo-booking")}
           </button>
         </div>
       </div>
@@ -128,17 +148,21 @@ const BookingForm = () => {
   }
 
   return (
-    <div className="flex justify-center items-start gap-5">
-      <div className="basis-1/3 p-5 bg-white rounded border">
+    <div className="flex justify-center items-start gap-5 px-4 sm:px-0">
+      <div className="w-full sm:max-w-md md:basis-1/3 p-5 bg-white rounded border">
         {typesError ? (
-          <p className="text-sm text-red-600">Couldn't load services — please refresh to try again.</p>
+          <p className="text-sm text-red-600">
+            {__("Couldn't load services — please refresh to try again.", "solo-booking")}
+          </p>
         ) : !typesLoading && bookingTypes.length === 0 ? (
-          <p className="text-sm text-gray-600">No services are available for booking right now.</p>
+          <p className="text-sm text-gray-600">
+            {__("No services are available for booking right now.", "solo-booking")}
+          </p>
         ) : (
           <form onSubmit={handleSubmit} method="post" className="flex flex-col space-y-4" noValidate>
             <SelectInput
               onChange={handleChange}
-              label={"Service"}
+              label={__("Service", "solo-booking")}
               name={"booking_type_id"}
               options={bookingTypes}
               value={data?.booking_type_id}
@@ -147,7 +171,7 @@ const BookingForm = () => {
               <>
                 <CalenderInput
                   onChange={handleChange}
-                  label={"Date"}
+                  label={__("Date", "solo-booking")}
                   bookingType={data?.booking_type_id}
                   name={"date"}
                   value={data?.date}
@@ -155,17 +179,23 @@ const BookingForm = () => {
                   time_value={data?.start_time}
                 ></CalenderInput>
                 {timeZoneLabel && (
-                  <p className="text-xs text-gray-500">All times are shown in {timeZoneLabel}.</p>
+                  <p className="text-xs text-gray-500">
+                    {sprintf(
+                      /* translators: %s: business timezone name, e.g. "America/New_York" */
+                      __("All times are shown in %s.", "solo-booking"),
+                      timeZoneLabel
+                    )}
+                  </p>
                 )}
               </>
             )}
-            <TextInput onChange={handleChange} label={"Name"} name={"name"} value={data?.name || ""} maxLength={150}></TextInput>
-            <TextInput onChange={handleChange} label={"Phone"} name={"phone"} value={data?.phone || ""} maxLength={30}></TextInput>
-            <TextInput onChange={handleChange} type="email" label={"Email"} name={"email"} value={data?.email || ""} maxLength={254}></TextInput>
+            <TextInput onChange={handleChange} label={__("Name", "solo-booking")} name={"name"} value={data?.name || ""} maxLength={150}></TextInput>
+            <TextInput onChange={handleChange} label={__("Phone", "solo-booking")} name={"phone"} value={data?.phone || ""} maxLength={30}></TextInput>
+            <TextInput onChange={handleChange} type="email" label={__("Email", "solo-booking")} name={"email"} value={data?.email || ""} maxLength={254}></TextInput>
             <TextInput
               type="textarea"
               onChange={handleChange}
-              label={"Message"}
+              label={__("Message", "solo-booking")}
               name={"description"}
               value={data?.description || ""}
             ></TextInput>
@@ -173,12 +203,12 @@ const BookingForm = () => {
             {selectedBookingType && payableCents > 0 && (
               <div className="space-y-2">
                 <label className="text-black font-bold text-lg" htmlFor="payment_method">
-                  Payment Method
+                  {__("Payment Method", "solo-booking")}
                 </label>
-                <div className="flex justify-start gap-4" role="radiogroup" aria-label="Payment Method">
+                <div className="flex justify-start gap-4" role="radiogroup" aria-label={__("Payment Method", "solo-booking")}>
                   {[
-                    { key: "stripe", icon: <LuCreditCard className="text-xl" />, label: "Card" },
-                    { key: "cash", icon: <MdMoney className="text-xl" />, label: "Cash" },
+                    { key: "stripe", icon: <LuCreditCard className="text-xl" />, label: __("Card", "solo-booking") },
+                    { key: "cash", icon: <MdMoney className="text-xl" />, label: __("Cash", "solo-booking") },
                   ].map((opt) => (
                     <div
                       key={opt.key}
@@ -207,12 +237,12 @@ const BookingForm = () => {
             {priceCents > 0 && (
               <div className="text-sm">
                 <div>
-                  <strong>Total:</strong> {formatMoney(priceCents)}
+                  <strong>{__("Total:", "solo-booking")}</strong> {formatMoney(priceCents)}
                 </div>
                 {payableCents > 0 && payableCents < priceCents && (
                   <div>
-                    <strong>Due now:</strong> {formatMoney(payableCents)}{" "}
-                    <span className="text-gray-500">(deposit)</span>
+                    <strong>{__("Due now:", "solo-booking")}</strong> {formatMoney(payableCents)}{" "}
+                    <span className="text-gray-500">{__("(deposit)", "solo-booking")}</span>
                   </div>
                 )}
               </div>
@@ -221,11 +251,19 @@ const BookingForm = () => {
             {formError && <p className="text-sm text-red-600">{formError}</p>}
 
             <Button disabled={isLoading} loading={isLoading}>
-              {payableCents > 0 ? `Book Now (${formatMoney(payableCents)})` : "Book Now"}
+              {payableCents > 0
+                ? sprintf(
+                    /* translators: %s: formatted deposit/payment amount due now, e.g. "$25.00" */
+                    __("Book Now (%s)", "solo-booking"),
+                    formatMoney(payableCents)
+                  )
+                : __("Book Now", "solo-booking")}
             </Button>
           </form>
         )}
-        {checkoutInfo && <StripeCheckout key={checkoutInfo} clientSecret={checkoutInfo} />}
+        {checkoutInfo && (
+          <StripeCheckout key={checkoutInfo} clientSecret={checkoutInfo} onSuccess={handleCardPaymentSuccess} />
+        )}
       </div>
     </div>
   );

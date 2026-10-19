@@ -72,8 +72,6 @@ class Application extends Container {
 	 * @return void
 	 */
 	public function __construct() {
-		set_exception_handler( array( $this, 'exception_handler' ) );
-
 		// Make the application itself resolvable from the container
 		$this->instance( self::class, $this );
 	}
@@ -108,24 +106,6 @@ class Application extends Container {
 
 		$this->register_hooks();
 		$this->register_shortcodes();
-	}
-
-	public function exception_handler( $exception ) {
-		Log::error( 'Uncaught exception: ' . $exception->getMessage() . ' in ' . $exception->getFile() . ' on line ' . $exception->getLine() );
-
-		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-			wp_send_json(
-				array(
-					'error' => 'An unexpected error occurred.',
-					'code'  => 'internal_server_error',
-				),
-				500
-			);
-			exit;
-		} else {
-			echo 'An unexpected error occurred. Please try again later.';
-			exit;
-		}
 	}
 
 	/**
@@ -180,6 +160,14 @@ class Application extends Container {
 		$instance->undo_migrations();
 
 		$instance->run_uninstall_actions();
+
+		// Core removes the `uninstall_plugins` entry, then re-includes this plugin
+		// to reach the callback — and that include re-registers the hook, putting
+		// the entry back. Drop it again here, after the include, so the option is
+		// not left pointing at files that are about to be deleted.
+		$uninstallable = (array) get_option( 'uninstall_plugins' );
+		unset( $uninstallable[ plugin_basename( SOLO_BOOKING_PLUGIN_FILE ) ] );
+		update_option( 'uninstall_plugins', $uninstallable );
 	}
 
 	/**

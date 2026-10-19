@@ -1,3 +1,5 @@
+import { __ } from "@wordpress/i18n";
+
 const SelectInput = ({ label, name, value, options, onChange }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
     {label && (
@@ -11,7 +13,7 @@ const SelectInput = ({ label, name, value, options, onChange }) => (
       value={value !== undefined && value !== null ? String(value) : ''}
       onChange={e => onChange(name, e.target.value)}
     >
-      <option value="">Select</option>
+      <option value="">{__("Select", "solo-booking")}</option>
       {options?.map(o => (
         <option key={o.id} value={String(o.id)}>{o.name}</option>
       ))}

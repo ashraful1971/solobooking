@@ -40,7 +40,7 @@ class BookingService {
 	 * @return array Created booking data
 	 */
 	public function createFromAdmin( array $data ): array {
-		$bookingType   = BookingType::query()->find( (int) $data['booking_type_id'] );
+		$bookingType   = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 
 		$data['status']      = $data['status'] ?? BookingStatus::PENDING;
@@ -73,7 +73,7 @@ class BookingService {
 	 * @throws ValidationException
 	 */
 	public function createFromPublic( array $data ): array {
-		$bookingType   = BookingType::query()->find( (int) $data['booking_type_id'] );
+		$bookingType   = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
 		$payable       = $this->calculateDeposit( $bookingType );
 		$paymentMethod = $data['payment_method'] ?? null;
 
@@ -85,7 +85,9 @@ class BookingService {
 
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 
-		$data['status']      = $payable > 0 ? BookingStatus::PENDING : BookingStatus::APPROVED;
+		$isCashPayment       = $payable > 0 && $paymentMethod === PaymentMethod::CASH;
+		$awaitingCardPayment = $payable > 0 && $paymentMethod === PaymentMethod::STRIPE;
+		$data['status']      = $awaitingCardPayment ? BookingStatus::PENDING : BookingStatus::APPROVED;
 		$data['amount']      = (int) $bookingType->price;
 		$data['paid_amount'] = $payable;
 		$data                = array_merge( $data, $this->scheduleFields( $start, $end ) );
@@ -101,12 +103,24 @@ class BookingService {
 			$start,
 			$end,
 			null,
-			function () use ( $data ) {
-				return Booking::query()->create( $data );
+			function () use ( $data, $isCashPayment, $payable ) {
+				$bookingId = (int) Booking::query()->create( $data );
+
+				if ( $isCashPayment ) {
+					$paymentId = (int) Payment::query()->create(
+						array(
+							'amount' => $payable,
+							'method' => PaymentMethod::CASH,
+							'status' => PaymentStatus::COMPLETED,
+						)
+					);
+					Booking::query()->where( 'id', $bookingId )->update( array( 'payment_id' => $paymentId ) );
+				}
+
+				return $bookingId;
 			}
 		);
 
-		$awaitingCardPayment = $payable > 0 && $paymentMethod !== PaymentMethod::CASH;
 		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ), $awaitingCardPayment );
 		$this->invalidateSlotsCache( (int) $bookingType->id, $slotDate );
 
@@ -135,7 +149,7 @@ class BookingService {
 	 * @throws Exception
 	 */
 	public function updateFromAdmin( int $id, array $data ): array {
-		$bookingType = BookingType::query()->find( (int) $data['booking_type_id'] );
+		$bookingType = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
 
 		$start = null;
 		$end   = null;
@@ -221,30 +235,64 @@ class BookingService {
 				return;
 			}
 
-			$paymentId = DB::transaction(
-				function () use ( $intent ) {
-					$paymentId = Payment::query()->create(
-						array(
-							'amount'         => (int) $intent['amount'],
-							'method'         => PaymentMethod::STRIPE,
-							'transaction_id' => $intent['id'],
-							'status'         => PaymentStatus::COMPLETED,
-							'data'           => wp_json_encode( $intent ),
-						)
-					);
-
-					Booking::query()->where( 'id', $intent['metadata']['order_id'] )->update(
-						array(
-							'payment_id' => $paymentId,
-							'status'     => BookingStatus::APPROVED,
-						)
-					);
-
-					return $paymentId;
-				}
+			$paymentData = array(
+				'amount'         => (int) $intent['amount'],
+				'method'         => PaymentMethod::STRIPE,
+				'transaction_id' => $intent['id'],
+				'status'         => PaymentStatus::COMPLETED,
+				'data'           => wp_json_encode( $intent ),
 			);
 
-			do_action( 'solo_booking/payment_completed', $booking, $paymentId );
+			$utc   = new DateTimeZone( 'UTC' );
+			$start = new DateTimeImmutable( (string) $booking->start_utc, $utc );
+			$end   = new DateTimeImmutable( (string) $booking->end_utc, $utc );
+
+			try {
+				$paymentId = $this->withSlotGuard(
+					$start,
+					$end,
+					(int) $booking->id,
+					function () use ( $intent, $paymentData ) {
+						$paymentId = Payment::query()->create( $paymentData );
+
+						Booking::query()->where( 'id', $intent['metadata']['order_id'] )->update(
+							array(
+								'payment_id' => $paymentId,
+								'status'     => BookingStatus::APPROVED,
+							)
+						);
+
+						return $paymentId;
+					}
+				);
+
+				do_action( 'solo_booking/payment_completed', $booking, $paymentId );
+			} catch ( Exception $e ) {
+				// The slot this booking held has since been reclaimed by another booking (e.g.
+				// this booking expired or was cancelled before the webhook arrived). The charge
+				// already succeeded on Stripe's side, so the payment is still recorded — the
+				// booking is rejected instead of approved into a conflicting slot, and the owner
+				// is notified to reconcile it manually (refund or offer a different slot).
+				$paymentId = DB::transaction(
+					function () use ( $booking, $paymentData ) {
+						$paymentId = Payment::query()->create( $paymentData );
+
+						Booking::query()->where( 'id', $booking->id )->update(
+							array(
+								'payment_id' => $paymentId,
+								'status'     => BookingStatus::REJECTED,
+							)
+						);
+
+						return $paymentId;
+					}
+				);
+
+				// Fired instead of `solo_booking/payment_completed` when a webhook's approval
+				// conflicts with a slot reclaimed by another booking. Payload: the (now rejected)
+				// booking and the id of the payment recorded against it, for manual reconciliation.
+				do_action( 'solo_booking/payment_conflict', $booking, $paymentId );
+			}
 		}
 
 		if ( $event->type === 'payment_intent.payment_failed' ) {
@@ -349,5 +397,23 @@ class BookingService {
 			(string) $bookingType->deposit_type,
 			(int) $bookingType->deposit_amount
 		);
+	}
+
+	/**
+	 * Request-layer validation already rejects an unknown booking_type_id before this
+	 * runs, so this only guards the narrow race where the type is deleted between
+	 * validation and this call — turning it into a clean 4xx instead of a null-dereference
+	 * Error.
+	 *
+	 * @throws ValidationException
+	 */
+	private function findBookingTypeOrFail( int $id ): object {
+		$bookingType = BookingType::query()->find( $id );
+
+		if ( ! $bookingType ) {
+			throw new ValidationException( __( 'Booking type not found.', 'solo-booking' ) );
+		}
+
+		return $bookingType;
 	}
 }

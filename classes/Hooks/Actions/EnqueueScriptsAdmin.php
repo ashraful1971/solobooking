@@ -51,6 +51,7 @@ class EnqueueScriptsAdmin extends BaseHook {
 			)
 		);
 		wp_enqueue_script( 'solo-booking-bundle' );
+		wp_set_script_translations( 'solo-booking-bundle', 'solo-booking', SOLO_BOOKING_PLUGIN_PATH . 'languages' );
 
 		wp_localize_script(
 			'solo-booking-bundle',

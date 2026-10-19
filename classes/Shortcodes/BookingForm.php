@@ -25,11 +25,16 @@ class BookingForm extends Shortcode {
 			)
 		);
 		wp_enqueue_script( 'solo-booking-frontend-script' );
+		wp_set_script_translations(
+			'solo-booking-frontend-script',
+			'solo-booking',
+			SOLO_BOOKING_PLUGIN_PATH . 'languages'
+		);
 
 		$redirect_url = Option::get( 'redirect_url' ) ?? '';
 		if ( $redirect_url ) {
-			$site_host    = parse_url( get_site_url(), PHP_URL_HOST );
-			$redir_host   = parse_url( $redirect_url, PHP_URL_HOST );
+			$site_host    = wp_parse_url( get_site_url(), PHP_URL_HOST );
+			$redir_host   = wp_parse_url( $redirect_url, PHP_URL_HOST );
 			if ( ! filter_var( $redirect_url, FILTER_VALIDATE_URL ) || $redir_host !== $site_host ) {
 				$redirect_url = '';
 			}

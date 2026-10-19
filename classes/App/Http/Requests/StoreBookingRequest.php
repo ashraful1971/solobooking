@@ -10,7 +10,7 @@ class StoreBookingRequest extends FormRequest {
 
 	public function rules(): array {
 		return array(
-			'booking_type_id' => array( 'required', 'integer' ),
+			'booking_type_id' => array( 'required', 'integer', 'exists:sb_booking_types,id' ),
 			'name'            => array( 'required', 'max:150' ),
 			'phone'           => array( 'required', 'max:30' ),
 			'email'           => array( 'required', 'email', 'max:254' ),

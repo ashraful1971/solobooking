@@ -1,3 +1,4 @@
+import { __, sprintf } from "@wordpress/i18n";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 
@@ -14,7 +15,14 @@ const TextInput = ({ label, name, value, placeholder, type = "text", maxLength, 
           value={value}
           id={name}
           maxLength={maxLength}
-          placeholder={placeholder || `Enter ${name}`}
+          placeholder={
+            placeholder ||
+            sprintf(
+              /* translators: %s: form field name, e.g. "name" */
+              __("Enter %s", "solo-booking"),
+              name
+            )
+          }
           onChange={(e) => onChange(e.target.name, e.target.value)}
         />
       </div>
@@ -33,7 +41,14 @@ const TextInput = ({ label, name, value, placeholder, type = "text", maxLength, 
         value={value}
         id={name}
         maxLength={maxLength}
-        placeholder={placeholder || `Enter ${name}`}
+        placeholder={
+            placeholder ||
+            sprintf(
+              /* translators: %s: form field name, e.g. "name" */
+              __("Enter %s", "solo-booking"),
+              name
+            )
+          }
         onChange={(e) => onChange(e.target.name, e.target.value)}
       />
     </div>

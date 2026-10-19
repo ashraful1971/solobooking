@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import FormField from '@/components/molecules/FormField';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
@@ -36,21 +37,21 @@ const ProfilePanel = ({ settings, onChange, onSave, isLoading }: ProfilePanelPro
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <SectionHeader title="Your Profile" sub="How clients see you on the booking page" />
+      <SectionHeader title={__('Your Profile', 'solo-booking')} sub={__('How clients see you on the booking page', 'solo-booking')} />
 
       <div className="sb-grid-2">
-        <FormField label="Full Name">
+        <FormField label={__('Full Name', 'solo-booking')}>
           <input className="sb-input" value={name} onChange={e => onChange('name', e.target.value)} placeholder="Alex Morgan" />
         </FormField>
-        <FormField label="Business Name">
+        <FormField label={__('Business Name', 'solo-booking')}>
           <input className="sb-input" value={businessName} onChange={e => onChange('business_name', e.target.value)} placeholder="Morgan Consulting" />
         </FormField>
-        <FormField label="Email">
+        <FormField label={__('Email', 'solo-booking')}>
           <input className="sb-input" type="email" value={email} onChange={e => onChange('admin_email', e.target.value)} placeholder="you@example.com" />
         </FormField>
-        <FormField label="Time Zone">
+        <FormField label={__('Time Zone', 'solo-booking')}>
           <select className="sb-input" value={timezone} onChange={e => onChange('business_timezone', e.target.value)}>
-            <option value="">Select timezone…</option>
+            <option value="">{__('Select timezone…', 'solo-booking')}</option>
             {zones.map(tz => (
               <option key={tz} value={tz}>{tz.replace(/_/g, ' ')}</option>
             ))}
@@ -58,8 +59,8 @@ const ProfilePanel = ({ settings, onChange, onSave, isLoading }: ProfilePanelPro
         </FormField>
       </div>
 
-      <FormField label="Bio (shown on booking page)">
-        <textarea className="sb-input" value={bio} onChange={e => onChange('bio', e.target.value)} placeholder="A short description for your clients…" style={{ height: 90 }} />
+      <FormField label={__('Bio (shown on booking page)', 'solo-booking')}>
+        <textarea className="sb-input" value={bio} onChange={e => onChange('bio', e.target.value)} placeholder={__('A short description for your clients…', 'solo-booking')} style={{ height: 90 }} />
       </FormField>
 
       <SaveRow onSave={onSave} isLoading={isLoading} />

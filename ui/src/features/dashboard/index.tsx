@@ -1,4 +1,5 @@
 import { useEffect } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import { useNavigate } from 'react-router';
 import useForm from '@/hooks/useForm';
 import StatCard from '@/components/molecules/StatCard';
@@ -98,7 +99,7 @@ const Dashboard = () => {
   const shortcode  = '[solo-booking]';
   const copyLink   = () => {
     navigator.clipboard?.writeText(shortcode);
-    toast({ title: 'Copied', description: 'Shortcode copied to your clipboard.' });
+    toast({ title: __('Copied', 'solo-booking'), description: __('Shortcode copied to your clipboard.', 'solo-booking') });
   };
 
   const bookingsTrend = data?.trends?.bookings ?? [];
@@ -107,14 +108,14 @@ const Dashboard = () => {
   return (
     <div className="sb-page">
       <PageHeader
-        title="Dashboard"
+        title={__('Dashboard', 'solo-booking')}
         actions={
           <>
             <button type="button" className="sb-btn sb-btn-secondary" onClick={copyLink}>
-              <Icon name="link" size={14} /> Copy Shortcode
+              <Icon name="link" size={14} /> {__('Copy Shortcode', 'solo-booking')}
             </button>
             <button type="button" className="sb-btn sb-btn-primary" onClick={() => navigate('/bookings')}>
-              <Icon name="plus" size={14} /> New Booking
+              <Icon name="plus" size={14} /> {__('New Booking', 'solo-booking')}
             </button>
           </>
         }
@@ -123,10 +124,10 @@ const Dashboard = () => {
       {isLoading && !data ? <DashboardSkeleton /> : (
         <>
           <div className="sb-grid-4" style={{ marginBottom: 24 }}>
-            <StatCard icon="calendar" label="Total Bookings"  value={data?.total_bookings ?? 0}   sub="All time"              sparkData={bookingsTrend} color="var(--sb-accent)" />
-            <StatCard icon="check"    label="Approved"        value={data?.approved_bookings ?? 0} sub="Confirmed sessions"   sparkData={bookingsTrend} color="var(--sb-green)" />
-            <StatCard icon="clock"    label="Pending"         value={data?.pending_bookings ?? 0}  sub="Awaiting confirmation" sparkData={bookingsTrend} color="oklch(0.62 0.13 70)" />
-            <StatCard icon="dollar"   label="Est. Revenue"    value={formatMoney(Number(data?.total_revenue ?? 0))} sub="Last 7 days"   sparkData={revenueTrend} color="var(--sb-teal)" />
+            <StatCard icon="calendar" label={__('Total Bookings', 'solo-booking')}  value={data?.total_bookings ?? 0}   sub={__('All time', 'solo-booking')}              sparkData={bookingsTrend} color="var(--sb-accent)" />
+            <StatCard icon="check"    label={__('Approved', 'solo-booking')}        value={data?.approved_bookings ?? 0} sub={__('Confirmed sessions', 'solo-booking')}   sparkData={bookingsTrend} color="var(--sb-green)" />
+            <StatCard icon="clock"    label={__('Pending', 'solo-booking')}         value={data?.pending_bookings ?? 0}  sub={__('Awaiting confirmation', 'solo-booking')} sparkData={bookingsTrend} color="oklch(0.62 0.13 70)" />
+            <StatCard icon="dollar"   label={__('Est. Revenue', 'solo-booking')}    value={formatMoney(Number(data?.total_revenue ?? 0))} sub={__('Last 7 days', 'solo-booking')}   sparkData={revenueTrend} color="var(--sb-teal)" />
           </div>
 
           <div className="sb-grid-sidebar">
@@ -139,15 +140,15 @@ const Dashboard = () => {
               <TodaySchedule bookings={data?.today_bookings as Parameters<typeof TodaySchedule>[0]['bookings']} />
 
               <div style={{ background: 'var(--sb-sidebar)', borderRadius: 'var(--sb-radius)', padding: '18px 20px', color: '#fff' }}>
-                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', marginBottom: 4, fontWeight: 500 }}>Your booking form</div>
+                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', marginBottom: 4, fontWeight: 500 }}>{__('Your booking form', 'solo-booking')}</div>
                 <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', marginBottom: 10, lineHeight: 1.5 }}>
-                  Add this shortcode to any page or post to show your booking form:
+                  {__('Add this shortcode to any page or post to show your booking form:', 'solo-booking')}
                 </div>
                 <code style={{ display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 14, color: '#fff', background: 'rgba(255,255,255,0.08)', borderRadius: 8, padding: '8px 12px', fontFamily: 'monospace' }}>
                   {shortcode}
                 </code>
                 <button type="button" onClick={copyLink} style={{ width: '100%', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: '8px 12px', fontSize: 12, fontWeight: 500, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: 'pointer', fontFamily: 'inherit' }}>
-                  <Icon name="copy" size={13} /> Copy shortcode
+                  <Icon name="copy" size={13} /> {__('Copy shortcode', 'solo-booking')}
                 </button>
               </div>
 
@@ -155,9 +156,9 @@ const Dashboard = () => {
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <Icon name="zap" size={16} stroke="var(--sb-accent)" />
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--sb-accent-dark)', marginBottom: 3 }}>Tip: Add buffer time</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--sb-accent-dark)', marginBottom: 3 }}>{__('Tip: Add buffer time', 'solo-booking')}</div>
                     <div style={{ fontSize: 12, color: 'var(--sb-accent-dark)', opacity: 0.8, lineHeight: 1.5 }}>
-                      Set buffer time between bookings in your Settings → Availability.
+                      {__('Set buffer time between bookings in your Settings → Availability.', 'solo-booking')}
                     </div>
                   </div>
                 </div>

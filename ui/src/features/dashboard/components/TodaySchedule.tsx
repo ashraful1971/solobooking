@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import { convertTo12HourFormat } from '@/lib/utils';
 
 interface ScheduleItem {
@@ -21,10 +22,10 @@ const TodaySchedule = ({ bookings = [] }: TodayScheduleProps) => (
     border: '1px solid var(--sb-border)',
     padding: '18px 20px',
   }}>
-    <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 14 }}>Today at a glance</div>
+    <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 14 }}>{__('Today at a glance', 'solo-booking')}</div>
     {bookings.length === 0 ? (
       <div style={{ fontSize: 13, color: 'var(--sb-muted)', padding: '8px 0' }}>
-        No sessions today
+        {__('No sessions today', 'solo-booking')}
       </div>
     ) : (
       bookings.map((s, i) => (

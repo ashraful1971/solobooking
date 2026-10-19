@@ -1,4 +1,5 @@
 import { useEffect, useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import { api } from '@/lib/api';
 
 type Settings = Record<string, string>;
@@ -31,7 +32,7 @@ const useFetchOption = (): UseFetchOptionReturn => {
         setSettings(obj);
         setHasStripeSecret(Boolean(result?.has_stripe_secret));
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not load settings.');
+        setError(e instanceof Error ? e.message : __('Could not load settings.', 'solo-booking'));
       } finally {
         setIsLoading(false);
       }

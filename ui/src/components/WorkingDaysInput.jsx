@@ -1,4 +1,5 @@
 import { useEffect, useState } from "@wordpress/element";
+import { __ } from "@wordpress/i18n";
 import { Switch } from "./ui/switch";
 import {
   Select,
@@ -8,7 +9,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  capitalizeFirstLetter,
   compareTimeString,
   convertTo12HourFormat,
   generateTimeSlots,
@@ -16,6 +16,17 @@ import {
 import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 
 const DAYS = ["saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday"];
+
+// Display labels only — DAYS itself stays untranslated since it's used as data keys.
+const dayLabel = (day) => ({
+  saturday: __("Saturday", "solo-booking"),
+  sunday: __("Sunday", "solo-booking"),
+  monday: __("Monday", "solo-booking"),
+  tuesday: __("Tuesday", "solo-booking"),
+  wednesday: __("Wednesday", "solo-booking"),
+  thursday: __("Thursday", "solo-booking"),
+  friday: __("Friday", "solo-booking"),
+}[day]);
 
 // Fresh objects every time — day rows must never share slot references.
 const freshSlots = () => [{ start: "09:00:00", end: "21:00:00" }];
@@ -88,7 +99,7 @@ const WorkingDaysInput = ({ label, name, value, onChange, minuteInterval = 15 })
                 checked={availability[day].length > 0}
                 onCheckedChange={(val) => toggleDay(day, val)}
               />{" "}
-              {capitalizeFirstLetter(day)}
+              {dayLabel(day)}
             </div>
 
             <div className="space-y-2">
@@ -99,7 +110,7 @@ const WorkingDaysInput = ({ label, name, value, onChange, minuteInterval = 15 })
                     onValueChange={(val) => handleChange(day, i, "start", val)}
                   >
                     <SelectTrigger className="w-[100px]">
-                      <SelectValue placeholder="Start" />
+                      <SelectValue placeholder={__("Start", "solo-booking")} />
                     </SelectTrigger>
                     <SelectContent>
                       {timeSlots?.map((timeSlot) => (
@@ -119,7 +130,7 @@ const WorkingDaysInput = ({ label, name, value, onChange, minuteInterval = 15 })
                     onValueChange={(val) => handleChange(day, i, "end", val)}
                   >
                     <SelectTrigger className="w-[100px]">
-                      <SelectValue placeholder="End" />
+                      <SelectValue placeholder={__("End", "solo-booking")} />
                     </SelectTrigger>
                     <SelectContent>
                       {timeSlots?.map(

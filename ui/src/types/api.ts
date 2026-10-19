@@ -45,6 +45,7 @@ export interface PaginatedResponse<T> {
   total: number;
   limit: number;
   last_page: number | false;
+  counts?: Record<string, number>;
 }
 
 export interface ApiResponse<T> {

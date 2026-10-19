@@ -15,6 +15,83 @@ class Booking extends Model {
 	protected static $table_name = 'sb_bookings';
 
 	/**
+	 * Find booking IDs whose own name or joined booking type's name matches $term.
+	 * Bypasses QueryBuilder's `where(..., 'LIKE', ...)` (which double-escapes `%`
+	 * and never wraps the term in wildcards) by building the LIKE pattern directly
+	 * with `$wpdb->esc_like()`, the same way the rest of this model hand-writes SQL.
+	 *
+	 * @return int[]
+	 */
+	public static function search( string $term ): array {
+		global $wpdb;
+
+		$bookingsTable = static::tableName();
+		$typesTable    = BookingType::tableName();
+		$like          = '%' . $wpdb->esc_like( $term ) . '%';
+
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				'SELECT b.id FROM %i b LEFT JOIN %i t ON b.booking_type_id = t.id WHERE b.name LIKE %s OR t.name LIKE %s',
+				$bookingsTable,
+				$typesTable,
+				$like,
+				$like
+			)
+		);
+
+		return array_map( 'intval', $ids );
+	}
+
+	/**
+	 * Count bookings grouped by status, across the full dataset (not a single page).
+	 *
+	 * @return array<string,int>
+	 */
+	public static function countsByStatus(): array {
+		global $wpdb;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare( 'SELECT status, COUNT(*) AS count FROM %i GROUP BY status', static::tableName() ),
+			ARRAY_A
+		);
+
+		$counts = array();
+		foreach ( $rows as $row ) {
+			$counts[ $row['status'] ] = (int) $row['count'];
+		}
+
+		return $counts;
+	}
+
+	/**
+	 * Find bookings by exact customer email, one page at a time, joined with the
+	 * booking type's name. Used by the privacy exporter/eraser (see
+	 * Hooks\Actions\RegisterPrivacyHooks) — the exporter uses $page for genuine
+	 * OFFSET-based paging since export doesn't mutate data between calls; the
+	 * eraser always requests page 1, since each erased row stops matching $email
+	 * and the "next page" is therefore always at offset 0.
+	 *
+	 * @return object[]
+	 */
+	public static function findByEmail( string $email, int $page, int $perPage = 20 ): array {
+		global $wpdb;
+
+		$offset = ( max( 1, $page ) - 1 ) * $perPage;
+
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT b.*, t.name AS booking_type_name FROM %i b LEFT JOIN %i t ON b.booking_type_id = t.id
+				 WHERE b.email = %s ORDER BY b.id ASC LIMIT %d OFFSET %d',
+				static::tableName(),
+				BookingType::tableName(),
+				$email,
+				$perPage,
+				$offset
+			)
+		);
+	}
+
+	/**
 	 * Fetch all approved/pending bookings for a calendar month in one query.
 	 * Returns bookings grouped by date: ['Y-m-d' => [['H:i:s', 'H:i:s'], ...]]
 	 */

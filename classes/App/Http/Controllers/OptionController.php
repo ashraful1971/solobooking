@@ -92,6 +92,10 @@ class OptionController {
 		$id   = (int) $request->id;
 		$data = Option::query()->find( $id );
 
+		if ( $data && isset( $data->name ) && in_array( $data->name, self::SECRET_OPTIONS, true ) ) {
+			$data->value = '';
+		}
+
 		return Response::create()->json(
 			array(
 				'success' => true,

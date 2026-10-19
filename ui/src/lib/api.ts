@@ -3,6 +3,8 @@
  * WordPress nonce, and the { success, data, message } envelope handling.
  */
 
+import { __, sprintf } from '@wordpress/i18n';
+
 const base = (): string => `${soloBooking.rest_url}solo-booking/v1/`;
 
 const headers = (): HeadersInit => ({
@@ -26,7 +28,14 @@ async function request<T>(method: string, endpoint: string, body?: unknown): Pro
 
   if (!res.ok) {
     const message = (json as { message?: string } | null)?.message;
-    throw new Error(message ?? `Request failed (${res.status})`);
+    throw new Error(
+      message ??
+        sprintf(
+          /* translators: %d: HTTP status code */
+          __('Request failed (%d)', 'solo-booking'),
+          res.status
+        )
+    );
   }
 
   return json as T;

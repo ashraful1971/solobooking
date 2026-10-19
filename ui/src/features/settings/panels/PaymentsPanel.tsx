@@ -1,3 +1,5 @@
+import { createInterpolateElement } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import FormField from '@/components/molecules/FormField';
 import SaveRow from '@/components/molecules/SaveRow';
@@ -11,14 +13,14 @@ interface PaymentsPanelProps {
 }
 
 // Value is the ISO code Stripe expects; label is what the owner sees.
-const CURRENCIES = [
-  { code: 'USD', label: 'USD — US Dollar ($)' },
-  { code: 'EUR', label: 'EUR — Euro (€)' },
-  { code: 'GBP', label: 'GBP — British Pound (£)' },
-  { code: 'AUD', label: 'AUD — Australian Dollar (A$)' },
-  { code: 'CAD', label: 'CAD — Canadian Dollar (C$)' },
-  { code: 'CHF', label: 'CHF — Swiss Franc (CHF)' },
-  { code: 'INR', label: 'INR — Indian Rupee (₹)' },
+const getCurrencies = () => [
+  { code: 'USD', label: __('USD — US Dollar ($)', 'solo-booking') },
+  { code: 'EUR', label: __('EUR — Euro (€)', 'solo-booking') },
+  { code: 'GBP', label: __('GBP — British Pound (£)', 'solo-booking') },
+  { code: 'AUD', label: __('AUD — Australian Dollar (A$)', 'solo-booking') },
+  { code: 'CAD', label: __('CAD — Canadian Dollar (C$)', 'solo-booking') },
+  { code: 'CHF', label: __('CHF — Swiss Franc (CHF)', 'solo-booking') },
+  { code: 'INR', label: __('INR — Indian Rupee (₹)', 'solo-booking') },
 ];
 
 const PaymentsPanel = ({ settings, onChange, onSave, isLoading, hasStripeSecret = false }: PaymentsPanelProps) => {
@@ -28,14 +30,14 @@ const PaymentsPanel = ({ settings, onChange, onSave, isLoading, hasStripeSecret 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <SectionHeader
-        title="Payments"
-        sub="Take card payments with Stripe, or accept cash. Each service's price and deposit are set on the booking type."
+        title={__('Payments', 'solo-booking')}
+        sub={__("Take card payments with Stripe, or accept cash. Each service's price and deposit are set on the booking type.", 'solo-booking')}
       />
 
       {/* Stripe */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontWeight: 600, fontSize: 14 }}>Stripe</span>
+          <span style={{ fontWeight: 600, fontSize: 14 }}>{__('Stripe', 'solo-booking')}</span>
           <span style={{
             fontSize: 11.5,
             fontWeight: 600,
@@ -44,29 +46,35 @@ const PaymentsPanel = ({ settings, onChange, onSave, isLoading, hasStripeSecret 
             padding: '3px 10px',
             borderRadius: 99,
           }}>
-            {stripeConnected ? 'Connected' : 'Not connected'}
+            {stripeConnected ? __('Connected', 'solo-booking') : __('Not connected', 'solo-booking')}
           </span>
         </div>
 
-        <FormField label="Publishable key">
+        <FormField label={__('Publishable key', 'solo-booking')}>
           <input className="sb-input" value={settings.stripe_publishable_key ?? ''} onChange={e => onChange('stripe_publishable_key', e.target.value)} placeholder="pk_live_…" />
         </FormField>
-        <FormField label="Secret key">
-          <input className="sb-input" type="password" value={settings.stripe_secret_key ?? ''} onChange={e => onChange('stripe_secret_key', e.target.value)} placeholder={hasStripeSecret ? 'Saved — enter a new key to replace' : 'sk_live_…'} />
+        <FormField label={__('Secret key', 'solo-booking')}>
+          <input className="sb-input" type="password" value={settings.stripe_secret_key ?? ''} onChange={e => onChange('stripe_secret_key', e.target.value)} placeholder={hasStripeSecret ? __('Saved — enter a new key to replace', 'solo-booking') : 'sk_live_…'} />
         </FormField>
-        <FormField label="Webhook signing secret">
-          <input className="sb-input" type="password" value={settings.stripe_webhook_secret ?? ''} onChange={e => onChange('stripe_webhook_secret', e.target.value)} placeholder={hasStripeSecret ? 'Saved — enter a new secret to replace' : 'whsec_…'} />
+        <FormField label={__('Webhook signing secret', 'solo-booking')}>
+          <input className="sb-input" type="password" value={settings.stripe_webhook_secret ?? ''} onChange={e => onChange('stripe_webhook_secret', e.target.value)} placeholder={hasStripeSecret ? __('Saved — enter a new secret to replace', 'solo-booking') : 'whsec_…'} />
         </FormField>
 
         <div style={{ fontSize: 12, color: 'var(--sb-muted)', background: 'rgba(0,0,0,0.03)', borderRadius: 8, padding: '10px 12px', lineHeight: 1.6 }}>
-          Find your keys in <strong>Stripe Dashboard → Developers → API keys</strong>. Add a webhook for <code>payment_intent.succeeded</code> and paste its signing secret here. Leave blank to accept cash only.
+          {createInterpolateElement(
+            __(
+              'Find your keys in <strong>Stripe Dashboard → Developers → API keys</strong>. Add a webhook for <code>payment_intent.succeeded</code> and paste its signing secret here. Leave blank to accept cash only.',
+              'solo-booking'
+            ),
+            { strong: <strong />, code: <code /> }
+          )}
         </div>
       </div>
 
       {/* Currency */}
-      <FormField label="Currency" hint="Used for Stripe charges and the amounts shown to clients.">
+      <FormField label={__('Currency', 'solo-booking')} hint={__('Used for Stripe charges and the amounts shown to clients.', 'solo-booking')}>
         <select className="sb-input" value={settings.currency ?? 'USD'} onChange={e => onChange('currency', e.target.value)}>
-          {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
+          {getCurrencies().map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
         </select>
       </FormField>
 
