@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Migrations;
 
+defined( 'ABSPATH' ) || exit;
+
 class CreateBookingsTable extends BaseMigration {
 
 	protected string $table_name = 'sb_bookings';
@@ -24,8 +26,8 @@ class CreateBookingsTable extends BaseMigration {
             `phone` varchar(30) NOT NULL,
             `email` varchar(254) NOT NULL,
             `description` text,
-            `amount` decimal(10,2) NOT NULL DEFAULT 0.00,
-            `paid_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+            `amount` bigint NOT NULL DEFAULT 0,
+            `paid_amount` bigint NOT NULL DEFAULT 0,
             `start_local` datetime NOT NULL,
             `end_local` datetime NOT NULL,
             `start_utc` datetime NOT NULL,

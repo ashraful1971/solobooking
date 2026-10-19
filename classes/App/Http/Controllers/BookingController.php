@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Http\Controllers;
 
+defined( 'ABSPATH' ) || exit;
+
 use DateTimeImmutable;
 use Exception;
 use Techimium\SoloBooking\App\Http\Requests\PublicBookingRequest;
 use Techimium\SoloBooking\App\Http\Requests\StoreBookingRequest;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
-use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\BookingService;
-use Techimium\SoloBooking\App\Services\SlotGenerator;
+use Techimium\SoloBooking\App\Services\SlotService;
 use Techimium\SoloBooking\App\Services\TimezoneService;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Log;
@@ -22,19 +23,55 @@ class BookingController {
 
 	private BookingService $bookingService;
 	private TimezoneService $tzService;
+	private SlotService $slotService;
 
-	public function __construct( BookingService $bookingService, TimezoneService $tzService ) {
+	public function __construct( BookingService $bookingService, TimezoneService $tzService, SlotService $slotService ) {
 		$this->bookingService = $bookingService;
 		$this->tzService      = $tzService;
+		$this->slotService    = $slotService;
 	}
 
 	public function index( Request $request ): Response {
-		$page = (int) ( $request->page ?? 1 );
+		$page   = (int) ( $request->page ?? 1 );
+		$status = (string) ( $request->status ?? '' );
+		$search = trim( (string) ( $request->search ?? '' ) );
+
+		$query = Booking::query();
+
+		if ( '' !== $status && 'all' !== $status ) {
+			$query = $query->where( 'status', $status );
+		}
+
+		if ( '' !== $search ) {
+			$ids = Booking::search( $search );
+
+			// No matches: short-circuit instead of running `WHERE id IN ()`, which is
+			// invalid SQL — return the same shape `paginate()` would for zero results.
+			if ( empty( $ids ) ) {
+				return Response::create()->json(
+					array(
+						'success' => true,
+						'data'    => array(
+							'results'      => array(),
+							'count'        => 0,
+							'total'        => 0,
+							'limit'        => 10,
+							'current_page' => $page,
+							'has_more'     => false,
+							'counts'       => Booking::countsByStatus(),
+						),
+					),
+					Response::OK
+				);
+			}
+
+			$query = $query->where_in( 'id', $ids );
+		}
 
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => Booking::query()->paginate( $page ),
+				'data'    => array_merge( $query->paginate( $page ), array( 'counts' => Booking::countsByStatus() ) ),
 			),
 			Response::OK
 		);
@@ -107,24 +144,30 @@ class BookingController {
 		);
 	}
 
-	/**
-	 * @return Response|\WP_REST_Response
-	 */
-	public function book( Request $request ) {
+	public function book( Request $request ): Response {
 		$data   = ( new PublicBookingRequest() )->validate( $request->get_body() );
 		$result = $this->bookingService->createFromPublic( $data );
-
-		if ( $result['client_secret'] !== null ) {
-			return rest_ensure_response( array( 'client_secret' => $result['client_secret'] ) );
-		}
 
 		return Response::create()->json(
 			array(
 				'success' => true,
 				'message' => __( 'Booking has been created', 'solo-booking' ),
-				'data'    => array( 'booking_id' => $result['booking_id'] ),
+				'data'    => array(
+					'booking_id'    => $result['booking_id'],
+					'client_secret' => $result['client_secret'],
+				),
 			),
 			Response::CREATED
+		);
+	}
+
+	public function nonce( Request $request ): Response {
+		return Response::create()->json(
+			array(
+				'success' => true,
+				'data'    => array( 'nonce' => wp_create_nonce( 'solo_booking_public' ) ),
+			),
+			Response::OK
 		);
 	}
 
@@ -132,59 +175,25 @@ class BookingController {
 		$now   = new DateTimeImmutable( 'now', $this->tzService->getBusinessTimezone() );
 		$month = (int) ( $request->month ?? $now->format( 'n' ) );
 		$year  = (int) ( $request->year ?? $now->format( 'Y' ) );
+		$month = max( 1, min( 12, $month ) );
+		$year  = max( 2020, min( 2100, $year ) );
 
 		$bookingType = BookingType::query()->find( (int) $request->type );
 
-		$cacheKey = "sb_slots_{$bookingType->id}_{$year}_{$month}";
-		$cached   = get_transient( $cacheKey );
-
-		if ( $cached !== false ) {
+		if ( ! $bookingType ) {
 			return Response::create()->json(
 				array(
-					'success' => true,
-					'data'    => $cached,
+					'success' => false,
+					'message' => __( 'Unknown booking type.', 'solo-booking' ),
 				),
-				Response::OK
+				Response::NOT_FOUND
 			);
 		}
-
-		$defaultAvailability = array_fill_keys(
-			array( 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' ),
-			array(
-				array(
-					'start' => '09:00:00',
-					'end'   => '21:00:00',
-				),
-			)
-		);
-
-		$availability       = json_decode( Option::get( 'availability' ) ?? '', true ) ?? $defaultAvailability;
-		$customAvailability = json_decode( Option::get( 'custom_availability' ) ?? '', true ) ?? array();
-		$bookedSlots        = Booking::getBookedSlotsForMonth( $month, $year );
-		$buffer             = (int) ( Option::get( 'buffer_after' ) ?? 0 );
-		$minNotice          = (int) ( Option::get( 'min_notice' ) ?? 1 );
-		$maxAdvance         = (int) ( Option::get( 'max_advance' ) ?? 30 );
-
-		$slots = new SlotGenerator(
-			$availability,
-			$customAvailability,
-			$bookingType->duration,
-			$buffer,
-			$month,
-			$year,
-			$bookedSlots,
-			$this->tzService,
-			$minNotice,
-			$maxAdvance
-		);
-		$data  = $slots->generateMonthlySlots() ?? array();
-
-		set_transient( $cacheKey, $data, 5 * MINUTE_IN_SECONDS );
 
 		return Response::create()->json(
 			array(
 				'success'       => true,
-				'data'          => $data,
+				'data'          => $this->slotService->getMonthlySlots( $bookingType, $month, $year ),
 				'business_tz'   => $this->tzService->getBusinessTimezone()->getName(),
 				'timezone_mode' => $this->tzService->getMode(),
 			),
@@ -200,12 +209,12 @@ class BookingController {
 		try {
 			$this->bookingService->handleWebhook( $payload, $sig );
 		} catch ( \Stripe\Exception\SignatureVerificationException $e ) {
-			return Response::create()->json( array( 'message' => 'Invalid signature.' ), 400 );
+			return Response::create()->json( array( 'message' => __( 'Invalid signature.', 'solo-booking' ) ), 400 );
 		} catch ( \UnexpectedValueException $e ) {
-			return Response::create()->json( array( 'message' => 'Invalid payload.' ), 400 );
+			return Response::create()->json( array( 'message' => __( 'Invalid payload.', 'solo-booking' ) ), 400 );
 		} catch ( Exception $e ) {
 			Log::error( 'Webhook error: ' . $e->getMessage() );
-			return Response::create()->json( array( 'message' => 'Internal error.' ), 500 );
+			return Response::create()->json( array( 'message' => __( 'Internal error.', 'solo-booking' ) ), 500 );
 		}
 
 		return Response::create()->json(

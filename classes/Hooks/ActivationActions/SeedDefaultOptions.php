@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Hooks\ActivationActions;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Core\Contracts\Action;
 use Techimium\SoloBooking\App\Models\Option;
 
@@ -23,7 +25,12 @@ class SeedDefaultOptions implements Action {
 		foreach ( self::DEFAULTS as $name => $value ) {
 			if ( Option::get( $name ) === null ) {
 				$actual = $name === 'business_timezone' ? wp_timezone_string() : $value;
-				Option::query()->create( array( 'name' => $name, 'value' => $actual ) );
+				Option::query()->create(
+					array(
+						'name'  => $name,
+						'value' => $actual,
+					)
+				);
 			}
 		}
 	}

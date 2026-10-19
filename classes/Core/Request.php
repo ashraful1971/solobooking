@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Core\Contracts\Request as BaseRequest;
 use WP_REST_Request;
 
 /**
- * Handles REST API request data abstraction for crowdfunding operations.
+ * Handles REST API request data abstraction.
  *
  * @since 3.0.0
  */
@@ -144,14 +146,19 @@ class Request implements BaseRequest {
 	}
 
 	/**
-	 * Get a header associated with the request.
+	 * Get a header associated with the request. Accepts any casing/dashes —
+	 * WP_REST_Request::get_headers() canonicalizes names to lowercase with
+	 * underscores (X-SB-Nonce is stored as x_sb_nonce), so we canonicalize the
+	 * lookup key the same way.
 	 *
 	 * @param string $key
 	 *
-	 * @return array
+	 * @return array|null
 	 */
 	public function header( $key ) {
-		return $this->headers[ $key ] ?? null;
+		$canonical = str_replace( '-', '_', strtolower( $key ) );
+
+		return $this->headers[ $canonical ] ?? null;
 	}
 
 	/**

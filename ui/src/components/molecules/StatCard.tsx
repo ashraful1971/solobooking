@@ -31,7 +31,7 @@ const StatCard = ({ icon, label, value, sub, subUp, sparkData, color }: StatCard
           {value}
         </span>
       </div>
-      <div style={{ background: color + '20', color, borderRadius: 10, padding: 9, display: 'flex' }}>
+      <div style={{ background: `color-mix(in oklch, ${color} 14%, transparent)`, color, borderRadius: 10, padding: 9, display: 'flex' }}>
         <Icon name={icon} size={17} />
       </div>
     </div>

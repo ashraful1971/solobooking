@@ -1,5 +1,8 @@
 import { useState, useEffect } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import useForm from '@/hooks/useForm';
+import { api } from '@/lib/api';
+import { toast } from '@/components/ui/use-toast';
 import PageHeader from '@/components/molecules/PageHeader';
 import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
@@ -49,17 +52,26 @@ const BookingTypes = () => {
 
   const handleDelete = (id: number) => destroy(`booking_types/${id}`, { successCallback: fetchData });
 
+  const handleToggleActive = async (type: BookingType) => {
+    try {
+      await api.put(`booking_types/${type.id}`, { ...type, active: Number(type.active ?? 1) ? 0 : 1 });
+      fetchData();
+    } catch (e) {
+      toast({ variant: 'destructive', title: __("Couldn't update", 'solo-booking'), description: e instanceof Error ? e.message : '' });
+    }
+  };
+
   const results = data?.results ?? [];
   const lastPage = data?.total && data?.limit ? Math.ceil(data.total / data.limit) : 1;
 
   return (
     <div className="sb-page">
       <PageHeader
-        eyebrow="Services"
-        title="Booking Types"
+        eyebrow={__('Services', 'solo-booking')}
+        title={__('Booking Types', 'solo-booking')}
         actions={
           <button type="button" className="sb-btn sb-btn-primary" onClick={openCreate}>
-            <Icon name="plus" size={15} /> New Booking Type
+            <Icon name="plus" size={15} /> {__('New Booking Type', 'solo-booking')}
           </button>
         }
       />
@@ -80,6 +92,7 @@ const BookingTypes = () => {
                 colorIndex={i}
                 onEdit={openEdit}
                 onDelete={handleDelete}
+                onToggleActive={handleToggleActive}
               />
             ))}
           </div>
@@ -137,13 +150,13 @@ const EmptyState = ({ onAdd }: { onAdd: () => void }) => (
       <Icon name="list" size={24} stroke="var(--sb-accent)" />
     </div>
     <div>
-      <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 6 }}>No booking types yet</div>
+      <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 6 }}>{__('No booking types yet', 'solo-booking')}</div>
       <div style={{ fontSize: 13.5, color: 'var(--sb-muted)', maxWidth: 320 }}>
-        Create your first booking type to start accepting appointments.
+        {__('Create your first booking type to start accepting appointments.', 'solo-booking')}
       </div>
     </div>
     <button type="button" className="sb-btn sb-btn-primary" onClick={onAdd}>
-      <Icon name="plus" size={14} /> Create Booking Type
+      <Icon name="plus" size={14} /> {__('Create Booking Type', 'solo-booking')}
     </button>
   </div>
 );

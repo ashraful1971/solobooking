@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Core\Contracts\Response as BaseResponse;
 use stdClass;
 use WP_REST_Response;
 
 /**
- * Handles standardized REST API responses for the crowdfunding plugin.
+ * Handles standardized REST API responses for the plugin.
  *
  * @since 3.0.0
  */

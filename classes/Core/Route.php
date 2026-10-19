@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 use Closure;
-use Exception;
 use Techimium\SoloBooking\Core\ApiExceptionHandler;
 use Techimium\SoloBooking\App\Exceptions\InvalidMiddlewareException;
 use Techimium\SoloBooking\App\Exceptions\InvalidRoutActionException;
@@ -169,10 +170,9 @@ class Route {
 	 *
 	 * @param string      $endpoint   The route endpoint.
 	 * @param array       $action     The controller and method to handle the route.
-	 * @param string|null $middleware Optional middleware.
 	 * @return static
 	 */
-	public static function post( string $endpoint, array $action, $middleware = null ) {
+	public static function post( string $endpoint, array $action ) {
 		$instance           = new static();
 		$instance->method   = 'post';
 		$instance->endpoint = $endpoint;
@@ -192,10 +192,9 @@ class Route {
 	 *
 	 * @param string      $endpoint   The route endpoint.
 	 * @param array       $action     The controller and method to handle the route.
-	 * @param string|null $middleware Optional middleware.
 	 * @return static
 	 */
-	public static function put( string $endpoint, array $action, $middleware = null ) {
+	public static function put( string $endpoint, array $action ) {
 		$instance           = new static();
 		$instance->method   = 'put';
 		$instance->endpoint = $endpoint;
@@ -215,10 +214,9 @@ class Route {
 	 *
 	 * @param string      $endpoint   The route endpoint.
 	 * @param array       $action     The controller and method to handle the route.
-	 * @param string|null $middleware Optional middleware.
 	 * @return static
 	 */
-	public static function patch( string $endpoint, array $action, $middleware = null ) {
+	public static function patch( string $endpoint, array $action ) {
 		$instance           = new static();
 		$instance->method   = 'patch';
 		$instance->endpoint = $endpoint;
@@ -238,10 +236,9 @@ class Route {
 	 *
 	 * @param string      $endpoint   The route endpoint.
 	 * @param array       $action     The controller and method to handle the route.
-	 * @param string|null $middleware Optional middleware.
 	 * @return static
 	 */
-	public static function delete( string $endpoint, array $action, $middleware = null ) {
+	public static function delete( string $endpoint, array $action ) {
 		$instance           = new static();
 		$instance->method   = 'delete';
 		$instance->endpoint = $endpoint;
@@ -403,7 +400,7 @@ class Route {
 
 			try {
 				return $controllerInstance->$method( $request );
-			} catch ( Exception $exception ) {
+			} catch ( \Throwable $exception ) {
 				return ApiExceptionHandler::get_response( $exception );
 			}
 		};
@@ -419,7 +416,9 @@ class Route {
 	 */
 	protected function resolve_middleware() {
 		if ( is_null( $this->middleware ) ) {
-			return null;
+			// Public route. WP requires an explicit permission_callback since 5.5;
+			// null triggers a _doing_it_wrong notice on every REST bootstrap.
+			return '__return_true';
 		}
 
 		if ( ! class_exists( $this->middleware ) ) {

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Core;
 
-use Exception;
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
+use Throwable;
 
 class ApiExceptionHandler {
 
-	public static function get_response( Exception $exception ): Response {
+	public static function get_response( Throwable $exception ): Response {
 		if ( $exception instanceof ValidationException ) {
 			return Response::create()->json(
 				array( 'message' => $exception->getMessage() ),

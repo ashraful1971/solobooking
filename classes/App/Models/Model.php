@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Models;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Core\QueryBuilder;
 
 class Model {

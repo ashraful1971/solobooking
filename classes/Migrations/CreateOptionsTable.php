@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Migrations;
 
+defined( 'ABSPATH' ) || exit;
+
 class CreateOptionsTable extends BaseMigration {
 
 	protected string $table_name = 'sb_options';

@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Hooks\Actions;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Hooks\BaseHook;
-use Techimium\SoloBooking\Menus\BookingTypes;
-use Techimium\SoloBooking\Menus\Home;
 use Techimium\SoloBooking\Menus\Menu;
-use Techimium\SoloBooking\Menus\Root;
 
 class RegisterAdminMenu extends BaseHook {
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Hooks\Actions;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Hooks\BaseHook;
 
 class RegisterLanguageDomain extends BaseHook {
@@ -17,6 +19,10 @@ class RegisterLanguageDomain extends BaseHook {
 	}
 
 	public function handle( ...$args ) {
-		load_plugin_textdomain( 'solo-booking', false, basename( SOLO_BOOKING_WORKING_DIRECTORY . '/languages/' ) );
+		load_plugin_textdomain(
+			'solo-booking',
+			false,
+			dirname( plugin_basename( SOLO_BOOKING_PLUGIN_FILE ) ) . '/languages'
+		);
 	}
 }

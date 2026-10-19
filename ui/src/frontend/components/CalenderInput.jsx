@@ -1,4 +1,5 @@
 import { useEffect, useState } from "@wordpress/element";
+import { __ } from "@wordpress/i18n";
 import { Calendar } from "@/components/ui/calendar";
 import { cn, convertTo12HourFormat, convertTo12HourTimeRangeFormat, getFormattedDate } from "@/lib/utils";
 import { format } from "date-fns";
@@ -23,6 +24,7 @@ const CalenderInput = ({
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [timeSlots, setTimeSlots] = useState({});
+  const [error, setError] = useState(false);
   const [month, setMonth] = useState(new Date());
 
   useEffect(() => {
@@ -31,21 +33,25 @@ const CalenderInput = ({
 
   const fetchData = async () => {
     setIsLoading(true);
-
-    const res = await fetch(
-      `${soloBooking.rest_url}solo-booking/v1/bookings/slots/?month=${
-        month.getMonth() + 1
-      }&year=${month.getFullYear()}&type=${bookingType}`
-    );
-
-    const response = await res.json();
-
-    setTimeSlots(response?.data);
-    setIsLoading(false);
+    setError(false);
+    try {
+      const res = await fetch(
+        `${soloBooking.rest_url}solo-booking/v1/bookings/slots?month=${
+          month.getMonth() + 1
+        }&year=${month.getFullYear()}&type=${bookingType}`
+      );
+      const response = await res.json();
+      setTimeSlots(response?.data ?? {});
+    } catch {
+      setTimeSlots({});
+      setError(true);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const isDisabled = (day) => {
-    return !timeSlots[getFormattedDate(day)]?.length ? true : false;
+    return !timeSlots?.[getFormattedDate(day)]?.length;
   };
 
   const handleChange = (value, type = "date") => {
@@ -72,7 +78,7 @@ const CalenderInput = ({
               )}
             >
               <LuCalendarSearch className="mr-2 h-4 w-4" />
-              {value ? format(value, "PPP") : <span>Pick a date</span>}
+              {value ? format(new Date(value + "T00:00:00"), "PPP") : <span>{__("Pick a date", "solo-booking")}</span>}
             </button>
           </PopoverTrigger>
           <PopoverContent className="relative w-auto p-0">
@@ -83,7 +89,7 @@ const CalenderInput = ({
             )}
             <Calendar
               mode="single"
-              selected={new Date(value)}
+              selected={value ? new Date(value + "T00:00:00") : undefined}
               onSelect={(date) => handleChange(date, "date")}
               onMonthChange={setMonth}
               disabled={[
@@ -93,13 +99,18 @@ const CalenderInput = ({
                 (day) => isDisabled(day),
               ]}
             />
+            {error && (
+              <div className="px-3 py-2 text-sm text-red-600">
+                {__("Couldn't load available times — please try again.", "solo-booking")}
+              </div>
+            )}
           </PopoverContent>
         </Popover>
 
         {value && (
           <>
             <div className="pt-2 text-black font-bold text-lg">
-              Time
+              {__("Time", "solo-booking")}
             </div>
             <Popover>
               <PopoverTrigger asChild>
@@ -111,7 +122,7 @@ const CalenderInput = ({
                   )}
                 >
                   <LuClock className="mr-2 h-4 w-4" />
-                  {time_value ? convertTo12HourTimeRangeFormat(time_value) : <span>Pick a time slot</span>}
+                  {time_value ? convertTo12HourTimeRangeFormat(time_value) : <span>{__("Pick a time slot", "solo-booking")}</span>}
                 </button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0 max-h-[300px] overflow-y-auto">
@@ -122,9 +133,10 @@ const CalenderInput = ({
                       {convertTo12HourFormat(end_time)}
                     </button>
                   )}
-                  {timeSlots ? (
-                    timeSlots[value]?.map((item) => (
+                  {timeSlots?.[value]?.length ? (
+                    timeSlots[value].map((item) => (
                       <button
+                        key={item}
                         disabled={item === time_value}
                         onClick={() => handleChange(item, "time")}
                         className="px-3 py-1 rounded border disabled:bg-black disabled:text-white"
@@ -133,7 +145,7 @@ const CalenderInput = ({
                       </button>
                     ))
                   ) : (
-                    <div>No slots avaialble</div>
+                    <div className="px-3 py-2 text-sm text-gray-500">{__("No times available this day.", "solo-booking")}</div>
                   )}
                 </div>
               </PopoverContent>

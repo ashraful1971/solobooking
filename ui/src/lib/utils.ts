@@ -71,21 +71,7 @@ export function convertTo12HourTimeRangeFormat(timeRangeString: string): string 
   return `${format(start, 'hh:mma')} - ${format(end, 'hh:mma')}`;
 }
 
-/** @deprecated Use getFormattedDate() instead — this returns a UTC date, not local. */
-export function getISODateString(date: Date | string): string {
-  return new Date(date).toISOString().substring(0, 10);
-}
-
 export function getFormattedDate(date: Date | string): string {
   return format(new Date(date), 'yyyy-MM-dd');
 }
 
-export function isSameDate(date1: Date | string, date2: Date | string): boolean {
-  const a = new Date(date1);
-  const b = new Date(date2);
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}

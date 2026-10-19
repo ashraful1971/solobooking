@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Core\Application;
 
 if ( ! function_exists( 'app' ) ) {

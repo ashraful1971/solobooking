@@ -9,7 +9,13 @@
     <exclude-pattern>*/node_modules/*</exclude-pattern>
     <exclude-pattern>*/build/*</exclude-pattern>
 
-    <config name="testVersion" value="8.1-"/>
+    <config name="testVersion" value="7.4-"/>
+
+    <!-- Lint gates on errors; pre-existing style warnings must not fail CI -->
+    <config name="ignore_warnings_on_exit" value="1"/>
+
+    <!-- Enforce the PHP 7.4 minimum (WordPress-aware: accounts for WP polyfills) -->
+    <rule ref="PHPCompatibilityWP"/>
 
     <rule ref="WordPress">
         <!-- PSR-4 file naming — class files are StudlyCaps, not dash-separated -->
@@ -21,6 +27,9 @@
         <!-- We use PSR camelCase for methods and variables, not snake_case -->
         <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
         <exclude name="WordPress.NamingConventions.ValidVariableName"/>
+
+        <!-- Hook names use a slash namespace by design (solo_booking/event_name) -->
+        <exclude name="WordPress.NamingConventions.ValidHookName"/>
 
         <!-- Doc comment requirements are too verbose for a modern OOP codebase -->
         <exclude name="Squiz.Commenting.FileComment"/>

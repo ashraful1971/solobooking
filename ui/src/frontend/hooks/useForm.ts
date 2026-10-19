@@ -1,5 +1,6 @@
 import { toast } from '@/components/ui/use-toast';
 import { useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 
 interface FormOptions {
   successCallback?: () => void;
@@ -38,14 +39,14 @@ function useForm<T = Record<string, unknown>>(initialData?: T): UseFormReturn<T>
       if (options.resetData) setData((initialData ?? {}) as T);
 
       if (options.successToast !== false) {
-        toast({ title: 'Success!', description: result?.message ?? 'Action was successful!' });
+        toast({ title: __('Success!', 'solo-booking'), description: result?.message ?? __('Action was successful!', 'solo-booking') });
       }
 
       return result;
     } catch (error) {
       const err = error instanceof Error ? error : new Error(String(error));
       setErrors(err);
-      toast({ variant: 'destructive', title: 'Something went wrong.', description: err.message });
+      toast({ variant: 'destructive', title: __('Something went wrong.', 'solo-booking'), description: err.message });
     } finally {
       setIsLoading(false);
     }
