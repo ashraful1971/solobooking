@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 use Exception;
 use Techimium\SoloBooking\Core\Contracts\Action;
 use Techimium\SoloBooking\Core\Contracts\Migration;
@@ -70,8 +72,6 @@ class Application extends Container {
 	 * @return void
 	 */
 	public function __construct() {
-		set_exception_handler( array( $this, 'exception_handler' ) );
-
 		// Make the application itself resolvable from the container
 		$this->instance( self::class, $this );
 	}
@@ -100,26 +100,12 @@ class Application extends Container {
 		register_deactivation_hook( SOLO_BOOKING_PLUGIN_FILE, array( $this, 'deactivate' ) );
 		register_uninstall_hook( SOLO_BOOKING_PLUGIN_FILE, array( self::class, 'uninstall' ) );
 
+		// Migrations otherwise only run on activation, so a code update that adds a
+		// table (e.g. schedule exceptions) would never create it on existing sites.
+		add_action( 'plugins_loaded', array( $this, 'maybe_upgrade' ) );
+
 		$this->register_hooks();
 		$this->register_shortcodes();
-	}
-
-	public function exception_handler( $exception ) {
-		Log::error( 'Uncaught exception: ' . $exception->getMessage() . ' in ' . $exception->getFile() . ' on line ' . $exception->getLine() );
-
-		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-			wp_send_json(
-				array(
-					'error' => 'An unexpected error occurred.',
-					'code'  => 'internal_server_error',
-				),
-				500
-			);
-			exit;
-		} else {
-			echo 'An unexpected error occurred. Please try again later.';
-			exit;
-		}
 	}
 
 	/**
@@ -130,6 +116,28 @@ class Application extends Container {
 	public function activate() {
 		$this->run_migrations();
 		$this->run_activation_actions();
+		update_option( 'sb_db_version', SOLO_BOOKING_VERSION );
+	}
+
+	/**
+	 * Run pending migrations after a plugin update. Every migration is idempotent
+	 * (CREATE TABLE via dbDelta, guarded ALTERs, column-type-checked data moves),
+	 * so re-running the whole set when the stored DB version is behind the code
+	 * version is safe and self-healing for sites that updated without reactivating.
+	 *
+	 * @return void
+	 */
+	public function maybe_upgrade() {
+		if ( get_option( 'sb_db_version' ) === SOLO_BOOKING_VERSION ) {
+			return;
+		}
+
+		try {
+			$this->run_migrations();
+			update_option( 'sb_db_version', SOLO_BOOKING_VERSION );
+		} catch ( \Throwable $e ) {
+			Log::error( 'Solo Booking upgrade failed: ' . $e->getMessage() );
+		}
 	}
 
 	/**
@@ -152,6 +160,14 @@ class Application extends Container {
 		$instance->undo_migrations();
 
 		$instance->run_uninstall_actions();
+
+		// Core removes the `uninstall_plugins` entry, then re-includes this plugin
+		// to reach the callback — and that include re-registers the hook, putting
+		// the entry back. Drop it again here, after the include, so the option is
+		// not left pointing at files that are about to be deleted.
+		$uninstallable = (array) get_option( 'uninstall_plugins' );
+		unset( $uninstallable[ plugin_basename( SOLO_BOOKING_PLUGIN_FILE ) ] );
+		update_option( 'uninstall_plugins', $uninstallable );
 	}
 
 	/**
@@ -233,7 +249,7 @@ class Application extends Container {
 	 *
 	 * Iterates over the migrations array and runs the `up` method on each
 	 * migration class. If the class does not exist or does not implement the
-	 * `Crowdfunding\Contracts\Migration` interface, an exception is thrown.
+	 * Migration interface, an exception is thrown.
 	 *
 	 * @return void
 	 * @throws Exception
@@ -260,7 +276,7 @@ class Application extends Container {
 	 *
 	 * Iterates over the migrations array and runs the `down` method on each
 	 * migration class. If the class does not exist or does not implement the
-	 * `Crowdfunding\Contracts\Migration` interface, an exception is thrown.
+	 * Migration interface, an exception is thrown.
 	 *
 	 * @return void
 	 * @throws Exception
@@ -287,7 +303,7 @@ class Application extends Container {
 	 *
 	 * Iterates over the given $actions array and runs the `handle` method on each
 	 * action class. If the class does not exist or does not implement the
-	 * `Crowdfunding\Contracts\Action` interface, an exception is thrown.
+	 * Action interface, an exception is thrown.
 	 *
 	 * @param string[] $actions The list of action class names to run
 	 *

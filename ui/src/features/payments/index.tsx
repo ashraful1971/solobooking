@@ -1,4 +1,5 @@
 import { useState, useEffect } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import useForm from '@/hooks/useForm';
 import PageHeader from '@/components/molecules/PageHeader';
 import Badge from '@/components/atoms/Badge';
@@ -6,6 +7,7 @@ import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
 import { prettyDate } from '@/lib/utils';
 import type { PaginatedResponse } from '@/types/api';
+import { formatMoney } from '@/lib/money';
 
 interface Payment {
   id: number;
@@ -46,7 +48,7 @@ const Payments = () => {
 
   return (
     <div className="sb-page" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <PageHeader eyebrow="Transactions" title="Payments" />
+      <PageHeader eyebrow={__('Transactions', 'solo-booking')} title={__('Payments', 'solo-booking')} />
 
       <div style={{ background: 'var(--sb-card)', borderRadius: 'var(--sb-radius)', boxShadow: 'var(--sb-shadow-sm)', border: '1px solid var(--sb-border)', overflow: 'hidden' }}>
         <div className="sb-table-scroll">
@@ -59,7 +61,7 @@ const Payments = () => {
               borderBottom: '1px solid var(--sb-border)',
               background: 'rgba(0,0,0,0.02)',
             }}>
-              {['Transaction ID', 'Method', 'Amount', 'Status', 'Date'].map(h => (
+              {[__('Transaction ID', 'solo-booking'), __('Method', 'solo-booking'), __('Amount', 'solo-booking'), __('Status', 'solo-booking'), __('Date', 'solo-booking')].map(h => (
                 <span key={h} style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--sb-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   {h}
                 </span>
@@ -96,7 +98,7 @@ const Payments = () => {
                   </div>
 
                   <div style={{ fontSize: 13, textTransform: 'capitalize' }}>{p.method}</div>
-                  <div style={{ fontWeight: 600, fontSize: 14 }}>${p.amount}</div>
+                  <div style={{ fontWeight: 600, fontSize: 14 }}>{formatMoney(Number(p.amount ?? 0))}</div>
                   <div><Badge status={p.status} /></div>
                   <div style={{ fontSize: 13, color: 'var(--sb-muted)' }}>{prettyDate(p.created_at)}</div>
                 </div>
@@ -135,9 +137,9 @@ const EmptyPayments = () => (
     <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--sb-teal-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <Icon name="card" size={22} stroke="var(--sb-teal)" />
     </div>
-    <div style={{ fontWeight: 600, fontSize: 15 }}>No payments yet</div>
+    <div style={{ fontWeight: 600, fontSize: 15 }}>{__('No payments yet', 'solo-booking')}</div>
     <div style={{ fontSize: 13.5, color: 'var(--sb-muted)' }}>
-      Payments will appear here once clients complete checkout.
+      {__('Payments will appear here once clients complete checkout.', 'solo-booking')}
     </div>
   </div>
 );

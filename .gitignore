@@ -3,3 +3,4 @@ node_modules
 ui/node_modules
 error.log
 build
+.phpunit.result.cache

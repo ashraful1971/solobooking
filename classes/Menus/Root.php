@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Menus;
 
+defined( 'ABSPATH' ) || exit;
+
 class Root extends Menu {
 
 	public function type(): string {
@@ -11,11 +13,11 @@ class Root extends Menu {
 	}
 
 	public function page_title(): string {
-		return 'Solo Booking';
+		return __( 'Solo Booking', 'solo-booking' );
 	}
 
 	public function menu_title(): string {
-		return 'Solo Booking';
+		return __( 'Solo Booking', 'solo-booking' );
 	}
 
 	public function capability(): string {
@@ -33,10 +35,6 @@ class Root extends Menu {
 	}
 
 	public function icon(): ?string {
-		// $svg = file_get_contents(SOLO_BOOKING_WORKING_DIRECTORY . '/resources/assets/images/logo.svg');
-		// $svg = str_replace('<svg', '<svg style="fill: none"', $svg);
-		// return 'data:image/svg+xml;base64,' . base64_encode($svg);
-
 		return 'dashicons-calendar-alt';
 	}
 

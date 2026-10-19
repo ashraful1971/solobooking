@@ -1,4 +1,5 @@
 import { useEffect, useState } from "@wordpress/element";
+import { __ } from "@wordpress/i18n";
 import { Switch } from "./ui/switch";
 import {
   Select,
@@ -8,77 +9,81 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  capitalizeFirstLetter,
   compareTimeString,
   convertTo12HourFormat,
   generateTimeSlots,
 } from "@/lib/utils";
 import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 
-const defaultSlots = [
-  {
-    start: "09:00:00",
-    end: "21:00:00",
-  },
-];
+const DAYS = ["saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday"];
+
+// Display labels only — DAYS itself stays untranslated since it's used as data keys.
+const dayLabel = (day) => ({
+  saturday: __("Saturday", "solo-booking"),
+  sunday: __("Sunday", "solo-booking"),
+  monday: __("Monday", "solo-booking"),
+  tuesday: __("Tuesday", "solo-booking"),
+  wednesday: __("Wednesday", "solo-booking"),
+  thursday: __("Thursday", "solo-booking"),
+  friday: __("Friday", "solo-booking"),
+}[day]);
+
+// Fresh objects every time — day rows must never share slot references.
+const freshSlots = () => [{ start: "09:00:00", end: "21:00:00" }];
+
+const defaultAvailability = () =>
+  Object.fromEntries(DAYS.map((day) => [day, freshSlots()]));
+
+const parseValue = (value) => {
+  if (!value) return null;
+  if (typeof value !== "string") return value;
+  try {
+    const parsed = JSON.parse(value);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+};
 
 const WorkingDaysInput = ({ label, name, value, onChange, minuteInterval = 15 }) => {
-  let valueData = value;
-  if (valueData && typeof valueData === "string") {
-    valueData = JSON.parse(valueData);
-  }
-
   const [availability, setAvailability] = useState(
-    valueData
-      ? valueData
-      : {
-          saturday: defaultSlots,
-          sunday: defaultSlots,
-          monday: defaultSlots,
-          tuesday: defaultSlots,
-          wednesday: defaultSlots,
-          thursday: defaultSlots,
-          friday: defaultSlots,
-        }
+    () => parseValue(value) ?? defaultAvailability()
   );
 
-  const timeSlots =  generateTimeSlots("00:00:00", "23:59:59", minuteInterval);
+  const timeSlots = generateTimeSlots("00:00:00", "23:59:59", minuteInterval);
 
   useEffect(() => {
     onChange(name, availability);
   }, [availability]);
 
   const handleChange = (day, index, type, value) => {
-    const changedData = availability[day];
-    changedData[index] = {
-      start: type === "start" ? value : changedData[index]?.start,
-      end: type === "end" ? value : changedData[index]?.end,
-    };
-    setAvailability({
-      ...availability,
-      [day]: changedData,
-    });
+    setAvailability((prev) => ({
+      ...prev,
+      [day]: prev[day].map((slot, i) =>
+        i === index ? { ...slot, [type]: value } : slot
+      ),
+    }));
   };
 
   const addSlot = (day) => {
-    setAvailability({
-      ...availability,
-      [day]: [...availability[day], ...defaultSlots],
-    });
+    setAvailability((prev) => ({
+      ...prev,
+      [day]: [...prev[day], ...freshSlots()],
+    }));
   };
 
   const removeSlot = (day, i) => {
-    setAvailability({
-      ...availability,
-      [day]: availability[day]?.filter((item, index) => i !== index),
-    });
+    setAvailability((prev) => ({
+      ...prev,
+      [day]: prev[day]?.filter((item, index) => i !== index),
+    }));
   };
 
   const toggleDay = (day, status) => {
-    setAvailability({
-      ...availability,
-      [day]: status ? defaultSlots : [],
-    });
+    setAvailability((prev) => ({
+      ...prev,
+      [day]: status ? freshSlots() : [],
+    }));
   };
 
   return (
@@ -88,24 +93,24 @@ const WorkingDaysInput = ({ label, name, value, onChange, minuteInterval = 15 })
       </label>
       <div className="space-y-3">
         {Object.keys(availability).map((day) => (
-          <div className="flex gap-5">
+          <div className="flex gap-5" key={day}>
             <div className="w-24 flex gap-2 text-gray-800 font-medium mt-2">
               <Switch
-                checked={availability[day].length}
+                checked={availability[day].length > 0}
                 onCheckedChange={(val) => toggleDay(day, val)}
               />{" "}
-              {capitalizeFirstLetter(day)}
+              {dayLabel(day)}
             </div>
 
             <div className="space-y-2">
               {availability[day]?.map((slot, i) => (
-                <div className="flex items-center gap-4 px-4">
+                <div className="flex items-center gap-4 px-4" key={i}>
                   <Select
                     value={slot?.start}
                     onValueChange={(val) => handleChange(day, i, "start", val)}
                   >
                     <SelectTrigger className="w-[100px]">
-                      <SelectValue placeholder="Start" />
+                      <SelectValue placeholder={__("Start", "solo-booking")} />
                     </SelectTrigger>
                     <SelectContent>
                       {timeSlots?.map((timeSlot) => (
@@ -125,7 +130,7 @@ const WorkingDaysInput = ({ label, name, value, onChange, minuteInterval = 15 })
                     onValueChange={(val) => handleChange(day, i, "end", val)}
                   >
                     <SelectTrigger className="w-[100px]">
-                      <SelectValue placeholder="End" />
+                      <SelectValue placeholder={__("End", "solo-booking")} />
                     </SelectTrigger>
                     <SelectContent>
                       {timeSlots?.map(

@@ -1,4 +1,5 @@
 import { useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import TabBar from '@/components/molecules/TabBar';
 import SaveRow from '@/components/molecules/SaveRow';
@@ -6,7 +7,7 @@ import Icon from '@/components/atoms/Icon';
 import Toggle from '@/components/atoms/Toggle';
 import FormField from '@/components/molecules/FormField';
 import WorkingDaysInput from '@/components/WorkingDaysInput';
-import CustomAvailabilityInput from '@/components/CustomAvailabilityInput';
+import ScheduleExceptions from '../components/ScheduleExceptions';
 
 interface AvailabilityPanelProps {
   settings: Record<string, string>;
@@ -15,29 +16,36 @@ interface AvailabilityPanelProps {
   isLoading: boolean;
 }
 
-const SUB_TABS = [
-  { key: 'weekly',    label: 'Weekly Schedule' },
-  { key: 'custom',   label: 'Custom Hours'     },
-  { key: 'buffer',   label: 'Buffer & Notice'  },
+const getSubTabs = () => [
+  { key: 'weekly',    label: __('Weekly Schedule', 'solo-booking') },
+  { key: 'custom',   label: __('Time Off', 'solo-booking')         },
+  { key: 'buffer',   label: __('Buffer & Notice', 'solo-booking')  },
 ];
 
 const BUFFER_OPTIONS = [0, 5, 10, 15, 30];
 
-const NOTICE_OPTIONS = [
-  { value: '1', label: '1 hour' },
-  { value: '2', label: '2 hours' },
-  { value: '4', label: '4 hours' },
-  { value: '12', label: '12 hours' },
-  { value: '24', label: '24 hours' },
-  { value: '48', label: '48 hours' },
+/* translators: %d: number of hours */
+const HOUR_LABEL = (n: number) => sprintf(_n('%d hour', '%d hours', n, 'solo-booking'), n);
+/* translators: %d: number of weeks */
+const WEEK_LABEL = (n: number) => sprintf(_n('%d week', '%d weeks', n, 'solo-booking'), n);
+/* translators: %d: number of months */
+const MONTH_LABEL = (n: number) => sprintf(_n('%d month', '%d months', n, 'solo-booking'), n);
+
+const getNoticeOptions = () => [
+  { value: '1', label: HOUR_LABEL(1) },
+  { value: '2', label: HOUR_LABEL(2) },
+  { value: '4', label: HOUR_LABEL(4) },
+  { value: '12', label: HOUR_LABEL(12) },
+  { value: '24', label: HOUR_LABEL(24) },
+  { value: '48', label: HOUR_LABEL(48) },
 ];
 
-const ADVANCE_OPTIONS = [
-  { value: '14', label: '2 weeks' },
-  { value: '30', label: '1 month' },
-  { value: '60', label: '2 months' },
-  { value: '90', label: '3 months' },
-  { value: '180', label: '6 months' },
+const getAdvanceOptions = () => [
+  { value: '14', label: WEEK_LABEL(2) },
+  { value: '30', label: MONTH_LABEL(1) },
+  { value: '60', label: MONTH_LABEL(2) },
+  { value: '90', label: MONTH_LABEL(3) },
+  { value: '180', label: MONTH_LABEL(6) },
 ];
 
 const BufferChips = ({ value, onChange }: { value: number; onChange: (v: number) => void }) => (
@@ -59,7 +67,13 @@ const BufferChips = ({ value, onChange }: { value: number; onChange: (v: number)
           fontFamily: 'inherit',
         }}
       >
-        {v === 0 ? 'None' : `${v}m`}
+        {v === 0
+          ? __('None', 'solo-booking')
+          : sprintf(
+              /* translators: %d: buffer time in minutes */
+              __('%dm', 'solo-booking'),
+              v
+            )}
       </button>
     ))}
   </div>
@@ -67,54 +81,37 @@ const BufferChips = ({ value, onChange }: { value: number; onChange: (v: number)
 
 const AvailabilityPanel = ({ settings, onChange, onSave, isLoading }: AvailabilityPanelProps) => {
   const [tab, setTab] = useState('weekly');
-  const bufferBefore = Number(settings.buffer_before ?? 0);
-  const bufferAfter  = Number(settings.buffer_after ?? 0);
-  const timeInterval = Number(settings.time_interval ?? 30);
+  const bufferAfter = Number(settings.buffer_after ?? 0);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <SectionHeader title="Availability" sub="Control exactly when clients can book with you" />
+      <SectionHeader title={__('Availability', 'solo-booking')} sub={__('Control exactly when clients can book with you', 'solo-booking')} />
 
-      <TabBar tabs={SUB_TABS} active={tab} onChange={setTab} size="sm" />
+      <TabBar tabs={getSubTabs()} active={tab} onChange={setTab} size="sm" />
 
       {/* ── Weekly schedule ── */}
       {tab === 'weekly' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ background: 'var(--sb-bg)', borderRadius: 10, padding: '13px 15px', fontSize: 13, color: 'var(--sb-muted)', lineHeight: 1.6 }}>
-            Set your regular weekly hours. Clients can only book during these times.
+            {__('Set your regular weekly hours. Clients can only book during these times.', 'solo-booking')}
           </div>
           <WorkingDaysInput
             label=""
             name="availability"
             value={settings.availability}
-            minuteInterval={timeInterval}
+            minuteInterval={30}
             onChange={(name: string, val: unknown) => onChange(name, val)}
           />
-          <div className="sb-grid-2" style={{ marginTop: 8 }}>
-            <FormField label="Time slot interval">
-              <select className="sb-input" value={timeInterval} onChange={e => onChange('time_interval', e.target.value)}>
-                {[10, 15, 20, 30, 45, 60].map(v => (
-                  <option key={v} value={v}>{v} minutes</option>
-                ))}
-              </select>
-            </FormField>
-          </div>
         </div>
       )}
 
-      {/* ── Custom hours ── */}
+      {/* ── Time off & custom hours ── */}
       {tab === 'custom' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ background: 'var(--sb-bg)', borderRadius: 10, padding: '13px 15px', fontSize: 13, color: 'var(--sb-muted)', lineHeight: 1.6 }}>
-            Override your weekly schedule for specific dates — special events, early starts, or late finishes. These take priority over regular hours.
+            {__('Block out holidays and time off, or set custom hours for a specific date. These override your weekly schedule and save instantly.', 'solo-booking')}
           </div>
-          <CustomAvailabilityInput
-            label=""
-            name="custom_availability"
-            value={settings.custom_availability}
-            minuteInterval={timeInterval}
-            onChange={(name: string, val: unknown) => onChange(name, val)}
-          />
+          <ScheduleExceptions />
         </div>
       )}
 
@@ -123,35 +120,25 @@ const AvailabilityPanel = ({ settings, onChange, onSave, isLoading }: Availabili
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
           <div>
             <label style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--sb-muted)', display: 'block', marginBottom: 10 }}>
-              Buffer before sessions
-            </label>
-            <BufferChips value={bufferBefore} onChange={v => onChange('buffer_before', String(v))} />
-            <div style={{ fontSize: 12, color: 'var(--sb-muted)', marginTop: 7 }}>
-              Prep time blocked before each session starts.
-            </div>
-          </div>
-
-          <div>
-            <label style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--sb-muted)', display: 'block', marginBottom: 10 }}>
-              Buffer after sessions
+              {__('Buffer after sessions', 'solo-booking')}
             </label>
             <BufferChips value={bufferAfter} onChange={v => onChange('buffer_after', String(v))} />
             <div style={{ fontSize: 12, color: 'var(--sb-muted)', marginTop: 7 }}>
-              Recovery / wrap-up time blocked after each session ends.
+              {__('Recovery / wrap-up time blocked after each session ends.', 'solo-booking')}
             </div>
           </div>
 
           <div style={{ height: 1, background: 'var(--sb-border)' }} />
 
           <div className="sb-grid-2">
-            <FormField label="Minimum booking notice">
+            <FormField label={__('Minimum booking notice', 'solo-booking')}>
               <select className="sb-input" value={settings.min_notice ?? '1'} onChange={e => onChange('min_notice', e.target.value)}>
-                {NOTICE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {getNoticeOptions().map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </FormField>
-            <FormField label="Max days in advance">
+            <FormField label={__('Max days in advance', 'solo-booking')}>
               <select className="sb-input" value={settings.max_advance ?? '30'} onChange={e => onChange('max_advance', e.target.value)}>
-                {ADVANCE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {getAdvanceOptions().map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </FormField>
           </div>

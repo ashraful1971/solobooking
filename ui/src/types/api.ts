@@ -15,9 +15,8 @@ export interface Booking {
   name: string;
   phone: string;
   email: string;
-  date: string;
-  start_time: string;
-  end_time: string;
+  start_local: string;
+  end_local: string;
   amount: number;
   paid_amount: number;
   status: 'pending' | 'approved' | 'rejected' | 'cancelled' | 'expired';
@@ -46,6 +45,7 @@ export interface PaginatedResponse<T> {
   total: number;
   limit: number;
   last_page: number | false;
+  counts?: Record<string, number>;
 }
 
 export interface ApiResponse<T> {
@@ -61,9 +61,8 @@ export interface DashboardData {
   total_revenue: number;
   upcoming_bookings: Array<{
     name: string;
-    start_time: string;
-    end_time: string;
-    date: string;
+    start_local: string;
+    end_local: string;
     status: string;
     service: string;
   }>;

@@ -11,7 +11,13 @@ export function getBaseURL(): string {
 }
 
 export function prettyDate(dateString: string): string {
-  return format(new Date(dateString), 'MMM dd, yyyy');
+  // Date-only strings (YYYY-MM-DD) are parsed as UTC midnight by JS spec.
+  // Appending T00:00:00 forces local-timezone parsing, avoiding off-by-one day
+  // for users in negative UTC offset zones.
+  const d = dateString.length === 10
+    ? new Date(dateString + 'T00:00:00')
+    : new Date(dateString);
+  return format(d, 'MMM dd, yyyy');
 }
 
 export function capitalizeFirstLetter(string: string): string {
@@ -65,20 +71,7 @@ export function convertTo12HourTimeRangeFormat(timeRangeString: string): string 
   return `${format(start, 'hh:mma')} - ${format(end, 'hh:mma')}`;
 }
 
-export function getISODateString(date: Date | string): string {
-  return new Date(date).toISOString().substring(0, 10);
-}
-
 export function getFormattedDate(date: Date | string): string {
   return format(new Date(date), 'yyyy-MM-dd');
 }
 
-export function isSameDate(date1: Date | string, date2: Date | string): boolean {
-  const a = new Date(date1);
-  const b = new Date(date2);
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}

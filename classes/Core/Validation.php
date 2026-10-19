@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 class Validation {
 
 	private bool $isValid = true;
@@ -33,7 +35,19 @@ class Validation {
 	}
 
 	public function validatedData(): array {
-		return $this->data;
+		$validated = array_intersect_key( $this->data, $this->options );
+
+		foreach ( $validated as $key => $value ) {
+			if ( ! is_string( $value ) ) {
+				continue;
+			}
+
+			$validated[ $key ] = in_array( 'email', $this->options[ $key ], true )
+				? sanitize_email( $value )
+				: sanitize_text_field( $value );
+		}
+
+		return $validated;
 	}
 
 	// ── Core ────────────────────────────────────────────────────────────────
@@ -86,6 +100,12 @@ class Validation {
 			case 'date':
 				$this->isDate( $key );
 				break;
+			case 'time_range':
+				$this->isTimeRange( $key );
+				break;
+			case 'timezone':
+				$this->isTimezone( $key );
+				break;
 			case 'min':
 				$this->hasMin( $key, (int) $param );
 				break;
@@ -95,11 +115,12 @@ class Validation {
 			case 'in':
 				$this->isIn( $key, explode( ',', $param ?? '' ) );
 				break;
-			case 'password':
-				$this->isPassword( $key );
+			case 'exists':
+				[$table, $column] = array_pad( explode( ',', $param ?? '', 2 ), 2, 'id' );
+				$this->existsInTable( $key, $table, $column );
 				break;
-			case 'confirm':
-				$this->isConfirmed( $key );
+			case 'active':
+				$this->isActiveInTable( $key, $param ?? '' );
 				break;
 		}
 	}
@@ -139,8 +160,32 @@ class Validation {
 	}
 
 	private function isDate( string $key ): void {
-		if ( isset( $this->data[ $key ] ) && strtotime( $this->data[ $key ] ) === false ) {
-			$this->fail( "$key must be a valid date." );
+		$value = $this->data[ $key ] ?? '';
+		if ( ! preg_match( '/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', $value ) ) {
+			$this->fail( "$key must be a valid date in YYYY-MM-DD format." );
+			return;
+		}
+		if ( ! checkdate( (int) substr( $value, 5, 2 ), (int) substr( $value, 8, 2 ), (int) substr( $value, 0, 4 ) ) ) {
+			$this->fail( "$key is not a valid calendar date." );
+		}
+	}
+
+	private function isTimeRange( string $key ): void {
+		$value = $this->data[ $key ] ?? '';
+		if ( ! preg_match( '/^\d{2}:\d{2}:\d{2}-\d{2}:\d{2}:\d{2}$/', $value ) ) {
+			$this->fail( "$key must be in HH:MM:SS-HH:MM:SS format." );
+			return;
+		}
+		[ $start, $end ] = explode( '-', $value, 2 );
+		if ( $start >= $end ) {
+			$this->fail( "$key start time must be before end time." );
+		}
+	}
+
+	private function isTimezone( string $key ): void {
+		$value = $this->data[ $key ] ?? '';
+		if ( $value !== '' && ! in_array( $value, timezone_identifiers_list(), true ) ) {
+			$this->fail( "$key must be a valid IANA timezone." );
 		}
 	}
 
@@ -149,8 +194,7 @@ class Validation {
 		if ( $value === null ) {
 			return;
 		}
-		$measure = is_numeric( $value ) ? (float) $value : mb_strlen( (string) $value );
-		if ( $measure < $min ) {
+		if ( $this->measure( $key, $value ) < $min ) {
 			$this->fail( "$key must be at least $min." );
 		}
 	}
@@ -160,10 +204,25 @@ class Validation {
 		if ( $value === null ) {
 			return;
 		}
-		$measure = is_numeric( $value ) ? (float) $value : mb_strlen( (string) $value );
-		if ( $measure > $max ) {
+		if ( $this->measure( $key, $value ) > $max ) {
 			$this->fail( "$key must not exceed $max." );
 		}
+	}
+
+	/**
+	 * What min:/max: compare against: the numeric value for fields declared
+	 * `integer`/`numeric`, otherwise the string length. Keyed off the field's
+	 * declared rules, not the value's shape — an all-digit phone number is
+	 * still a string whose max: is a length limit.
+	 *
+	 * @param mixed $value
+	 * @return float|int
+	 */
+	private function measure( string $key, $value ) {
+		$rules     = $this->options[ $key ] ?? array();
+		$isNumeric = in_array( 'integer', $rules, true ) || in_array( 'numeric', $rules, true );
+
+		return $isNumeric ? (float) $value : mb_strlen( (string) $value );
 	}
 
 	private function isIn( string $key, array $allowed ): void {
@@ -172,38 +231,46 @@ class Validation {
 		}
 	}
 
-	private function isPassword( string $key ): void {
-		$password  = $this->data[ $key ] ?? '';
-		$minLength = 8;
+	/**
+	 * "exists:table,column" — the field's value must match a row in $table's $column.
+	 * $table is the unprefixed table name (e.g. "sb_booking_types"), always supplied by
+	 * the rule definition in code, never by request input.
+	 */
+	private function existsInTable( string $key, string $table, string $column ): void {
+		global $wpdb;
 
-		if ( strlen( $password ) < $minLength ) {
-			$this->fail( "$key must be at least $minLength characters." );
+		$value = $this->data[ $key ] ?? null;
+		if ( $value === null ) {
 			return;
 		}
-		if ( ! preg_match( '#[A-Z]#', $password ) ) {
-			$this->fail( "$key must contain an uppercase letter." );
-			return;
-		}
-		if ( ! preg_match( '#[a-z]#', $password ) ) {
-			$this->fail( "$key must contain a lowercase letter." );
-			return;
-		}
-		if ( ! preg_match( '#[0-9]#', $password ) ) {
-			$this->fail( "$key must contain a number." );
-			return;
-		}
-		if ( ! preg_match( '#\W#', $password ) ) {
-			$this->fail( "$key must contain a special character." );
+
+		$found = $wpdb->get_var(
+			$wpdb->prepare( 'SELECT 1 FROM %i WHERE %i = %s LIMIT 1', $wpdb->prefix . $table, $column, $value )
+		);
+
+		if ( ! $found ) {
+			$this->fail( "$key does not exist." );
 		}
 	}
 
-	private function isConfirmed( string $key ): void {
-		if ( empty( $this->data[ $key ] ) ) {
-			$this->fail( "$key is required." );
-		} elseif ( empty( $this->data[ "confirm_{$key}" ] ) ) {
-			$this->fail( "confirm_{$key} is required." );
-		} elseif ( $this->data[ $key ] !== $this->data[ "confirm_{$key}" ] ) {
-			$this->fail( "$key confirmation does not match." );
+	/**
+	 * "active:table" — the field's value must reference a row in $table (unprefixed name)
+	 * whose `active` column is truthy. Assumes $table has an `active` tinyint(1) column.
+	 */
+	private function isActiveInTable( string $key, string $table ): void {
+		global $wpdb;
+
+		$value = $this->data[ $key ] ?? null;
+		if ( $value === null ) {
+			return;
+		}
+
+		$active = $wpdb->get_var(
+			$wpdb->prepare( 'SELECT active FROM %i WHERE id = %s LIMIT 1', $wpdb->prefix . $table, $value )
+		);
+
+		if ( (int) $active !== 1 ) {
+			$this->fail( "$key is not currently available." );
 		}
 	}
 

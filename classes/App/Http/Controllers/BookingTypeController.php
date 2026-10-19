@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\App\Http\Controllers;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\App\Http\Requests\BookingTypeRequest;
+use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
@@ -15,7 +18,7 @@ class BookingTypeController {
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => BookingType::query()->all(),
+				'data'    => BookingType::query()->where( 'active', 1 )->all(),
 			),
 			Response::OK
 		);
@@ -76,12 +79,22 @@ class BookingTypeController {
 	}
 
 	public function destroy( Request $request ): Response {
-		BookingType::query()->where( 'id', (int) $request->id )->delete();
+		$id = (int) $request->id;
+
+		// A type with bookings is archived (active = 0) rather than deleted, so the
+		// foreign key holds and historical bookings keep their reference.
+		if ( Booking::query()->where( 'booking_type_id', $id )->count() > 0 ) {
+			BookingType::query()->where( 'id', $id )->update( array( 'active' => 0 ) );
+			$message = __( 'Booking type archived — it has existing bookings.', 'solo-booking' );
+		} else {
+			BookingType::query()->where( 'id', $id )->delete();
+			$message = __( 'Booking type has been deleted', 'solo-booking' );
+		}
 
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'message' => __( 'Booking type has been deleted', 'solo-booking' ),
+				'message' => $message,
 				'data'    => array(),
 			),
 			Response::OK

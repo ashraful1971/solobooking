@@ -1,7 +1,7 @@
-import { useContext, useEffect, useState } from "@wordpress/element";
+import { useEffect, useState } from "@wordpress/element";
+import { __ } from "@wordpress/i18n";
 import { Calendar } from "./ui/calendar";
-import { convertTo12HourFormat, convertTo12HourTimeRangeFormat, getBaseURL, getFormattedDate } from "@/lib/utils";
-import AppContext from "@/context/AppContext";
+import { convertTo12HourFormat, convertTo12HourTimeRangeFormat, getFormattedDate } from "@/lib/utils";
 
 const CalenderInput = ({
   label,
@@ -15,8 +15,8 @@ const CalenderInput = ({
 }) => {
   const [timeSlots, setTimeSlots] = useState({});
   const [month, setMonth] = useState(new Date());
-
-  const { isLoading, setIsLoading } = useContext(AppContext);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     fetchData();
@@ -24,19 +24,24 @@ const CalenderInput = ({
 
   const fetchData = async () => {
     setIsLoading(true);
-
-    const res = await fetch(
-      `${getBaseURL()}/wp-json/solo-booking/v1/bookings/slots/?month=${month.getMonth() + 1}&year=${month.getFullYear()}&type=${bookingType}`
-    );
-
-    const timeSlots = await res.json();
-
-    setTimeSlots(timeSlots?.data);
-    setIsLoading(false);
+    setError(null);
+    try {
+      const res = await fetch(
+        `${soloBooking.rest_url}solo-booking/v1/bookings/slots?month=${month.getMonth() + 1}&year=${month.getFullYear()}&type=${bookingType}`,
+        { headers: { "X-WP-Nonce": soloBooking.nonce } }
+      );
+      const payload = await res.json();
+      setTimeSlots(payload?.data ?? {});
+    } catch {
+      setTimeSlots({});
+      setError(__("Couldn't load available times — try again.", "solo-booking"));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const isDisabled = (day) => {
-    return !timeSlots[getFormattedDate(day)]?.length ? true : false;
+    return !timeSlots?.[getFormattedDate(day)]?.length;
   };
 
   const handleChange = (value, type = "date") => {
@@ -55,7 +60,7 @@ const CalenderInput = ({
       <div>
         <Calendar
           mode="single"
-          selected={new Date(value)}
+          selected={value ? new Date(value + 'T00:00:00') : undefined}
           onSelect={(date) => handleChange(date, "date")}
           onMonthChange={setMonth}
           disabled={[
@@ -67,6 +72,9 @@ const CalenderInput = ({
           className="rounded-md border shadow"
         />
 
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        {isLoading && <p className="text-sm text-gray-500">{__("Loading times…", "solo-booking")}</p>}
+
         <div className="mt-4 flex flex-wrap gap-3 z-0">
           {end_time && time_value?.indexOf("-") == -1 && (
             <button className="px-3 py-1 rounded border bg-black text-white">
@@ -76,6 +84,7 @@ const CalenderInput = ({
           {timeSlots &&
             timeSlots[value]?.map((item) => (
               <button
+                key={item}
                 disabled={item === time_value}
                 onClick={() => handleChange(item, "time")}
                 className="px-3 py-1 rounded border disabled:bg-black disabled:text-white"

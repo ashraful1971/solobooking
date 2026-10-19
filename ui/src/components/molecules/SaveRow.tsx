@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import Spinner from '@/components/atoms/Spinner';
 
 interface SaveRowProps {
@@ -6,7 +7,7 @@ interface SaveRowProps {
   label?: string;
 }
 
-const SaveRow = ({ onSave, isLoading, label = 'Save Changes' }: SaveRowProps) => (
+const SaveRow = ({ onSave, isLoading, label = __('Save Changes', 'solo-booking') }: SaveRowProps) => (
   <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 8 }}>
     <button
       type="button"

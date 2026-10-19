@@ -9,11 +9,11 @@ import { DrawerPopup } from "@/components/DrawerPopup";
 import Button from "@/components/Button";
 import { toast } from "@/components/ui/use-toast";
 import { useState } from "@wordpress/element";
-import { set } from "date-fns";
+import { __ } from "@wordpress/i18n";
 
 const stripePromise = loadStripe(soloBooking?.stripe_key);
 
-const StripeCheckout = ({ clientSecret }) => {
+const StripeCheckout = ({ clientSecret, onSuccess }) => {
   const [isOpen, setIsOpen] = useState(clientSecret);
 
   const options = {
@@ -23,7 +23,12 @@ const StripeCheckout = ({ clientSecret }) => {
   return (
     <Elements stripe={stripePromise} options={options}>
       <DrawerPopup isOpen={isOpen} onOpenChange={setIsOpen}>
-        <CheckoutForm successCallback={() => setIsOpen(false)} />
+        <CheckoutForm
+          successCallback={() => {
+            setIsOpen(false);
+            onSuccess?.();
+          }}
+        />
       </DrawerPopup>
     </Elements>
   );
@@ -55,16 +60,16 @@ const CheckoutForm = ({successCallback}) => {
       // Show error to your customer (for example, payment details incomplete)
       toast({
         variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: result.error.message || "There was a problem with your request.",
+        title: __("Uh oh! Something went wrong.", "solo-booking"),
+        description: result.error.message || __("There was a problem with your request.", "solo-booking"),
       });
 
     } else {
       successCallback()
       toast({
         variant: "success",
-        title: "Success.",
-        description: "Booking has been confirmed.",
+        title: __("Success.", "solo-booking"),
+        description: __("Booking has been confirmed.", "solo-booking"),
       });
     }
 
@@ -74,7 +79,7 @@ const CheckoutForm = ({successCallback}) => {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <PaymentElement />
-      <Button disabled={!stripe || isLoading} loading={isLoading}>Submit</Button>
+      <Button disabled={!stripe || isLoading} loading={isLoading}>{__("Submit", "solo-booking")}</Button>
     </form>
   );
 };

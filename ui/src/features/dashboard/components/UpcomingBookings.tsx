@@ -1,14 +1,15 @@
+import { __ } from '@wordpress/i18n';
 import Avatar from '@/components/atoms/Avatar';
 import Badge from '@/components/atoms/Badge';
 import { convertTo12HourFormat, prettyDate } from '@/lib/utils';
+import { formatMoney } from '@/lib/money';
 
 interface Booking {
   id: number;
   name: string;
   service?: string;
   booking_type?: string;
-  date: string;
-  start_time: string;
+  start_local: string;
   duration?: number;
   amount: string | number;
   status: string;
@@ -35,21 +36,21 @@ const UpcomingBookings = ({ bookings = [], onViewAll }: UpcomingBookingsProps) =
       justifyContent: 'space-between',
       alignItems: 'center',
     }}>
-      <span style={{ fontWeight: 600, fontSize: 14 }}>Upcoming Bookings</span>
+      <span style={{ fontWeight: 600, fontSize: 14 }}>{__('Upcoming Bookings', 'solo-booking')}</span>
       {onViewAll && (
         <button
           type="button"
           onClick={onViewAll}
           style={{ fontSize: 12, color: 'var(--sb-accent)', fontWeight: 500, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
         >
-          View all →
+          {__('View all →', 'solo-booking')}
         </button>
       )}
     </div>
 
     {bookings.length === 0 ? (
       <div style={{ padding: '48px 22px', textAlign: 'center', color: 'var(--sb-muted)', fontSize: 14 }}>
-        No upcoming bookings
+        {__('No upcoming bookings', 'solo-booking')}
       </div>
     ) : (
       bookings.map((b, i) => (
@@ -79,12 +80,12 @@ const UpcomingBookings = ({ bookings = [], onViewAll }: UpcomingBookingsProps) =
           </div>
           <div style={{ textAlign: 'right', flexShrink: 0 }}>
             <div style={{ fontSize: 12, color: 'var(--sb-muted)', marginBottom: 4 }}>
-              {prettyDate(b.date)}, {convertTo12HourFormat(b.start_time)}
+              {prettyDate(b.start_local.substring(0, 10))}, {convertTo12HourFormat(b.start_local.substring(11, 19))}
             </div>
             <Badge status={b.status} />
           </div>
           <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--sb-text)', minWidth: 52, textAlign: 'right' }}>
-            ${b.amount}
+            {formatMoney(Number(b.amount ?? 0))}
           </div>
         </div>
       ))

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 use Exception;
 use wpdb;
 
@@ -363,6 +365,13 @@ class QueryBuilder {
 	 * @return $this
 	 */
 	public function order_by( string $column, string $order = 'DESC' ) {
+		// Identifiers can't be bound via prepare(); constrain them here so the
+		// builder stays injection-safe even if a caller ever forwards input.
+		if ( ! preg_match( '/^[A-Za-z0-9_.]+$/', $column ) ) {
+			throw new Exception( __( 'Invalid ORDER BY column.', 'solo-booking' ) );
+		}
+
+		$order                    = strtoupper( $order ) === 'ASC' ? 'ASC' : 'DESC';
 		$this->order_by_clauses[] = array( $column, $order );
 
 		return $this;
@@ -392,13 +401,17 @@ class QueryBuilder {
 		return $this;
 	}
 
+	private function bind( string $sql ): string {
+		return empty( $this->bindings ) ? $sql : $this->db->prepare( $sql, $this->bindings );
+	}
+
 	/**
 	 * Get the prepared SQL query.
 	 *
 	 * @return string
 	 */
 	public function to_sql() {
-		return $this->db->prepare( $this->build_query(), $this->bindings );
+		return $this->bind( $this->build_query() );
 	}
 
 	/**
@@ -408,7 +421,7 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function first() {
-		$sql    = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql    = $this->bind( $this->build_query() );
 		$result = $this->db->get_row( $sql );
 
 		$this->check_error();
@@ -434,7 +447,7 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function get() {
-		$sql    = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql    = $this->bind( $this->build_query() );
 		$result = $this->db->get_results( $sql );
 
 		$this->check_error();
@@ -487,7 +500,7 @@ class QueryBuilder {
 	 */
 	public function count( string $column = '*' ) {
 		$this->select( array( "COUNT({$column})" ) );
-		$sql    = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql    = $this->bind( $this->build_query() );
 		$result = (int) $this->db->get_var( $sql );
 
 		$this->check_error();
@@ -504,7 +517,7 @@ class QueryBuilder {
 	 */
 	public function sum( string $column ) {
 		$this->select( array( 'SUM(' . $column . ')' ) );
-		$sql = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql = $this->bind( $this->build_query() );
 
 		$result = $this->db->get_var( $sql );
 
@@ -522,7 +535,7 @@ class QueryBuilder {
 	 */
 	public function avg( string $column ) {
 		$this->select( array( 'AVG(' . $column . ')' ) );
-		$sql = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql = $this->bind( $this->build_query() );
 
 		$result = $this->db->get_var( $sql );
 
@@ -539,7 +552,7 @@ class QueryBuilder {
 	 */
 	public function max( string $column ) {
 		$this->select( array( 'MAX(' . $column . ')' ) );
-		$sql = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql = $this->bind( $this->build_query() );
 
 		return $this->db->get_var( $sql );
 	}
@@ -552,7 +565,7 @@ class QueryBuilder {
 	 */
 	public function min( string $column ) {
 		$this->select( array( 'MIN(' . $column . ')' ) );
-		$sql = $this->db->prepare( $this->build_query(), $this->bindings );
+		$sql = $this->bind( $this->build_query() );
 
 		return $this->db->get_var( $sql );
 	}
@@ -630,7 +643,7 @@ class QueryBuilder {
 	public function update( array $data ) {
 		$this->set_clauses = $data;
 
-		$sql    = $this->db->prepare( $this->build_query( 'update' ), $this->bindings );
+		$sql    = $this->bind( $this->build_query( 'update' ) );
 		$result = $this->db->query( $sql );
 
 		$this->check_error();
@@ -645,7 +658,7 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function delete() {
-		$sql    = $this->db->prepare( $this->build_query( 'delete' ), $this->bindings );
+		$sql    = $this->bind( $this->build_query( 'delete' ) );
 		$result = $this->db->query( $sql );
 
 		$this->check_error();
@@ -676,7 +689,7 @@ class QueryBuilder {
 			case 'update':
 				$this->query = 'UPDATE ' . $this->table . ' SET ';
 				foreach ( $this->set_clauses as $key => $value ) {
-					$this->query .= $key . ' = ' . $this->get_placeholder_by_value( $value ) . ', ';
+					$this->query .= '`' . esc_sql( $key ) . '` = ' . $this->get_placeholder_by_value( $value ) . ', ';
 					$this->add_binding( $value );
 				}
 				$this->query = rtrim( $this->query, ', ' );
