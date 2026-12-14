@@ -25,26 +25,69 @@ status `approved`, never `pending`, regardless of whether a deposit or full amou
 ### Requirement: Only card payments start in a pending state
 `pending` status is reserved for bookings awaiting Stripe payment confirmation. The
 pending-booking expiry cron SHALL only ever expire bookings that were created awaiting a card
-payment.
+payment, 30 minutes after creation, and SHALL run at least every 5 minutes.
 
 #### Scenario: Card booking awaiting payment
 - **WHEN** a customer submits a public booking for a service with a payable amount and selects
   Stripe as the payment method
-- **THEN** the created booking has status `pending`
-- **AND** it is eligible for expiry by the cron if left unconfirmed for more than 24 hours
+- **THEN** the created booking has status `pending`, `paid_amount` 0, and a `pending` Stripe
+  payment for the amount due
+- **AND** it is expired by the cron if left unconfirmed for more than 30 minutes
+
+#### Scenario: Recent pending booking keeps its slot
+- **WHEN** the cron runs and a pending booking is 20 minutes old
+- **THEN** the booking stays `pending`
 
 ### Requirement: A payment record is created for cash bookings
-The system SHALL create a `Payment` record for every cash booking at booking time, so cash
-transactions are visible in payment history and included in revenue figures on the same basis
-as card payments.
+The system SHALL create a `Payment` record for every cash booking at booking time with status
+`pending` (cash is collected at the appointment), and the booking's `paid_amount` SHALL be 0
+until money is actually received.
 
 #### Scenario: Cash booking produces a payment record
 - **WHEN** a customer completes a public booking with cash as the payment method and a payable
   amount greater than zero
-- **THEN** a `Payment` record exists for that booking with method `cash` and an amount equal to
-  the amount due at booking (deposit or full price)
+- **THEN** the booking is `approved` with `paid_amount` 0
+- **AND** a `Payment` record exists with method `cash`, status `pending` and an amount equal to
+  the amount due at booking
 
 #### Scenario: No payment record for a free booking
 - **WHEN** a customer completes a public booking for a service with no payable amount
-- **THEN** no `Payment` record is created, consistent with current behavior for zero-amount
-  bookings
+- **THEN** no `Payment` record is created
+
+### Requirement: Only offered payment methods are accepted
+Cash SHALL be accepted unless the `accept_cash` option is `'0'`. Stripe SHALL be accepted only
+when both the publishable and secret keys are configured. A public booking with a payable
+amount using a method that is not offered SHALL fail with a validation error and create no
+booking.
+
+#### Scenario: Cash disabled
+- **WHEN** `accept_cash` is `'0'` and a customer books with cash
+- **THEN** the request is rejected with a validation error and no booking exists
+
+#### Scenario: Stripe not configured
+- **WHEN** either Stripe key is missing and a customer books with Stripe
+- **THEN** the request is rejected with a validation error and no booking exists
+
+### Requirement: Stripe webhooks are verified against the booking
+A `payment_intent.succeeded` event SHALL approve a booking only when the intent's
+`sb_booking_id` metadata identifies a booking whose pending Stripe payment has the same amount
+and whose currency equals the configured currency. On approval the payment becomes
+`completed` and `paid_amount` equals the received amount. Any mismatch SHALL be logged and
+ignored, leaving the booking unchanged.
+
+#### Scenario: Matching intent
+- **WHEN** a succeeded intent matches the booking, amount and currency
+- **THEN** the booking is approved and `paid_amount` equals the amount
+
+#### Scenario: Wrong amount, currency or metadata key
+- **WHEN** a succeeded intent has a different amount or currency, or only a generic
+  `order_id` metadata key
+- **THEN** the booking stays `pending` and the event is logged
+
+### Requirement: A failed card payment does not release the slot
+`payment_intent.payment_failed` SHALL NOT change the booking's status, because Stripe allows
+the customer to retry; abandonment is handled by expiry.
+
+#### Scenario: Failure then successful retry
+- **WHEN** a payment fails and a later retry succeeds
+- **THEN** the booking remains `pending` after the failure and is `approved` after the retry

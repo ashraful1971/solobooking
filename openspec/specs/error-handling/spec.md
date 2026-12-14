@@ -25,7 +25,7 @@ response — not a raw PHP fatal error — if the invoked controller throws an u
 or `Error`.
 
 #### Scenario: Controller throws a handled exception
-- **WHEN** a Solo Booking REST controller throws an `Exception` with a valid HTTP status code
+- **WHEN** a Solo Booking REST controller throws an `Exception` with a 4xx status code
 - **THEN** the response is a JSON body with that status code and the exception's message
 
 #### Scenario: Controller throws an unexpected Error
@@ -42,3 +42,14 @@ without relying on a global exception handler.
 - **WHEN** a migration throws during `maybe_upgrade()`
 - **THEN** the error is caught and logged by that method itself, and does not propagate as an
   uncaught exception
+
+### Requirement: Internal error details are never returned to clients
+The response message SHALL be the exception's own message only for a `ValidationException`
+(422), a 4xx exception thrown deliberately by plugin code, or the 503 "server busy" lock
+timeout. Every other failure SHALL return a generic translated 500 message and log the real
+error.
+
+#### Scenario: Database or SDK error
+- **WHEN** a database error or a payment-SDK error reaches the router
+- **THEN** the response is a 500 with a generic message containing none of the internal text
+- **AND** the original message is written to the plugin log

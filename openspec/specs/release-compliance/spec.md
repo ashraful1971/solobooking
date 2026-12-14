@@ -24,3 +24,39 @@ released as of submission time.
 - **WHEN** the plugin is submitted to WordPress.org
 - **THEN** the `Tested up to:` value in `readme.txt` matches a WordPress version already
   publicly released
+
+### Requirement: Version is consistent across the plugin
+The plugin header `Version`, the `SOLO_BOOKING_VERSION` constant and `readme.txt` `Stable tag` SHALL be identical, and a release tag SHALL equal that version.
+
+#### Scenario: Versions differ
+- **WHEN** `bin/check-version.sh` runs and any of the three values differs
+- **THEN** it exits non-zero
+
+#### Scenario: Tag differs from plugin version
+- **WHEN** it runs for tag `vX.Y.Z` and the plugin version is not `X.Y.Z`
+- **THEN** it exits non-zero
+
+### Requirement: Release zip contains only the production payload
+`bin/build-release.sh` SHALL produce `dist/solo-booking-<version>.zip` with a single top-level `solo-booking/` folder containing `build/` and a runtime-only `vendor/`, and SHALL fail if the zip contains dev packages, `ui/`, `tests/`, `openspec/` or `node_modules`.
+
+#### Scenario: Clean build
+- **WHEN** the script runs on a clean checkout
+- **THEN** the zip contains `vendor/autoload.php` and `build/*.js`, and no dev packages or sources
+
+#### Scenario: Plugin boots from the zip
+- **WHEN** the zip is installed into a fresh WordPress and activated
+- **THEN** activation succeeds and the plugin's tables are created
+
+### Requirement: Translation template is fresh
+`languages/solo-booking.pot` SHALL contain every translatable string from PHP and `ui/src` (JS and TS), and release builds SHALL fail when it is stale.
+
+#### Scenario: Stale POT
+- **WHEN** `bin/make-pot.sh --check` finds a difference from a regenerated POT (ignoring the timestamp)
+- **THEN** it exits non-zero
+
+### Requirement: Release passes Plugin Check
+CI SHALL run the WordPress Plugin Check against the built release package.
+
+#### Scenario: Pull request
+- **WHEN** CI runs
+- **THEN** a `plugin-check` job builds the zip and runs `wordpress/plugin-check-action` on it

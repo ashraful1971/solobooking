@@ -19,7 +19,7 @@ result in the customer seeing a confirmation screen, not the original booking fo
 #### Scenario: Card booking confirmation
 - **WHEN** a customer completes a booking by successfully submitting a card payment
 - **THEN** the customer sees the same confirmation screen shown for cash/free bookings, and no
-  longer sees the original booking form or the payment drawer
+  longer sees the original booking form or the payment step, and no extra toast
 
 ### Requirement: The confirmation screen shows what was booked
 The confirmation screen SHALL show, at minimum, the service name and the booked date and time.
@@ -27,16 +27,6 @@ The confirmation screen SHALL show, at minimum, the service name and the booked 
 #### Scenario: Confirmation includes date and time
 - **WHEN** the confirmation screen is shown after any successful booking
 - **THEN** it displays the service name, the booked date, and the booked time
-
-### Requirement: Shared input styling applies inside the customer form's Shadow DOM
-Any form control in the customer-facing booking form using the shared `.sb-input` styling
-class SHALL render with that styling applied, since the form is rendered inside a Shadow DOM.
-
-#### Scenario: Service selection dropdown is styled
-- **WHEN** the customer form is rendered and a service dropdown using `.sb-input` styling is
-  displayed
-- **THEN** it renders with the same visual styling (border, padding, font) as other styled
-  inputs on the same form, not as an unstyled native browser control
 
 ### Requirement: Shared design tokens resolve inside the customer form's Shadow DOM
 Any `--sb-*` design token referenced by styles inside the customer-facing booking form SHALL
@@ -63,20 +53,81 @@ typical of a mobile phone (down to 320px wide), with no horizontal scrolling of 
 element rendered narrower than it needs to be to show its content.
 
 #### Scenario: Opening the form on a phone-width viewport
-- **WHEN** the booking form is rendered in a browser viewport 375px wide
-- **THEN** the form occupies the available width of its container (not a fixed fraction of a
-  desktop layout)
+- **WHEN** the booking form is rendered in a browser viewport 390px wide
+- **THEN** the form occupies the available width of its container
 - **AND** every field, button, and label is fully visible without horizontal scrolling
 
 #### Scenario: Date/time picker on a phone-width viewport
-- **WHEN** a customer opens the date or time picker popover on a 375px-wide viewport
-- **THEN** the popover is fully visible within the viewport, not clipped or overflowing off
-  screen
+- **WHEN** a customer picks a date and time on a 390px-wide viewport
+- **THEN** the calendar and time list are shown inline within the form, fully visible
 
 ### Requirement: The booking form scales cleanly to desktop widths
 The booking form SHALL retain a constrained, centered width on wide viewports rather than
-stretching edge-to-edge, consistent with the current desktop presentation.
+stretching edge-to-edge.
 
 #### Scenario: Opening the form on a desktop-width viewport
 - **WHEN** the booking form is rendered in a browser viewport 1280px wide
-- **THEN** the form's visual presentation is unchanged from its current desktop appearance
+- **THEN** the form is centered with a constrained width
+
+### Requirement: The form is told which payment methods are offered
+The page SHALL expose `soloBooking.accept_cash` and `soloBooking.accept_card` as booleans.
+`accept_cash` is true unless the owner disabled cash; `accept_card` is true only when both
+Stripe keys are configured.
+
+#### Scenario: Defaults
+- **WHEN** no payment options have been saved
+- **THEN** `accept_cash` is true and `accept_card` is false
+
+#### Scenario: Card only
+- **WHEN** cash is disabled and both Stripe keys are set
+- **THEN** `accept_cash` is false and `accept_card` is true
+
+### Requirement: Only accepted payment methods are offered
+The form SHALL offer only payment methods the site accepts. With one method it SHALL be
+preselected and no chooser shown; with none, no payment section SHALL be shown. Cash SHALL be
+labelled as payment at the appointment. Stripe SHALL NOT be loaded unless card is accepted and
+a publishable key exists.
+
+#### Scenario: No Stripe key
+- **WHEN** the site has no publishable key
+- **THEN** only cash is available, no Stripe script loads and no Stripe error is logged
+
+#### Scenario: Card and cash accepted
+- **WHEN** both methods are accepted and the service requires payment
+- **THEN** a radio group offers both, operable with arrow keys
+
+### Requirement: The form is accessible
+Every control SHALL have an associated label, validation errors SHALL be announced through a
+live region with the field marked `aria-invalid`, the selected time slot SHALL remain
+focusable, and focus SHALL move to the first invalid field on failed submit and to the
+confirmation heading on success.
+
+#### Scenario: Keyboard-only booking
+- **WHEN** a customer completes a booking using only the keyboard
+- **THEN** every step is reachable and operable and the confirmation heading receives focus
+
+### Requirement: Text, dates and money follow the site locale
+No user-facing string SHALL be hardcoded English. Dates and times SHALL be formatted with the
+document language; money with `Intl.NumberFormat` and the configured currency.
+
+#### Scenario: German page
+- **WHEN** the page language is `de-DE`
+- **THEN** times render as 24-hour and dates in German
+
+### Requirement: Times respect the timezone mode
+In `business` mode times SHALL show in the business timezone; in `customer` mode in the
+customer's timezone. When the customer's zone differs, the selected slot SHALL also show the
+equivalent time in the other zone, and the zone in use SHALL be named.
+
+#### Scenario: Customer in Berlin, business in New York, business mode
+- **WHEN** the customer selects 9:45 AM New York time
+- **THEN** the form states times are in the New York zone and shows 3:45 PM for the customer
+
+### Requirement: Card payment can always be completed
+Card payment SHALL be an inline step that cannot be dismissed. On success only the
+confirmation screen SHALL appear. The Stripe `return_url` SHALL be the configured redirect URL
+or, when empty, the current page.
+
+#### Scenario: Redirect URL empty
+- **WHEN** no redirect URL is configured
+- **THEN** `return_url` is the current page URL
