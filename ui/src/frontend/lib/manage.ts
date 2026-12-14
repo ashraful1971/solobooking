@@ -1,6 +1,7 @@
 import { getConfig, type ManagedBooking } from '../types';
 import { formatInstant } from './locale';
 import { wallTimeToInstant } from './timezone';
+import { restUrl } from '../../lib/restUrl';
 
 export interface ApiResult< T > {
 	ok: boolean;
@@ -63,7 +64,7 @@ export function manageTimes(
 async function call< T >( path: string, method: 'GET' | 'POST' ): Promise< ApiResult< T > > {
 	const config = getConfig();
 	try {
-		const response = await fetch( `${ config.rest_url }solo-booking/v1/${ path }`, {
+		const response = await fetch( restUrl( config.rest_url, path ), {
 			method,
 			headers: { 'Content-Type': 'application/json', 'X-SB-Nonce': config.nonce ?? '' },
 		} );

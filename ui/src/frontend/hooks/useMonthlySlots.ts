@@ -1,5 +1,6 @@
 import { useEffect, useState } from '@wordpress/element';
 import { getConfig, type SlotsByDate } from '../types';
+import { restUrl } from '../../lib/restUrl';
 
 interface Result {
 	slots: SlotsByDate;
@@ -19,9 +20,10 @@ export default function useMonthlySlots( serviceId: string, month: Date, refresh
 		setIsLoading( true );
 		setHasError( false );
 		fetch(
-			`${
-				getConfig().rest_url
-			}solo-booking/v1/bookings/slots?month=${ monthNumber }&year=${ year }&type=${ serviceId }`,
+			restUrl(
+				getConfig().rest_url,
+				`bookings/slots?month=${ monthNumber }&year=${ year }&type=${ serviceId }`,
+			),
 		)
 			.then( response => ( response.ok ? response.json() : Promise.reject( response ) ) )
 			.then( json => ! cancelled && setSlots( json?.data ?? {} ) )

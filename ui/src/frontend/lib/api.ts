@@ -1,9 +1,10 @@
 import { getConfig, type FormValues } from '../types';
 import type { ApiResult } from './manage';
+import { restUrl } from '../../lib/restUrl';
 
 export async function refreshNonce(): Promise< void > {
 	try {
-		const response = await fetch( `${ getConfig().rest_url }solo-booking/v1/nonce` );
+		const response = await fetch( restUrl( getConfig().rest_url, 'nonce' ) );
 		const json = await response.json();
 		if ( json?.data?.nonce ) {
 			getConfig().nonce = json.data.nonce;
@@ -18,7 +19,7 @@ export async function submitBooking(
 ): Promise< ApiResult< { client_secret?: string } > > {
 	const config = getConfig();
 	try {
-		const response = await fetch( `${ config.rest_url }solo-booking/v1/bookings/book`, {
+		const response = await fetch( restUrl( config.rest_url, 'bookings/book' ), {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json', 'X-SB-Nonce': config.nonce ?? '' },
 			body: JSON.stringify( values ),

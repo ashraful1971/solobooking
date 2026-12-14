@@ -4,8 +4,7 @@
  */
 
 import { __, sprintf } from '@wordpress/i18n';
-
-const base = (): string => `${ soloBooking.rest_url }solo-booking/v1/`;
+import { restUrl } from './restUrl';
 
 const headers = (): HeadersInit => ( {
 	'Content-Type': 'application/json',
@@ -13,7 +12,7 @@ const headers = (): HeadersInit => ( {
 } );
 
 async function request< T >( method: string, endpoint: string, body?: unknown ): Promise< T > {
-	const res = await fetch( base() + endpoint, {
+	const res = await fetch( restUrl( soloBooking.rest_url, endpoint ), {
 		method,
 		headers: headers(),
 		body: body === undefined ? undefined : JSON.stringify( body ),
