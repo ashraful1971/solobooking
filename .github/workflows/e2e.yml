@@ -63,7 +63,7 @@ jobs:
           npm run build
 
       - name: Install PHP dependencies
-        run: composer install --no-dev --no-interaction --prefer-dist --no-progress
+        run: composer install --no-dev --no-scripts --no-interaction --prefer-dist --no-progress
 
       - name: Download WordPress and WP-CLI
         run: |
