@@ -40,6 +40,16 @@ export interface Booking {
 	payment?: BookingPayment | null;
 }
 
+export interface Client {
+	name: string;
+	phone: string | null;
+	email: string;
+	bookings_count: number;
+	total_paid: number;
+	last_booking: string | null;
+	next_booking: string | null;
+}
+
 export interface Payment {
 	id: number;
 	amount: number;

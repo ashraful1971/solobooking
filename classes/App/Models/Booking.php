@@ -76,6 +76,64 @@ class Booking extends Model {
 		);
 	}
 
+	/**
+	 * One page of clients: bookings grouped by case-insensitive email, most recent
+	 * booking first. Name and phone come from the client's latest booking; a client is
+	 * listed when any of their bookings matches $search. Last and next booking only
+	 * consider bookings that hold their slot.
+	 *
+	 * @return array{results: array[], total: int}
+	 */
+	public static function clientAggregates( string $search, int $page, int $perPage ): array {
+		$table   = static::tableName();
+		$holding = array( BookingStatus::APPROVED, BookingStatus::PENDING );
+		$now     = gmdate( 'Y-m-d H:i:s' );
+		$like    = QueryBuilder::like( $search );
+		$having  = '' === $search ? '' : ' HAVING SUM(name LIKE %s OR email LIKE %s OR phone LIKE %s) > 0';
+		$filter  = '' === $search ? array() : array( $like, $like, $like );
+
+		$groups = "SELECT LOWER(email) AS client_key, MAX(id) AS latest_id, COUNT(*) AS bookings_count,
+				SUM(paid_amount) AS total_paid, MAX(start_utc) AS activity_utc,
+				MAX(CASE WHEN start_utc < %s AND status IN (%s, %s) THEN start_local END) AS last_booking,
+				MIN(CASE WHEN start_utc >= %s AND status IN (%s, %s) THEN start_local END) AS next_booking
+			FROM {$table} GROUP BY LOWER(email){$having}";
+		$bound  = array_merge( array( $now ), $holding, array( $now ), $holding, $filter );
+
+		$rows  = QueryBuilder::raw(
+			"SELECT g.client_key, g.bookings_count, g.total_paid, g.last_booking, g.next_booking, l.name, l.phone, l.email
+			FROM ({$groups}) g JOIN {$table} l ON l.id = g.latest_id
+			ORDER BY g.activity_utc DESC, g.latest_id DESC LIMIT %d OFFSET %d",
+			array_merge( $bound, array( $perPage, ( max( 1, $page ) - 1 ) * $perPage ) )
+		);
+		$total = QueryBuilder::raw( "SELECT COUNT(*) AS total FROM ({$groups}) g", $bound );
+
+		return array(
+			'results' => array_map(
+				static function ( $row ) {
+					return array(
+						'name'           => $row->name,
+						'phone'          => $row->phone,
+						'email'          => $row->email,
+						'bookings_count' => (int) $row->bookings_count,
+						'total_paid'     => (int) $row->total_paid,
+						'last_booking'   => $row->last_booking,
+						'next_booking'   => $row->next_booking,
+					);
+				},
+				(array) $rows
+			),
+			'total'   => (int) $total[0]->total,
+		);
+	}
+
+	/** @return static[] Every booking of a client (email matched case-insensitively), newest first. */
+	public static function forClient( string $email ): array {
+		return static::query()
+			->where( 'email', $email )
+			->order_by( 'start_utc', 'DESC' )
+			->get();
+	}
+
 	/** @return array<string,int> Booking count per status, across the full dataset. */
 	public static function countsByStatus(): array {
 		return static::query()->countBy( 'status' );

@@ -4,6 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Http\Controllers\BookingController;
 use Techimium\SoloBooking\App\Http\Controllers\BookingTypeController;
+use Techimium\SoloBooking\App\Http\Controllers\ClientController;
 use Techimium\SoloBooking\App\Http\Controllers\DashboardController;
 use Techimium\SoloBooking\App\Http\Controllers\ManageController;
 use Techimium\SoloBooking\App\Http\Controllers\OptionController;
@@ -33,6 +34,9 @@ Route::group(
 		Route::get('/admin/slots', [BookingController::class, 'admin_slots']);
 		Route::post('/setup/booking_page', [SetupController::class, 'bookingPage']);
 		Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel'])->where('id', '\d+');
+
+		Route::get('/clients', [ClientController::class, 'index']);
+		Route::get('/clients/bookings', [ClientController::class, 'bookings']);
 
 		Route::get('/options', [OptionController::class, 'index']);
 		Route::post('/options', [OptionController::class, 'store']);
