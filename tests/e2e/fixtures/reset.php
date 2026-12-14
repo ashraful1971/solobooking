@@ -28,8 +28,10 @@ $wpdb->query(
 	)
 );
 
-foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'numberposts' => -1, 's' => '[solo-booking' ) ) as $page ) {
-	wp_delete_post( $page->ID, true );
+foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'numberposts' => -1, 's' => 'solo-booking' ) ) as $page ) {
+	if ( has_shortcode( $page->post_content, 'solo-booking' ) || has_block( 'solo-booking/booking-form', $page ) ) {
+		wp_delete_post( $page->ID, true );
+	}
 }
 
 Option::written();

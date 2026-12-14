@@ -62,6 +62,10 @@ export function setOption( name: string, value: string ): void {
 	] );
 }
 
+export function deletePage( postId: number ): void {
+	run( [ 'post', 'delete', String( postId ), '--force' ] );
+}
+
 export function deleteServices( namePrefix: string ): void {
 	run( [
 		'eval',
