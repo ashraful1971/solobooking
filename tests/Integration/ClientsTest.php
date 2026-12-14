@@ -146,6 +146,28 @@ class ClientsTest extends IntegrationTestCase {
 		$this->assertSame( array( $new->id, $old->id ), array_map( static fn( $b ) => $b['id'], $data ) );
 	}
 
+	public function test_expired_bookings_are_not_counted_and_do_not_make_a_client(): void {
+		$this->booking( 'ana@example.com', '-5', array( 'paid_amount' => 1000 ) );
+		$this->booking(
+			'ana@example.com',
+			'-3',
+			array(
+				'status'      => BookingStatus::EXPIRED,
+				'paid_amount' => 500,
+			)
+		);
+		$this->booking( 'ghost@example.com', '-2', array( 'status' => BookingStatus::EXPIRED ) );
+		$this->actAsAdmin();
+
+		$data    = $this->clients();
+		$history = $this->dispatch( 'GET', '/clients/bookings', array( 'email' => 'ana@example.com' ) )->get_data()['data'];
+
+		$this->assertSame( 1, $data['total'] );
+		$this->assertSame( 1, $data['results'][0]['bookings_count'] );
+		$this->assertSame( 1000, $data['results'][0]['total_paid'] );
+		$this->assertCount( 1, $history );
+	}
+
 	public function test_anonymous_requests_are_refused(): void {
 		$this->booking( 'ana@example.com', '-1' );
 

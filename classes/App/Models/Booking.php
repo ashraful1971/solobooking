@@ -79,7 +79,7 @@ class Booking extends Model {
 	/**
 	 * One page of clients: bookings grouped by case-insensitive email, most recent
 	 * booking first. Name and phone come from the client's latest booking; a client is
-	 * listed when any of their bookings matches $search. Last and next booking only
+	 * listed when any of their bookings matches $search. Expired (abandoned checkout) bookings are ignored. Last and next booking only
 	 * consider bookings that hold their slot.
 	 *
 	 * @return array{results: array[], total: int}
@@ -96,8 +96,8 @@ class Booking extends Model {
 				SUM(paid_amount) AS total_paid, MAX(start_utc) AS activity_utc,
 				MAX(CASE WHEN start_utc < %s AND status IN (%s, %s) THEN start_local END) AS last_booking,
 				MIN(CASE WHEN start_utc >= %s AND status IN (%s, %s) THEN start_local END) AS next_booking
-			FROM {$table} GROUP BY LOWER(email){$having}";
-		$bound  = array_merge( array( $now ), $holding, array( $now ), $holding, $filter );
+			FROM {$table} WHERE status != %s GROUP BY LOWER(email){$having}";
+		$bound  = array_merge( array( $now ), $holding, array( $now ), $holding, array( BookingStatus::EXPIRED ), $filter );
 
 		$rows  = QueryBuilder::raw(
 			"SELECT g.client_key, g.bookings_count, g.total_paid, g.last_booking, g.next_booking, l.name, l.phone, l.email
@@ -130,6 +130,7 @@ class Booking extends Model {
 	public static function forClient( string $email ): array {
 		return static::query()
 			->where( 'email', $email )
+			->where( 'status', '!=', BookingStatus::EXPIRED )
 			->order_by( 'start_utc', 'DESC' )
 			->get();
 	}
