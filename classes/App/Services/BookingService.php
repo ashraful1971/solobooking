@@ -28,10 +28,12 @@ class BookingService {
 
 	private TimezoneService $tzService;
 	private SlotService $slotService;
+	private PaymentSettings $paymentSettings;
 
-	public function __construct( TimezoneService $tzService, SlotService $slotService ) {
-		$this->tzService   = $tzService;
-		$this->slotService = $slotService;
+	public function __construct( TimezoneService $tzService, SlotService $slotService, PaymentSettings $paymentSettings ) {
+		$this->tzService       = $tzService;
+		$this->slotService     = $slotService;
+		$this->paymentSettings = $paymentSettings;
 	}
 
 	/**
@@ -48,20 +50,20 @@ class BookingService {
 		$data['paid_amount'] = $this->calculateDeposit( $bookingType );
 		$data                = array_merge( $data, $this->scheduleFields( $start, $end ) );
 
-		$slotDate = $data['date'];
 		unset( $data['date'], $data['start_time'] );
 
 		$bookingId = (int) $this->withSlotGuard(
 			$start,
 			$end,
 			null,
+			$this->slotService->bufferMinutes( $bookingType ),
 			function () use ( $data ) {
 				return Booking::query()->create( $data );
 			}
 		);
 
 		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ) );
-		$this->invalidateSlotsCache( (int) $bookingType->id, $slotDate );
+		$this->slotService->flushCache();
 
 		return $data;
 	}
@@ -77,52 +79,57 @@ class BookingService {
 		$payable       = $this->calculateDeposit( $bookingType );
 		$paymentMethod = $data['payment_method'] ?? null;
 
-		if ( $payable > 0 && ! $paymentMethod ) {
-			throw new ValidationException( __( 'Payment method is required.', 'solo-booking' ) );
+		if ( $payable > 0 ) {
+			if ( ! $paymentMethod ) {
+				throw new ValidationException( __( 'Payment method is required.', 'solo-booking' ) );
+			}
+
+			$this->assertPaymentMethodOffered( (string) $paymentMethod );
 		}
 
 		$this->slotService->assertBookable( $bookingType, $data['date'], $data['start_time'] );
 
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 
-		$isCashPayment       = $payable > 0 && $paymentMethod === PaymentMethod::CASH;
 		$awaitingCardPayment = $payable > 0 && $paymentMethod === PaymentMethod::STRIPE;
 		$data['status']      = $awaitingCardPayment ? BookingStatus::PENDING : BookingStatus::APPROVED;
 		$data['amount']      = (int) $bookingType->price;
-		$data['paid_amount'] = $payable;
+		$data['paid_amount'] = 0;
 		$data                = array_merge( $data, $this->scheduleFields( $start, $end ) );
 
 		if ( isset( $data['customer_tz'] ) ) {
 			$data['customer_tz'] = sanitize_text_field( $data['customer_tz'] );
 		}
 
-		$slotDate = $data['date'];
 		unset( $data['date'], $data['start_time'], $data['payment_method'] );
 
+		$paymentId = null;
 		$bookingId = (int) $this->withSlotGuard(
 			$start,
 			$end,
 			null,
-			function () use ( $data, $isCashPayment, $payable ) {
-				$bookingId = (int) Booking::query()->create( $data );
-
-				if ( $isCashPayment ) {
-					$paymentId = (int) Payment::query()->create(
+			$this->slotService->bufferMinutes( $bookingType ),
+			function () use ( $data, $payable, $paymentMethod, &$paymentId ) {
+				if ( $payable > 0 ) {
+					// The payment row records what is owed; it only becomes COMPLETED
+					// once the money is actually received (Stripe webhook, or the owner
+					// collecting cash).
+					$paymentId           = (int) Payment::query()->create(
 						array(
 							'amount' => $payable,
-							'method' => PaymentMethod::CASH,
-							'status' => PaymentStatus::COMPLETED,
+							'method' => $paymentMethod,
+							'status' => PaymentStatus::PENDING,
 						)
 					);
-					Booking::query()->where( 'id', $bookingId )->update( array( 'payment_id' => $paymentId ) );
+					$data['payment_id'] = $paymentId;
 				}
 
-				return $bookingId;
+				return Booking::query()->create( $data );
 			}
 		);
 
 		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ), $awaitingCardPayment );
-		$this->invalidateSlotsCache( (int) $bookingType->id, $slotDate );
+		$this->slotService->flushCache();
 
 		$clientSecret = null;
 		if ( $awaitingCardPayment ) {
@@ -132,7 +139,8 @@ class BookingService {
 				// Payment setup failed: release the held slot now instead of leaving
 				// an orphan pending booking for the expiry cron to clean up later.
 				Booking::query()->where( 'id', $bookingId )->update( array( 'status' => BookingStatus::EXPIRED ) );
-				$this->invalidateSlotsCache( (int) $bookingType->id, $slotDate );
+				Payment::query()->where( 'id', $paymentId )->update( array( 'status' => PaymentStatus::REJECTED ) );
+				$this->slotService->flushCache();
 				throw $e;
 			}
 		}
@@ -158,7 +166,6 @@ class BookingService {
 			$data          = array_merge( $data, $this->scheduleFields( $start, $end ) );
 		}
 
-		$slotDate = $data['date'];
 		unset( $data['date'], $data['start_time'] );
 
 		// Reprice only when the service actually changed — an ordinary edit must
@@ -179,12 +186,13 @@ class BookingService {
 			$start,
 			$end,
 			$id,
+			$this->slotService->bufferMinutes( $bookingType ),
 			function () use ( $id, $data ) {
 				return Booking::query()->where( 'id', $id )->update( $data );
 			}
 		);
 
-		$this->invalidateSlotsCache( (int) $bookingType->id, $slotDate );
+		$this->slotService->flushCache();
 
 		return $data;
 	}
@@ -205,9 +213,14 @@ class BookingService {
 		}
 
 		Booking::query()->where( 'id', $id )->update( array( 'status' => BookingStatus::CANCELLED ) );
-		$this->invalidateSlotsCache( (int) $booking->booking_type_id, substr( (string) $booking->start_local, 0, 10 ) );
+		$this->slotService->flushCache();
 
 		do_action( 'solo_booking/booking_cancelled', $booking );
+	}
+
+	public function delete( int $id ): void {
+		Booking::query()->where( 'id', $id )->delete();
+		$this->slotService->flushCache();
 	}
 
 	/**
@@ -223,84 +236,12 @@ class BookingService {
 		$event = Webhook::constructEvent( $payload, $signature, $secret );
 
 		if ( $event->type === 'payment_intent.succeeded' ) {
-			$intent  = $event->data->object;
-			$booking = Booking::query()->find( $intent['metadata']['order_id'] );
-
-			if ( ! $booking || $booking->status === BookingStatus::APPROVED ) {
-				return;
-			}
-
-			$existing = Payment::query()->where( 'transaction_id', $intent['id'] )->first();
-			if ( $existing ) {
-				return;
-			}
-
-			$paymentData = array(
-				'amount'         => (int) $intent['amount'],
-				'method'         => PaymentMethod::STRIPE,
-				'transaction_id' => $intent['id'],
-				'status'         => PaymentStatus::COMPLETED,
-				'data'           => wp_json_encode( $intent ),
-			);
-
-			$utc   = new DateTimeZone( 'UTC' );
-			$start = new DateTimeImmutable( (string) $booking->start_utc, $utc );
-			$end   = new DateTimeImmutable( (string) $booking->end_utc, $utc );
-
-			try {
-				$paymentId = $this->withSlotGuard(
-					$start,
-					$end,
-					(int) $booking->id,
-					function () use ( $intent, $paymentData ) {
-						$paymentId = Payment::query()->create( $paymentData );
-
-						Booking::query()->where( 'id', $intent['metadata']['order_id'] )->update(
-							array(
-								'payment_id' => $paymentId,
-								'status'     => BookingStatus::APPROVED,
-							)
-						);
-
-						return $paymentId;
-					}
-				);
-
-				do_action( 'solo_booking/payment_completed', $booking, $paymentId );
-			} catch ( Exception $e ) {
-				// The slot this booking held has since been reclaimed by another booking (e.g.
-				// this booking expired or was cancelled before the webhook arrived). The charge
-				// already succeeded on Stripe's side, so the payment is still recorded — the
-				// booking is rejected instead of approved into a conflicting slot, and the owner
-				// is notified to reconcile it manually (refund or offer a different slot).
-				$paymentId = DB::transaction(
-					function () use ( $booking, $paymentData ) {
-						$paymentId = Payment::query()->create( $paymentData );
-
-						Booking::query()->where( 'id', $booking->id )->update(
-							array(
-								'payment_id' => $paymentId,
-								'status'     => BookingStatus::REJECTED,
-							)
-						);
-
-						return $paymentId;
-					}
-				);
-
-				// Fired instead of `solo_booking/payment_completed` when a webhook's approval
-				// conflicts with a slot reclaimed by another booking. Payload: the (now rejected)
-				// booking and the id of the payment recorded against it, for manual reconciliation.
-				do_action( 'solo_booking/payment_conflict', $booking, $paymentId );
-			}
+			$this->approvePaidBooking( $event->data->object );
 		}
 
-		if ( $event->type === 'payment_intent.payment_failed' ) {
-			$booking = Booking::query()->find( $event->data->object['metadata']['order_id'] ?? 0 );
-			if ( $booking && $booking->status === BookingStatus::PENDING ) {
-				Booking::query()->where( 'id', $booking->id )->update( array( 'status' => BookingStatus::REJECTED ) );
-			}
-		}
+		// payment_intent.payment_failed is deliberately not handled: Stripe lets the
+		// customer retry on the same intent, so the booking keeps holding its slot
+		// until a retry succeeds or the pending-booking expiry releases it.
 
 		if ( $event->type === 'charge.refunded' ) {
 			Payment::query()
@@ -310,6 +251,114 @@ class BookingService {
 	}
 
 	// ── Private helpers ───────────────────────────────────────────────────────
+
+	/**
+	 * Approve the booking a succeeded payment intent belongs to — but only when the
+	 * intent really is the payment that booking is waiting for: same booking id
+	 * (our own `sb_booking_id` metadata), amount and currency. Anything else is
+	 * logged and ignored so a crafted or unrelated intent cannot approve a booking.
+	 */
+	private function approvePaidBooking( $intent ): void {
+		$booking = Booking::query()->find( (int) ( $intent['metadata']['sb_booking_id'] ?? 0 ) );
+
+		if ( ! $booking || $booking->status === BookingStatus::APPROVED ) {
+			return;
+		}
+
+		if ( Payment::query()->where( 'transaction_id', $intent['id'] )->first() ) {
+			return;
+		}
+
+		$payment = $booking->payment_id ? Payment::query()->find( (int) $booking->payment_id ) : null;
+
+		if (
+			! $payment
+			|| $payment->method !== PaymentMethod::STRIPE
+			|| $payment->status !== PaymentStatus::PENDING
+			|| (int) $intent['amount'] !== (int) $payment->amount
+			|| strtolower( (string) $intent['currency'] ) !== $this->paymentSettings->currency()
+		) {
+			Log::error(
+				sprintf(
+					'Stripe intent %s ignored: it does not match the payment expected for booking %d (amount %s %s).',
+					$intent['id'],
+					$booking->id,
+					$intent['amount'],
+					$intent['currency']
+				)
+			);
+			return;
+		}
+
+		$received = array(
+			'transaction_id' => $intent['id'],
+			'status'         => PaymentStatus::COMPLETED,
+			'data'           => wp_json_encode( $intent ),
+		);
+
+		$utc   = new DateTimeZone( 'UTC' );
+		$start = new DateTimeImmutable( (string) $booking->start_utc, $utc );
+		$end   = new DateTimeImmutable( (string) $booking->end_utc, $utc );
+		$type  = BookingType::query()->find( (int) $booking->booking_type_id );
+
+		try {
+			$this->withSlotGuard(
+				$start,
+				$end,
+				(int) $booking->id,
+				$type ? $this->slotService->bufferMinutes( $type ) : 0,
+				function () use ( $booking, $payment, $received, $intent ) {
+					Payment::query()->where( 'id', $payment->id )->update( $received );
+					Booking::query()->where( 'id', $booking->id )->update(
+						array(
+							'status'      => BookingStatus::APPROVED,
+							'paid_amount' => (int) $intent['amount'],
+						)
+					);
+				}
+			);
+		} catch ( Exception $e ) {
+			// The slot this booking held has since been reclaimed by another booking (e.g.
+			// this booking expired or was cancelled before the webhook arrived). The charge
+			// already succeeded on Stripe's side, so the payment is still recorded — the
+			// booking is rejected instead of approved into a conflicting slot, and the owner
+			// is notified to reconcile it manually (refund or offer a different slot).
+			DB::transaction(
+				function () use ( $booking, $payment, $received, $intent ) {
+					Payment::query()->where( 'id', $payment->id )->update( $received );
+					Booking::query()->where( 'id', $booking->id )->update(
+						array(
+							'status'      => BookingStatus::REJECTED,
+							'paid_amount' => (int) $intent['amount'],
+						)
+					);
+				}
+			);
+
+			$this->slotService->flushCache();
+
+			// Fired instead of `solo_booking/payment_completed` when a webhook's approval
+			// conflicts with a slot reclaimed by another booking. Payload: the (now rejected)
+			// booking and the id of the payment recorded against it, for manual reconciliation.
+			do_action( 'solo_booking/payment_conflict', $booking, (int) $payment->id );
+			return;
+		}
+
+		$this->slotService->flushCache();
+
+		do_action( 'solo_booking/payment_completed', $booking, (int) $payment->id );
+	}
+
+	/** @throws ValidationException */
+	private function assertPaymentMethodOffered( string $paymentMethod ): void {
+		if ( $paymentMethod === PaymentMethod::CASH && ! $this->paymentSettings->acceptsCash() ) {
+			throw new ValidationException( __( 'Cash payments are not accepted.', 'solo-booking' ) );
+		}
+
+		if ( $paymentMethod === PaymentMethod::STRIPE && ! $this->paymentSettings->acceptsCard() ) {
+			throw new ValidationException( __( 'Card payments are not available.', 'solo-booking' ) );
+		}
+	}
 
 	/**
 	 * Resolve a slot's start (from the "HH:MM:SS-..." string) in the business
@@ -357,15 +406,15 @@ class BookingService {
 	 *
 	 * @return mixed
 	 */
-	private function withSlotGuard( ?DateTimeImmutable $start, ?DateTimeImmutable $end, ?int $excludeId, callable $write ) {
+	private function withSlotGuard( ?DateTimeImmutable $start, ?DateTimeImmutable $end, ?int $excludeId, int $bufferMinutes, callable $write ) {
 		return DB::withLock(
 			'booking',
 			5,
-			function () use ( $start, $end, $excludeId, $write ) {
+			function () use ( $start, $end, $excludeId, $bufferMinutes, $write ) {
 				return DB::transaction(
-					function () use ( $start, $end, $excludeId, $write ) {
+					function () use ( $start, $end, $excludeId, $bufferMinutes, $write ) {
 						if ( $start !== null && $end !== null ) {
-							$this->assertSlotAvailable( $start, $end, $excludeId );
+							$this->assertSlotAvailable( $start, $end, $excludeId, $bufferMinutes );
 						}
 
 						return $write();
@@ -376,19 +425,14 @@ class BookingService {
 	}
 
 	/** @throws Exception */
-	private function assertSlotAvailable( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId = null ): void {
-		if ( Booking::isBooked( $start, $end, $excludeId ) ) {
+	private function assertSlotAvailable( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId, int $bufferMinutes ): void {
+		if ( Booking::isBooked( $start, $end, $excludeId, $bufferMinutes, $this->slotService->defaultBufferMinutes() ) ) {
 			throw new Exception( __( 'This time slot is already booked.', 'solo-booking' ), 409 );
 		}
 
 		if ( ScheduleException::overlapsBlock( $start, $end ) ) {
 			throw new Exception( __( 'This time slot is unavailable.', 'solo-booking' ), 409 );
 		}
-	}
-
-	private function invalidateSlotsCache( int $bookingTypeId, string $date ): void {
-		$d = new DateTimeImmutable( $date, $this->tzService->getBusinessTimezone() );
-		delete_transient( "sb_slots_{$bookingTypeId}_{$d->format('Y')}_{$d->format('n')}" );
 	}
 
 	private function calculateDeposit( object $bookingType ): int {

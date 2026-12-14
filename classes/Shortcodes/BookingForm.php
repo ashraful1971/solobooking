@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\Shortcodes;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\App\Services\PaymentSettings;
 use Techimium\SoloBooking\Shortcodes\Shortcode;
 
 class BookingForm extends Shortcode {
@@ -40,6 +41,8 @@ class BookingForm extends Shortcode {
 			}
 		}
 
+		$payments = new PaymentSettings();
+
 		wp_localize_script(
 			'solo-booking-frontend-script',
 			'soloBooking',
@@ -54,6 +57,17 @@ class BookingForm extends Shortcode {
 				'currency'        => Option::get( 'currency' ) ?: 'USD',
 				'success_message' => Option::get( 'success_message' ) ?: __( 'Thank you! Your booking is confirmed.', 'solo-booking' ),
 			)
+		);
+
+		// wp_localize_script() stringifies scalars; the form expects real booleans.
+		wp_add_inline_script(
+			'solo-booking-frontend-script',
+			sprintf(
+				'soloBooking.accept_cash = %s; soloBooking.accept_card = %s;',
+				wp_json_encode( $payments->acceptsCash() ),
+				wp_json_encode( $payments->acceptsCard() )
+			),
+			'before'
 		);
 
 		return '<div id="solo-booking"></div>';

@@ -9,10 +9,17 @@ defined( 'ABSPATH' ) || exit;
 use Techimium\SoloBooking\App\Http\Requests\BookingTypeRequest;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
+use Techimium\SoloBooking\App\Services\SlotService;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
 
 class BookingTypeController {
+
+	private SlotService $slotService;
+
+	public function __construct( SlotService $slotService ) {
+		$this->slotService = $slotService;
+	}
 
 	public function all_booking_types( Request $request ): Response {
 		return Response::create()->json(
@@ -39,6 +46,7 @@ class BookingTypeController {
 	public function store( Request $request ): Response {
 		$data = ( new BookingTypeRequest() )->validate( $request->get_body() );
 		$data = BookingType::query()->create( $data );
+		$this->slotService->flushCache();
 
 		return Response::create()->json(
 			array(
@@ -67,6 +75,7 @@ class BookingTypeController {
 		$data = ( new BookingTypeRequest() )->validate( $request->get_body() );
 
 		BookingType::query()->where( 'id', $id )->update( $data );
+		$this->slotService->flushCache();
 
 		return Response::create()->json(
 			array(
@@ -90,6 +99,8 @@ class BookingTypeController {
 			BookingType::query()->where( 'id', $id )->delete();
 			$message = __( 'Booking type has been deleted', 'solo-booking' );
 		}
+
+		$this->slotService->flushCache();
 
 		return Response::create()->json(
 			array(

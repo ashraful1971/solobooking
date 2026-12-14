@@ -119,7 +119,7 @@ class BookingController {
 	}
 
 	public function destroy( Request $request ): Response {
-		Booking::query()->where( 'id', (int) $request->id )->delete();
+		$this->bookingService->delete( (int) $request->id );
 
 		return Response::create()->json(
 			array(

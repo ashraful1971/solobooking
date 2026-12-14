@@ -22,9 +22,9 @@ class Stripe implements PaymentGateway {
 		$response = $this->client->paymentIntents->create(
 			array(
 				'amount'               => $amount,
-				'currency'             => strtolower( Option::get( 'currency' ) ?: 'USD' ),
+				'currency'             => ( new PaymentSettings() )->currency(),
 				'payment_method_types' => array( 'card' ),
-				'metadata'             => array( 'order_id' => $orderId ),
+				'metadata'             => array( 'sb_booking_id' => $orderId ),
 			),
 			array( 'idempotency_key' => 'sb_pi_' . $orderId )
 		);

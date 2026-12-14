@@ -93,7 +93,9 @@ class Booking extends Model {
 
 	/**
 	 * Fetch all approved/pending bookings for a calendar month in one query.
-	 * Returns bookings grouped by date: ['Y-m-d' => [['H:i:s', 'H:i:s'], ...]]
+	 * Returns bookings grouped by date:
+	 * ['Y-m-d' => [['H:i:s', 'H:i:s', buffer_minutes], ...]], where buffer_minutes is
+	 * the booking type's own buffer (0 when it has none).
 	 */
 	public static function getBookedSlotsForMonth( int $month, int $year ): array {
 		global $wpdb;
@@ -104,8 +106,11 @@ class Booking extends Model {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT DATE(start_local) AS date, TIME(start_local) AS start_time, TIME(end_local) AS end_time FROM %i WHERE status IN (%s, %s) AND start_local BETWEEN %s AND %s',
+				'SELECT DATE(b.start_local) AS date, TIME(b.start_local) AS start_time, TIME(b.end_local) AS end_time, COALESCE(t.buffer_time, 0) AS buffer
+				 FROM %i b LEFT JOIN %i t ON t.id = b.booking_type_id
+				 WHERE b.status IN (%s, %s) AND b.start_local BETWEEN %s AND %s',
 				$table,
+				BookingType::tableName(),
 				BookingStatus::APPROVED,
 				BookingStatus::PENDING,
 				$firstDay,
@@ -116,49 +121,46 @@ class Booking extends Model {
 
 		$byDate = array();
 		foreach ( $rows as $row ) {
-			$byDate[ $row['date'] ][] = array( $row['start_time'], $row['end_time'] );
+			$byDate[ $row['date'] ][] = array( $row['start_time'], $row['end_time'], (int) $row['buffer'] );
 		}
 
 		return $byDate;
 	}
 
 	/**
-	 * Check whether a UTC time window overlaps any approved/pending booking.
-	 * Uses the standard half-open interval overlap: start_utc < end AND end_utc > start.
+	 * Check whether a time window collides with any approved/pending booking.
 	 *
-	 * @param DateTimeImmutable $start    Start of the proposed slot (any timezone; converted to UTC internally).
-	 * @param DateTimeImmutable $end      End of the proposed slot.
-	 * @param int|null          $excludeId Booking ID to exclude (used when updating an existing booking).
+	 * Every booking holds its type's buffer (or $defaultBuffer when the type has none)
+	 * after its end, and the proposed window holds $bufferMinutes after its own end, so
+	 * two bookings collide when [start, end + buffer) ranges overlap.
+	 *
+	 * @param DateTimeImmutable $start         Start of the proposed slot (any timezone; converted to UTC internally).
+	 * @param DateTimeImmutable $end           End of the proposed slot.
+	 * @param int|null          $excludeId     Booking ID to exclude (used when updating an existing booking).
+	 * @param int               $bufferMinutes Buffer the proposed booking keeps after its end.
+	 * @param int               $defaultBuffer Buffer for existing bookings whose type has none.
 	 */
-	public static function isBooked( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId = null ): bool {
+	public static function isBooked( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId = null, int $bufferMinutes = 0, int $defaultBuffer = 0 ): bool {
 		global $wpdb;
 
 		$utc  = new DateTimeZone( 'UTC' );
 		$sUtc = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-		$eUtc = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		$eUtc = $end->setTimezone( $utc )->modify( '+' . max( 0, $bufferMinutes ) . ' minutes' )->format( 'Y-m-d H:i:s' );
 
-		$table = static::getTableName( static::$table_name );
-
-		if ( $excludeId !== null ) {
-			$sql = $wpdb->prepare(
-				'SELECT COUNT(*) FROM %i WHERE status IN (%s, %s) AND start_utc < %s AND end_utc > %s AND id != %d',
-				$table,
-				BookingStatus::APPROVED,
-				BookingStatus::PENDING,
-				$eUtc,
-				$sUtc,
-				$excludeId
-			);
-		} else {
-			$sql = $wpdb->prepare(
-				'SELECT COUNT(*) FROM %i WHERE status IN (%s, %s) AND start_utc < %s AND end_utc > %s',
-				$table,
-				BookingStatus::APPROVED,
-				BookingStatus::PENDING,
-				$eUtc,
-				$sUtc
-			);
-		}
+		$sql = $wpdb->prepare(
+			'SELECT COUNT(*) FROM %i b LEFT JOIN %i t ON t.id = b.booking_type_id
+			 WHERE b.status IN (%s, %s) AND b.start_utc < %s
+			 AND DATE_ADD(b.end_utc, INTERVAL IF(COALESCE(t.buffer_time, 0) > 0, t.buffer_time, %d) MINUTE) > %s
+			 AND b.id != %d',
+			static::getTableName( static::$table_name ),
+			BookingType::tableName(),
+			BookingStatus::APPROVED,
+			BookingStatus::PENDING,
+			$eUtc,
+			max( 0, $defaultBuffer ),
+			$sUtc,
+			(int) $excludeId
+		);
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql is the result of $wpdb->prepare() above
 		$count = $wpdb->get_var( $sql );

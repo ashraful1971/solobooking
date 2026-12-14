@@ -29,12 +29,15 @@
         "wp-coding-standards/wpcs": "^3.1",
         "phpcsstandards/phpcsutils": "^1.0",
         "phpcsstandards/phpcsextra": "^1.5",
-        "phpcompatibility/phpcompatibility-wp": "^2.1"
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "wp-phpunit/wp-phpunit": "^7.2",
+        "yoast/phpunit-polyfills": "^4.0"
     },
     "scripts": {
         "lint": "phpcs",
         "lint:fix": "phpcbf",
         "test": "phpunit",
+        "test:integration": "phpunit -c phpunit.integration.xml",
         "post-install-cmd": ["@setup-phpcs"],
         "post-update-cmd": ["@setup-phpcs"],
         "setup-phpcs": "vendor/bin/phpcs --config-set installed_paths vendor/wp-coding-standards/wpcs,vendor/phpcsstandards/phpcsutils,vendor/phpcsstandards/phpcsextra,vendor/phpcompatibility/php-compatibility,vendor/phpcompatibility/phpcompatibility-paragonie,vendor/phpcompatibility/phpcompatibility-wp"

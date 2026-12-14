@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\Tests\Integration;
+
+use Exception;
+use Techimium\SoloBooking\Core\QueryBuilder;
+
+class QueryBuilderTest extends IntegrationTestCase {
+
+	private function builder(): QueryBuilder {
+		return QueryBuilder::query()->table( 'sb_options' );
+	}
+
+	private function sql( QueryBuilder $builder ): string {
+		return str_replace( $GLOBALS['wpdb']->prefix, '', $builder->to_sql() );
+	}
+
+	public function test_plain_where_is_unchanged(): void {
+		$this->assertSame( "SELECT * FROM sb_options WHERE name = 'a' AND id > 3;", $this->sql( $this->builder()->where( 'name', 'a' )->where( 'id', '>', 3 ) ) );
+	}
+
+	public function test_or_where_is_grouped_so_it_cannot_escape_the_and_conditions_implicitly(): void {
+		$sql = $this->sql( $this->builder()->where( 'name', 'a' )->where( 'id', '>', 3 )->or_where( 'name', 'b' )->or_where( 'name', 'c' ) );
+
+		$this->assertSame( "SELECT * FROM sb_options WHERE (name = 'a' AND id > 3) OR (name = 'b') OR (name = 'c');", $sql );
+	}
+
+	public function test_or_where_alone_is_valid_sql(): void {
+		$sql = $this->sql( $this->builder()->or_where( 'name', 'b' )->or_where( 'name', 'c' ) );
+
+		$this->assertSame( "SELECT * FROM sb_options WHERE (name = 'b') OR (name = 'c');", $sql );
+		$this->builder()->or_where( 'name', 'b' )->or_where( 'name', 'c' )->get();
+		$this->assertSame( '', $GLOBALS['wpdb']->last_error );
+	}
+
+	public function test_null_comparisons_become_is_null(): void {
+		$this->assertSame( 'SELECT * FROM sb_options WHERE value IS NULL;', $this->sql( $this->builder()->where( 'value', null ) ) );
+		$this->assertSame( 'SELECT * FROM sb_options WHERE value IS NULL;', $this->sql( $this->builder()->where( 'value', '=', null ) ) );
+		$this->assertSame( 'SELECT * FROM sb_options WHERE value IS NOT NULL;', $this->sql( $this->builder()->where( 'value', '!=', null ) ) );
+		$this->assertSame( 'SELECT * FROM sb_options WHERE value IS NOT NULL;', $this->sql( $this->builder()->where( 'value', '<>', null ) ) );
+	}
+
+	public function test_null_with_an_ordering_operator_is_rejected(): void {
+		$this->expectException( Exception::class );
+		$this->builder()->where( 'value', '>', null )->to_sql();
+	}
+
+	public function test_null_values_do_not_shift_later_bindings(): void {
+		$this->assertSame( "SELECT * FROM sb_options WHERE value IS NULL AND name = 'x';", $this->sql( $this->builder()->where( 'value', null )->where( 'name', 'x' ) ) );
+	}
+
+	public function test_where_in_and_not_in(): void {
+		$this->assertSame( 'SELECT * FROM sb_options WHERE id IN (1,2);', $this->sql( $this->builder()->where_in( 'id', array( 1, 2 ) ) ) );
+		$this->assertSame( 'SELECT * FROM sb_options WHERE id NOT IN (1,2);', $this->sql( $this->builder()->where( 'id', 'not in', array( 1, 2 ) ) ) );
+	}
+
+	public function test_operators_are_whitelisted(): void {
+		foreach ( array( '= 1 OR 1=1 --', 'SLEEP(5)', '==', 'IS' ) as $operator ) {
+			try {
+				$this->builder()->where( 'id', $operator, 1 )->to_sql();
+				$this->fail( "Operator '$operator' was accepted." );
+			} catch ( Exception $e ) {
+				$this->assertInstanceOf( Exception::class, $e );
+			}
+		}
+
+		$this->assertStringContainsString( 'id <= 5', $this->sql( $this->builder()->where( 'id', '<=', 5 ) ) );
+		$this->assertStringContainsString( 'name LIKE ', $this->sql( $this->builder()->where( 'name', 'like', 'a%' ) ) );
+	}
+
+	public function test_column_identifiers_are_validated(): void {
+		$bad = array( 'id = 1 OR 1', 'id; DROP TABLE x', 'id`', '', 'a.b.c' );
+
+		foreach ( $bad as $column ) {
+			foreach ( array( 'where', 'or_where', 'where_date' ) as $method ) {
+				try {
+					$this->builder()->$method( $column, 1 );
+					$this->fail( "$method accepted column '$column'." );
+				} catch ( Exception $e ) {
+					$this->assertInstanceOf( Exception::class, $e );
+				}
+			}
+		}
+
+		$this->assertStringContainsString( 'DATE(sb_options.created_at) = ', $this->sql( $this->builder()->where_date( 'sb_options.created_at', '2026-01-01' ) ) );
+	}
+
+	public function test_update_keys_are_validated(): void {
+		$this->expectException( Exception::class );
+		$this->builder()->where( 'id', 1 )->update( array( 'value` = 1, `name' => 'x' ) );
+	}
+
+	public function test_unscoped_delete_is_rejected_and_touches_nothing(): void {
+		$this->setOption( 'a', '1' );
+
+		try {
+			$this->builder()->delete();
+			$this->fail( 'Unscoped delete was allowed.' );
+		} catch ( Exception $e ) {
+			$this->assertSame( 1, $this->builder()->count() );
+		}
+	}
+
+	public function test_unscoped_update_is_rejected_and_touches_nothing(): void {
+		$this->setOption( 'a', '1' );
+
+		try {
+			$this->builder()->update( array( 'value' => '2' ) );
+			$this->fail( 'Unscoped update was allowed.' );
+		} catch ( Exception $e ) {
+			$this->assertSame( '1', $this->builder()->where( 'name', 'a' )->first()->value );
+		}
+	}
+
+	public function test_scoped_update_and_delete_still_work(): void {
+		$this->setOption( 'a', '1' );
+		$this->setOption( 'b', '1' );
+
+		$this->builder()->where( 'name', 'a' )->update( array( 'value' => '2' ) );
+		$this->assertSame( '2', $this->builder()->where( 'name', 'a' )->first()->value );
+		$this->assertSame( '1', $this->builder()->where( 'name', 'b' )->first()->value );
+
+		$this->builder()->where( 'name', 'a' )->delete();
+		$this->assertSame( 1, $this->builder()->count() );
+	}
+}

@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\Core;
 
 defined( 'ABSPATH' ) || exit;
 
+use Stripe\Exception\ExceptionInterface as StripeException;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Throwable;
 
@@ -21,13 +22,31 @@ class ApiExceptionHandler {
 
 		$status = (int) $exception->getCode();
 
-		if ( $status < 100 || $status > 599 ) {
-			$status = Response::INTERNAL_SERVER_ERROR;
+		if ( self::isDeliberate( $exception, $status ) ) {
+			return Response::create()->json(
+				array( 'message' => $exception->getMessage() ),
+				$status,
+			);
 		}
 
+		Log::error( sprintf( '%s: %s', get_class( $exception ), $exception->getMessage() ) );
+
 		return Response::create()->json(
-			array( 'message' => $exception->getMessage() ),
-			$status,
+			array( 'message' => __( 'Something went wrong. Please try again.', 'solo-booking' ) ),
+			Response::INTERNAL_SERVER_ERROR,
 		);
+	}
+
+	/**
+	 * Only messages we wrote for the client are shown: 4xx exceptions thrown on
+	 * purpose by plugin code, and the 503 "server busy" lock timeout. Everything
+	 * else (database errors, SDK errors, bugs) can carry internals and stays in the log.
+	 */
+	private static function isDeliberate( Throwable $exception, int $status ): bool {
+		if ( $exception instanceof StripeException ) {
+			return false;
+		}
+
+		return ( $status >= 400 && $status <= 499 ) || 503 === $status;
 	}
 }

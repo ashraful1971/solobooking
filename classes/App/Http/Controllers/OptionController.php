@@ -9,8 +9,15 @@ defined( 'ABSPATH' ) || exit;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
 use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\App\Services\SlotService;
 
 class OptionController {
+
+	private SlotService $slotService;
+
+	public function __construct( SlotService $slotService ) {
+		$this->slotService = $slotService;
+	}
 
 	/** Secrets are write-only: never returned to the browser, never overwritten with an empty value. */
 	private const SECRET_OPTIONS = array( 'stripe_secret_key', 'stripe_webhook_secret' );
@@ -77,6 +84,8 @@ class OptionController {
 				);
 			}
 		}
+
+		$this->slotService->flushCache();
 
 		return Response::create()->json(
 			array(

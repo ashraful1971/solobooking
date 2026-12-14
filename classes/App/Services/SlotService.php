@@ -21,6 +21,8 @@ use Techimium\SoloBooking\Enums\ExceptionType;
  */
 class SlotService {
 
+	private const CACHE_VERSION_OPTION = 'sb_slots_version';
+
 	private TimezoneService $tz;
 
 	public function __construct( TimezoneService $tz ) {
@@ -28,14 +30,14 @@ class SlotService {
 	}
 
 	public function getMonthlySlots( object $bookingType, int $month, int $year ): array {
-		$cacheKey = "sb_slots_{$bookingType->id}_{$year}_{$month}";
+		$cacheKey = sprintf( 'sb_slots_%s_%d_%d_%d', $this->cacheVersion(), $bookingType->id, $year, $month );
 		$cached   = get_transient( $cacheKey );
 
 		if ( $cached !== false ) {
 			return $cached;
 		}
 
-		$booked = Booking::getBookedSlotsForMonth( $month, $year );
+		$booked = $this->bookedRanges( $this->bufferMinutes( $bookingType ), $month, $year );
 		$slots  = $this->buildGenerator( $bookingType, $month, $year, $booked )->generateMonthlySlots();
 
 		set_transient( $cacheKey, $slots, 5 * MINUTE_IN_SECONDS );
@@ -44,16 +46,59 @@ class SlotService {
 	}
 
 	/**
-	 * Drop every cached month of slots (across all booking types) — used after a
-	 * schedule exception changes, which can affect any type's availability.
+	 * Invalidate every cached month of slots, for every booking type. Anything that
+	 * can change what is offered (bookings, their status, schedule exceptions,
+	 * availability options, booking types) calls this one method; stale entries
+	 * are simply never read again and expire on their own.
 	 */
 	public function flushCache(): void {
-		global $wpdb;
+		update_option( self::CACHE_VERSION_OPTION, (int) ( microtime( true ) * 1000000 ) );
+	}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- options table name, literal patterns
-		$wpdb->query(
-			"DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_sb_slots_%' OR option_name LIKE '_transient_timeout_sb_slots_%'"
-		);
+	/**
+	 * Minutes to keep free after a booking of this type: the per-service buffer,
+	 * falling back to the global buffer_after option.
+	 */
+	public function bufferMinutes( object $bookingType ): int {
+		$buffer = (int) ( $bookingType->buffer_time ?? 0 );
+
+		return $buffer > 0 ? $buffer : $this->defaultBufferMinutes();
+	}
+
+	public function defaultBufferMinutes(): int {
+		return max( 0, (int) ( Option::get( 'buffer_after' ) ?? 0 ) );
+	}
+
+	private function cacheVersion(): int {
+		return (int) get_option( self::CACHE_VERSION_OPTION, 1 );
+	}
+
+	/**
+	 * Existing bookings as the time ranges they make unavailable to a new slot with
+	 * $leadBuffer trailing minutes: each booking holds its own buffer after it, and a
+	 * new slot's own buffer must not run into the next booking either.
+	 */
+	private function bookedRanges( int $leadBuffer, int $month, int $year ): array {
+		$ranges = array();
+
+		foreach ( Booking::getBookedSlotsForMonth( $month, $year ) as $date => $bookings ) {
+			foreach ( $bookings as [$start, $end, $ownBuffer] ) {
+				$ranges[ $date ][] = array(
+					self::shiftTime( $start, -$leadBuffer ),
+					self::shiftTime( $end, $ownBuffer > 0 ? $ownBuffer : $this->defaultBufferMinutes() ),
+				);
+			}
+		}
+
+		return $ranges;
+	}
+
+	/** Shift an "H:i:s" time by minutes, clamped to the day ("24:00:00" is end of day). */
+	private static function shiftTime( string $time, int $minutes ): string {
+		[$h, $m] = array_map( 'intval', explode( ':', $time ) );
+		$total   = max( 0, min( 1440, $h * 60 + $m + $minutes ) );
+
+		return sprintf( '%02d:%02d:00', intdiv( $total, 60 ), $total % 60 );
 	}
 
 	/**
@@ -99,17 +144,11 @@ class SlotService {
 			}
 		}
 
-		// Per-service buffer wins; the global buffer_after option is the fallback.
-		$buffer = (int) ( $bookingType->buffer_time ?? 0 );
-		if ( $buffer <= 0 ) {
-			$buffer = (int) ( Option::get( 'buffer_after' ) ?? 0 );
-		}
-
 		return new SlotGenerator(
 			$availability,
 			$customAvailability,
 			(int) $bookingType->duration,
-			$buffer,
+			$this->bufferMinutes( $bookingType ),
 			$month,
 			$year,
 			$booked,

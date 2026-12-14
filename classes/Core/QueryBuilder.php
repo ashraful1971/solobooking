@@ -16,6 +16,8 @@ use wpdb;
  */
 class QueryBuilder {
 
+	private const OPERATORS = array( '=', '!=', '<>', '<', '<=', '>', '>=', 'LIKE', 'NOT LIKE', 'IN', 'NOT IN' );
+
 	/**
 	 * @var wpdb
 	 */
@@ -159,6 +161,10 @@ class QueryBuilder {
 	 * @return $this
 	 */
 	public function join( string $table, string $first, string $second, string $type = 'INNER' ) {
+		$this->assertIdentifier( $table );
+		$this->assertIdentifier( $first );
+		$this->assertIdentifier( $second );
+
 		$table                = $this->db->prefix . $table;
 		$this->join_clauses[] = strtoupper( $type ) . ' JOIN ' . $table . ' ON ' . $first . ' = ' . $second;
 
@@ -232,7 +238,9 @@ class QueryBuilder {
 			$operator = '=';
 		}
 
-		$this->where_clauses[] = array( $column, $operator, $value );
+		$this->assertIdentifier( $column );
+
+		$this->where_clauses[] = array( $column, $this->normalizeOperator( $operator ), $value );
 
 		return $this;
 	}
@@ -251,7 +259,9 @@ class QueryBuilder {
 			$operator = '=';
 		}
 
-		$this->where_clauses[] = array( 'DATE(' . $column . ')', $operator, $value );
+		$this->assertIdentifier( $column );
+
+		$this->where_clauses[] = array( 'DATE(' . $column . ')', $this->normalizeOperator( $operator ), $value );
 
 		return $this;
 	}
@@ -277,13 +287,17 @@ class QueryBuilder {
 	 * @return static
 	 */
 	public function where_between( string $column, $start, $end ) {
+		$this->assertIdentifier( $column );
+
 		$this->where_between_clauses[] = array( $column, $start, $end );
 
 		return $this;
 	}
 
 	/**
-	 * Add an OR WHERE condition.
+	 * Add an OR WHERE condition. Each OR condition is its own parenthesised
+	 * alternative to the AND-ed where conditions taken together:
+	 * `(w1 AND w2) OR (o1) OR (o2)`.
 	 *
 	 * @param string     $column
 	 * @param mixed      $operator
@@ -296,7 +310,9 @@ class QueryBuilder {
 			$operator = '=';
 		}
 
-		$this->or_where_clauses[] = array( $column, $operator, $value );
+		$this->assertIdentifier( $column );
+
+		$this->or_where_clauses[] = array( $column, $this->normalizeOperator( $operator ), $value );
 
 		return $this;
 	}
@@ -331,7 +347,9 @@ class QueryBuilder {
 			$operator = '=';
 		}
 
-		$this->having_clauses[] = array( $column, $operator, $value );
+		$this->assertIdentifier( $column );
+
+		$this->having_clauses[] = array( $column, $this->normalizeOperator( $operator ), $value );
 
 		return $this;
 	}
@@ -350,7 +368,9 @@ class QueryBuilder {
 			$operator = '=';
 		}
 
-		$this->or_having_clauses[] = array( $column, $operator, $value );
+		$this->assertIdentifier( $column );
+
+		$this->or_having_clauses[] = array( $column, $this->normalizeOperator( $operator ), $value );
 
 		return $this;
 	}
@@ -499,6 +519,10 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function count( string $column = '*' ) {
+		if ( '*' !== $column ) {
+			$this->assertIdentifier( $column );
+		}
+
 		$this->select( array( "COUNT({$column})" ) );
 		$sql    = $this->bind( $this->build_query() );
 		$result = (int) $this->db->get_var( $sql );
@@ -516,6 +540,7 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function sum( string $column ) {
+		$this->assertIdentifier( $column );
 		$this->select( array( 'SUM(' . $column . ')' ) );
 		$sql = $this->bind( $this->build_query() );
 
@@ -534,6 +559,7 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function avg( string $column ) {
+		$this->assertIdentifier( $column );
 		$this->select( array( 'AVG(' . $column . ')' ) );
 		$sql = $this->bind( $this->build_query() );
 
@@ -551,6 +577,7 @@ class QueryBuilder {
 	 * @return float|int|null
 	 */
 	public function max( string $column ) {
+		$this->assertIdentifier( $column );
 		$this->select( array( 'MAX(' . $column . ')' ) );
 		$sql = $this->bind( $this->build_query() );
 
@@ -564,6 +591,7 @@ class QueryBuilder {
 	 * @return float|int|null
 	 */
 	public function min( string $column ) {
+		$this->assertIdentifier( $column );
 		$this->select( array( 'MIN(' . $column . ')' ) );
 		$sql = $this->bind( $this->build_query() );
 
@@ -607,6 +635,7 @@ class QueryBuilder {
 		}
 
 		$columns = array_keys( $data[0] );
+		array_map( array( $this, 'assertIdentifier' ), $columns );
 
 		$value_sets = array();
 		$bindings   = array();
@@ -641,6 +670,8 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function update( array $data ) {
+		$this->assertScoped( 'update' );
+
 		$this->set_clauses = $data;
 
 		$sql    = $this->bind( $this->build_query( 'update' ) );
@@ -658,6 +689,8 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function delete() {
+		$this->assertScoped( 'delete' );
+
 		$sql    = $this->bind( $this->build_query( 'delete' ) );
 		$result = $this->db->query( $sql );
 
@@ -678,6 +711,8 @@ class QueryBuilder {
 			throw new Exception( __( 'Table name is required', 'solo-booking' ) );
 		}
 
+		$this->bindings = array();
+
 		switch ( $type ) {
 			case 'select':
 				$this->query = 'SELECT ' . implode( ', ', $this->select_clauses ) . ' FROM ' . $this->table;
@@ -689,7 +724,8 @@ class QueryBuilder {
 			case 'update':
 				$this->query = 'UPDATE ' . $this->table . ' SET ';
 				foreach ( $this->set_clauses as $key => $value ) {
-					$this->query .= '`' . esc_sql( $key ) . '` = ' . $this->get_placeholder_by_value( $value ) . ', ';
+					$this->assertIdentifier( (string) $key );
+					$this->query .= '`' . $key . '` = ' . $this->get_placeholder_by_value( $value ) . ', ';
 					$this->add_binding( $value );
 				}
 				$this->query = rtrim( $this->query, ', ' );
@@ -701,60 +737,29 @@ class QueryBuilder {
 				break;
 		}
 
-		if ( $this->has_where_clause() || $this->has_or_where_clause() || $this->has_where_between_clause() ) {
-			$this->query .= ' WHERE';
+		$and = array();
+		foreach ( $this->where_clauses as $where ) {
+			$and[] = $this->compile_condition( $where );
 		}
 
-		if ( $this->has_where_clause() ) {
-			$where_clause = array();
-
-			foreach ( $this->where_clauses as $where ) {
-				if ( $where[1] === 'IN' && is_array( $where[2] ) ) {
-					$placeholders = array();
-					foreach ( $where[2] as $item ) {
-						$placeholders[] = $this->get_placeholder_by_value( $item );
-						$this->add_binding( $item );
-					}
-
-					$where_clause[] = implode( ' ', array( $where[0], $where[1], '(' . implode( ',', $placeholders ) . ')' ) );
-				} elseif ( $where[1] === 'LIKE' ) {
-					$value          = str_replace( '%', '%%', $where[2] );
-					$where_clause[] = implode( ' ', array( $where[0], $where[1], $this->get_placeholder_by_value( $value ) ) );
-					$this->add_binding( $value );
-				} else {
-					$where_clause[] = implode( ' ', array( $where[0], $where[1], $this->get_placeholder_by_value( $where[2] ) ) );
-					$this->add_binding( $where[2] );
-				}
-			}
-
-			$this->query .= ' ' . implode( ' AND ', $where_clause );
+		foreach ( $this->where_between_clauses as $where ) {
+			$and[] = implode( ' ', array( '(', $where[0], 'BETWEEN', $this->get_placeholder_by_value( $where[1] ), 'AND', $this->get_placeholder_by_value( $where[2] ), ')' ) );
+			$this->add_binding( $where[1] );
+			$this->add_binding( $where[2] );
 		}
 
-		if ( $this->has_where_between_clause() ) {
-			$where_between_clause = array();
-
-			foreach ( $this->where_between_clauses as $where ) {
-				$where_between_clause[] = implode( ' ', array( '(', $where[0], 'BETWEEN', $this->get_placeholder_by_value( $where[1] ), 'AND', $this->get_placeholder_by_value( $where[2] ), ')' ) );
-				$this->add_binding( $where[1] );
-				$this->add_binding( $where[2] );
-			}
-
-			if ( $this->has_where_clause() ) {
-				$this->query .= ' AND';
-			}
-
-			$this->query .= ' ' . implode( ' AND ', $where_between_clause );
+		$or = array();
+		foreach ( $this->or_where_clauses as $or_where ) {
+			$or[] = '(' . $this->compile_condition( $or_where ) . ')';
 		}
 
-		if ( $this->has_or_where_clause() ) {
-			$or_where_clause = array();
-
-			foreach ( $this->or_where_clauses as $orWhere ) {
-				$or_where_clause[] = implode( ' ', array( $orWhere[0], $orWhere[1], $this->get_placeholder_by_value( $orWhere[2] ) ) );
-				$this->add_binding( $orWhere[2] );
-			}
-
-			$this->query .= ' OR ' . implode( ' OR ', $or_where_clause );
+		if ( ! empty( $or ) && ! empty( $and ) ) {
+			array_unshift( $or, '(' . implode( ' AND ', $and ) . ')' );
+			$this->query .= ' WHERE ' . implode( ' OR ', $or );
+		} elseif ( ! empty( $or ) ) {
+			$this->query .= ' WHERE ' . implode( ' OR ', $or );
+		} elseif ( ! empty( $and ) ) {
+			$this->query .= ' WHERE ' . implode( ' AND ', $and );
 		}
 
 		if ( ! empty( $this->group_by_clauses ) ) {
@@ -768,8 +773,7 @@ class QueryBuilder {
 		if ( ! empty( $this->having_clauses ) ) {
 			$having_clauses = array();
 			foreach ( $this->having_clauses as $having ) {
-				$having_clauses[] = implode( ' ', array( $having[0], $having[1], $this->get_placeholder_by_value( $having[2] ) ) );
-				$this->add_binding( $having[2] );
+				$having_clauses[] = $this->compile_condition( $having );
 			}
 
 			$this->query .= ' ' . implode( ' AND ', $having_clauses );
@@ -778,8 +782,7 @@ class QueryBuilder {
 		if ( ! empty( $this->or_having_clauses ) ) {
 			$or_having_clauses = array();
 			foreach ( $this->or_having_clauses as $or_having ) {
-				$or_having_clauses[] = implode( ' ', array( $or_having[0], $or_having[1], $this->get_placeholder_by_value( $or_having[2] ) ) );
-				$this->add_binding( $or_having[2] );
+				$or_having_clauses[] = $this->compile_condition( $or_having );
 			}
 
 			$this->query .= ' OR ' . implode( ' OR ', $or_having_clauses );
@@ -808,6 +811,90 @@ class QueryBuilder {
 		$this->query .= ';';
 
 		return $this->query;
+	}
+
+	/**
+	 * Compile one [column, operator, value] condition and register its bindings.
+	 *
+	 * @param array $condition
+	 * @return string
+	 * @throws Exception
+	 */
+	protected function compile_condition( array $condition ): string {
+		[ $column, $operator, $value ] = $condition;
+
+		if ( null === $value ) {
+			if ( '=' === $operator ) {
+				return $column . ' IS NULL';
+			}
+
+			if ( '!=' === $operator || '<>' === $operator ) {
+				return $column . ' IS NOT NULL';
+			}
+
+			throw new Exception( __( 'NULL can only be compared with =, != or <>.', 'solo-booking' ) );
+		}
+
+		if ( 'IN' === $operator || 'NOT IN' === $operator ) {
+			if ( ! is_array( $value ) ) {
+				throw new Exception( __( 'IN requires an array of values.', 'solo-booking' ) );
+			}
+
+			// `IN ()` is invalid SQL; an empty set matches nothing (NOT IN: everything).
+			if ( empty( $value ) ) {
+				return 'IN' === $operator ? '0 = 1' : '1 = 1';
+			}
+
+			$placeholders = array();
+			foreach ( $value as $item ) {
+				$placeholders[] = $this->get_placeholder_by_value( $item );
+				$this->add_binding( $item );
+			}
+
+			return $column . ' ' . $operator . ' (' . implode( ',', $placeholders ) . ')';
+		}
+
+		if ( 'LIKE' === $operator || 'NOT LIKE' === $operator ) {
+			$value = str_replace( '%', '%%', $value );
+		}
+
+		$this->add_binding( $value );
+
+		return $column . ' ' . $operator . ' ' . $this->get_placeholder_by_value( $value );
+	}
+
+	/**
+	 * Identifiers cannot be bound via prepare(), so only plain `column` or
+	 * `table.column` names are accepted.
+	 *
+	 * @throws Exception
+	 */
+	protected function assertIdentifier( string $identifier ): void {
+		if ( ! preg_match( '/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $identifier ) ) {
+			throw new Exception( __( 'Invalid column name.', 'solo-booking' ) );
+		}
+	}
+
+	/**
+	 * @param mixed $operator
+	 * @throws Exception
+	 */
+	protected function normalizeOperator( $operator ): string {
+		$normalized = strtoupper( (string) preg_replace( '/\s+/', ' ', trim( (string) $operator ) ) );
+
+		if ( ! in_array( $normalized, self::OPERATORS, true ) ) {
+			throw new Exception( __( 'Invalid comparison operator.', 'solo-booking' ) );
+		}
+
+		return $normalized;
+	}
+
+	/** @throws Exception */
+	protected function assertScoped( string $action ): void {
+		if ( ! $this->has_where_clause() && ! $this->has_or_where_clause() && ! $this->has_where_between_clause() ) {
+			/* translators: %s = "update" or "delete" */
+			throw new Exception( sprintf( __( 'Refusing to %s without a WHERE condition.', 'solo-booking' ), $action ) );
+		}
 	}
 
 	/**
@@ -950,9 +1037,12 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	protected function check_error() {
-		if ( ! empty( $this->db->last_error ) ) {
+		$error = $this->db->last_error;
+
+		if ( ! empty( $error ) ) {
+			// Read before __(): translation lookups may run queries that reset last_error.
 			/* translators: %s = database error message */
-			throw new Exception( sprintf( __( 'Database error: %s', 'solo-booking' ), $this->db->last_error ) );
+			throw new Exception( sprintf( __( 'Database error: %s', 'solo-booking' ), $error ) );
 		}
 	}
 }
