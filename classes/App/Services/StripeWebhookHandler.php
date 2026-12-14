@@ -66,6 +66,10 @@ class StripeWebhookHandler {
 	 * COMPLETED and only records how much has been given back.
 	 */
 	private function recordRefund( $charge ): void {
+		if ( empty( $charge['payment_intent'] ) ) {
+			return;
+		}
+
 		$payment = Payment::query()->where( 'transaction_id', $charge['payment_intent'] )->first();
 
 		if ( ! $payment ) {
@@ -145,10 +149,8 @@ class StripeWebhookHandler {
 			// approved. Payload: the (now rejected) booking and the id of the payment recorded
 			// against it, for manual reconciliation.
 			do_action( 'solo_booking/payment_conflict', $fresh, $outcome['payment_id'] );
-		} elseif ( self::APPROVED === $outcome['result'] ) {
+		} elseif ( self::APPROVED === $outcome['result'] || self::RECORDED === $outcome['result'] ) {
 			do_action( 'solo_booking/payment_completed', $fresh, $outcome['payment_id'] );
-		} else {
-			do_action( 'solo_booking/booking_paid', $fresh, Payment::findOrFail( $outcome['payment_id'] ) );
 		}
 	}
 
@@ -170,7 +172,7 @@ class StripeWebhookHandler {
 
 		$received = array(
 			'status' => PaymentStatus::COMPLETED,
-			'data'   => wp_json_encode( $intent ),
+			'data'   => wp_json_encode( array_merge( $intent->toArray(), array( 'paid_at' => gmdate( 'Y-m-d H:i:s' ) ) ) ),
 		);
 		$paid     = (int) $intent['amount'];
 		$result   = array( 'payment_id' => $payment->id );

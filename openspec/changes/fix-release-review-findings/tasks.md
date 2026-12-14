@@ -14,3 +14,8 @@
 - [x] 3.1 Right-most `X-Forwarded-For`
 - [x] 3.2 No past-booking customer cancellation email; owner deposit note
 - [x] 3.3 Uninstall log directory; translatable ICS description with escaped line breaks
+
+## 4. Re-review follow-ups
+- [x] 4.1 Revenue grouped by `paid_at` (stored in payment data), unaffected by later refunds
+- [x] 4.2 Ignore refunds without a payment intent
+- [x] 4.3 Conflict emails cover cancelled bookings; owner-approved booking gets a receipt when the card payment lands

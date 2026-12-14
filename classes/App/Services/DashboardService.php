@@ -112,9 +112,13 @@ class DashboardService {
 			->get();
 
 		foreach ( $payments as $payment ) {
-			$refunded = is_array( $payment->data ) ? (int) ( $payment->data['amount_refunded'] ?? 0 ) : 0;
+			$data      = is_array( $payment->data ) ? $payment->data : array();
+			$refunded  = (int) ( $data['amount_refunded'] ?? 0 );
+			$completed = (string) ( $data['paid_at'] ?? $payment->updated_at );
 
-			$revenue[ $this->localDay( $payment->updated_at ) ] += $payment->amount - $refunded;
+			if ( $completed >= $windowStart ) {
+				$revenue[ $this->localDay( $completed ) ] += $payment->amount - $refunded;
+			}
 		}
 
 		return array(

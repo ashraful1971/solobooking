@@ -277,4 +277,55 @@ class StripeWebhookTest extends IntegrationTestCase {
 			$this->assertStringNotContainsString( '<script>', $mail['message'] );
 		}
 	}
+
+	public function test_a_refund_without_a_payment_intent_touches_nothing(): void {
+		$cash = Payment::create( array( 'amount' => 1000, 'method' => PaymentMethod::CASH, 'status' => PaymentStatus::COMPLETED ) );
+
+		$this->sendCharge( $this->charge( array( 'payment_intent' => null ) ) );
+
+		$this->assertSame( PaymentStatus::COMPLETED, Payment::find( $cash->id )->status );
+	}
+
+	public function test_a_partial_refund_does_not_move_revenue_to_the_refund_day(): void {
+		$booking = $this->pendingStripeBooking();
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+		$paymentId = (int) Booking::query()->find( (int) $booking->id )->payment_id;
+		$paidAt    = gmdate( 'Y-m-d H:i:s', time() - 3 * DAY_IN_SECONDS );
+		$payment   = Payment::find( $paymentId );
+		$payment->update( array( 'data' => array_merge( $payment->data, array( 'paid_at' => $paidAt ) ) ) );
+
+		$this->sendCharge( $this->charge( array( 'amount_refunded' => 500, 'refunded' => false ) ) );
+
+		$revenue = app( \Techimium\SoloBooking\App\Services\DashboardService::class )->summary()['trends']['revenue'];
+		$this->assertSame( 1500, $revenue[3] );
+		$this->assertSame( 0, $revenue[6] );
+	}
+
+	public function test_marking_cash_paid_stamps_the_completion_time(): void {
+		$payment = Payment::create( array( 'amount' => 700, 'method' => PaymentMethod::CASH, 'status' => PaymentStatus::PENDING ) );
+		$booking = Booking::find( (int) $this->pendingStripeBooking()->id );
+		$booking->update( array( 'payment_id' => $payment->id ) );
+
+		app( \Techimium\SoloBooking\App\Services\BookingService::class )->markPaid( $booking->id );
+
+		$this->assertNotEmpty( Payment::find( $payment->id )->data['paid_at'] );
+	}
+
+	public function test_a_card_payment_after_the_owner_approved_sends_the_customer_a_confirmation(): void {
+		$booking = $this->pendingStripeBooking( 2000, BookingStatus::APPROVED );
+		$this->captureMail();
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$this->assertCount( 1, $this->mailTo( 'j@example.com' ) );
+	}
+
+	public function test_the_conflict_emails_cover_cancelled_bookings_too(): void {
+		$booking = $this->pendingStripeBooking( 2000, BookingStatus::CANCELLED );
+		$this->captureMail();
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$this->assertStringContainsString( 'cancelled', $this->mailTo( 'j@example.com' )[0]['message'] );
+	}
 }

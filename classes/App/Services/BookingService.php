@@ -72,6 +72,7 @@ class BookingService {
 							'amount' => $payable,
 							'method' => PaymentMethod::CASH,
 							'status' => $paid ? PaymentStatus::COMPLETED : PaymentStatus::PENDING,
+							'data'   => $paid ? array( 'paid_at' => gmdate( 'Y-m-d H:i:s' ) ) : null,
 						)
 					);
 					$data['payment_id'] = $payment->id;
@@ -123,7 +124,12 @@ class BookingService {
 
 		DB::transaction(
 			static function () use ( $booking, $payment ) {
-				$payment->update( array( 'status' => PaymentStatus::COMPLETED ) );
+				$payment->update(
+					array(
+						'status' => PaymentStatus::COMPLETED,
+						'data'   => array( 'paid_at' => gmdate( 'Y-m-d H:i:s' ) ),
+					)
+				);
 				$booking->update(
 					array(
 						'status'      => BookingStatus::APPROVED,

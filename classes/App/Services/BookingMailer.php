@@ -178,7 +178,7 @@ class BookingMailer {
 			__( 'A paid booking could not be confirmed', 'solo-booking' ),
 			array(
 				/* translators: 1: customer name, 2: formatted amount */
-				sprintf( __( '%1$s paid %2$s by card, but the time they chose was no longer available, so the booking was not confirmed.', 'solo-booking' ), $booking->name, $amount ),
+				sprintf( __( '%1$s paid %2$s by card, but the booking could not be confirmed: its time was no longer available, or the booking had been cancelled or expired.', 'solo-booking' ), $booking->name, $amount ),
 				__( 'Please refund the payment in your Stripe dashboard and contact the customer.', 'solo-booking' ),
 			),
 			$booking,
@@ -206,7 +206,7 @@ class BookingMailer {
 				/* translators: %s: customer name */
 				sprintf( __( 'Hi %s,', 'solo-booking' ), $booking->name ),
 				/* translators: 1: business name, 2: formatted amount */
-				sprintf( __( 'We are very sorry: your payment of %2$s was received, but the time you chose was no longer available, so we could not confirm your booking with %1$s.', 'solo-booking' ), $business, $amount ),
+				sprintf( __( 'We are very sorry: your payment of %2$s was received, but we could not confirm your booking with %1$s: the time was no longer available, or the booking had already been cancelled.', 'solo-booking' ), $business, $amount ),
 				__( 'Your payment will be refunded by the business. Please choose another time below.', 'solo-booking' ),
 			),
 			$booking,
