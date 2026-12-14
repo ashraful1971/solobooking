@@ -1,20 +1,27 @@
 import { registerBlockType } from '@wordpress/blocks';
 import { useBlockProps } from '@wordpress/block-editor';
+import { Button, Placeholder } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
 
 const Edit = () => (
-	<div
-		{ ...useBlockProps( {
-			style: { padding: '24px', border: '1px dashed #949494', textAlign: 'center' },
-		} ) }
-	>
-		<strong>{ __( 'Your booking form appears here', 'solo-booking' ) }</strong>
-		<p>
-			<a href="admin.php?page=solo-booking#/settings">
-				{ __( 'Open Solo Booking settings', 'solo-booking' ) }
-			</a>
-		</p>
+	<div { ...useBlockProps() }>
+		<Placeholder
+			label={ __( 'Booking form', 'solo-booking' ) }
+			instructions={ __(
+				'Your booking form shows here on the live page. Set it up in Solo Booking settings.',
+				'solo-booking',
+			) }
+		>
+			<Button
+				variant="secondary"
+				href="admin.php?page=solo-booking#/settings"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{ __( 'Open settings', 'solo-booking' ) }
+			</Button>
+		</Placeholder>
 	</div>
 );
 

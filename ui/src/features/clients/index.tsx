@@ -1,5 +1,5 @@
 import { useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import PageHeader from '@/components/molecules/PageHeader';
 import Avatar from '@/components/atoms/Avatar';
 import Icon from '@/components/atoms/Icon';
@@ -101,7 +101,14 @@ const Clients = () => {
 				</div>
 
 				<div className="sb-cell-status" style={ { fontSize: 13, fontWeight: 500 } }>
-					{ c.bookings_count }
+					<span className="sb-count-short">{ c.bookings_count }</span>
+					<span className="sb-count-long">
+						{ sprintf(
+							/* translators: %d: number of bookings */
+							_n( '%d booking', '%d bookings', c.bookings_count, 'solo-booking' ),
+							c.bookings_count,
+						) }
+					</span>
 				</div>
 
 				<div className="sb-cell-when">

@@ -31,10 +31,10 @@ const EmailContentSection = ( { settings, onChange, defaults }: EmailContentSect
 		<>
 			<SectionHeader
 				title={ __( 'Email content', 'solo-booking' ) }
-				sub={ __( 'Customise the emails your clients receive', 'solo-booking' ) }
+				sub={ __( 'Customize the emails your clients receive', 'solo-booking' ) }
 			/>
 
-			<FormField label={ __( 'Email', 'solo-booking' ) }>
+			<FormField label={ __( 'Email type', 'solo-booking' ) }>
 				<select
 					className="sb-input"
 					value={ kind }
@@ -63,7 +63,10 @@ const EmailContentSection = ( { settings, onChange, defaults }: EmailContentSect
 				label={ __( 'Message', 'solo-booking' ) }
 				hint={ sprintf(
 					/* translators: %s: list of placeholders such as {customer_name} */
-					__( 'Shown above the booking details. You can use: %s', 'solo-booking' ),
+					__(
+						'Shown above the booking details. Leave blank to use the default. You can use: %s',
+						'solo-booking',
+					),
 					PLACEHOLDERS.join( ', ' ),
 				) }
 			>

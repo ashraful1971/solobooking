@@ -189,7 +189,7 @@ const Bookings = () => {
 							disabled={ exportBookings.isPending }
 							onClick={ () => exportBookings.mutate( { status: filter, search: debouncedSearch } ) }
 						>
-							{ __( 'Export CSV', 'solo-booking' ) }
+							<Icon name="download" size={ 14 } /> { __( 'Export CSV', 'solo-booking' ) }
 						</button>
 						<button
 							type="button"
