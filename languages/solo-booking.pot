@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T10:47:44+00:00\n"
+"POT-Creation-Date: 2026-12-14T11:22:12+00:00\n"
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -140,7 +140,7 @@ msgstr ""
 #: resources/views/emails/admin_booking_notification.php:30
 #: ui/src/features/bookings/components/BookingDrawer.tsx:145
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:108
-#: ui/src/frontend/components/BookingForm.tsx:203
+#: ui/src/frontend/components/BookingForm.tsx:204
 msgid "Name"
 msgstr ""
 
@@ -198,8 +198,8 @@ msgstr ""
 #: ui/src/features/bookings/components/BookingDrawer.tsx:82
 #: ui/src/features/bookings/components/BookingDrawer.tsx:157
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:79
-#: ui/src/features/bookings/index.tsx:173
-#: ui/src/frontend/components/BookingForm.tsx:187
+#: ui/src/features/bookings/index.tsx:174
+#: ui/src/frontend/components/BookingForm.tsx:188
 msgid "Service"
 msgstr ""
 
@@ -210,7 +210,7 @@ msgstr ""
 #: resources/views/emails/admin_booking_notification.php:39
 #: ui/src/features/bookings/components/BookingDrawer.tsx:151
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:122
-#: ui/src/frontend/components/BookingForm.tsx:207
+#: ui/src/frontend/components/BookingForm.tsx:208
 msgid "Phone"
 msgstr ""
 
@@ -222,8 +222,8 @@ msgstr ""
 #: resources/views/emails/admin_booking_notification.php:34
 #: ui/src/features/bookings/components/BookingDrawer.tsx:148
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:115
-#: ui/src/features/settings/panels/ProfilePanel.tsx:48
-#: ui/src/frontend/components/BookingForm.tsx:211
+#: ui/src/features/settings/panels/ProfilePanel.tsx:55
+#: ui/src/frontend/components/BookingForm.tsx:212
 msgid "Email"
 msgstr ""
 
@@ -232,8 +232,8 @@ msgstr ""
 #: classes/App/Http/Requests/StoreBookingRequest.php:17
 #: classes/Hooks/Actions/RegisterPrivacyHooks.php:84
 #: ui/src/features/bookings/components/BookingDrawer.tsx:83
-#: ui/src/features/payments/index.tsx:91
-#: ui/src/frontend/components/SchedulePicker.tsx:22
+#: ui/src/features/payments/index.tsx:89
+#: ui/src/frontend/components/SchedulePicker.tsx:23
 msgid "Date"
 msgstr ""
 
@@ -241,7 +241,7 @@ msgstr ""
 #: classes/App/Http/Requests/StoreBookingRequest.php:18
 #: classes/Hooks/Actions/RegisterPrivacyHooks.php:88
 #: ui/src/features/bookings/components/BookingDrawer.tsx:84
-#: ui/src/frontend/components/SchedulePicker.tsx:74
+#: ui/src/frontend/components/SchedulePicker.tsx:75
 msgid "Time"
 msgstr ""
 
@@ -282,8 +282,8 @@ msgstr ""
 #: resources/views/emails/booking_confirmed.php:43
 #: ui/src/features/bookings/components/BookingDrawer.tsx:88
 #: ui/src/features/bookings/components/BookingDrawer.tsx:173
-#: ui/src/features/bookings/index.tsx:176
-#: ui/src/features/payments/index.tsx:90
+#: ui/src/features/bookings/index.tsx:177
+#: ui/src/features/payments/index.tsx:88
 msgid "Status"
 msgstr ""
 
@@ -471,7 +471,7 @@ msgstr ""
 #: classes/App/Services/BookingMailer.php:319
 #: resources/views/emails/admin_booking_notification.php:50
 #: ui/src/features/bookings/components/BookingDrawer.tsx:167
-#: ui/src/features/bookings/index.tsx:174
+#: ui/src/features/bookings/index.tsx:175
 msgid "Date & Time"
 msgstr ""
 
@@ -485,7 +485,7 @@ msgstr ""
 msgid "Booking for %1$s with %2$s."
 msgstr ""
 
-#: classes/App/Services/BookingPage.php:70
+#: classes/App/Services/BookingPage.php:69
 #: ui/src/frontend/components/ManageBooking.tsx:77
 msgid "Book an appointment"
 msgstr ""
@@ -835,7 +835,7 @@ msgstr ""
 #: classes/Menus/Bookings.php:20
 #: classes/Menus/Bookings.php:24
 #: ui/src/config/routes.tsx:9
-#: ui/src/features/bookings/index.tsx:134
+#: ui/src/features/bookings/index.tsx:136
 msgid "Bookings"
 msgstr ""
 
@@ -863,13 +863,13 @@ msgstr ""
 #: classes/Menus/Payments.php:20
 #: classes/Menus/Payments.php:24
 #: ui/src/config/routes.tsx:11
-#: ui/src/features/payments/index.tsx:84
+#: ui/src/features/payments/index.tsx:82
 #: ui/src/features/settings/index.tsx:16
 #: ui/src/features/settings/panels/PaymentsPanel.tsx:29
 msgid "Payments"
 msgstr ""
 
-#: classes/Shortcodes/BookingForm.php:66
+#: classes/Shortcodes/BookingForm.php:67
 #: ui/src/features/settings/panels/BookingFormPanel.tsx:11
 #: ui/src/frontend/components/ConfirmationScreen.tsx:22
 msgid "Thank you! Your booking is confirmed."
@@ -877,7 +877,7 @@ msgstr ""
 
 #: resources/views/emails/admin_booking_notification.php:24
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:40
-#: ui/src/features/bookings/index.tsx:136
+#: ui/src/features/bookings/index.tsx:138
 #: ui/src/features/dashboard/index.tsx:119
 msgid "New Booking"
 msgstr ""
@@ -889,8 +889,8 @@ msgstr ""
 #: resources/views/emails/admin_booking_notification.php:59
 #: resources/views/emails/booking_confirmed.php:48
 #: ui/src/features/bookings/components/BookingDrawer.tsx:86
-#: ui/src/features/bookings/index.tsx:175
-#: ui/src/features/payments/index.tsx:89
+#: ui/src/features/bookings/index.tsx:176
+#: ui/src/features/payments/index.tsx:87
 msgid "Amount"
 msgstr ""
 
@@ -945,7 +945,7 @@ msgid "Offline"
 msgstr ""
 
 #: ui/src/components/atoms/Spinner.tsx:2
-#: ui/src/frontend/components/BookingForm.tsx:177
+#: ui/src/frontend/components/BookingForm.tsx:178
 msgid "Loading"
 msgstr ""
 
@@ -1135,7 +1135,7 @@ msgid "Add a service"
 msgstr ""
 
 #: ui/src/features/booking-types/index.tsx:83
-#: ui/src/features/bookings/index.tsx:134
+#: ui/src/features/bookings/index.tsx:136
 msgid "Manage"
 msgstr ""
 
@@ -1178,7 +1178,7 @@ msgid "This action cannot be undone."
 msgstr ""
 
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:84
-#: ui/src/frontend/components/BookingForm.tsx:189
+#: ui/src/frontend/components/BookingForm.tsx:190
 msgid "Choose a service"
 msgstr ""
 
@@ -1221,11 +1221,11 @@ msgstr ""
 msgid "Add booking"
 msgstr ""
 
-#: ui/src/features/bookings/components/SlotPicker.tsx:24
+#: ui/src/features/bookings/components/SlotPicker.tsx:25
 msgid "Couldn't load available times. Try again in a moment."
 msgstr ""
 
-#: ui/src/features/bookings/components/SlotPicker.tsx:27
+#: ui/src/features/bookings/components/SlotPicker.tsx:28
 msgid "Loading times…"
 msgstr ""
 
@@ -1245,19 +1245,19 @@ msgstr ""
 msgid "Try a different filter or search."
 msgstr ""
 
-#: ui/src/features/bookings/index.tsx:116
+#: ui/src/features/bookings/index.tsx:118
 msgid "View booking"
 msgstr ""
 
-#: ui/src/features/bookings/index.tsx:149
+#: ui/src/features/bookings/index.tsx:151
 msgid "Search bookings"
 msgstr ""
 
-#: ui/src/features/bookings/index.tsx:152
+#: ui/src/features/bookings/index.tsx:154
 msgid "Search bookings…"
 msgstr ""
 
-#: ui/src/features/bookings/index.tsx:172
+#: ui/src/features/bookings/index.tsx:173
 msgid "Client"
 msgstr ""
 
@@ -1387,11 +1387,11 @@ msgid "Awaiting confirmation"
 msgstr ""
 
 #: ui/src/features/dashboard/index.tsx:131
-msgid "Est. Revenue"
+msgid "Revenue"
 msgstr ""
 
 #: ui/src/features/dashboard/index.tsx:131
-msgid "Last 7 days"
+msgid "Received in the last 7 days"
 msgstr ""
 
 #: ui/src/features/dashboard/index.tsx:152
@@ -1450,23 +1450,23 @@ msgstr ""
 msgid "Optional. You can always accept cash."
 msgstr ""
 
-#: ui/src/features/payments/index.tsx:44
+#: ui/src/features/payments/index.tsx:38
 msgid "No payments yet"
 msgstr ""
 
-#: ui/src/features/payments/index.tsx:44
+#: ui/src/features/payments/index.tsx:38
 msgid "Payments will appear here once clients complete checkout."
 msgstr ""
 
-#: ui/src/features/payments/index.tsx:84
+#: ui/src/features/payments/index.tsx:82
 msgid "Transactions"
 msgstr ""
 
-#: ui/src/features/payments/index.tsx:87
+#: ui/src/features/payments/index.tsx:85
 msgid "Transaction ID"
 msgstr ""
 
-#: ui/src/features/payments/index.tsx:88
+#: ui/src/features/payments/index.tsx:86
 msgid "Method"
 msgstr ""
 
@@ -1689,8 +1689,8 @@ msgid "Where client replies go (defaults to your admin email)."
 msgstr ""
 
 #: ui/src/features/settings/panels/NotificationsPanel.tsx:46
-#: ui/src/features/settings/panels/ProfilePanel.tsx:49
-#: ui/src/frontend/components/BookingForm.tsx:212
+#: ui/src/features/settings/panels/ProfilePanel.tsx:56
+#: ui/src/frontend/components/BookingForm.tsx:213
 msgid "you@example.com"
 msgstr ""
 
@@ -1858,117 +1858,117 @@ msgstr ""
 msgid "Used for Stripe charges and the amounts shown to clients."
 msgstr ""
 
-#: ui/src/features/settings/panels/ProfilePanel.tsx:39
+#: ui/src/features/settings/panels/ProfilePanel.tsx:46
 msgid "Your Profile"
 msgstr ""
 
-#: ui/src/features/settings/panels/ProfilePanel.tsx:39
+#: ui/src/features/settings/panels/ProfilePanel.tsx:46
 msgid "How clients see you on the booking page"
 msgstr ""
 
-#: ui/src/features/settings/panels/ProfilePanel.tsx:42
+#: ui/src/features/settings/panels/ProfilePanel.tsx:49
 msgid "Full Name"
 msgstr ""
 
-#: ui/src/features/settings/panels/ProfilePanel.tsx:43
+#: ui/src/features/settings/panels/ProfilePanel.tsx:50
 msgid "e.g. Alex Morgan"
 msgstr ""
 
-#: ui/src/features/settings/panels/ProfilePanel.tsx:45
+#: ui/src/features/settings/panels/ProfilePanel.tsx:52
 msgid "Business Name"
 msgstr ""
 
-#: ui/src/features/settings/panels/ProfilePanel.tsx:46
+#: ui/src/features/settings/panels/ProfilePanel.tsx:53
 msgid "e.g. Morgan Consulting"
 msgstr ""
 
-#: ui/src/features/settings/panels/ProfilePanel.tsx:51
+#: ui/src/features/settings/panels/ProfilePanel.tsx:58
 msgid "Time Zone"
 msgstr ""
 
-#: ui/src/features/settings/panels/ProfilePanel.tsx:53
+#: ui/src/features/settings/panels/ProfilePanel.tsx:60
 msgid "Select timezone…"
 msgstr ""
 
-#: ui/src/features/settings/panels/ProfilePanel.tsx:61
+#: ui/src/features/settings/panels/ProfilePanel.tsx:68
 msgid "Bio (shown on booking page)"
 msgstr ""
 
-#: ui/src/features/settings/panels/ProfilePanel.tsx:62
+#: ui/src/features/settings/panels/ProfilePanel.tsx:69
 msgid "A short description for your clients…"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:82
+#: ui/src/frontend/components/BookingForm.tsx:83
 msgid "Please choose a service."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:85
+#: ui/src/frontend/components/BookingForm.tsx:86
 msgid "Please pick an available date and time."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:88
+#: ui/src/frontend/components/BookingForm.tsx:89
 msgid "Please enter your name."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:91
+#: ui/src/frontend/components/BookingForm.tsx:92
 msgid "Please enter your phone number."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:94
+#: ui/src/frontend/components/BookingForm.tsx:95
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:97
+#: ui/src/frontend/components/BookingForm.tsx:98
 msgid "Please choose a payment method."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:140
+#: ui/src/frontend/components/BookingForm.tsx:141
 msgid "That time is no longer available. Please pick another time."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:147
+#: ui/src/frontend/components/BookingForm.tsx:148
 msgid "We could not complete your booking. Please try again."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:171
+#: ui/src/frontend/components/BookingForm.tsx:172
 msgid "Couldn't load services. Please refresh to try again."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:182
+#: ui/src/frontend/components/BookingForm.tsx:183
 msgid "No services are available for booking right now."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:204
+#: ui/src/frontend/components/BookingForm.tsx:205
 msgid "Your full name"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:208
+#: ui/src/frontend/components/BookingForm.tsx:209
 msgid "Your phone number"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:215
+#: ui/src/frontend/components/BookingForm.tsx:216
 msgid "Message (optional)"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:216
+#: ui/src/frontend/components/BookingForm.tsx:217
 msgid "Anything we should know before your appointment?"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:223
+#: ui/src/frontend/components/BookingForm.tsx:224
 msgid "Total"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:227
+#: ui/src/frontend/components/BookingForm.tsx:228
 msgid "Due now (deposit)"
 msgstr ""
 
 #. translators: %s: formatted amount due now, e.g. "$25.00"
-#: ui/src/frontend/components/BookingForm.tsx:243
+#: ui/src/frontend/components/BookingForm.tsx:244
 #, js-format
 msgid "Continue to payment (%s)"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:244
+#: ui/src/frontend/components/BookingForm.tsx:245
 msgid "Book now"
 msgstr ""
 
@@ -2079,64 +2079,64 @@ msgstr ""
 msgid "Nothing to pay online"
 msgstr ""
 
-#: ui/src/frontend/components/SchedulePicker.tsx:28
+#: ui/src/frontend/components/SchedulePicker.tsx:29
 msgid "Previous month"
 msgstr ""
 
-#: ui/src/frontend/components/SchedulePicker.tsx:29
+#: ui/src/frontend/components/SchedulePicker.tsx:30
 msgid "Next month"
 msgstr ""
 
-#: ui/src/frontend/components/SchedulePicker.tsx:31
+#: ui/src/frontend/components/SchedulePicker.tsx:32
 msgid "unavailable"
 msgstr ""
 
-#: ui/src/frontend/components/SchedulePicker.tsx:55
+#: ui/src/frontend/components/SchedulePicker.tsx:56
 msgid "Loading available dates"
 msgstr ""
 
-#: ui/src/frontend/components/SchedulePicker.tsx:60
+#: ui/src/frontend/components/SchedulePicker.tsx:61
 msgid "Couldn't load available times. Please try again."
 msgstr ""
 
-#: ui/src/frontend/components/SchedulePicker.tsx:63
+#: ui/src/frontend/components/SchedulePicker.tsx:64
 msgid "No times are available this month. Try the next month."
 msgstr ""
 
 #. translators: %s: formatted date, e.g. "Monday, 14 December 2026"
-#: ui/src/frontend/components/SchedulePicker.tsx:73
+#: ui/src/frontend/components/SchedulePicker.tsx:74
 #, js-format
 msgid "Time on %s"
 msgstr ""
 
-#: ui/src/frontend/components/SchedulePicker.tsx:77
+#: ui/src/frontend/components/SchedulePicker.tsx:78
 msgid "Select a date to see available times."
 msgstr ""
 
-#: ui/src/frontend/components/SchedulePicker.tsx:80
+#: ui/src/frontend/components/SchedulePicker.tsx:81
 msgid "No times available this day."
 msgstr ""
 
-#. translators: %s: the customer's own timezone, e.g. "Europe/Berlin (GMT+1)"
-#: ui/src/frontend/components/SchedulePicker.tsx:104
+#. translators: %s: the customer's own timezone, e.g. "Central European Time (Berlin)"
+#: ui/src/frontend/components/SchedulePicker.tsx:105
 #, js-format
 msgid "Times are shown in your time zone: %s."
 msgstr ""
 
-#. translators: %s: the business timezone, e.g. "America/New_York (EST)"
-#: ui/src/frontend/components/SchedulePicker.tsx:107
+#. translators: %s: the business timezone, e.g. "Eastern Time (New York)" or "UTC"
+#: ui/src/frontend/components/SchedulePicker.tsx:108
 #, js-format
-msgid "Times are shown in %s."
+msgid "Times are in %s."
 msgstr ""
 
 #. translators: 1: time range, 2: business timezone label
-#: ui/src/frontend/components/SchedulePicker.tsx:123
+#: ui/src/frontend/components/SchedulePicker.tsx:124
 #, js-format
 msgid "That is %1$s in %2$s (the business time zone)."
 msgstr ""
 
 #. translators: 1: time range, 2: the customer's timezone label
-#: ui/src/frontend/components/SchedulePicker.tsx:126
+#: ui/src/frontend/components/SchedulePicker.tsx:127
 #, js-format
 msgid "That is %1$s in your time zone, %2$s."
 msgstr ""

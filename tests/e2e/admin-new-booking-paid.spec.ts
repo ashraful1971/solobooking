@@ -10,7 +10,7 @@ async function revenueCents( page: import( '@playwright/test' ).Page ): Promise<
 	await page.goto( DASHBOARD_URL );
 	await page.reload();
 	const text = await page.locator( '#solo-booking' ).innerText();
-	const match = text.match( /EST\. REVENUE\s+\$([\d,]+)\.(\d\d)/i );
+	const match = text.match( /(?:^|\n)\s*REVENUE\s+\$([\d,]+)\.(\d\d)/i );
 	if ( ! match ) {
 		throw new Error( 'Revenue tile not found on the dashboard' );
 	}

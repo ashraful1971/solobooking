@@ -200,9 +200,9 @@ const Dashboard = () => {
 						/>
 						<StatCard
 							icon="dollar"
-							label={ __( 'Est. Revenue', 'solo-booking' ) }
+							label={ __( 'Revenue', 'solo-booking' ) }
 							value={ formatMoney( data.total_revenue ?? 0 ) }
-							sub={ __( 'Last 7 days', 'solo-booking' ) }
+							sub={ __( 'Received in the last 7 days', 'solo-booking' ) }
 							sparkData={ revenueTrend }
 							color="var(--sb-teal)"
 						/>
