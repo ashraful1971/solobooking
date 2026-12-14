@@ -30,6 +30,13 @@
 
 # Tests
 /tests
+/vendor/stripe/stripe-php/tests
+/vendor/stripe/stripe-php/phpunit.xml
+/vendor/stripe/stripe-php/phpunit.no_autoload.xml
+
+# Release/dev scripts and build output
+/bin
+/dist
 
 # Frontend source & tooling — only the built output in /build ships
 /ui
