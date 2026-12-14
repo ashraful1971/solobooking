@@ -26,18 +26,22 @@ final class EmailTemplates {
 		return array(
 			self::CONFIRMATION => array(
 				'subject' => __( 'Your booking is confirmed', 'solo-booking' ),
+				/* translators: keep {customer_name} as is: it is replaced with the client's name. */
 				'message' => __( "Hi {customer_name},\n\nYour booking has been received. Here are your details:", 'solo-booking' ),
 			),
 			self::REMINDER     => array(
 				'subject' => __( 'Reminder: your upcoming booking', 'solo-booking' ),
+				/* translators: keep {customer_name} as is: it is replaced with the client's name. */
 				'message' => __( "Hi {customer_name},\n\nThis is a friendly reminder about your upcoming booking:", 'solo-booking' ),
 			),
 			self::RESCHEDULE   => array(
 				'subject' => __( 'Your booking has a new time', 'solo-booking' ),
+				/* translators: keep {customer_name} as is: it is replaced with the client's name. */
 				'message' => __( "Hi {customer_name},\n\nYour booking has moved to a new time:", 'solo-booking' ),
 			),
 			self::CANCELLATION => array(
 				'subject' => __( 'Your booking has been cancelled', 'solo-booking' ),
+				/* translators: keep {customer_name} as is: it is replaced with the client's name. */
 				'message' => __( "Hi {customer_name},\n\nYour booking has been cancelled. Here is what was booked:", 'solo-booking' ),
 			),
 		);
