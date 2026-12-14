@@ -1,0 +1,33 @@
+import { test, expect } from './support/fixtures';
+import { dayAhead } from './support/dates';
+import { fillDetails, openBookingForm, pickDayAndFirstSlot, pickService, SERVICE_NAME } from './support/booking-form';
+import { uniqueEmail, uniqueName } from './support/run-id';
+import { findBooking } from './support/wp';
+
+test( 'a customer books with cash and the owner sees it confirmed with the cash deposit unpaid', async ( { customer, page } ) => {
+	const email = uniqueEmail( 'cash' );
+	const name = uniqueName( 'Cash Customer' );
+
+	await openBookingForm( customer );
+	await pickService( customer );
+	await pickDayAndFirstSlot( customer, dayAhead( 2 ) );
+	await fillDetails( customer, { name, phone: '5550101', email } );
+	await customer.getByRole( 'button', { name: 'Book now' } ).click();
+
+	await expect( customer.getByText( "You're booked!" ) ).toBeVisible();
+	await expect( customer.getByText( 'Thank you! Your booking is confirmed.' ) ).toBeVisible();
+
+	expect( findBooking( email ) ).toMatchObject( { status: 'approved' } );
+
+	await page.goto( '/wp-admin/admin.php?page=solo-booking#/bookings' );
+	await page.getByRole( 'button', { name: /^Confirmed/ } ).click();
+	await page.getByLabel( 'Search bookings' ).fill( name );
+	await expect( page.getByText( name ) ).toBeVisible();
+	await expect( page.getByText( SERVICE_NAME ) ).toBeVisible();
+
+	await page.getByRole( 'button', { name: 'View booking' } ).click();
+	const drawer = page.getByRole( 'dialog', { name: 'Booking Details' } );
+	await expect( drawer ).toContainText( 'Unpaid' );
+	await expect( drawer ).toContainText( 'Cash · $10.00' );
+	await expect( drawer.getByRole( 'button', { name: 'Mark as paid' } ) ).toBeVisible();
+} );

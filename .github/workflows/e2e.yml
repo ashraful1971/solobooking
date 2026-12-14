@@ -1,0 +1,107 @@
+name: E2E
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Browser suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wp_e2e
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      E2E_WP_PATH: ${{ github.workspace }}/.e2e-wp
+      E2E_BASE_URL: http://127.0.0.1:8080
+      E2E_WP_CLI: php ${{ github.workspace }}/.e2e-tools/wp-cli.phar --allow-root
+      E2E_DB_NAME: wp_e2e
+      E2E_DB_USER: root
+      E2E_DB_PASS: root
+      E2E_DB_HOST: 127.0.0.1
+      E2E_ADMIN_USER: admin
+      E2E_ADMIN_PASS: admin
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: mysqli, mbstring, curl, zip, gd
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ui/package-lock.json
+
+      - name: Build the admin and booking-form bundles
+        working-directory: ui
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install PHP dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --no-progress
+
+      - name: Download WordPress and WP-CLI
+        run: |
+          mkdir -p .e2e-tools
+          curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o .e2e-tools/wp-cli.phar
+          $E2E_WP_CLI core download --path="$E2E_WP_PATH" --locale=en_US
+
+      - name: Prepare the WordPress site
+        run: bin/e2e-setup.sh
+
+      - name: Start the web server
+        run: |
+          php -S 127.0.0.1:8080 -t "$E2E_WP_PATH" > .e2e-tools/server.log 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -fsS -o /dev/null "$E2E_BASE_URL/wp-login.php" && exit 0
+            sleep 1
+          done
+          cat .e2e-tools/server.log
+          exit 1
+
+      - name: Install Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the browser suite
+        run: npm run e2e
+
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            tests/e2e/.output/report
+            tests/e2e/.output/results
+          retention-days: 7
+
+      - name: Show the server log
+        if: failure()
+        run: cat .e2e-tools/server.log

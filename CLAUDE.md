@@ -132,6 +132,17 @@ solo-booking/
 - **Concurrency** — booking time writes go through `BookingService::withSlotGuard()` (MySQL advisory lock via `Core\DB::withLock` + a transaction). Never insert/update a booking's slot outside it, or double-booking becomes possible.
 - **Timezone** — UTC is authoritative (stored alongside the business-local copy). Parse business wall-clock times ONLY via `TimezoneService::parseWallTime()`, which returns null for non-existent spring-forward times. A slot's end always derives from the booking-type duration, never the client.
 
+### Commands
+
+| Task | Command |
+|---|---|
+| Unit tests | `composer test` |
+| Integration tests (real WP + MySQL) | `composer test:integration` (env `WP_TESTS_DB_*`, defaults wp_tests / wp / wp / localhost) |
+| PHP lint | `composer lint` |
+| UI | `cd ui && npm run typecheck && npm run build && npm run lint:js && npx wp-scripts test-unit-js` |
+| Browser e2e | `bin/e2e-setup.sh` (env `E2E_WP_PATH`, `E2E_BASE_URL`, `E2E_WP_CLI`), serve WP with `php -S`, then `npm run e2e` |
+| Release zip / POT / version | `bin/build-release.sh` · `bin/make-pot.sh` · `bin/check-version.sh` |
+
 ### Conventions
 
 - **Controllers** — validate input, call a service, return a Response. No DB calls, no business logic.

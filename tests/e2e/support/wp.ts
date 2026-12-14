@@ -1,0 +1,70 @@
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+
+const cli = ( process.env.E2E_WP_CLI ?? 'wp --allow-root' ).trim().split( /\s+/ );
+const wpPath = process.env.E2E_WP_PATH ?? '';
+const fixtures = path.resolve( __dirname, '../fixtures' );
+
+function run( args: string[] ): string {
+	if ( ! wpPath ) {
+		throw new Error( 'Set E2E_WP_PATH to the WordPress root used by the suite.' );
+	}
+	return execFileSync( cli[ 0 ], [ ...cli.slice( 1 ), `--path=${ wpPath }`, ...args ], {
+		encoding: 'utf8',
+		stdio: [ 'ignore', 'pipe', 'pipe' ],
+	} );
+}
+
+function script< T >( file: string, ...args: string[] ): T {
+	const output = run( [ 'eval-file', path.join( fixtures, file ), ...args ] );
+	const match = output.match( /@@(.*)@@/s );
+	if ( ! match ) {
+		throw new Error( `No result from ${ file } ${ args.join( ' ' ) }:\n${ output }` );
+	}
+	return JSON.parse( match[ 1 ] ) as T;
+}
+
+export function resetData( mode: 'fixture' | 'fresh' = 'fixture' ): void {
+	run( [ 'eval-file', path.join( fixtures, 'reset.php' ), mode ] );
+}
+
+export function clearRateLimits(): void {
+	script( 'bookings.php', 'clear-limits' );
+}
+
+export function seedBooking( email: string, date: string, time: string, paid = false ) {
+	return script< { id: number; manage_url: string } >(
+		'bookings.php',
+		'seed',
+		email,
+		date,
+		time,
+		...( paid ? [ 'paid' ] : [] ),
+	);
+}
+
+export function findBooking( email: string ) {
+	return script< { id: number; status: string; payment_id: number | null; start_local: string } | null >(
+		'bookings.php',
+		'find',
+		email,
+	);
+}
+
+export function purgeBookings( emailPrefix: string ): void {
+	script( 'bookings.php', 'purge', emailPrefix );
+}
+
+export function setOption( name: string, value: string ): void {
+	run( [
+		'eval',
+		`\\Techimium\\SoloBooking\\App\\Models\\Option::set( ${ JSON.stringify( name ) }, ${ JSON.stringify( value ) } ); \\Techimium\\SoloBooking\\App\\Models\\Option::written(); \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\SlotService::class )->flushCache();`,
+	] );
+}
+
+export function deleteServices( namePrefix: string ): void {
+	run( [
+		'eval',
+		`global $wpdb; $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}sb_booking_types WHERE name LIKE %s", $wpdb->esc_like( ${ JSON.stringify( namePrefix ) } ) . '%' ) ); \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\SlotService::class )->flushCache();`,
+	] );
+}

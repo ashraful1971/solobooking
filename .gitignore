@@ -5,3 +5,5 @@ error.log
 build
 .phpunit.result.cache
 /dist
+playwright-report/
+test-results/

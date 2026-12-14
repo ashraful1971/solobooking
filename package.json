@@ -1,9 +1,14 @@
 {
     "name": "solo-booking",
     "private": true,
-    "description": "Convenience scripts — all source lives in ui/. Run npm install from ui/.",
+    "description": "Convenience scripts \u2014 all source lives in ui/. Run npm install from ui/.",
     "scripts": {
         "dev": "npm --prefix ui run dev",
-        "build": "npm --prefix ui run build"
+        "build": "npm --prefix ui run build",
+        "e2e": "playwright test",
+        "e2e:setup": "bin/e2e-setup.sh"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.63.0"
     }
 }
