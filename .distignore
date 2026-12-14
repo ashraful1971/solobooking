@@ -24,6 +24,10 @@
 /composer.lock
 /phpcs.xml
 /phpunit.xml
+/phpunit.integration.xml
+/playwright.config.ts
+/playwright-report
+/test-results
 /.phpunit.result.cache
 /CLAUDE.md
 /README.md
@@ -31,7 +35,12 @@
 # Tests
 /tests
 /vendor/stripe/stripe-php/tests
+/vendor/stripe/stripe-php/.git
 /vendor/stripe/stripe-php/phpunit.xml
+/phpunit.integration.xml
+/playwright.config.ts
+/playwright-report
+/test-results
 /vendor/stripe/stripe-php/phpunit.no_autoload.xml
 
 # Release/dev scripts and build output
