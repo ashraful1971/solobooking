@@ -118,7 +118,7 @@ const UpcomingBookings = ( { bookings = [], onViewAll }: UpcomingBookingsProps )
 							textAlign: 'right',
 						} }
 					>
-						{ formatMoney( Number( b.amount ?? 0 ) ) }
+						{ formatMoney( b.amount ?? 0 ) }
 					</div>
 				</div>
 			) )

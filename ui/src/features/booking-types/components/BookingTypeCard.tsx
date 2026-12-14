@@ -24,7 +24,7 @@ const BookingTypeCard = ( {
 	onToggleActive,
 }: BookingTypeCardProps ) => {
 	const color = CARD_COLORS[ colorIndex % CARD_COLORS.length ];
-	const isActive = !! Number( type.active ?? 1 );
+	const isActive = type.active ?? true;
 
 	return (
 		<div
@@ -83,9 +83,9 @@ const BookingTypeCard = ( {
 
 				{ /* Meta tags */ }
 				<div style={ { display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' } }>
-					<MetaTag icon="clock" label={ formatDuration( Number( type.duration ) ) } />
-					<MetaTag icon="dollar" label={ formatMoney( Number( type.price ) ) } />
-					{ Number( type.buffer_time ) ? (
+					<MetaTag icon="clock" label={ formatDuration( type.duration ) } />
+					<MetaTag icon="dollar" label={ formatMoney( type.price ) } />
+					{ type.buffer_time ? (
 						<MetaTag
 							icon="zap"
 							label={ sprintf(
@@ -95,7 +95,7 @@ const BookingTypeCard = ( {
 							) }
 						/>
 					) : null }
-					{ type.deposit_type && Number( type.deposit_amount ) ? (
+					{ type.deposit_type && type.deposit_amount ? (
 						<MetaTag
 							icon="card"
 							label={ sprintf(
@@ -103,7 +103,7 @@ const BookingTypeCard = ( {
 								__( '%s deposit', 'solo-booking' ),
 								type.deposit_type === 'percent'
 									? `${ type.deposit_amount }%`
-									: formatMoney( Number( type.deposit_amount ) ),
+									: formatMoney( type.deposit_amount ),
 							) }
 						/>
 					) : null }
@@ -134,7 +134,7 @@ const BookingTypeCard = ( {
 					</button>
 					<div style={ { marginLeft: 'auto' } }>
 						<ConfirmDialog
-							title={ __( 'Delete booking type?', 'solo-booking' ) }
+							title={ __( 'Delete service?', 'solo-booking' ) }
 							description={ __(
 								'A type with existing bookings is archived instead of deleted, so those bookings are preserved.',
 								'solo-booking',

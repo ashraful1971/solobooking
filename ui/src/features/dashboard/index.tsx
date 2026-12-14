@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { useState } from '@wordpress/element';
 import { useNavigate } from 'react-router';
 import StatCard from '@/components/molecules/StatCard';
 import PageHeader from '@/components/molecules/PageHeader';
@@ -6,6 +7,9 @@ import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
 import UpcomingBookings from './components/UpcomingBookings';
 import TodaySchedule from './components/TodaySchedule';
+import SetupChecklist from './components/SetupChecklist';
+import NewBookingDrawer from '@/features/bookings/components/NewBookingDrawer';
+import { isSetupComplete } from './setup';
 import { formatMoney } from '@/lib/money';
 import { toast } from '@/components/ui/use-toast';
 import { ErrorState } from '@/components/molecules/StateViews';
@@ -128,6 +132,7 @@ const DashboardSkeleton = () => (
 const Dashboard = () => {
 	const { data, isPending, isError, error, refetch } = useDashboard();
 	const navigate = useNavigate();
+	const [ isAdding, setIsAdding ] = useState( false );
 
 	const shortcode = '[solo-booking]';
 	const copyLink = () => {
@@ -153,7 +158,7 @@ const Dashboard = () => {
 						<button
 							type="button"
 							className="sb-btn sb-btn-primary"
-							onClick={ () => navigate( '/bookings' ) }
+							onClick={ () => setIsAdding( true ) }
 						>
 							<Icon name="plus" size={ 14 } /> { __( 'New Booking', 'solo-booking' ) }
 						</button>
@@ -165,6 +170,9 @@ const Dashboard = () => {
 			{ isError && <ErrorState message={ error.message } onRetry={ refetch } /> }
 			{ data && (
 				<>
+					{ data.setup && ! isSetupComplete( data.setup ) && (
+						<SetupChecklist setup={ data.setup } />
+					) }
 					<div className="sb-grid-4" style={ { marginBottom: 24 } }>
 						<StatCard
 							icon="calendar"
@@ -193,7 +201,7 @@ const Dashboard = () => {
 						<StatCard
 							icon="dollar"
 							label={ __( 'Est. Revenue', 'solo-booking' ) }
-							value={ formatMoney( Number( data.total_revenue ?? 0 ) ) }
+							value={ formatMoney( data.total_revenue ?? 0 ) }
 							sub={ __( 'Last 7 days', 'solo-booking' ) }
 							sparkData={ revenueTrend }
 							color="var(--sb-teal)"
@@ -320,6 +328,7 @@ const Dashboard = () => {
 					</div>
 				</>
 			) }
+			{ isAdding && <NewBookingDrawer onClose={ () => setIsAdding( false ) } /> }
 		</div>
 	);
 };

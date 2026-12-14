@@ -94,9 +94,7 @@ const Payments = () => {
 				</div>
 
 				<div style={ { fontSize: 13, textTransform: 'capitalize' } }>{ p.method }</div>
-				<div style={ { fontWeight: 600, fontSize: 14 } }>
-					{ formatMoney( Number( p.amount ?? 0 ) ) }
-				</div>
+				<div style={ { fontWeight: 600, fontSize: 14 } }>{ formatMoney( p.amount ) }</div>
 				<div>
 					<Badge status={ p.status } />
 				</div>

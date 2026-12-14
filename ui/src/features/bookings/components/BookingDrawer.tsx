@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { formatDate, formatTime } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
 import { useAllBookingTypes, useBookingTypeName } from '@/hooks/useBookingTypes';
-import { useAnimatedClose } from '@/hooks/useAnimatedClose';
+import SideDrawer from '@/components/molecules/SideDrawer';
 import Avatar from '@/components/atoms/Avatar';
 import Badge from '@/components/atoms/Badge';
 import Icon from '@/components/atoms/Icon';
@@ -12,10 +12,13 @@ import FormField from '@/components/molecules/FormField';
 import Spinner from '@/components/atoms/Spinner';
 import ConfirmDialog from '@/components/molecules/ConfirmDialog';
 import type { Booking } from '@/types/api';
+import PaymentStatusPill from './PaymentStatusPill';
 import SlotPicker from './SlotPicker';
+import { canMarkPaid } from '../payment';
 import {
 	useCancelBooking,
 	useDeleteBooking,
+	useMarkPaid,
 	useUpdateBooking,
 	type BookingFormValues,
 } from '../api';
@@ -24,8 +27,6 @@ interface BookingDrawerProps {
 	booking: Booking | null;
 	onClose: () => void;
 }
-
-const CLOSE_MS = 200;
 
 const toFormValues = ( booking: Booking ): BookingFormValues => ( {
 	...booking,
@@ -53,19 +54,19 @@ const BookingDrawer = ( { booking, onClose }: BookingDrawerProps ) => {
 const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: () => void } ) => {
 	const [ mode, setMode ] = useState< 'view' | 'edit' >( 'view' );
 	const [ inputs, setInputs ] = useState< BookingFormValues >( () => toFormValues( booking ) );
-	const { isClosing, close } = useAnimatedClose( onClose, CLOSE_MS );
 	const { data: bookingTypes = [] } = useAllBookingTypes();
 	const bookingTypeName = useBookingTypeName();
 	const update = useUpdateBooking();
 	const cancel = useCancelBooking();
 	const remove = useDeleteBooking();
+	const markPaid = useMarkPaid();
 
 	const handleChange = < K extends keyof BookingFormValues >(
 		name: K,
 		value: BookingFormValues[ K ],
 	) => setInputs( prev => ( { ...prev, [ name ]: value } ) );
 
-	const handleSave = () => {
+	const handleSave = ( close: () => void ) => {
 		const isCancelling = inputs.status === 'cancelled' && booking.status !== 'cancelled';
 		if ( isCancelling ) {
 			cancel.mutate( booking.id, { onSuccess: close } );
@@ -75,92 +76,25 @@ const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: 
 	};
 
 	const isSaving = update.isPending || cancel.isPending;
-	const backdropClass = isClosing ? 'sb-overlay-exit' : 'sb-overlay-enter';
-	const drawerClass = isClosing ? 'sb-drawer-exit' : 'sb-drawer-enter';
+
+	const editButton = mode === 'view' && (
+		<button type="button" onClick={ () => setMode( 'edit' ) } className="sb-btn sb-btn-ghost">
+			<Icon name="edit" size={ 13 } /> { __( 'Edit', 'solo-booking' ) }
+		</button>
+	);
 
 	return (
-		<>
-			<button
-				type="button"
-				tabIndex={ -1 }
-				aria-label={ __( 'Close', 'solo-booking' ) }
-				className={ backdropClass }
-				style={ {
-					position: 'fixed',
-					inset: 0,
-					background: 'rgba(0,0,0,0.2)',
-					border: 'none',
-					cursor: 'default',
-					zIndex: 50,
-				} }
-				onClick={ close }
-			/>
-
-			<div
-				role="dialog"
-				aria-modal="true"
-				aria-label={ __( 'Booking Details', 'solo-booking' ) }
-				className={ drawerClass }
-				style={ {
-					position: 'fixed',
-					top: 'var(--wp-admin--admin-bar--height, 0px)',
-					right: 0,
-					bottom: 0,
-					width: 400,
-					maxWidth: '100vw',
-					background: 'var(--sb-card)',
-					boxShadow: '-4px 0 32px rgba(0,0,0,0.12)',
-					overflow: 'auto',
-					display: 'flex',
-					flexDirection: 'column',
-					zIndex: 51,
-				} }
-			>
-				{ /* Header */ }
-				<div
-					style={ {
-						padding: '22px 24px',
-						borderBottom: '1px solid var(--sb-border)',
-						display: 'flex',
-						justifyContent: 'space-between',
-						alignItems: 'center',
-						flexShrink: 0,
-					} }
-				>
-					<span style={ { fontWeight: 700, fontSize: 16 } }>
-						{ mode === 'edit'
-							? __( 'Edit Booking', 'solo-booking' )
-							: __( 'Booking Details', 'solo-booking' ) }
-					</span>
-					<div style={ { display: 'flex', gap: 8, alignItems: 'center' } }>
-						{ mode === 'view' && (
-							<button
-								type="button"
-								onClick={ () => setMode( 'edit' ) }
-								className="sb-btn sb-btn-ghost"
-							>
-								<Icon name="edit" size={ 13 } /> { __( 'Edit', 'solo-booking' ) }
-							</button>
-						) }
-						<button
-							type="button"
-							aria-label={ __( 'Close', 'solo-booking' ) }
-							onClick={ close }
-							style={ {
-								background: 'none',
-								border: 'none',
-								color: 'var(--sb-muted)',
-								padding: 4,
-								cursor: 'pointer',
-								display: 'flex',
-							} }
-						>
-							<Icon name="x" size={ 18 } />
-						</button>
-					</div>
-				</div>
-
-				{ /* Body */ }
+		<SideDrawer
+			title={
+				mode === 'edit'
+					? __( 'Edit Booking', 'solo-booking' )
+					: __( 'Booking Details', 'solo-booking' )
+			}
+			ariaLabel={ __( 'Booking Details', 'solo-booking' ) }
+			headerActions={ editButton }
+			onClose={ onClose }
+		>
+			{ close => (
 				<div
 					style={ { padding: '24px', display: 'flex', flexDirection: 'column', gap: 22, flex: 1 } }
 				>
@@ -212,14 +146,12 @@ const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: 
 								) }
 								<Row
 									label={ __( 'Amount', 'solo-booking' ) }
-									value={ formatMoney( Number( booking.amount ?? 0 ) ) }
+									value={ formatMoney( booking.amount ?? 0 ) }
 								/>
-								{ booking.paid_amount !== undefined && (
-									<Row
-										label={ __( 'Paid', 'solo-booking' ) }
-										value={ formatMoney( Number( booking.paid_amount ?? 0 ) ) }
-									/>
-								) }
+								<Row
+									label={ __( 'Payment', 'solo-booking' ) }
+									value={ <PaymentStatusPill payment={ booking.payment } /> }
+								/>
 								<Row
 									label={ __( 'Status', 'solo-booking' ) }
 									value={ <Badge status={ booking.status } /> }
@@ -252,6 +184,18 @@ const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: 
 										{ booking.description }
 									</div>
 								</div>
+							) }
+
+							{ canMarkPaid( booking ) && (
+								<button
+									type="button"
+									className="sb-btn sb-btn-primary"
+									disabled={ markPaid.isPending }
+									onClick={ () => markPaid.mutate( booking.id ) }
+								>
+									{ markPaid.isPending && <Spinner size={ 14 } color="#fff" /> }
+									{ __( 'Mark as paid', 'solo-booking' ) }
+								</button>
 							) }
 
 							<div style={ { display: 'flex', gap: 10, marginTop: 'auto' } }>
@@ -313,7 +257,7 @@ const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: 
 										onChange={ e => handleChange( 'description', e.target.value ) }
 									/>
 								</FormField>
-								<FormField label={ __( 'Booking Type', 'solo-booking' ) }>
+								<FormField label={ __( 'Service', 'solo-booking' ) }>
 									<select
 										className="sb-input"
 										value={ inputs.booking_type_id ?? '' }
@@ -369,7 +313,7 @@ const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: 
 								<button
 									type="button"
 									className="sb-btn sb-btn-primary"
-									onClick={ handleSave }
+									onClick={ () => handleSave( close ) }
 									disabled={ isSaving || ! inputs.start_time }
 									style={ { display: 'inline-flex', alignItems: 'center', gap: 8 } }
 								>
@@ -380,8 +324,8 @@ const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: 
 						</>
 					) }
 				</div>
-			</div>
-		</>
+			) }
+		</SideDrawer>
 	);
 };
 

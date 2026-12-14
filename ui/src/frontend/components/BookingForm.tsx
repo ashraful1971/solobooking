@@ -49,6 +49,7 @@ export default function BookingForm() {
 	const [ errors, setErrors ] = useState< Errors >( {} );
 	const [ serverError, setServerError ] = useState( '' );
 	const [ isSubmitting, setIsSubmitting ] = useState( false );
+	const [ slotsVersion, setSlotsVersion ] = useState( 0 );
 	const [ clientSecret, setClientSecret ] = useState( '' );
 	const [ confirmation, setConfirmation ] = useState< Confirmation | null >( null );
 	const formRef = useRef< HTMLFormElement >( null );
@@ -66,9 +67,9 @@ export default function BookingForm() {
 	}, [ services ] );
 
 	const service = services.find( item => String( item.id ) === values.booking_type_id );
-	const priceCents = service ? Number( service.price ) : 0;
+	const priceCents = service ? service.price : 0;
 	const payableCents = service
-		? depositCents( priceCents, service.deposit_type, Number( service.deposit_amount ) )
+		? depositCents( priceCents, service.deposit_type, service.deposit_amount ?? 0 )
 		: 0;
 	const needsPayment = payableCents > 0 && methods.length > 0;
 	const onlyMethod = needsPayment && methods.length === 1 ? methods[ 0 ] : '';
@@ -153,6 +154,21 @@ export default function BookingForm() {
 		} );
 		setIsSubmitting( false );
 
+		if ( ! result.ok && result.status === 422 ) {
+			setSlotsVersion( version => version + 1 );
+		}
+		if ( ! result.ok && result.status === 409 ) {
+			setValues( current => ( { ...current, start_time: '' } ) );
+			setSlotsVersion( version => version + 1 );
+			setErrors( {
+				start_time: __(
+					'That time is no longer available. Please pick another time.',
+					'solo-booking',
+				),
+			} );
+			focusField( 'start_time' );
+			return;
+		}
 		if ( ! result.ok ) {
 			setServerError(
 				result.message ||
@@ -237,6 +253,7 @@ export default function BookingForm() {
 						date={ values.date }
 						startTime={ values.start_time }
 						error={ errors.start_time }
+						refreshKey={ slotsVersion }
 						onDateChange={ changeDate }
 						onTimeChange={ time => update( 'start_time', time ) }
 					/>
@@ -349,9 +366,5 @@ export default function BookingForm() {
 		);
 	}
 
-	return (
-		<div className="mx-auto w-full max-w-lg rounded-xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-sm sm:p-6">
-			{ content }
-		</div>
-	);
+	return content;
 }

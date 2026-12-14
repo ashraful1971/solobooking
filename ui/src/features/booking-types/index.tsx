@@ -90,14 +90,14 @@ const BookingTypes = () => {
 			return (
 				<EmptyState
 					icon="list"
-					title={ __( 'No booking types yet', 'solo-booking' ) }
+					title={ __( 'No services yet', 'solo-booking' ) }
 					description={ __(
-						'Create your first booking type to start accepting appointments.',
+						'Add your first service to start accepting appointments.',
 						'solo-booking',
 					) }
 					action={
 						<button type="button" className="sb-btn sb-btn-primary" onClick={ openCreate }>
-							<Icon name="plus" size={ 14 } /> { __( 'Create Booking Type', 'solo-booking' ) }
+							<Icon name="plus" size={ 14 } /> { __( 'Add a service', 'solo-booking' ) }
 						</button>
 					}
 				/>
@@ -127,11 +127,11 @@ const BookingTypes = () => {
 	return (
 		<div className="sb-page">
 			<PageHeader
-				eyebrow={ __( 'Services', 'solo-booking' ) }
-				title={ __( 'Booking Types', 'solo-booking' ) }
+				eyebrow={ __( 'Manage', 'solo-booking' ) }
+				title={ __( 'Services', 'solo-booking' ) }
 				actions={
 					<button type="button" className="sb-btn sb-btn-primary" onClick={ openCreate }>
-						<Icon name="plus" size={ 15 } /> { __( 'New Booking Type', 'solo-booking' ) }
+						<Icon name="plus" size={ 15 } /> { __( 'New Service', 'solo-booking' ) }
 					</button>
 				}
 			/>

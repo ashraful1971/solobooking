@@ -22,7 +22,7 @@ const CLOSE_MS = 160;
 // valid data instead of 422-ing on the required duration field.
 const withDefaults = ( record: BookingType | null ): Partial< BookingType > => ( {
 	duration: 60,
-	active: 1,
+	active: true,
 	...( record ?? {} ),
 } );
 
@@ -90,9 +90,7 @@ const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
 				role="dialog"
 				aria-modal="true"
 				aria-label={
-					isEdit
-						? __( 'Edit Booking Type', 'solo-booking' )
-						: __( 'New Booking Type', 'solo-booking' )
+					isEdit ? __( 'Edit Service', 'solo-booking' ) : __( 'New Service', 'solo-booking' )
 				}
 				className={ isClosing ? 'sb-modal-exit' : 'sb-modal-enter' }
 				style={ {
@@ -120,9 +118,7 @@ const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
 					} }
 				>
 					<span style={ { fontWeight: 700, fontSize: 16 } }>
-						{ isEdit
-							? __( 'Edit Booking Type', 'solo-booking' )
-							: __( 'New Booking Type', 'solo-booking' ) }
+						{ isEdit ? __( 'Edit Service', 'solo-booking' ) : __( 'New Service', 'solo-booking' ) }
 					</span>
 					<button
 						type="button"
@@ -304,7 +300,9 @@ const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
 						style={ { display: 'inline-flex', alignItems: 'center', gap: 8 } }
 					>
 						{ save.isPending && <Spinner size={ 14 } color="#fff" /> }
-						{ isEdit ? __( 'Save Changes', 'solo-booking' ) : __( 'Create Type', 'solo-booking' ) }
+						{ isEdit
+							? __( 'Save Changes', 'solo-booking' )
+							: __( 'Create Service', 'solo-booking' ) }
 					</button>
 				</div>
 			</div>

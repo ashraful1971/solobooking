@@ -1,13 +1,35 @@
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import FormField from '@/components/molecules/FormField';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
 import type { SettingsPanelProps } from '../types';
 import Toggle from '@/components/atoms/Toggle';
 
+const REMINDER_HOURS = [ 0, 1, 2, 12, 24, 48 ];
+const CUTOFF_HOURS = [ 0, 1, 2, 12, 24, 48, 72 ];
+
+// Keep a saved value selectable even if it isn't one of the presets.
+const withCurrent = ( presets: number[], current: number ): number[] =>
+	presets.includes( current ) ? presets : [ ...presets, current ].sort( ( a, b ) => a - b );
+
+const hoursLabel = ( hours: number ): string =>
+	sprintf(
+		/* translators: %d: number of hours */
+		_n( '%d hour', '%d hours', hours, 'solo-booking' ),
+		hours,
+	);
+
+const intOption = ( value: string | undefined, fallback: number ): number => {
+	const parsed = parseInt( value ?? '', 10 );
+	return Number.isFinite( parsed ) && parsed >= 0 ? parsed : fallback;
+};
+
 const NotificationsPanel = ( { settings, onChange, onSave, isLoading }: SettingsPanelProps ) => {
 	const emailClient = settings.notif_new_booking !== 'false';
 	const replyTo = settings.reply_to_email ?? '';
+	const reminderHours = intOption( settings.reminder_hours, 24 );
+	const allowCancel = settings.allow_customer_cancel !== '0';
+	const cutoffHours = intOption( settings.cancel_cutoff_hours, 24 );
 
 	return (
 		<div style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
@@ -55,6 +77,86 @@ const NotificationsPanel = ( { settings, onChange, onSave, isLoading }: Settings
 					placeholder={ __( 'you@example.com', 'solo-booking' ) }
 				/>
 			</FormField>
+
+			<SectionHeader
+				title={ __( 'Reminders', 'solo-booking' ) }
+				sub={ __( 'Help clients remember their appointment', 'solo-booking' ) }
+			/>
+			<FormField
+				label={ __( 'Send a reminder email', 'solo-booking' ) }
+				hint={ __( 'Clients get one reminder before their appointment.', 'solo-booking' ) }
+			>
+				<select
+					className="sb-input"
+					value={ reminderHours }
+					onChange={ e => onChange( 'reminder_hours', e.target.value ) }
+				>
+					{ withCurrent( REMINDER_HOURS, reminderHours ).map( hours => (
+						<option key={ hours } value={ hours }>
+							{ hours === 0
+								? __( 'Off', 'solo-booking' )
+								: sprintf(
+										/* translators: %s: e.g. "24 hours" */
+										__( '%s before', 'solo-booking' ),
+										hoursLabel( hours ),
+								  ) }
+						</option>
+					) ) }
+				</select>
+			</FormField>
+
+			<SectionHeader
+				title={ __( 'Cancellations', 'solo-booking' ) }
+				sub={ __( 'Let clients cancel themselves from their confirmation email', 'solo-booking' ) }
+			/>
+			<div
+				style={ {
+					display: 'flex',
+					justifyContent: 'space-between',
+					alignItems: 'center',
+					padding: '14px 16px',
+					background: 'var(--sb-bg)',
+					borderRadius: 12,
+				} }
+			>
+				<div>
+					<div style={ { fontWeight: 600, fontSize: 13.5, marginBottom: 2 } }>
+						{ __( 'Allow clients to cancel', 'solo-booking' ) }
+					</div>
+					<div style={ { fontSize: 12.5, color: 'var(--sb-muted)' } }>
+						{ __( 'You are emailed whenever a client cancels.', 'solo-booking' ) }
+					</div>
+				</div>
+				<Toggle
+					label={ __( 'Allow clients to cancel', 'solo-booking' ) }
+					value={ allowCancel }
+					onChange={ v => onChange( 'allow_customer_cancel', v ? '1' : '0' ) }
+				/>
+			</div>
+			{ allowCancel && (
+				<FormField
+					label={ __( 'Cancel up to', 'solo-booking' ) }
+					hint={ __( 'After this point clients must contact you instead.', 'solo-booking' ) }
+				>
+					<select
+						className="sb-input"
+						value={ cutoffHours }
+						onChange={ e => onChange( 'cancel_cutoff_hours', e.target.value ) }
+					>
+						{ withCurrent( CUTOFF_HOURS, cutoffHours ).map( hours => (
+							<option key={ hours } value={ hours }>
+								{ hours === 0
+									? __( 'Any time before the appointment', 'solo-booking' )
+									: sprintf(
+											/* translators: %s: e.g. "24 hours" */
+											__( '%s before the appointment', 'solo-booking' ),
+											hoursLabel( hours ),
+									  ) }
+							</option>
+						) ) }
+					</select>
+				</FormField>
+			) }
 
 			<SaveRow onSave={ onSave } isLoading={ isLoading } />
 		</div>

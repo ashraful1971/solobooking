@@ -7,7 +7,7 @@ interface Result {
 	hasError: boolean;
 }
 
-export default function useMonthlySlots( serviceId: string, month: Date ): Result {
+export default function useMonthlySlots( serviceId: string, month: Date, refreshKey = 0 ): Result {
 	const [ slots, setSlots ] = useState< SlotsByDate >( {} );
 	const [ isLoading, setIsLoading ] = useState( true );
 	const [ hasError, setHasError ] = useState( false );
@@ -35,7 +35,7 @@ export default function useMonthlySlots( serviceId: string, month: Date ): Resul
 		return () => {
 			cancelled = true;
 		};
-	}, [ serviceId, monthNumber, year ] );
+	}, [ serviceId, monthNumber, year, refreshKey ] );
 
 	return { slots, isLoading, hasError };
 }

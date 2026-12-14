@@ -5,6 +5,18 @@ import { queryKeys } from '@/lib/queryKeys';
 import { toast } from '@/components/ui/use-toast';
 import type { ApiResponse, Booking, PaginatedResponse } from '@/types/api';
 
+export interface NewBookingValues {
+	booking_type_id: number;
+	name: string;
+	email: string;
+	phone: string;
+	description: string;
+	date: string;
+	start_time: string;
+	payment_status: 'paid' | 'unpaid';
+	notify_customer: boolean;
+}
+
 export type BookingFormValues = Partial< Booking > & {
 	id: number;
 	date?: string;
@@ -36,17 +48,19 @@ export function useBookings( { page, status, search }: BookingFilters ) {
 	} );
 }
 
+export const slotsMonth = ( month: Date ): string =>
+	`${ month.getFullYear() }-${ String( month.getMonth() + 1 ).padStart( 2, '0' ) }`;
+
 export function useSlots( bookingTypeId: number, month: Date ) {
 	return useQuery( {
 		queryKey: [ ...queryKeys.slots, bookingTypeId, month.getFullYear(), month.getMonth() ],
 		queryFn: async () => {
 			const params = new URLSearchParams( {
-				month: String( month.getMonth() + 1 ),
-				year: String( month.getFullYear() ),
-				type: String( bookingTypeId ),
+				booking_type_id: String( bookingTypeId ),
+				month: slotsMonth( month ),
 			} );
 			return (
-				await api.get< ApiResponse< Record< string, string[] > > >( `bookings/slots?${ params }` )
+				await api.get< ApiResponse< Record< string, string[] > > >( `admin/slots?${ params }` )
 			).data;
 		},
 	} );
@@ -62,6 +76,32 @@ function useInvalidateBookings() {
 				queryKey => queryClient.invalidateQueries( { queryKey } ),
 			),
 		);
+}
+
+export function useCreateBooking() {
+	const queryClient = useQueryClient();
+	const invalidate = useInvalidateBookings();
+	return useMutation( {
+		mutationFn: ( booking: NewBookingValues ) =>
+			api.post< ApiResponse< Booking > >( 'bookings', booking ),
+		onSuccess: async () => {
+			await invalidate();
+			toast( { title: __( 'Booking added', 'solo-booking' ) } );
+		},
+		onError: () => queryClient.invalidateQueries( { queryKey: queryKeys.slots } ),
+	} );
+}
+
+export function useMarkPaid() {
+	const invalidate = useInvalidateBookings();
+	return useMutation( {
+		mutationFn: ( id: number ) =>
+			api.post< ApiResponse< Booking > >( `bookings/${ id }/mark_paid` ),
+		onSuccess: async () => {
+			await invalidate();
+			toast( { title: __( 'Marked as paid', 'solo-booking' ) } );
+		},
+	} );
 }
 
 export function useUpdateBooking() {

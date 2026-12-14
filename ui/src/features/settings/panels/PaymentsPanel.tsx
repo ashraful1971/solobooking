@@ -38,7 +38,7 @@ const PaymentsPanel = ( {
 			<SectionHeader
 				title={ __( 'Payments', 'solo-booking' ) }
 				sub={ __(
-					"Take card payments with Stripe, or accept cash. Each service's price and deposit are set on the booking type.",
+					"Take card payments with Stripe, or accept cash. Each service's price and deposit are set on the service.",
 					'solo-booking',
 				) }
 			/>

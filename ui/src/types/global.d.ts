@@ -2,7 +2,9 @@ interface SoloBookingConfig {
   rest_url: string;
   nonce: string;
   plugin_url: string;
-  stripe_key?: string;
+  stripe_key?: string | null;
+  accept_cash?: boolean;
+  accept_card?: boolean;
   redirect_url?: string;
   business_tz?: string;
   timezone_mode?: string;

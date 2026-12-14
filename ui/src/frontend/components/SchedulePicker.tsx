@@ -25,6 +25,7 @@ interface Props {
 	date: string;
 	startTime: string;
 	error?: string;
+	refreshKey?: number;
 	onDateChange: ( date: string ) => void;
 	onTimeChange: ( time: string ) => void;
 }
@@ -39,11 +40,12 @@ export default function SchedulePicker( {
 	date,
 	startTime,
 	error,
+	refreshKey,
 	onDateChange,
 	onTimeChange,
 }: Props ) {
 	const [ month, setMonth ] = useState( () => new Date() );
-	const { slots, isLoading, hasError } = useMonthlySlots( serviceId, month );
+	const { slots, isLoading, hasError } = useMonthlySlots( serviceId, month, refreshKey );
 	const hasSlots = ( day: Date ) => !! slots[ toIsoDate( day ) ]?.length;
 	const daySlots = date ? slots[ date ] ?? [] : [];
 	const zone = displayTimeZone();

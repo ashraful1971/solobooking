@@ -31,10 +31,12 @@ function useInvalidateTypes() {
 export function useSaveBookingType() {
 	const invalidate = useInvalidateTypes();
 	return useMutation( {
-		mutationFn: ( type: Partial< BookingType > ) =>
-			type.id
-				? api.put< ApiResponse< unknown > >( `booking_types/${ type.id }`, type )
-				: api.post< ApiResponse< unknown > >( 'booking_types', type ),
+		mutationFn: ( type: Partial< BookingType > ) => {
+			const payload = { ...type, active: Number( type.active ?? true ) };
+			return type.id
+				? api.put< ApiResponse< unknown > >( `booking_types/${ type.id }`, payload )
+				: api.post< ApiResponse< unknown > >( 'booking_types', payload );
+		},
 		onSuccess: async res => {
 			await invalidate();
 			toast( { title: __( 'Saved', 'solo-booking' ), description: res.message } );
@@ -48,7 +50,7 @@ export function useToggleBookingType() {
 		mutationFn: ( type: BookingType ) =>
 			api.put( `booking_types/${ type.id }`, {
 				...type,
-				active: Number( type.active ?? 1 ) ? 0 : 1,
+				active: Number( ! ( type.active ?? true ) ),
 			} ),
 		onSuccess: invalidate,
 	} );

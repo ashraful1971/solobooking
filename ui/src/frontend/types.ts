@@ -1,25 +1,11 @@
-export interface FrontendConfig {
-	rest_url: string;
-	nonce: string;
-	plugin_url?: string;
-	stripe_key?: string | null;
-	accept_cash?: boolean;
-	accept_card?: boolean;
-	redirect_url?: string;
-	business_tz?: string;
-	timezone_mode?: string;
-	currency?: string;
-	success_message?: string;
-}
-
 export interface ServiceOption {
 	id: number | string;
 	name: string;
 	description?: string | null;
-	price: number | string;
-	duration: number | string;
+	price: number;
+	duration: number;
 	deposit_type?: string;
-	deposit_amount?: number | string;
+	deposit_amount?: number;
 }
 
 export type PaymentChoice = 'stripe' | 'cash';
@@ -50,8 +36,22 @@ export interface Confirmation {
 	startTime: string;
 }
 
+export interface ManagedBooking {
+	id: number;
+	service_name: string;
+	start_local: string;
+	end_local: string;
+	business_tz: string;
+	customer_tz: string | null;
+	status: string;
+	can_cancel: boolean;
+	cancel_cutoff_hours: number;
+	business_name: string;
+	business_email: string;
+}
+
 export type SlotsByDate = Record< string, string[] >;
 
-export function getConfig(): FrontendConfig {
-	return ( window as unknown as { soloBooking: FrontendConfig } ).soloBooking;
+export function getConfig(): Window[ 'soloBooking' ] {
+	return window.soloBooking;
 }

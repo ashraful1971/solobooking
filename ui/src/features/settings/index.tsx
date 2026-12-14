@@ -1,5 +1,6 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { useSearchParams } from 'react-router';
 import { ErrorState } from '@/components/molecules/StateViews';
 import Skeleton from '@/components/atoms/Skeleton';
 import ProfilePanel from './panels/ProfilePanel';
@@ -65,7 +66,11 @@ const SettingsPanelSkeleton = () => (
 );
 
 const Settings = () => {
-	const [ activeTab, setActiveTab ] = useState< TabKey >( 'profile' );
+	const [ searchParams ] = useSearchParams();
+	const [ activeTab, setActiveTab ] = useState< TabKey >( () => {
+		const requested = searchParams.get( 'tab' );
+		return getTabs().find( tab => tab.key === requested )?.key ?? 'profile';
+	} );
 	const { data, isPending, isError, error, refetch } = useSettings();
 	const save = useSaveSettings();
 	const [ draft, setDraft ] = useState< SettingsMap >( {} );

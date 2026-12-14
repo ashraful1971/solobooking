@@ -1,0 +1,60 @@
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { describe, expect, it } from '@jest/globals';
+import { canMarkPaid, paymentDisplay, slotStart } from './payment';
+import { validateNewBooking } from './validation';
+
+const payment = ( status: 'pending' | 'completed' | 'rejected' | 'refunded' ) => ( {
+	id: 1,
+	method: 'cash',
+	status,
+	amount: 5000,
+} );
+
+describe( 'paymentDisplay', () => {
+	it( 'maps payment status to a label and tone', () => {
+		expect( paymentDisplay( payment( 'completed' ) ) ).toEqual( { label: 'Paid', tone: 'paid' } );
+		expect( paymentDisplay( payment( 'pending' ) ) ).toEqual( { label: 'Unpaid', tone: 'unpaid' } );
+		expect( paymentDisplay( null ).tone ).toBe( 'neutral' );
+	} );
+} );
+
+describe( 'canMarkPaid', () => {
+	it( 'only offers it for a pending payment on a live booking', () => {
+		expect( canMarkPaid( { status: 'approved', payment: payment( 'pending' ) } ) ).toBe( true );
+		expect( canMarkPaid( { status: 'approved', payment: payment( 'completed' ) } ) ).toBe( false );
+		expect( canMarkPaid( { status: 'cancelled', payment: payment( 'pending' ) } ) ).toBe( false );
+		expect( canMarkPaid( { status: 'approved', payment: null } ) ).toBe( false );
+	} );
+} );
+
+describe( 'slotStart', () => {
+	it( 'keeps only the start of a slot range', () => {
+		expect( slotStart( '09:00-10:00' ) ).toBe( '09:00' );
+		expect( slotStart( '09:00' ) ).toBe( '09:00' );
+	} );
+} );
+
+describe( 'validateNewBooking', () => {
+	it( 'flags every missing field', () => {
+		expect( Object.keys( validateNewBooking( {} ) ).sort() ).toEqual( [
+			'booking_type_id',
+			'email',
+			'name',
+			'phone',
+			'start_time',
+		] );
+	} );
+
+	it( 'accepts a complete booking', () => {
+		expect(
+			validateNewBooking( {
+				booking_type_id: 1,
+				name: 'Ann',
+				email: 'ann@example.com',
+				phone: '555',
+				date: '2026-12-20',
+				start_time: '09:00-10:00',
+			} ),
+		).toEqual( {} );
+	} );
+} );

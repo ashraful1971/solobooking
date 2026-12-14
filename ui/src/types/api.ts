@@ -9,11 +9,20 @@ export interface BookingType {
 	buffer_time?: number;
 	deposit_type?: DepositType | null;
 	deposit_amount?: number | null;
-	active?: boolean | number;
+	active?: boolean;
 	bookings_count?: number;
 }
 
 export type BookingStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | 'expired';
+
+export type PaymentStatus = 'pending' | 'completed' | 'rejected' | 'refunded';
+
+export interface BookingPayment {
+	id: number;
+	method: string;
+	status: PaymentStatus;
+	amount: number;
+}
 
 export interface Booking {
 	id: number;
@@ -24,15 +33,16 @@ export interface Booking {
 	email?: string | null;
 	start_local: string;
 	end_local?: string;
-	amount: number | string;
-	paid_amount?: number | string;
+	amount: number;
+	paid_amount?: number;
 	status: BookingStatus;
 	description?: string | null;
+	payment?: BookingPayment | null;
 }
 
 export interface Payment {
 	id: number;
-	amount: number | string;
+	amount: number;
 	method: string;
 	transaction_id: string | null;
 	status: string;
@@ -43,6 +53,7 @@ export interface PaginatedResponse< T > {
 	results: T[];
 	total: number;
 	limit: number;
+	has_more?: boolean;
 	counts?: Record< string, number >;
 }
 
@@ -61,17 +72,26 @@ export interface BookingSummary {
 	status: string;
 	service?: string;
 	booking_type?: string;
-	amount?: number | string;
+	amount?: number;
+}
+
+export interface SetupStatus {
+	has_service: boolean;
+	has_availability: boolean;
+	has_booking_page: boolean;
+	booking_page_url: string | null;
+	payments_ready: boolean;
 }
 
 export interface DashboardData {
 	total_bookings: number;
 	approved_bookings: number;
 	pending_bookings: number;
-	total_revenue: number | string;
+	total_revenue: number;
 	upcoming_bookings: BookingSummary[];
 	today_bookings?: BookingSummary[];
 	trends?: { bookings: number[]; revenue: number[] };
+	setup?: SetupStatus;
 }
 
 export interface ScheduleException {

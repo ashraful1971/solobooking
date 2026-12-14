@@ -1,10 +1,5 @@
 import { getConfig, type FormValues } from '../types';
-
-export interface ApiResult< T > {
-	ok: boolean;
-	data?: T;
-	message?: string;
-}
+import type { ApiResult } from './manage';
 
 export async function refreshNonce(): Promise< void > {
 	try {
@@ -30,7 +25,7 @@ export async function submitBooking(
 		} );
 		const json = await response.json();
 		if ( ! response.ok ) {
-			return { ok: false, message: json?.message };
+			return { ok: false, status: response.status, message: json?.message };
 		}
 		return { ok: true, data: json?.data ?? {}, message: json?.message };
 	} catch {

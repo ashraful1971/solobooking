@@ -15,6 +15,7 @@ import { formatDate, formatTime } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
 import type { Booking } from '@/types/api';
 import BookingDrawer from './components/BookingDrawer';
+import NewBookingDrawer from './components/NewBookingDrawer';
 import { useBookings } from './api';
 
 const getStatusTabs = () => [
@@ -60,6 +61,7 @@ const Bookings = () => {
 	const [ search, setSearch ] = useState( '' );
 	const [ page, setPage ] = useState( 1 );
 	const [ selected, setSelected ] = useState< Booking | null >( null );
+	const [ isAdding, setIsAdding ] = useState( false );
 	const bookingTypeName = useBookingTypeName();
 	const debouncedSearch = useDebouncedValue( search, SEARCH_DEBOUNCE_MS );
 	const { data, isPending, isError, error, refetch } = useBookings( {
@@ -94,7 +96,10 @@ const Bookings = () => {
 					title={ __( 'No bookings found', 'solo-booking' ) }
 					description={
 						filter === 'all' && ! debouncedSearch
-							? __( 'New bookings will show up here as clients book with you.', 'solo-booking' )
+							? __(
+									'New bookings will show up here as clients book with you. You can also add one yourself.',
+									'solo-booking',
+							  )
 							: __( 'Try a different filter or search.', 'solo-booking' )
 					}
 				/>
@@ -127,9 +132,7 @@ const Bookings = () => {
 					</div>
 				</div>
 
-				<div style={ { fontWeight: 600, fontSize: 13.5 } }>
-					{ formatMoney( Number( b.amount ?? 0 ) ) }
-				</div>
+				<div style={ { fontWeight: 600, fontSize: 13.5 } }>{ formatMoney( b.amount ) }</div>
 
 				<div>
 					<Badge status={ b.status } />
@@ -166,39 +169,48 @@ const Bookings = () => {
 				eyebrow={ __( 'Manage', 'solo-booking' ) }
 				title={ __( 'Bookings', 'solo-booking' ) }
 				actions={
-					<div
-						style={ {
-							display: 'flex',
-							alignItems: 'center',
-							gap: 8,
-							background: 'var(--sb-card)',
-							border: '1px solid var(--sb-border)',
-							borderRadius: 9,
-							padding: '8px 14px',
-							boxShadow: 'var(--sb-shadow-sm)',
-						} }
-					>
-						<Icon name="search" size={ 14 } stroke="var(--sb-muted)" />
-						<input
-							type="search"
-							value={ search }
-							aria-label={ __( 'Search bookings', 'solo-booking' ) }
-							onChange={ e => {
-								setSearch( e.target.value );
-								setPage( 1 );
-							} }
-							placeholder={ __( 'Search bookings…', 'solo-booking' ) }
+					<>
+						<button
+							type="button"
+							className="sb-btn sb-btn-primary"
+							onClick={ () => setIsAdding( true ) }
+						>
+							<Icon name="plus" size={ 14 } /> { __( 'New Booking', 'solo-booking' ) }
+						</button>
+						<div
 							style={ {
-								border: 'none',
-								background: 'none',
-								outline: 'none',
-								fontSize: 13.5,
-								color: 'var(--sb-text)',
-								width: 180,
-								fontFamily: 'inherit',
+								display: 'flex',
+								alignItems: 'center',
+								gap: 8,
+								background: 'var(--sb-card)',
+								border: '1px solid var(--sb-border)',
+								borderRadius: 9,
+								padding: '8px 14px',
+								boxShadow: 'var(--sb-shadow-sm)',
 							} }
-						/>
-					</div>
+						>
+							<Icon name="search" size={ 14 } stroke="var(--sb-muted)" />
+							<input
+								type="search"
+								value={ search }
+								aria-label={ __( 'Search bookings', 'solo-booking' ) }
+								onChange={ e => {
+									setSearch( e.target.value );
+									setPage( 1 );
+								} }
+								placeholder={ __( 'Search bookings…', 'solo-booking' ) }
+								style={ {
+									border: 'none',
+									background: 'none',
+									outline: 'none',
+									fontSize: 13.5,
+									color: 'var(--sb-text)',
+									width: 180,
+									fontFamily: 'inherit',
+								} }
+							/>
+						</div>
+					</>
 				}
 			/>
 
@@ -229,7 +241,11 @@ const Bookings = () => {
 				{ renderRows() }
 			</DataTable>
 
-			<BookingDrawer booking={ selected } onClose={ () => setSelected( null ) } />
+			<BookingDrawer
+				booking={ results.find( b => b.id === selected?.id ) ?? selected }
+				onClose={ () => setSelected( null ) }
+			/>
+			{ isAdding && <NewBookingDrawer onClose={ () => setIsAdding( false ) } /> }
 		</div>
 	);
 };
