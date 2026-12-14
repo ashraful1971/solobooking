@@ -25,8 +25,11 @@ Built for one-person businesses: coaches, consultants, therapists, tutors, photo
 * **Emails that do the chasing** — confirmations, automatic reminders before the appointment, and updates when a booking is moved or cancelled.
 * **Clients can cancel themselves** — every email has a manage link, with a cancellation cut-off you choose.
 * **Book on behalf of clients** — add phone or walk-in bookings from your dashboard.
+* **Your clients in one place** — see every client with their bookings, last and next visit, and how much they have paid.
+* **Emails in your words** — change the subject and message of each client email, with placeholders like `{customer_name}`.
+* **Export to CSV** — download your bookings for taxes, backups or a spreadsheet.
 * **Set up in minutes** — a Get started checklist walks you through your first service, your hours and a one-click booking page.
-* **Embed anywhere** — add the `[solo-booking]` shortcode to any page.
+* **Embed anywhere** — add the Booking form block, or the `[solo-booking]` shortcode, to any page.
 
 The booking form is rendered in an isolated Shadow DOM, so your theme's styles never break it.
 
@@ -40,7 +43,7 @@ If you enable Stripe as a payment option, Solo Booking uses [Stripe](https://str
 2. Activate it through the **Plugins** screen in WordPress.
 3. Open **Solo Booking** in the admin menu and set your timezone, availability, and payment details under **Settings**.
 4. Follow the **Get started** checklist on the dashboard: add a service, set your hours, and publish your booking page with one click.
-5. Or add the `[solo-booking]` shortcode to any page yourself.
+5. Or add the Booking form block (or the `[solo-booking]` shortcode) to any page yourself.
 
 For card payments, add your Stripe keys under **Settings → Payments**, and set the webhook endpoint URL shown there in your Stripe dashboard.
 
@@ -60,7 +63,7 @@ Yes. Create as many services as you like, each with its own duration, price and 
 
 = How do I show the booking form on my site? =
 
-Add the `[solo-booking]` shortcode to any page or post.
+Add the Booking form block to any page or post, or use the `[solo-booking]` shortcode.
 
 = Can I block holidays and days off? =
 
@@ -98,7 +101,7 @@ Yes. All text uses the `solo-booking` text domain.
 == Changelog ==
 
 = 1.0.0 =
-* Initial release: services with deposits, weekly availability and time off, Stripe and pay-at-appointment cash, confirmation/reminder/cancellation emails, client self-cancellation links, admin bookings, and the `[solo-booking]` shortcode.
+* Initial release: services with deposits, weekly availability and time off, Stripe and pay-at-appointment cash, confirmation/reminder/cancellation emails, client self-cancellation links, admin bookings, a clients list, editable client emails, CSV export of bookings, and a Booking form block plus the `[solo-booking]` shortcode.
 
 == Upgrade Notice ==
 

@@ -173,6 +173,7 @@ are in place. Current hardening/finishing status:
 | Frontend modernization | Full TypeScript, TanStack Query, single API client, Intl locale formatting | ✅ Done |
 | Blocked dates / time off | Unified `sb_schedule_exceptions` table — engine, REST API, and owner UI | ✅ Done |
 | v1 self-service | Customer cancel link, reminder/cancel/reschedule emails, admin New Booking + Mark as paid, Get started checklist | ✅ Done |
+| Free-version extras | Booking form block, editable client emails (`Support\EmailTemplates`), bookings CSV export (`Support\Csv`), Clients screen (derived from bookings, no table) | ✅ Done |
 | Google Calendar sync | OAuth, busy-event import, booking push | ⏳ Deferred (post-1.0) |
 | Release polish | Uninstall, i18n + POT, a11y, readme.txt, QA | ✅ Done |
 
