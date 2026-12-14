@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T11:22:12+00:00\n"
+"POT-Creation-Date: 2026-12-14T15:13:52+00:00\n"
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -140,7 +140,7 @@ msgstr ""
 #: resources/views/emails/admin_booking_notification.php:30
 #: ui/src/features/bookings/components/BookingDrawer.tsx:145
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:108
-#: ui/src/frontend/components/BookingForm.tsx:204
+#: ui/src/frontend/components/BookingForm.tsx:206
 msgid "Name"
 msgstr ""
 
@@ -199,7 +199,7 @@ msgstr ""
 #: ui/src/features/bookings/components/BookingDrawer.tsx:157
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:79
 #: ui/src/features/bookings/index.tsx:174
-#: ui/src/frontend/components/BookingForm.tsx:188
+#: ui/src/frontend/components/BookingForm.tsx:190
 msgid "Service"
 msgstr ""
 
@@ -210,7 +210,7 @@ msgstr ""
 #: resources/views/emails/admin_booking_notification.php:39
 #: ui/src/features/bookings/components/BookingDrawer.tsx:151
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:122
-#: ui/src/frontend/components/BookingForm.tsx:208
+#: ui/src/frontend/components/BookingForm.tsx:210
 msgid "Phone"
 msgstr ""
 
@@ -223,7 +223,7 @@ msgstr ""
 #: ui/src/features/bookings/components/BookingDrawer.tsx:148
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:115
 #: ui/src/features/settings/panels/ProfilePanel.tsx:55
-#: ui/src/frontend/components/BookingForm.tsx:212
+#: ui/src/frontend/components/BookingForm.tsx:214
 msgid "Email"
 msgstr ""
 
@@ -357,6 +357,7 @@ msgid "%s cancelled their booking. The time is free again."
 msgstr ""
 
 #: classes/App/Services/BookingMailer.php:144
+#: ui/src/features/bookings/payment.ts:12
 msgid "Deposit paid"
 msgstr ""
 
@@ -402,7 +403,7 @@ msgstr ""
 
 #: classes/App/Services/BookingMailer.php:192
 #: ui/src/components/atoms/Badge.tsx:41
-#: ui/src/features/bookings/payment.ts:9
+#: ui/src/features/bookings/payment.ts:12
 msgid "Paid"
 msgstr ""
 
@@ -560,6 +561,12 @@ msgid "Bookings can only be cancelled online more than %d hour before they start
 msgid_plural "Bookings can only be cancelled online more than %d hours before they start. Please contact us."
 msgstr[0] ""
 msgstr[1] ""
+
+#. translators: %s: example page address on the owner's own site
+#: classes/App/Services/OptionService.php:124
+#, php-format
+msgid "Redirect URL must be a full link to a page on this site, like %s"
+msgstr ""
 
 #: classes/App/Services/PaymentProcessor.php:22
 msgid "Payment method not supported"
@@ -870,7 +877,7 @@ msgid "Payments"
 msgstr ""
 
 #: classes/Shortcodes/BookingForm.php:67
-#: ui/src/features/settings/panels/BookingFormPanel.tsx:11
+#: ui/src/features/settings/panels/BookingFormPanel.tsx:27
 #: ui/src/frontend/components/ConfirmationScreen.tsx:22
 msgid "Thank you! Your booking is confirmed."
 msgstr ""
@@ -923,7 +930,7 @@ msgid "Completed"
 msgstr ""
 
 #: ui/src/components/atoms/Badge.tsx:46
-#: ui/src/features/bookings/payment.ts:13
+#: ui/src/features/bookings/payment.ts:21
 msgid "Refunded"
 msgstr ""
 
@@ -945,7 +952,7 @@ msgid "Offline"
 msgstr ""
 
 #: ui/src/components/atoms/Spinner.tsx:2
-#: ui/src/frontend/components/BookingForm.tsx:178
+#: ui/src/frontend/components/BookingForm.tsx:180
 msgid "Loading"
 msgstr ""
 
@@ -1178,7 +1185,7 @@ msgid "This action cannot be undone."
 msgstr ""
 
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:84
-#: ui/src/frontend/components/BookingForm.tsx:190
+#: ui/src/frontend/components/BookingForm.tsx:192
 msgid "Choose a service"
 msgstr ""
 
@@ -1269,15 +1276,19 @@ msgstr ""
 msgid "Cash"
 msgstr ""
 
-#: ui/src/features/bookings/payment.ts:5
+#: ui/src/features/bookings/payment.ts:6
 msgid "No payment due"
 msgstr ""
 
-#: ui/src/features/bookings/payment.ts:11
+#: ui/src/features/bookings/payment.ts:17
+msgid "Deposit unpaid"
+msgstr ""
+
+#: ui/src/features/bookings/payment.ts:17
 msgid "Unpaid"
 msgstr ""
 
-#: ui/src/features/bookings/payment.ts:15
+#: ui/src/features/bookings/payment.ts:23
 msgid "Payment failed"
 msgstr ""
 
@@ -1571,7 +1582,7 @@ msgid "Notifications"
 msgstr ""
 
 #: ui/src/features/settings/index.tsx:18
-#: ui/src/features/settings/panels/BookingFormPanel.tsx:7
+#: ui/src/features/settings/panels/BookingFormPanel.tsx:23
 msgid "Booking Form"
 msgstr ""
 
@@ -1644,27 +1655,31 @@ msgstr ""
 msgid "Max days in advance"
 msgstr ""
 
-#: ui/src/features/settings/panels/BookingFormPanel.tsx:7
+#: ui/src/features/settings/panels/BookingFormPanel.tsx:18
+msgid "Enter a full link to a page on this site, starting with https://"
+msgstr ""
+
+#: ui/src/features/settings/panels/BookingFormPanel.tsx:23
 msgid "What clients see after they book"
 msgstr ""
 
-#: ui/src/features/settings/panels/BookingFormPanel.tsx:9
+#: ui/src/features/settings/panels/BookingFormPanel.tsx:25
 msgid "Success message"
 msgstr ""
 
-#: ui/src/features/settings/panels/BookingFormPanel.tsx:9
+#: ui/src/features/settings/panels/BookingFormPanel.tsx:25
 msgid "Shown after a booking that doesn't redirect."
 msgstr ""
 
-#: ui/src/features/settings/panels/BookingFormPanel.tsx:14
+#: ui/src/features/settings/panels/BookingFormPanel.tsx:30
 msgid "Redirect URL after booking"
 msgstr ""
 
-#: ui/src/features/settings/panels/BookingFormPanel.tsx:14
+#: ui/src/features/settings/panels/BookingFormPanel.tsx:30
 msgid "Send clients to this page after booking (must be on your site). Leave blank to show the message above."
 msgstr ""
 
-#: ui/src/features/settings/panels/BookingFormPanel.tsx:15
+#: ui/src/features/settings/panels/BookingFormPanel.tsx:31
 msgid "https://yoursite.com/thank-you"
 msgstr ""
 
@@ -1690,7 +1705,7 @@ msgstr ""
 
 #: ui/src/features/settings/panels/NotificationsPanel.tsx:46
 #: ui/src/features/settings/panels/ProfilePanel.tsx:56
-#: ui/src/frontend/components/BookingForm.tsx:213
+#: ui/src/frontend/components/BookingForm.tsx:215
 msgid "you@example.com"
 msgstr ""
 
@@ -1898,77 +1913,77 @@ msgstr ""
 msgid "A short description for your clients…"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:83
-msgid "Please choose a service."
-msgstr ""
-
-#: ui/src/frontend/components/BookingForm.tsx:86
-msgid "Please pick an available date and time."
-msgstr ""
-
-#: ui/src/frontend/components/BookingForm.tsx:89
-msgid "Please enter your name."
-msgstr ""
-
-#: ui/src/frontend/components/BookingForm.tsx:92
-msgid "Please enter your phone number."
-msgstr ""
-
-#: ui/src/frontend/components/BookingForm.tsx:95
+#: ui/src/frontend/components/BookingForm.tsx:26
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:98
+#: ui/src/frontend/components/BookingForm.tsx:85
+msgid "Please choose a service."
+msgstr ""
+
+#: ui/src/frontend/components/BookingForm.tsx:88
+msgid "Please pick an available date and time."
+msgstr ""
+
+#: ui/src/frontend/components/BookingForm.tsx:91
+msgid "Please enter your name."
+msgstr ""
+
+#: ui/src/frontend/components/BookingForm.tsx:94
+msgid "Please enter your phone number."
+msgstr ""
+
+#: ui/src/frontend/components/BookingForm.tsx:100
 msgid "Please choose a payment method."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:141
+#: ui/src/frontend/components/BookingForm.tsx:143
 msgid "That time is no longer available. Please pick another time."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:148
+#: ui/src/frontend/components/BookingForm.tsx:150
 msgid "We could not complete your booking. Please try again."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:172
+#: ui/src/frontend/components/BookingForm.tsx:174
 msgid "Couldn't load services. Please refresh to try again."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:183
+#: ui/src/frontend/components/BookingForm.tsx:185
 msgid "No services are available for booking right now."
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:205
+#: ui/src/frontend/components/BookingForm.tsx:207
 msgid "Your full name"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:209
+#: ui/src/frontend/components/BookingForm.tsx:211
 msgid "Your phone number"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:216
+#: ui/src/frontend/components/BookingForm.tsx:222
 msgid "Message (optional)"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:217
+#: ui/src/frontend/components/BookingForm.tsx:223
 msgid "Anything we should know before your appointment?"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:224
+#: ui/src/frontend/components/BookingForm.tsx:230
 msgid "Total"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:228
+#: ui/src/frontend/components/BookingForm.tsx:234
 msgid "Due now (deposit)"
 msgstr ""
 
 #. translators: %s: formatted amount due now, e.g. "$25.00"
-#: ui/src/frontend/components/BookingForm.tsx:244
+#: ui/src/frontend/components/BookingForm.tsx:250
 #, js-format
 msgid "Continue to payment (%s)"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:245
+#: ui/src/frontend/components/BookingForm.tsx:251
 msgid "Book now"
 msgstr ""
 

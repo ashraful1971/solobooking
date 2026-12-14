@@ -150,7 +150,9 @@ const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: 
 								/>
 								<Row
 									label={ __( 'Payment', 'solo-booking' ) }
-									value={ <PaymentStatusPill payment={ booking.payment } /> }
+									value={
+										<PaymentStatusPill payment={ booking.payment } totalCents={ booking.amount } />
+									}
 								/>
 								<Row
 									label={ __( 'Status', 'solo-booking' ) }

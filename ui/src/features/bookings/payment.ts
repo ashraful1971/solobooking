@@ -11,15 +11,26 @@ export interface PaymentDisplay {
 const methodLabel = ( method: string ): string =>
 	method === 'stripe' ? __( 'Card', 'solo-booking' ) : __( 'Cash', 'solo-booking' );
 
-export function paymentDisplay( payment: BookingPayment | null | undefined ): PaymentDisplay {
+// totalCents is the booking price: a smaller payment is only the deposit.
+export function paymentDisplay(
+	payment: BookingPayment | null | undefined,
+	totalCents?: number,
+): PaymentDisplay {
 	if ( ! payment ) {
 		return { label: __( 'No payment due', 'solo-booking' ), tone: 'neutral' };
 	}
+	const isDeposit = totalCents !== undefined && payment.amount < totalCents;
 	switch ( payment.status ) {
 		case 'completed':
-			return { label: __( 'Paid', 'solo-booking' ), tone: 'paid' };
+			return {
+				label: isDeposit ? __( 'Deposit paid', 'solo-booking' ) : __( 'Paid', 'solo-booking' ),
+				tone: 'paid',
+			};
 		case 'pending':
-			return { label: __( 'Unpaid', 'solo-booking' ), tone: 'unpaid' };
+			return {
+				label: isDeposit ? __( 'Deposit unpaid', 'solo-booking' ) : __( 'Unpaid', 'solo-booking' ),
+				tone: 'unpaid',
+			};
 		case 'refunded':
 			return { label: __( 'Refunded', 'solo-booking' ), tone: 'neutral' };
 		default:

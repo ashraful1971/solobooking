@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\App\Services;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Option;
 
 /**
@@ -72,6 +73,10 @@ class OptionService {
 
 	/** Store the allowed keys of $input; everything else is ignored. */
 	public function save( array $input ): void {
+		if ( array_key_exists( 'redirect_url', $input ) ) {
+			$this->assertRedirectUrl( $input['redirect_url'] );
+		}
+
 		foreach ( $input as $key => $value ) {
 			$key = sanitize_key( (string) $key );
 
@@ -89,6 +94,39 @@ class OptionService {
 		}
 
 		$this->slotService->flushCache();
+	}
+
+	/**
+	 * The booking form only follows a redirect to this site, so anything else is
+	 * refused here instead of being saved and silently ignored.
+	 *
+	 * @param mixed $url
+	 * @throws ValidationException
+	 */
+	private function assertRedirectUrl( $url ): void {
+		$url = is_string( $url ) ? trim( $url ) : '';
+		if ( '' === $url ) {
+			return;
+		}
+
+		$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+		$host   = wp_parse_url( $url, PHP_URL_HOST );
+
+		$valid = filter_var( $url, FILTER_VALIDATE_URL )
+			&& in_array( $scheme, array( 'http', 'https' ), true )
+			&& wp_parse_url( get_site_url(), PHP_URL_HOST ) === $host;
+
+		if ( ! $valid ) {
+			throw new ValidationException(
+				esc_html(
+					sprintf(
+						/* translators: %s: example page address on the owner's own site */
+						__( 'Redirect URL must be a full link to a page on this site, like %s', 'solo-booking' ),
+						home_url( '/thank-you/' )
+					)
+				)
+			);
+		}
 	}
 
 	private function redact( Option $option ): Option {

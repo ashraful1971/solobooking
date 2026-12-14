@@ -466,10 +466,8 @@ input[type="range"] {
 
   .sb-settings-nav {
     flex-direction: row;
-    overflow-x: auto;
+    flex-wrap: wrap;
     gap: 6px;
-    padding-bottom: 2px;
-    -webkit-overflow-scrolling: touch;
   }
   .sb-settings-nav > button { flex-shrink: 0; white-space: nowrap; min-height: 40px; }
   .sb-settings-panel  { padding: 20px 16px; }

@@ -4,7 +4,26 @@ import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
 import type { SettingsPanelProps } from '../types';
 
+// Mirrors the server rule: only a full http(s) link on this site is followed.
+function redirectUrlError( value: string ): string | undefined {
+	if ( ! value.trim() ) {
+		return undefined;
+	}
+	try {
+		const url = new URL( value.trim() );
+		if (
+			[ 'http:', 'https:' ].includes( url.protocol ) &&
+			url.hostname === window.location.hostname
+		) {
+			return undefined;
+		}
+	} catch {}
+	return __( 'Enter a full link to a page on this site, starting with https://', 'solo-booking' );
+}
+
 const BookingFormPanel = ( { settings, onChange, onSave, isLoading }: SettingsPanelProps ) => {
+	const redirectError = redirectUrlError( settings.redirect_url ?? '' );
+
 	return (
 		<div style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
 			<SectionHeader
@@ -33,6 +52,7 @@ const BookingFormPanel = ( { settings, onChange, onSave, isLoading }: SettingsPa
 					'Send clients to this page after booking (must be on your site). Leave blank to show the message above.',
 					'solo-booking',
 				) }
+				error={ redirectError }
 			>
 				<input
 					className="sb-input"
@@ -42,7 +62,7 @@ const BookingFormPanel = ( { settings, onChange, onSave, isLoading }: SettingsPa
 				/>
 			</FormField>
 
-			<SaveRow onSave={ onSave } isLoading={ isLoading } />
+			<SaveRow onSave={ onSave } isLoading={ isLoading } disabled={ Boolean( redirectError ) } />
 		</div>
 	);
 };

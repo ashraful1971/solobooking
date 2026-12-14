@@ -19,11 +19,14 @@ const TabBar = ( { tabs, active, onChange, size = 'md' }: TabBarProps ) => {
 		<div
 			style={ {
 				display: 'flex',
+				flexWrap: 'wrap',
 				gap: 4,
 				background: 'rgba(0,0,0,0.04)',
 				borderRadius: 10,
 				padding: 4,
 				width: 'fit-content',
+				maxWidth: '100%',
+				boxSizing: 'border-box',
 			} }
 		>
 			{ tabs.map( t => (

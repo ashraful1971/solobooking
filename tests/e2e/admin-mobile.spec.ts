@@ -21,7 +21,7 @@ async function expectNoHorizontalOverflow( page: Page ): Promise< void > {
 }
 
 async function expectTappable( control: Locator ): Promise< void > {
-	await control.scrollIntoViewIfNeeded();
+	await control.evaluate( el => el.scrollIntoView( { block: 'center' } ) );
 	await expect( control ).toBeInViewport( { ratio: 1 } );
 	const box = await control.boundingBox();
 	expect( box?.width ).toBeGreaterThanOrEqual( MIN_TOUCH_TARGET );

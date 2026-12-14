@@ -8,8 +8,14 @@ const TONES: Record< PaymentTone, { bg: string; color: string } > = {
 	neutral: { bg: 'rgba(0,0,0,0.06)', color: 'var(--sb-muted)' },
 };
 
-const PaymentStatusPill = ( { payment }: { payment: BookingPayment | null | undefined } ) => {
-	const { label, tone } = paymentDisplay( payment );
+const PaymentStatusPill = ( {
+	payment,
+	totalCents,
+}: {
+	payment: BookingPayment | null | undefined;
+	totalCents?: number;
+} ) => {
+	const { label, tone } = paymentDisplay( payment, totalCents );
 	const colors = TONES[ tone ];
 	return (
 		<span

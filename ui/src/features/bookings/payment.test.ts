@@ -16,6 +16,18 @@ describe( 'paymentDisplay', () => {
 		expect( paymentDisplay( payment( 'pending' ) ) ).toEqual( { label: 'Unpaid', tone: 'unpaid' } );
 		expect( paymentDisplay( null ).tone ).toBe( 'neutral' );
 	} );
+
+	it( 'says when only the deposit is paid or due', () => {
+		expect( paymentDisplay( payment( 'completed' ), 5000 ).label ).toBe( 'Paid' );
+		expect( paymentDisplay( payment( 'completed' ), 8000 ) ).toEqual( {
+			label: 'Deposit paid',
+			tone: 'paid',
+		} );
+		expect( paymentDisplay( payment( 'pending' ), 8000 ) ).toEqual( {
+			label: 'Deposit unpaid',
+			tone: 'unpaid',
+		} );
+	} );
 } );
 
 describe( 'canMarkPaid', () => {

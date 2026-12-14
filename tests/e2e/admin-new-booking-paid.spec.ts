@@ -45,15 +45,15 @@ test( 'the owner adds an unpaid booking, marks it paid and the dashboard revenue
 	await page.getByRole( 'button', { name: 'View booking' } ).click();
 
 	const details = page.getByRole( 'dialog', { name: 'Booking Details' } );
-	await expect( details ).toContainText( 'Unpaid' );
+	await expect( details ).toContainText( 'Deposit unpaid' );
 	await details.getByRole( 'button', { name: 'Mark as paid' } ).click();
-	await expect( details.getByText( 'Paid', { exact: true } ) ).toBeVisible();
+	await expect( details.getByText( 'Deposit paid', { exact: true } ) ).toBeVisible();
 	await expect( details.getByRole( 'button', { name: 'Mark as paid' } ) ).toHaveCount( 0 );
 
 	await page.reload();
 	await page.getByLabel( 'Search bookings' ).fill( name );
 	await page.getByRole( 'button', { name: 'View booking' } ).click();
-	await expect( page.getByRole( 'dialog', { name: 'Booking Details' } ).getByText( 'Paid', { exact: true } ) ).toBeVisible();
+	await expect( page.getByRole( 'dialog', { name: 'Booking Details' } ).getByText( 'Deposit paid', { exact: true } ) ).toBeVisible();
 
 	expect( await revenueCents( page ) ).toBe( before + 1000 );
 } );

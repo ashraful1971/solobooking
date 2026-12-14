@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Techimium\SoloBooking\Tests\Integration;
 
 use Techimium\SoloBooking\App\Exceptions\ModelNotFoundException;
+use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Http\Controllers\OptionController;
 use Techimium\SoloBooking\App\Models\Option;
 use function Techimium\SoloBooking\app;
@@ -90,6 +91,32 @@ class OptionsTest extends IntegrationTestCase {
 
 		$this->store( array( 'stripe_webhook_secret' => 'whsec_1' ) );
 		$this->assertTrue( app( OptionController::class )->index( $this->request() )->get_data()['has_stripe_webhook_secret'] );
+	}
+
+	public function test_a_redirect_url_must_be_a_link_on_this_site(): void {
+		$this->store( array( 'redirect_url' => home_url( '/thank-you/' ) ) );
+		$this->assertSame( home_url( '/thank-you/' ), Option::get( 'redirect_url' ) );
+
+		$bad_urls = array( 'not a url', 'https://elsewhere.example/thanks', 'javascript:alert(1)', '/thank-you/' );
+		foreach ( $bad_urls as $bad ) {
+			try {
+				$this->store(
+					array(
+						'success_message' => 'Changed',
+						'redirect_url'    => $bad,
+					)
+				);
+				$this->fail( "Accepted redirect URL: $bad" );
+			} catch ( ValidationException $e ) {
+				$this->assertStringContainsString( 'Redirect URL', $e->getMessage() );
+			}
+		}
+
+		$this->assertSame( home_url( '/thank-you/' ), Option::get( 'redirect_url' ) );
+		$this->assertNotSame( 'Changed', Option::get( 'success_message' ) );
+
+		$this->store( array( 'redirect_url' => '' ) );
+		$this->assertSame( '', Option::get( 'redirect_url' ) );
 	}
 
 	public function test_a_missing_option_is_a_404(): void {

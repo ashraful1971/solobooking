@@ -34,6 +34,9 @@ const FIELD_ORDER: FieldName[] = [
 	'payment_method',
 ];
 
+const isEmail = ( value: string ) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( value.trim() );
+const EMAIL_ERROR = () => __( 'Please enter a valid email address.', 'solo-booking' );
+
 const emptyValues = (): FormValues => ( {
 	booking_type_id: '',
 	date: '',
@@ -112,8 +115,8 @@ export default function BookingForm() {
 		if ( ! values.phone.trim() ) {
 			found.phone = __( 'Please enter your phone number.', 'solo-booking' );
 		}
-		if ( ! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( values.email.trim() ) ) {
-			found.email = __( 'Please enter a valid email address.', 'solo-booking' );
+		if ( ! isEmail( values.email ) ) {
+			found.email = EMAIL_ERROR();
 		}
 		if ( needsPayment && ! values.payment_method ) {
 			found.payment_method = __( 'Please choose a payment method.', 'solo-booking' );
@@ -330,6 +333,11 @@ export default function BookingForm() {
 									placeholder={ __( 'you@example.com', 'solo-booking' ) }
 									value={ values.email }
 									onChange={ event => update( 'email', event.target.value ) }
+									onBlur={ () => {
+										if ( values.email.trim() && ! isEmail( values.email ) ) {
+											setErrors( current => ( { ...current, email: EMAIL_ERROR() } ) );
+										}
+									} }
 								/>
 							) }
 						</Field>
