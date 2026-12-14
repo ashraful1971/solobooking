@@ -1,36 +1,34 @@
-import { Button } from "@/components/ui/button"
+import { Button } from '@/components/ui/button';
 import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer"
-import { useEffect, useState } from "@wordpress/element"
+	Drawer,
+	DrawerClose,
+	DrawerContent,
+	DrawerDescription,
+	DrawerFooter,
+	DrawerHeader,
+	DrawerTitle,
+	DrawerTrigger,
+} from '@/components/ui/drawer';
+import { useEffect, useState } from '@wordpress/element';
 
-export function DrawerPopup({isOpen, onOpenChange, children}) {
-  const [open, setOpen] = useState(isOpen)
+export function DrawerPopup( { isOpen, onOpenChange, children } ) {
+	const [ open, setOpen ] = useState( isOpen );
 
-  useEffect(() => {
-    setOpen(isOpen)
-  }, [isOpen])
+	useEffect( () => {
+		setOpen( isOpen );
+	}, [ isOpen ] );
 
-  const handleChange = () => {
-    setOpen(open ? false : true)
-    onOpenChange(open ? false : true)
-  }
+	const handleChange = () => {
+		setOpen( open ? false : true );
+		onOpenChange( open ? false : true );
+	};
 
-  return (
-    <Drawer open={open} onOpenChange={handleChange}>
-      {/* <DrawerTrigger asChild>
+	return (
+		<Drawer open={ open } onOpenChange={ handleChange }>
+			{ /* <DrawerTrigger asChild>
         <Button variant="outline">Edit Profile</Button>
-      </DrawerTrigger> */}
-      <DrawerContent className="w-full lg:w-1/2 m-auto p-4">
-        {children}
-      </DrawerContent>
-    </Drawer>
-  )
+      </DrawerTrigger> */ }
+			<DrawerContent className="w-full lg:w-1/2 m-auto p-4">{ children }</DrawerContent>
+		</Drawer>
+	);
 }

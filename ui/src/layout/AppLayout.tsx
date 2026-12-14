@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
 
 interface AppLayoutProps {
-  children: ReactNode;
+	children: ReactNode;
 }
 
-const AppLayout = ({ children }: AppLayoutProps) => (
-  <>{children}</>
-);
+const AppLayout = ( { children }: AppLayoutProps ) => <>{ children }</>;
 
 export default AppLayout;

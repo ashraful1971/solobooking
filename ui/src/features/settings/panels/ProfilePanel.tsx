@@ -4,68 +4,109 @@ import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
 
 interface ProfilePanelProps {
-  settings: Record<string, string>;
-  onChange: (key: string, val: string) => void;
-  onSave: () => void;
-  isLoading: boolean;
+	settings: Record< string, string >;
+	onChange: ( key: string, val: string ) => void;
+	onSave: () => void;
+	isLoading: boolean;
 }
 
 const FALLBACK_TIMEZONES = [
-  'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
-  'America/Sao_Paulo', 'Europe/London', 'Europe/Paris', 'Europe/Berlin',
-  'Asia/Dubai', 'Asia/Kolkata', 'Asia/Singapore', 'Asia/Tokyo',
-  'Australia/Sydney', 'Pacific/Auckland',
+	'America/New_York',
+	'America/Chicago',
+	'America/Denver',
+	'America/Los_Angeles',
+	'America/Sao_Paulo',
+	'Europe/London',
+	'Europe/Paris',
+	'Europe/Berlin',
+	'Asia/Dubai',
+	'Asia/Kolkata',
+	'Asia/Singapore',
+	'Asia/Tokyo',
+	'Australia/Sydney',
+	'Pacific/Auckland',
 ];
 
 const timezoneOptions = (): string[] => {
-  try {
-    const intl = Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] };
-    const zones = intl.supportedValuesOf?.('timeZone');
-    return zones && zones.length ? zones : FALLBACK_TIMEZONES;
-  } catch {
-    return FALLBACK_TIMEZONES;
-  }
+	try {
+		const intl = Intl as typeof Intl & { supportedValuesOf?: ( key: string ) => string[] };
+		const zones = intl.supportedValuesOf?.( 'timeZone' );
+		return zones && zones.length ? zones : FALLBACK_TIMEZONES;
+	} catch {
+		return FALLBACK_TIMEZONES;
+	}
 };
 
-const ProfilePanel = ({ settings, onChange, onSave, isLoading }: ProfilePanelProps) => {
-  const name = settings.name ?? '';
-  const businessName = settings.business_name ?? '';
-  const email = settings.admin_email ?? '';
-  const timezone = settings.business_timezone ?? '';
-  const bio = settings.bio ?? '';
-  const zones = timezoneOptions();
+const ProfilePanel = ( { settings, onChange, onSave, isLoading }: ProfilePanelProps ) => {
+	const name = settings.name ?? '';
+	const businessName = settings.business_name ?? '';
+	const email = settings.admin_email ?? '';
+	const timezone = settings.business_timezone ?? '';
+	const bio = settings.bio ?? '';
+	const zones = timezoneOptions();
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <SectionHeader title={__('Your Profile', 'solo-booking')} sub={__('How clients see you on the booking page', 'solo-booking')} />
+	return (
+		<div style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
+			<SectionHeader
+				title={ __( 'Your Profile', 'solo-booking' ) }
+				sub={ __( 'How clients see you on the booking page', 'solo-booking' ) }
+			/>
 
-      <div className="sb-grid-2">
-        <FormField label={__('Full Name', 'solo-booking')}>
-          <input className="sb-input" value={name} onChange={e => onChange('name', e.target.value)} placeholder="Alex Morgan" />
-        </FormField>
-        <FormField label={__('Business Name', 'solo-booking')}>
-          <input className="sb-input" value={businessName} onChange={e => onChange('business_name', e.target.value)} placeholder="Morgan Consulting" />
-        </FormField>
-        <FormField label={__('Email', 'solo-booking')}>
-          <input className="sb-input" type="email" value={email} onChange={e => onChange('admin_email', e.target.value)} placeholder="you@example.com" />
-        </FormField>
-        <FormField label={__('Time Zone', 'solo-booking')}>
-          <select className="sb-input" value={timezone} onChange={e => onChange('business_timezone', e.target.value)}>
-            <option value="">{__('Select timezone…', 'solo-booking')}</option>
-            {zones.map(tz => (
-              <option key={tz} value={tz}>{tz.replace(/_/g, ' ')}</option>
-            ))}
-          </select>
-        </FormField>
-      </div>
+			<div className="sb-grid-2">
+				<FormField label={ __( 'Full Name', 'solo-booking' ) }>
+					<input
+						className="sb-input"
+						value={ name }
+						onChange={ e => onChange( 'name', e.target.value ) }
+						placeholder="Alex Morgan"
+					/>
+				</FormField>
+				<FormField label={ __( 'Business Name', 'solo-booking' ) }>
+					<input
+						className="sb-input"
+						value={ businessName }
+						onChange={ e => onChange( 'business_name', e.target.value ) }
+						placeholder="Morgan Consulting"
+					/>
+				</FormField>
+				<FormField label={ __( 'Email', 'solo-booking' ) }>
+					<input
+						className="sb-input"
+						type="email"
+						value={ email }
+						onChange={ e => onChange( 'admin_email', e.target.value ) }
+						placeholder="you@example.com"
+					/>
+				</FormField>
+				<FormField label={ __( 'Time Zone', 'solo-booking' ) }>
+					<select
+						className="sb-input"
+						value={ timezone }
+						onChange={ e => onChange( 'business_timezone', e.target.value ) }
+					>
+						<option value="">{ __( 'Select timezone…', 'solo-booking' ) }</option>
+						{ zones.map( tz => (
+							<option key={ tz } value={ tz }>
+								{ tz.replace( /_/g, ' ' ) }
+							</option>
+						) ) }
+					</select>
+				</FormField>
+			</div>
 
-      <FormField label={__('Bio (shown on booking page)', 'solo-booking')}>
-        <textarea className="sb-input" value={bio} onChange={e => onChange('bio', e.target.value)} placeholder={__('A short description for your clients…', 'solo-booking')} style={{ height: 90 }} />
-      </FormField>
+			<FormField label={ __( 'Bio (shown on booking page)', 'solo-booking' ) }>
+				<textarea
+					className="sb-input"
+					value={ bio }
+					onChange={ e => onChange( 'bio', e.target.value ) }
+					placeholder={ __( 'A short description for your clients…', 'solo-booking' ) }
+					style={ { height: 90 } }
+				/>
+			</FormField>
 
-      <SaveRow onSave={onSave} isLoading={isLoading} />
-    </div>
-  );
+			<SaveRow onSave={ onSave } isLoading={ isLoading } />
+		</div>
+	);
 };
 
 export default ProfilePanel;
