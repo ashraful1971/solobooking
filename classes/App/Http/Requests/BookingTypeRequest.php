@@ -7,9 +7,9 @@ namespace Techimium\SoloBooking\App\Http\Requests;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
-use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\PaymentSettings;
 use Techimium\SoloBooking\Enums\DepositType;
+use Techimium\SoloBooking\Support\BusinessProfile;
 use Techimium\SoloBooking\Support\Money;
 use Techimium\SoloBooking\Support\Pricing;
 
@@ -67,7 +67,7 @@ class BookingTypeRequest extends FormRequest {
 
 		if ( $payable > 0 && $payable < PaymentSettings::MIN_CARD_CHARGE && ( new PaymentSettings() )->acceptsCard() ) {
 			/* translators: %s: formatted minimum charge */
-			throw new ValidationException( esc_html( sprintf( __( 'Card payments need a deposit of at least %s. Raise the deposit, or set it to zero.', 'solo-booking' ), Money::format( PaymentSettings::MIN_CARD_CHARGE, Option::get( 'currency' ) ?: 'USD' ) ) ) );
+			throw new ValidationException( esc_html( sprintf( __( 'Card payments need a deposit of at least %s. Raise the deposit, or set it to zero.', 'solo-booking' ), Money::format( PaymentSettings::MIN_CARD_CHARGE, BusinessProfile::currency() ) ) ) );
 		}
 
 		return $validated;

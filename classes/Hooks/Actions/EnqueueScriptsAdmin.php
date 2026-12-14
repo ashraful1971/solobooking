@@ -6,8 +6,8 @@ namespace Techimium\SoloBooking\Hooks\Actions;
 
 defined( 'ABSPATH' ) || exit;
 
-use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Hooks\BaseHook;
+use Techimium\SoloBooking\Support\BusinessProfile;
 
 /**
  * Enqueue the admin app bundle — only on the plugin's own screens. The bundle
@@ -60,7 +60,7 @@ class EnqueueScriptsAdmin extends BaseHook {
 				'rest_url'      => rest_url(),
 				'nonce'         => wp_create_nonce( 'wp_rest' ),
 				'site_url'      => get_site_url(),
-				'currency'      => Option::get( 'currency' ) ?: 'USD',
+				'currency'      => BusinessProfile::currency(),
 				'start_of_week' => (int) get_option( 'start_of_week', 0 ),
 			)
 		);

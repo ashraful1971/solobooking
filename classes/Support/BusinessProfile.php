@@ -21,4 +21,9 @@ final class BusinessProfile {
 	public static function email(): string {
 		return (string) ( Option::get( 'reply_to_email' ) ?: Option::get( 'admin_email' ) ?: get_option( 'admin_email' ) );
 	}
+
+	/** ISO currency code the business charges in, as the owner saved it. */
+	public static function currency(): string {
+		return (string) ( Option::get( 'currency' ) ?: 'USD' );
+	}
 }

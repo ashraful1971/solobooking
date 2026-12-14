@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\Support\BusinessProfile;
 use Techimium\SoloBooking\Support\Pricing;
 
 /**
@@ -51,6 +52,6 @@ class PaymentSettings {
 
 	/** Lower-case ISO currency code, as Stripe reports it. */
 	public function currency(): string {
-		return strtolower( (string) ( Option::get( 'currency' ) ?: 'USD' ) );
+		return strtolower( BusinessProfile::currency() );
 	}
 }

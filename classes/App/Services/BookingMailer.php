@@ -37,21 +37,20 @@ class BookingMailer {
 		}
 
 		$service = $this->serviceName( $booking );
-		$amount  = Money::format( (int) $booking->amount, Option::get( 'currency' ) ?: 'USD' );
-		$ics     = $this->writeIcs( $booking, $service );
+		$amount  = $this->money( (int) $booking->amount );
 
-		try {
-			$this->notifyAdmin( $booking, $service, $amount, $ics );
+		$this->withIcs(
+			$booking,
+			$service,
+			function ( ?string $ics ) use ( $booking, $service, $amount ) {
+				$this->notifyAdmin( $booking, $service, $amount, $ics );
 
-			// Stored as the string 'true'/'false'; default (unset) is on.
-			if ( Option::get( 'notif_new_booking' ) !== 'false' ) {
-				$this->notifyCustomer( $booking, $service, $amount, $ics );
+				// Stored as the string 'true'/'false'; default (unset) is on.
+				if ( Option::get( 'notif_new_booking' ) !== 'false' ) {
+					$this->notifyCustomer( $booking, $service, $amount, $ics );
+				}
 			}
-		} finally {
-			if ( null !== $ics && file_exists( $ics ) ) {
-				wp_delete_file( $ics );
-			}
-		}
+		);
 	}
 
 	private function notifyAdmin( object $booking, string $service, string $amount, ?string $ics ): void {
@@ -102,7 +101,7 @@ class BookingMailer {
 	/** Confirmation to the customer only, even when the owner switched the automatic one off. */
 	public function notifyCustomerOnly( object $booking ): void {
 		$service = $this->serviceName( $booking );
-		$amount  = Money::format( (int) $booking->amount, Option::get( 'currency' ) ?: 'USD' );
+		$amount  = $this->money( (int) $booking->amount );
 
 		$this->withIcs(
 			$booking,
@@ -140,7 +139,7 @@ class BookingMailer {
 			$rows  = array( __( 'Email', 'solo-booking' ) => (string) $booking->email );
 
 			if ( (int) $booking->paid_amount > 0 ) {
-				$paid                                   = Money::format( (int) $booking->paid_amount, Option::get( 'currency' ) ?: 'USD' );
+				$paid = $this->money( (int) $booking->paid_amount );
 				$rows[ __( 'Deposit paid', 'solo-booking' ) ] = $paid;
 				/* translators: %s: formatted amount */
 				$intro[] = sprintf( __( 'They had paid a deposit of %s, which needs to be refunded if you are refunding it.', 'solo-booking' ), $paid );
@@ -168,7 +167,7 @@ class BookingMailer {
 	 */
 	public function sendPaymentConflict( object $booking, int $paidAmount ): void {
 		$service  = $this->serviceName( $booking );
-		$amount   = Money::format( $paidAmount, Option::get( 'currency' ) ?: 'USD' );
+		$amount   = $this->money( $paidAmount );
 		$business = BusinessProfile::name();
 
 		$this->sendUpdate(
@@ -410,6 +409,10 @@ class BookingMailer {
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- transient .ics in the system temp dir
 		return false !== file_put_contents( $path, $ics ) ? $path : null;
+	}
+
+	private function money( int $cents ): string {
+		return Money::format( $cents, BusinessProfile::currency() );
 	}
 
 	private function attachments( ?string $ics ): array {
