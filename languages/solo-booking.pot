@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T15:13:52+00:00\n"
+"POT-Creation-Date: 2026-12-14T16:58:10+00:00\n"
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -44,48 +44,48 @@ msgstr ""
 msgid "https://mohammadashraful.com"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:79
-#: classes/App/Http/Controllers/BookingController.php:147
+#: classes/App/Http/Controllers/BookingController.php:80
+#: classes/App/Http/Controllers/BookingController.php:148
 msgid "Booking has been created"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:92
+#: classes/App/Http/Controllers/BookingController.php:93
 msgid "Payment has been marked as received"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:107
+#: classes/App/Http/Controllers/BookingController.php:108
 msgid "Booking has been updated"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:120
+#: classes/App/Http/Controllers/BookingController.php:121
 msgid "Booking has been deleted"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:133
+#: classes/App/Http/Controllers/BookingController.php:134
 msgid "Booking has been cancelled"
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:185
+#: classes/App/Http/Controllers/BookingController.php:186
 msgid "Month must be in YYYY-MM format."
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:196
+#: classes/App/Http/Controllers/BookingController.php:197
 msgid "Unknown service."
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:224
+#: classes/App/Http/Controllers/BookingController.php:225
 msgid "Invalid signature."
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:226
+#: classes/App/Http/Controllers/BookingController.php:227
 msgid "Invalid payload."
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:229
+#: classes/App/Http/Controllers/BookingController.php:230
 msgid "Internal error."
 msgstr ""
 
-#: classes/App/Http/Controllers/BookingController.php:235
+#: classes/App/Http/Controllers/BookingController.php:236
 msgid "Webhook processed"
 msgstr ""
 
@@ -109,7 +109,7 @@ msgstr ""
 msgid "Your booking has been cancelled."
 msgstr ""
 
-#: classes/App/Http/Controllers/OptionController.php:49
+#: classes/App/Http/Controllers/OptionController.php:51
 msgid "Options has been updated!"
 msgstr ""
 
@@ -155,6 +155,7 @@ msgid "Duration"
 msgstr ""
 
 #: classes/App/Http/Requests/BookingTypeRequest.php:25
+#: classes/App/Services/BookingExport.php:66
 msgid "Price"
 msgstr ""
 
@@ -191,33 +192,37 @@ msgstr ""
 
 #: classes/App/Http/Requests/PublicBookingRequest.php:13
 #: classes/App/Http/Requests/StoreBookingRequest.php:13
-#: classes/App/Services/BookingMailer.php:287
+#: classes/App/Services/BookingExport.php:56
+#: classes/App/Services/BookingMailer.php:280
 #: classes/Hooks/Actions/RegisterPrivacyHooks.php:80
 #: resources/views/emails/admin_booking_notification.php:45
-#: resources/views/emails/booking_confirmed.php:32
+#: resources/views/emails/booking_confirmed.php:31
 #: ui/src/features/bookings/components/BookingDrawer.tsx:82
 #: ui/src/features/bookings/components/BookingDrawer.tsx:157
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:79
-#: ui/src/features/bookings/index.tsx:174
+#: ui/src/features/bookings/index.tsx:178
 #: ui/src/frontend/components/BookingForm.tsx:190
 msgid "Service"
 msgstr ""
 
 #: classes/App/Http/Requests/PublicBookingRequest.php:15
 #: classes/App/Http/Requests/StoreBookingRequest.php:15
-#: classes/App/Services/BookingMailer.php:191
+#: classes/App/Services/BookingExport.php:59
+#: classes/App/Services/BookingMailer.php:190
 #: classes/Hooks/Actions/RegisterPrivacyHooks.php:100
 #: resources/views/emails/admin_booking_notification.php:39
 #: ui/src/features/bookings/components/BookingDrawer.tsx:151
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:122
+#: ui/src/features/clients/index.tsx:144
 #: ui/src/frontend/components/BookingForm.tsx:210
 msgid "Phone"
 msgstr ""
 
 #: classes/App/Http/Requests/PublicBookingRequest.php:16
 #: classes/App/Http/Requests/StoreBookingRequest.php:16
-#: classes/App/Services/BookingMailer.php:140
-#: classes/App/Services/BookingMailer.php:190
+#: classes/App/Services/BookingExport.php:58
+#: classes/App/Services/BookingMailer.php:139
+#: classes/App/Services/BookingMailer.php:189
 #: classes/Hooks/Actions/RegisterPrivacyHooks.php:104
 #: resources/views/emails/admin_booking_notification.php:34
 #: ui/src/features/bookings/components/BookingDrawer.tsx:148
@@ -230,6 +235,7 @@ msgstr ""
 #: classes/App/Http/Requests/PublicBookingRequest.php:17
 #: classes/App/Http/Requests/ScheduleExceptionRequest.php:14
 #: classes/App/Http/Requests/StoreBookingRequest.php:17
+#: classes/App/Services/BookingExport.php:60
 #: classes/Hooks/Actions/RegisterPrivacyHooks.php:84
 #: ui/src/features/bookings/components/BookingDrawer.tsx:83
 #: ui/src/features/payments/index.tsx:89
@@ -246,6 +252,7 @@ msgid "Time"
 msgstr ""
 
 #: classes/App/Http/Requests/PublicBookingRequest.php:19
+#: classes/App/Services/BookingExport.php:68
 #: ui/src/frontend/components/PaymentMethods.tsx:42
 msgid "Payment method"
 msgstr ""
@@ -271,23 +278,26 @@ msgid "Title"
 msgstr ""
 
 #: classes/App/Http/Requests/StoreBookingRequest.php:19
+#: classes/App/Services/BookingExport.php:70
 #: ui/src/features/bookings/components/BookingDrawer.tsx:100
 #: ui/src/features/bookings/components/BookingDrawer.tsx:154
 msgid "Notes"
 msgstr ""
 
 #: classes/App/Http/Requests/StoreBookingRequest.php:20
+#: classes/App/Services/BookingExport.php:64
 #: classes/Hooks/Actions/RegisterPrivacyHooks.php:92
 #: resources/views/emails/admin_booking_notification.php:54
-#: resources/views/emails/booking_confirmed.php:43
+#: resources/views/emails/booking_confirmed.php:42
 #: ui/src/features/bookings/components/BookingDrawer.tsx:88
 #: ui/src/features/bookings/components/BookingDrawer.tsx:173
-#: ui/src/features/bookings/index.tsx:177
+#: ui/src/features/bookings/index.tsx:181
 #: ui/src/features/payments/index.tsx:88
 msgid "Status"
 msgstr ""
 
 #: classes/App/Http/Requests/StoreBookingRequest.php:21
+#: classes/App/Services/BookingExport.php:69
 msgid "Payment status"
 msgstr ""
 
@@ -313,180 +323,180 @@ msgstr ""
 msgid "Schedule exception not found."
 msgstr ""
 
+#: classes/App/Services/BookingExport.php:55
+msgid "Booking ID"
+msgstr ""
+
+#: classes/App/Services/BookingExport.php:57
+#: classes/App/Services/BookingMailer.php:188
+msgid "Customer"
+msgstr ""
+
+#: classes/App/Services/BookingExport.php:61
+#: ui/src/features/settings/components/WorkingDaysInput.tsx:51
+#: ui/src/features/settings/components/WorkingDaysInput.tsx:52
+msgid "Start"
+msgstr ""
+
+#: classes/App/Services/BookingExport.php:62
+#: ui/src/features/bookings/components/BookingDrawer.tsx:85
+#: ui/src/features/settings/components/WorkingDaysInput.tsx:62
+#: ui/src/features/settings/components/WorkingDaysInput.tsx:63
+msgid "End"
+msgstr ""
+
+#: classes/App/Services/BookingExport.php:63
+msgid "Timezone"
+msgstr ""
+
+#: classes/App/Services/BookingExport.php:65
+#: ui/src/features/settings/panels/PaymentsPanel.tsx:115
+msgid "Currency"
+msgstr ""
+
+#: classes/App/Services/BookingExport.php:67
+#: classes/App/Services/BookingMailer.php:191
+#: ui/src/components/atoms/Badge.tsx:41
+#: ui/src/features/bookings/payment.ts:12
+msgid "Paid"
+msgstr ""
+
+#: classes/App/Services/BookingExport.php:71
+msgid "Booked at (UTC)"
+msgstr ""
+
 #. translators: %s: customer name
 #: classes/App/Services/BookingMailer.php:69
 #, php-format
 msgid "[Solo Booking] New booking from %s"
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:92
-msgid "Your booking is confirmed"
-msgstr ""
-
-#: classes/App/Services/BookingMailer.php:119
-msgid "Your booking has been cancelled"
-msgstr ""
-
-#: classes/App/Services/BookingMailer.php:120
-#: ui/src/features/bookings/api.ts:81
+#: classes/App/Services/BookingMailer.php:123
+#: ui/src/features/bookings/api.ts:108
 msgid "Booking cancelled"
 msgstr ""
 
-#. translators: %s: customer name
-#: classes/App/Services/BookingMailer.php:123
-#: classes/App/Services/BookingMailer.php:207
-#: classes/App/Services/BookingMailer.php:240
-#: classes/App/Services/BookingMailer.php:268
-#: resources/views/emails/booking_confirmed.php:27
-#, php-format
-msgid "Hi %s,"
-msgstr ""
-
-#: classes/App/Services/BookingMailer.php:124
-msgid "Your booking has been cancelled. Here is what was booked:"
-msgstr ""
-
-#: classes/App/Services/BookingMailer.php:129
+#: classes/App/Services/BookingMailer.php:128
 msgid "If this was a mistake or you would like to book again, just reply to this email."
 msgstr ""
 
 #. translators: %s: customer name
-#: classes/App/Services/BookingMailer.php:138
+#: classes/App/Services/BookingMailer.php:137
 #, php-format
 msgid "%s cancelled their booking. The time is free again."
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:144
+#: classes/App/Services/BookingMailer.php:143
 #: ui/src/features/bookings/payment.ts:12
 msgid "Deposit paid"
 msgstr ""
 
 #. translators: %s: formatted amount
-#: classes/App/Services/BookingMailer.php:146
+#: classes/App/Services/BookingMailer.php:145
 #, php-format
 msgid "They had paid a deposit of %s, which needs to be refunded if you are refunding it."
 msgstr ""
 
 #. translators: %s: customer name
-#: classes/App/Services/BookingMailer.php:152
+#: classes/App/Services/BookingMailer.php:151
 #, php-format
 msgid "[Solo Booking] %s cancelled their booking"
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:153
+#: classes/App/Services/BookingMailer.php:152
 msgid "Booking cancelled by customer"
 msgstr ""
 
 #. translators: %s: customer name
-#: classes/App/Services/BookingMailer.php:177
+#: classes/App/Services/BookingMailer.php:176
 #, php-format
 msgid "[Solo Booking] Action needed: refund %s"
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:178
+#: classes/App/Services/BookingMailer.php:177
 msgid "A paid booking could not be confirmed"
 msgstr ""
 
 #. translators: 1: customer name, 2: formatted amount
-#: classes/App/Services/BookingMailer.php:181
+#: classes/App/Services/BookingMailer.php:180
 #, php-format
 msgid "%1$s paid %2$s by card, but the booking could not be confirmed: its time was no longer available, or the booking had been cancelled or expired."
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:182
+#: classes/App/Services/BookingMailer.php:181
 msgid "Please refund the payment in your Stripe dashboard and contact the customer."
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:189
-msgid "Customer"
-msgstr ""
-
-#: classes/App/Services/BookingMailer.php:192
-#: ui/src/components/atoms/Badge.tsx:41
-#: ui/src/features/bookings/payment.ts:12
-msgid "Paid"
-msgstr ""
-
-#: classes/App/Services/BookingMailer.php:203
+#: classes/App/Services/BookingMailer.php:202
 msgid "We could not confirm your booking"
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:204
+#: classes/App/Services/BookingMailer.php:203
 msgid "Booking not confirmed"
 msgstr ""
 
+#. translators: %s: customer name
+#: classes/App/Services/BookingMailer.php:206
+#, php-format
+msgid "Hi %s,"
+msgstr ""
+
 #. translators: 1: business name, 2: formatted amount
-#: classes/App/Services/BookingMailer.php:209
+#: classes/App/Services/BookingMailer.php:208
 #, php-format
 msgid "We are very sorry: your payment of %2$s was received, but we could not confirm your booking with %1$s: the time was no longer available, or the booking had already been cancelled."
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:210
+#: classes/App/Services/BookingMailer.php:209
 msgid "Your payment will be refunded by the business. Please choose another time below."
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:215
+#: classes/App/Services/BookingMailer.php:214
 msgid "If you have any questions, just reply to this email."
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:219
+#: classes/App/Services/BookingMailer.php:218
 msgid "Book another time:"
-msgstr ""
-
-#: classes/App/Services/BookingMailer.php:236
-msgid "Your booking has a new time"
 msgstr ""
 
 #: classes/App/Services/BookingMailer.php:237
 msgid "Booking time changed"
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:241
-msgid "Your booking has moved to a new time:"
-msgstr ""
-
-#: classes/App/Services/BookingMailer.php:246
+#: classes/App/Services/BookingMailer.php:242
 msgid "If this time does not work for you, just reply to this email."
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:264
-msgid "Reminder: your upcoming booking"
-msgstr ""
-
-#: classes/App/Services/BookingMailer.php:265
+#: classes/App/Services/BookingMailer.php:262
 msgid "See you soon"
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:269
-msgid "This is a friendly reminder about your upcoming booking:"
-msgstr ""
-
-#: classes/App/Services/BookingMailer.php:274
+#: classes/App/Services/BookingMailer.php:267
 msgid "Need to change plans? Use the link above or reply to this email."
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:298
+#: classes/App/Services/BookingMailer.php:291
 msgid "Manage or cancel your booking:"
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:319
+#: classes/App/Services/BookingMailer.php:322
 #: resources/views/emails/admin_booking_notification.php:50
 #: ui/src/features/bookings/components/BookingDrawer.tsx:167
-#: ui/src/features/bookings/index.tsx:175
+#: ui/src/features/bookings/index.tsx:179
 msgid "Date & Time"
 msgstr ""
 
-#: classes/App/Services/BookingMailer.php:323
+#: classes/App/Services/BookingMailer.php:326
 msgid "Your local time"
 msgstr ""
 
 #. translators: 1: customer name, 2: business name
-#: classes/App/Services/BookingMailer.php:402
+#: classes/App/Services/BookingMailer.php:405
 #, php-format
 msgid "Booking for %1$s with %2$s."
 msgstr ""
 
-#: classes/App/Services/BookingPage.php:69
+#: classes/App/Services/BookingPage.php:70
 #: ui/src/frontend/components/ManageBooking.tsx:77
 msgid "Book an appointment"
 msgstr ""
@@ -563,7 +573,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: example page address on the owner's own site
-#: classes/App/Services/OptionService.php:124
+#: classes/App/Services/OptionService.php:129
 #, php-format
 msgid "Redirect URL must be a full link to a page on this site, like %s"
 msgstr ""
@@ -630,34 +640,34 @@ msgstr ""
 msgid "Limit cannot be less than 1"
 msgstr ""
 
-#: classes/Core/QueryBuilder.php:340
+#: classes/Core/QueryBuilder.php:346
 msgid "Table name is required"
 msgstr ""
 
-#: classes/Core/QueryBuilder.php:409
+#: classes/Core/QueryBuilder.php:415
 msgid "NULL can only be compared with =, != or <>."
 msgstr ""
 
-#: classes/Core/QueryBuilder.php:414
+#: classes/Core/QueryBuilder.php:420
 msgid "IN requires an array of values."
 msgstr ""
 
-#: classes/Core/QueryBuilder.php:435
+#: classes/Core/QueryBuilder.php:441
 msgid "Invalid column name."
 msgstr ""
 
-#: classes/Core/QueryBuilder.php:443
+#: classes/Core/QueryBuilder.php:449
 msgid "Invalid comparison operator."
 msgstr ""
 
 #. translators: %s = "update" or "delete"
-#: classes/Core/QueryBuilder.php:453
+#: classes/Core/QueryBuilder.php:459
 #, php-format
 msgid "Refusing to %s without a WHERE condition."
 msgstr ""
 
 #. translators: %s = database error message
-#: classes/Core/QueryBuilder.php:463
+#: classes/Core/QueryBuilder.php:469
 #, php-format
 msgid "Database error: %s"
 msgstr ""
@@ -776,7 +786,7 @@ msgstr ""
 msgid "View not found: %s"
 msgstr ""
 
-#: classes/Enums/BookingStatus.php:19
+#: classes/Enums/BookingStatus.php:22
 #: ui/src/components/atoms/Badge.tsx:16
 #: ui/src/features/bookings/components/BookingDrawer.tsx:175
 #: ui/src/features/bookings/index.tsx:22
@@ -784,7 +794,7 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-#: classes/Enums/BookingStatus.php:20
+#: classes/Enums/BookingStatus.php:23
 #: ui/src/components/atoms/Badge.tsx:6
 #: ui/src/components/atoms/Badge.tsx:11
 #: ui/src/features/bookings/components/BookingDrawer.tsx:176
@@ -793,20 +803,20 @@ msgstr ""
 msgid "Confirmed"
 msgstr ""
 
-#: classes/Enums/BookingStatus.php:21
+#: classes/Enums/BookingStatus.php:24
 #: ui/src/components/atoms/Badge.tsx:26
 #: ui/src/features/bookings/index.tsx:24
 msgid "Rejected"
 msgstr ""
 
-#: classes/Enums/BookingStatus.php:22
+#: classes/Enums/BookingStatus.php:25
 #: ui/src/components/atoms/Badge.tsx:21
 #: ui/src/features/bookings/components/BookingDrawer.tsx:177
 #: ui/src/features/bookings/index.tsx:23
 msgid "Cancelled"
 msgstr ""
 
-#: classes/Enums/BookingStatus.php:23
+#: classes/Enums/BookingStatus.php:26
 #: ui/src/components/atoms/Badge.tsx:31
 msgid "Expired"
 msgstr ""
@@ -820,6 +830,7 @@ msgid "Solo Booking Bookings"
 msgstr ""
 
 #: classes/Hooks/Actions/RegisterPrivacyHooks.php:108
+#: ui/src/features/settings/components/EmailContentSection.tsx:33
 msgid "Message"
 msgstr ""
 
@@ -841,35 +852,43 @@ msgstr ""
 
 #: classes/Menus/Bookings.php:20
 #: classes/Menus/Bookings.php:24
-#: ui/src/config/routes.tsx:9
-#: ui/src/features/bookings/index.tsx:136
+#: ui/src/config/routes.tsx:10
+#: ui/src/features/bookings/index.tsx:137
+#: ui/src/features/clients/index.tsx:145
 msgid "Bookings"
 msgstr ""
 
 #: classes/Menus/BookingTypes.php:20
 #: classes/Menus/BookingTypes.php:24
-#: ui/src/config/routes.tsx:10
+#: ui/src/config/routes.tsx:12
 #: ui/src/features/booking-types/index.tsx:83
 msgid "Services"
 msgstr ""
 
+#: classes/Menus/Clients.php:20
+#: classes/Menus/Clients.php:24
+#: ui/src/config/routes.tsx:11
+#: ui/src/features/clients/index.tsx:118
+msgid "Clients"
+msgstr ""
+
 #: classes/Menus/Dashboard.php:20
 #: classes/Menus/Dashboard.php:24
-#: ui/src/config/routes.tsx:8
+#: ui/src/config/routes.tsx:9
 #: ui/src/features/dashboard/index.tsx:114
 msgid "Dashboard"
 msgstr ""
 
 #: classes/Menus/Options.php:20
 #: classes/Menus/Options.php:24
-#: ui/src/config/routes.tsx:12
+#: ui/src/config/routes.tsx:14
 #: ui/src/features/settings/index.tsx:98
 msgid "Settings"
 msgstr ""
 
 #: classes/Menus/Payments.php:20
 #: classes/Menus/Payments.php:24
-#: ui/src/config/routes.tsx:11
+#: ui/src/config/routes.tsx:13
 #: ui/src/features/payments/index.tsx:82
 #: ui/src/features/settings/index.tsx:16
 #: ui/src/features/settings/panels/PaymentsPanel.tsx:29
@@ -882,9 +901,57 @@ msgstr ""
 msgid "Thank you! Your booking is confirmed."
 msgstr ""
 
+#: classes/Support/EmailTemplates.php:28
+msgid "Your booking is confirmed"
+msgstr ""
+
+#. translators: keep {customer_name} as is: it is replaced with the client's name.
+#: classes/Support/EmailTemplates.php:30
+msgid ""
+"Hi {customer_name},\n"
+"\n"
+"Your booking has been received. Here are your details:"
+msgstr ""
+
+#: classes/Support/EmailTemplates.php:33
+msgid "Reminder: your upcoming booking"
+msgstr ""
+
+#. translators: keep {customer_name} as is: it is replaced with the client's name.
+#: classes/Support/EmailTemplates.php:35
+msgid ""
+"Hi {customer_name},\n"
+"\n"
+"This is a friendly reminder about your upcoming booking:"
+msgstr ""
+
+#: classes/Support/EmailTemplates.php:38
+msgid "Your booking has a new time"
+msgstr ""
+
+#. translators: keep {customer_name} as is: it is replaced with the client's name.
+#: classes/Support/EmailTemplates.php:40
+msgid ""
+"Hi {customer_name},\n"
+"\n"
+"Your booking has moved to a new time:"
+msgstr ""
+
+#: classes/Support/EmailTemplates.php:43
+msgid "Your booking has been cancelled"
+msgstr ""
+
+#. translators: keep {customer_name} as is: it is replaced with the client's name.
+#: classes/Support/EmailTemplates.php:45
+msgid ""
+"Hi {customer_name},\n"
+"\n"
+"Your booking has been cancelled. Here is what was booked:"
+msgstr ""
+
 #: resources/views/emails/admin_booking_notification.php:24
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:40
-#: ui/src/features/bookings/index.tsx:138
+#: ui/src/features/bookings/index.tsx:142
 #: ui/src/features/dashboard/index.tsx:119
 msgid "New Booking"
 msgstr ""
@@ -894,9 +961,9 @@ msgid "A new booking has been submitted:"
 msgstr ""
 
 #: resources/views/emails/admin_booking_notification.php:59
-#: resources/views/emails/booking_confirmed.php:48
+#: resources/views/emails/booking_confirmed.php:47
 #: ui/src/features/bookings/components/BookingDrawer.tsx:86
-#: ui/src/features/bookings/index.tsx:176
+#: ui/src/features/bookings/index.tsx:180
 #: ui/src/features/payments/index.tsx:87
 msgid "Amount"
 msgstr ""
@@ -909,20 +976,28 @@ msgstr ""
 msgid "Booking Confirmed"
 msgstr ""
 
-#: resources/views/emails/booking_confirmed.php:28
-msgid "Your booking has been received. Here are your details:"
-msgstr ""
-
-#: resources/views/emails/booking_confirmed.php:53
+#: resources/views/emails/booking_confirmed.php:52
 msgid "A calendar invite is attached so you can add this to your calendar. If you have any questions, just reply to this email."
 msgstr ""
 
-#: resources/views/emails/booking_confirmed.php:55
+#: resources/views/emails/booking_confirmed.php:54
 msgid "Need to cancel? You can manage your booking here:"
 msgstr ""
 
 #: solo-booking.php:32
 msgid "Solo Booking is missing its vendor directory. Run \"composer install\" or use a release build."
+msgstr ""
+
+#: ui/src/blocks/booking-form/index.tsx:7
+msgid "Booking form"
+msgstr ""
+
+#: ui/src/blocks/booking-form/index.tsx:7
+msgid "Your booking form shows here on the live page. Set it up in Solo Booking settings."
+msgstr ""
+
+#: ui/src/blocks/booking-form/index.tsx:9
+msgid "Open settings"
 msgstr ""
 
 #: ui/src/components/atoms/Badge.tsx:36
@@ -993,14 +1068,14 @@ msgid "Try again"
 msgstr ""
 
 #: ui/src/features/booking-types/api.ts:32
-#: ui/src/features/bookings/api.ts:69
-#: ui/src/features/settings/api.ts:31
-#: ui/src/features/settings/api.ts:54
+#: ui/src/features/bookings/api.ts:96
+#: ui/src/features/settings/api.ts:32
+#: ui/src/features/settings/api.ts:55
 msgid "Saved"
 msgstr ""
 
 #: ui/src/features/booking-types/api.ts:52
-#: ui/src/features/bookings/api.ts:91
+#: ui/src/features/bookings/api.ts:118
 msgid "Deleted"
 msgstr ""
 
@@ -1024,6 +1099,8 @@ msgstr ""
 
 #. translators: %d: number of bookings
 #: ui/src/features/booking-types/components/BookingTypeCard.tsx:71
+#: ui/src/features/clients/components/ClientDrawer.tsx:46
+#: ui/src/features/clients/index.tsx:84
 #, js-format
 msgid "%d booking"
 msgid_plural "%d bookings"
@@ -1142,15 +1219,16 @@ msgid "Add a service"
 msgstr ""
 
 #: ui/src/features/booking-types/index.tsx:83
-#: ui/src/features/bookings/index.tsx:136
+#: ui/src/features/bookings/index.tsx:137
+#: ui/src/features/clients/index.tsx:118
 msgid "Manage"
 msgstr ""
 
-#: ui/src/features/bookings/api.ts:48
+#: ui/src/features/bookings/api.ts:75
 msgid "Booking added"
 msgstr ""
 
-#: ui/src/features/bookings/api.ts:59
+#: ui/src/features/bookings/api.ts:86
 msgid "Marked as paid"
 msgstr ""
 
@@ -1160,12 +1238,6 @@ msgstr ""
 
 #: ui/src/features/bookings/components/BookingDrawer.tsx:59
 msgid "Booking Details"
-msgstr ""
-
-#: ui/src/features/bookings/components/BookingDrawer.tsx:85
-#: ui/src/features/settings/components/WorkingDaysInput.tsx:62
-#: ui/src/features/settings/components/WorkingDaysInput.tsx:63
-msgid "End"
 msgstr ""
 
 #: ui/src/features/bookings/components/BookingDrawer.tsx:87
@@ -1240,31 +1312,36 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: ui/src/features/bookings/index.tsx:81
+#: ui/src/features/bookings/index.tsx:82
 msgid "No bookings found"
 msgstr ""
 
-#: ui/src/features/bookings/index.tsx:82
+#: ui/src/features/bookings/index.tsx:83
 msgid "New bookings will show up here as clients book with you. You can also add one yourself."
 msgstr ""
 
-#: ui/src/features/bookings/index.tsx:83
+#: ui/src/features/bookings/index.tsx:84
 msgid "Try a different filter or search."
 msgstr ""
 
-#: ui/src/features/bookings/index.tsx:118
+#: ui/src/features/bookings/index.tsx:119
 msgid "View booking"
 msgstr ""
 
-#: ui/src/features/bookings/index.tsx:151
+#: ui/src/features/bookings/index.tsx:139
+msgid "Export CSV"
+msgstr ""
+
+#: ui/src/features/bookings/index.tsx:155
 msgid "Search bookings"
 msgstr ""
 
-#: ui/src/features/bookings/index.tsx:154
+#: ui/src/features/bookings/index.tsx:158
 msgid "Search bookings…"
 msgstr ""
 
-#: ui/src/features/bookings/index.tsx:173
+#: ui/src/features/bookings/index.tsx:177
+#: ui/src/features/clients/index.tsx:143
 msgid "Client"
 msgstr ""
 
@@ -1310,6 +1387,46 @@ msgstr ""
 
 #: ui/src/features/bookings/validation.ts:17
 msgid "Enter a valid email address."
+msgstr ""
+
+#: ui/src/features/clients/components/ClientDrawer.tsx:20
+msgid "Client Details"
+msgstr ""
+
+#: ui/src/features/clients/index.tsx:60
+msgid "No clients found"
+msgstr ""
+
+#: ui/src/features/clients/index.tsx:61
+msgid "Try a different search."
+msgstr ""
+
+#: ui/src/features/clients/index.tsx:62
+msgid "Clients appear here after their first booking."
+msgstr ""
+
+#: ui/src/features/clients/index.tsx:91
+msgid "Next:"
+msgstr ""
+
+#: ui/src/features/clients/index.tsx:100
+msgid "View client"
+msgstr ""
+
+#: ui/src/features/clients/index.tsx:129
+msgid "Search clients"
+msgstr ""
+
+#: ui/src/features/clients/index.tsx:132
+msgid "Search clients…"
+msgstr ""
+
+#: ui/src/features/clients/index.tsx:146
+msgid "Last booking"
+msgstr ""
+
+#: ui/src/features/clients/index.tsx:147
+msgid "Total paid"
 msgstr ""
 
 #: ui/src/features/dashboard/components/SetupChecklist.tsx:35
@@ -1481,8 +1598,50 @@ msgstr ""
 msgid "Method"
 msgstr ""
 
-#: ui/src/features/settings/api.ts:32
+#: ui/src/features/settings/api.ts:33
 msgid "Settings updated."
+msgstr ""
+
+#: ui/src/features/settings/components/EmailContentSection.tsx:9
+msgid "Booking confirmation"
+msgstr ""
+
+#: ui/src/features/settings/components/EmailContentSection.tsx:10
+msgid "Reminder"
+msgstr ""
+
+#: ui/src/features/settings/components/EmailContentSection.tsx:11
+msgid "Rescheduled booking"
+msgstr ""
+
+#: ui/src/features/settings/components/EmailContentSection.tsx:12
+msgid "Cancellation"
+msgstr ""
+
+#: ui/src/features/settings/components/EmailContentSection.tsx:19
+msgid "Email content"
+msgstr ""
+
+#: ui/src/features/settings/components/EmailContentSection.tsx:19
+msgid "Customize the emails your clients receive"
+msgstr ""
+
+#: ui/src/features/settings/components/EmailContentSection.tsx:21
+msgid "Email type"
+msgstr ""
+
+#: ui/src/features/settings/components/EmailContentSection.tsx:29
+msgid "Subject"
+msgstr ""
+
+#. translators: %s: list of placeholders such as {customer_name}
+#: ui/src/features/settings/components/EmailContentSection.tsx:35
+#, js-format
+msgid "Shown above the booking details. Leave blank to use the default. You can use: %s"
+msgstr ""
+
+#: ui/src/features/settings/components/EmailContentSection.tsx:44
+msgid "Reset to default"
 msgstr ""
 
 #: ui/src/features/settings/components/ScheduleExceptions.tsx:23
@@ -1554,11 +1713,6 @@ msgstr ""
 msgid "Friday"
 msgstr ""
 
-#: ui/src/features/settings/components/WorkingDaysInput.tsx:51
-#: ui/src/features/settings/components/WorkingDaysInput.tsx:52
-msgid "Start"
-msgstr ""
-
 #: ui/src/features/settings/components/WorkingDaysInput.tsx:74
 msgid "Add hours"
 msgstr ""
@@ -1577,7 +1731,7 @@ msgid "Availability"
 msgstr ""
 
 #: ui/src/features/settings/index.tsx:17
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:24
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:25
 msgid "Notifications"
 msgstr ""
 
@@ -1604,7 +1758,7 @@ msgstr ""
 
 #. translators: %d: number of hours
 #: ui/src/features/settings/panels/AvailabilityPanel.tsx:16
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:12
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:13
 #, js-format
 msgid "%d hour"
 msgid_plural "%d hours"
@@ -1683,89 +1837,89 @@ msgstr ""
 msgid "https://yoursite.com/thank-you"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:24
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:25
 msgid "Emails sent when a booking is made"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:36
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:37
 msgid "Email the client on booking"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:39
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:40
 msgid "Send a confirmation email when a client books (you are always notified)"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:45
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:46
 msgid "Reply-to email"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:45
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:46
 msgid "Where client replies go (defaults to your admin email)."
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:46
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:47
 #: ui/src/features/settings/panels/ProfilePanel.tsx:56
 #: ui/src/frontend/components/BookingForm.tsx:215
 msgid "you@example.com"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:49
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:50
 msgid "Reminders"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:49
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:50
 msgid "Help clients remember their appointment"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:50
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:51
 msgid "Send a reminder email"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:50
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:51
 msgid "Clients get one reminder before their appointment."
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:54
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:55
 msgid "Off"
 msgstr ""
 
 #. translators: %s: e.g. "24 hours"
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:57
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:58
 #, js-format
 msgid "%s before"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:62
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:63
 msgid "Cancellations"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:62
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:63
 msgid "Let clients cancel themselves from their confirmation email"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:73
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:79
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:74
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:80
 msgid "Allow clients to cancel"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:76
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:77
 msgid "You are emailed whenever a client cancels."
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:81
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:82
 msgid "Cancel up to"
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:81
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:82
 msgid "After this point clients must contact you instead."
 msgstr ""
 
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:85
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:86
 msgid "Any time before the appointment"
 msgstr ""
 
 #. translators: %s: e.g. "24 hours"
-#: ui/src/features/settings/panels/NotificationsPanel.tsx:88
+#: ui/src/features/settings/panels/NotificationsPanel.tsx:89
 #, js-format
 msgid "%s before the appointment"
 msgstr ""
@@ -1863,10 +2017,6 @@ msgstr ""
 
 #: ui/src/features/settings/panels/PaymentsPanel.tsx:108
 msgid "Let clients book now and pay you in person."
-msgstr ""
-
-#: ui/src/features/settings/panels/PaymentsPanel.tsx:115
-msgid "Currency"
 msgstr ""
 
 #: ui/src/features/settings/panels/PaymentsPanel.tsx:115
@@ -2214,4 +2364,14 @@ msgstr ""
 
 #: ui/src/lib/money.ts:30
 msgid "That amount is too large."
+msgstr ""
+
+#: ui/src/blocks/booking-form/block.json
+msgctxt "block title"
+msgid "Booking form"
+msgstr ""
+
+#: ui/src/blocks/booking-form/block.json
+msgctxt "block description"
+msgid "Shows your Solo Booking form."
 msgstr ""
