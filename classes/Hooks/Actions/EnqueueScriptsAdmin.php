@@ -57,10 +57,11 @@ class EnqueueScriptsAdmin extends BaseHook {
 			'solo-booking-bundle',
 			'soloBooking',
 			array(
-				'rest_url' => rest_url(),
-				'nonce'    => wp_create_nonce( 'wp_rest' ),
-				'site_url' => get_site_url(),
-				'currency' => Option::get( 'currency' ) ?: 'USD',
+				'rest_url'      => rest_url(),
+				'nonce'         => wp_create_nonce( 'wp_rest' ),
+				'site_url'      => get_site_url(),
+				'currency'      => Option::get( 'currency' ) ?: 'USD',
+				'start_of_week' => (int) get_option( 'start_of_week', 0 ),
 			)
 		);
 	}

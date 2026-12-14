@@ -9,6 +9,7 @@ interface SoloBookingConfig {
   business_tz?: string;
   timezone_mode?: string;
   currency?: string;
+  start_of_week?: number | string;
   business_name?: string;
   business_email?: string;
   success_message?: string;

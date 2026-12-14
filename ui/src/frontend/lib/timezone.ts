@@ -1,4 +1,4 @@
-import { formatInstant, getLocale, safeTimeZone } from './locale';
+import { formatInstant, getLocale } from './locale';
 import { getConfig } from '../types';
 
 const OFFSET_PATTERN = /^([+-])(\d{2}):?(\d{2})$/;
@@ -78,18 +78,41 @@ export function displayTimeZone(): string {
 	return timeDisplay() === 'customer' ? customerTimeZone() : businessTimeZone();
 }
 
-export function timeZoneLabel( timeZone: string, at: Date = new Date() ): string {
-	const abbreviation = new Intl.DateTimeFormat( getLocale(), {
-		timeZone: safeTimeZone( timeZone ),
-		timeZoneName: 'short',
-	} )
-		.formatToParts( at )
-		.find( part => part.type === 'timeZoneName' )?.value;
-	if ( fixedOffsetMinutes( timeZone ) !== null ) {
-		return abbreviation || timeZone;
+function zoneDisplayName( timeZone: string, at: Date ): string | undefined {
+	for ( const style of [ 'longGeneric', 'long' ] as const ) {
+		const name = new Intl.DateTimeFormat( getLocale(), { timeZone, timeZoneName: style } )
+			.formatToParts( at )
+			.find( part => part.type === 'timeZoneName' )?.value;
+		if ( name ) {
+			return name;
+		}
 	}
-	const name = timeZone.replace( /_/g, ' ' );
-	return abbreviation ? `${ name } (${ abbreviation })` : name;
+	return undefined;
+}
+
+export function timeZoneLabel( timeZone: string, at: Date = new Date() ): string {
+	const fixed = fixedOffsetMinutes( timeZone );
+	if ( fixed !== null ) {
+		const abs = Math.abs( fixed );
+		const pad = ( n: number ) => String( n ).padStart( 2, '0' );
+		return fixed === 0
+			? 'UTC'
+			: `UTC${ fixed < 0 ? '-' : '+' }${ pad( Math.floor( abs / 60 ) ) }:${ pad( abs % 60 ) }`;
+	}
+	if ( timeZone === 'UTC' || timeZone === 'Etc/UTC' ) {
+		return 'UTC';
+	}
+	const city = timeZone.split( '/' ).pop()?.replace( /_/g, ' ' ) ?? timeZone;
+	let name: string | undefined;
+	try {
+		name = zoneDisplayName( timeZone, at );
+	} catch {
+		name = undefined;
+	}
+	if ( ! name || name === city ) {
+		return city;
+	}
+	return name.includes( city ) ? name : `${ name } (${ city })`;
 }
 
 export interface SlotTimes {

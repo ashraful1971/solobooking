@@ -23,6 +23,8 @@ import StripeCheckout from './StripeCheckout';
 
 type Errors = Partial< Record< FieldName, string > >;
 
+const LONG_SERVICE_NAME = 28;
+
 const FIELD_ORDER: FieldName[] = [
 	'booking_type_id',
 	'start_time',
@@ -228,12 +230,13 @@ export default function BookingForm() {
 					name="booking_type_id"
 					label={ __( 'Service', 'solo-booking' ) }
 					error={ errors.booking_type_id }
+					hint={ service && service.name.length > LONG_SERVICE_NAME ? service.name : undefined }
 					required
 				>
 					{ control => (
 						<select
 							{ ...control }
-							className={ controlClass }
+							className={ `${ controlClass } truncate` }
 							value={ values.booking_type_id }
 							onChange={ event => changeService( event.target.value ) }
 						>

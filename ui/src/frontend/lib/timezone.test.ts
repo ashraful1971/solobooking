@@ -1,7 +1,7 @@
 // @jest/globals ships with wp-scripts' jest; it is not a direct dependency
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { describe, expect, it } from '@jest/globals';
-import { wallTimeToInstant } from './timezone';
+import { timeZoneLabel, wallTimeToInstant } from './timezone';
 
 describe( 'wallTimeToInstant', () => {
 	it( 'resolves a New York winter wall time (UTC-5)', () => {
@@ -29,5 +29,23 @@ describe( 'wallTimeToInstant', () => {
 		expect( wallTimeToInstant( '2026-12-16', '09:00:00', '+00:00' ).toISOString() ).toBe(
 			'2026-12-16T09:00:00.000Z',
 		);
+	} );
+} );
+
+describe( 'timeZoneLabel', () => {
+	const at = new Date( '2026-12-16T12:00:00Z' );
+	it( 'never repeats UTC', () => {
+		expect( timeZoneLabel( 'UTC', at ) ).toBe( 'UTC' );
+		expect( timeZoneLabel( '+00:00', at ) ).toBe( 'UTC' );
+	} );
+	it( 'labels fixed offsets', () => {
+		expect( timeZoneLabel( '+05:30', at ) ).toBe( 'UTC+05:30' );
+		expect( timeZoneLabel( '-03:00', at ) ).toBe( 'UTC-03:00' );
+	} );
+	it( 'combines the zone name and city for IANA zones', () => {
+		expect( timeZoneLabel( 'America/New_York', at ) ).toBe( 'Eastern Time (New York)' );
+	} );
+	it( 'does not repeat a city already in the name', () => {
+		expect( timeZoneLabel( 'Europe/London', at ) ).not.toMatch( /London.*London/ );
 	} );
 } );

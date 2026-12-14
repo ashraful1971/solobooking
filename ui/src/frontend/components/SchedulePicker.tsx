@@ -17,6 +17,7 @@ import {
 	businessTimeZone,
 	customerTimeZone,
 } from '../lib/timezone';
+import { weekStartsOn } from '@/lib/week';
 import { FieldError, labelClass } from './fields';
 import Spinner from './Spinner';
 
@@ -58,6 +59,7 @@ export default function SchedulePicker( {
 				<div className="relative rounded-lg border border-zinc-300 bg-white p-2 sm:p-3">
 					<DayPicker
 						mode="single"
+						weekStartsOn={ weekStartsOn() }
 						selected={ selected }
 						onSelect={ day => day && onDateChange( toIsoDate( day ) ) }
 						month={ month }
@@ -194,13 +196,13 @@ function TimeZoneNote( { date, slot }: { date: string; slot: string } ) {
 		<p className="text-sm text-zinc-600">
 			{ timeDisplay() === 'customer'
 				? sprintf(
-						/* translators: %s: the customer's own timezone, e.g. "Europe/Berlin (GMT+1)" */
+						/* translators: %s: the customer's own timezone, e.g. "Central European Time (Berlin)" */
 						__( 'Times are shown in your time zone: %s.', 'solo-booking' ),
 						label,
 				  )
 				: sprintf(
-						/* translators: %s: the business timezone, e.g. "America/New_York (EST)" */
-						__( 'Times are shown in %s.', 'solo-booking' ),
+						/* translators: %s: the business timezone, e.g. "Eastern Time (New York)" or "UTC" */
+						__( 'Times are in %s.', 'solo-booking' ),
 						label,
 				  ) }
 		</p>

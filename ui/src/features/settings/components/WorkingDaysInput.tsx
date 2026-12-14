@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/select';
 import { formatTime } from '@/lib/format';
 import { compareTimeString, generateTimeSlots } from '@/lib/utils';
+import { orderedDayKeys } from '@/lib/week';
 
 interface TimeRange {
 	start: string;
@@ -24,7 +25,6 @@ interface WorkingDaysInputProps {
 	minuteInterval?: number;
 }
 
-const DAYS = [ 'saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday' ];
 const END_OF_DAY = '23:59:59';
 
 const getDayLabels = (): Record< string, string > => ( {
@@ -41,7 +41,7 @@ const getDayLabels = (): Record< string, string > => ( {
 const freshSlots = (): TimeRange[] => [ { start: '09:00:00', end: '21:00:00' } ];
 
 const defaultAvailability = (): Availability =>
-	Object.fromEntries( DAYS.map( day => [ day, freshSlots() ] ) );
+	Object.fromEntries( orderedDayKeys().map( day => [ day, freshSlots() ] ) );
 
 const parseAvailability = ( value?: string ): Availability => {
 	try {
@@ -74,7 +74,7 @@ const WorkingDaysInput = ( { value, onChange, minuteInterval = 30 }: WorkingDays
 
 	return (
 		<div className="space-y-3">
-			{ DAYS.map( day => {
+			{ orderedDayKeys().map( day => {
 				const slots = availability[ day ] ?? [];
 				return (
 					<div className="flex gap-5" key={ day }>

@@ -31,13 +31,24 @@ const timezoneOptions = (): string[] => {
 	}
 };
 
+const OFFSET_PATTERN = /^[+-]\d{2}:\d{2}$/;
+
+const timezoneLabel = ( tz: string ): string =>
+	OFFSET_PATTERN.test( tz ) ? `UTC${ tz }` : tz.replace( /_/g, ' ' );
+
+const withStoredZone = ( zones: string[], stored: string ): string[] => {
+	const listed = zones.filter( tz => tz !== 'UTC' );
+	const extra = stored && stored !== 'UTC' && ! listed.includes( stored ) ? [ stored ] : [];
+	return [ 'UTC', ...extra, ...listed ];
+};
+
 const ProfilePanel = ( { settings, onChange, onSave, isLoading }: SettingsPanelProps ) => {
 	const name = settings.name ?? '';
 	const businessName = settings.business_name ?? '';
 	const email = settings.admin_email ?? '';
 	const timezone = settings.business_timezone ?? '';
 	const bio = settings.bio ?? '';
-	const zones = timezoneOptions();
+	const zones = withStoredZone( timezoneOptions(), timezone );
 
 	return (
 		<div style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
@@ -81,7 +92,7 @@ const ProfilePanel = ( { settings, onChange, onSave, isLoading }: SettingsPanelP
 						<option value="">{ __( 'Select timezone…', 'solo-booking' ) }</option>
 						{ zones.map( tz => (
 							<option key={ tz } value={ tz }>
-								{ tz.replace( /_/g, ' ' ) }
+								{ timezoneLabel( tz ) }
 							</option>
 						) ) }
 					</select>

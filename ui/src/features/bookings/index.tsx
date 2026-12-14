@@ -26,7 +26,8 @@ const getStatusTabs = () => [
 	{ key: 'rejected', label: __( 'Rejected', 'solo-booking' ) },
 ];
 
-const TABLE_COLS = '2fr 1.5fr 1.2fr 0.8fr 0.9fr 80px';
+const TABLE_COLS =
+	'minmax(0, 2fr) minmax(0, 1.5fr) minmax(112px, 1.2fr) minmax(64px, 0.8fr) minmax(88px, 0.9fr) 80px';
 const MIN_TABLE_WIDTH = 640;
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -119,7 +120,10 @@ const Bookings = () => {
 					</div>
 				</div>
 
-				<div style={ { fontSize: 13, color: 'var(--sb-text)', ...ellipsis } }>
+				<div
+					title={ bookingTypeName( b ) }
+					style={ { fontSize: 13, color: 'var(--sb-text)', paddingRight: 16, ...ellipsis } }
+				>
 					{ bookingTypeName( b ) }
 				</div>
 

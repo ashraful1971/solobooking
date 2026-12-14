@@ -1,6 +1,7 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Calendar } from '@/components/ui/calendar';
+import { weekStartsOn } from '@/lib/week';
 import { formatTimeRange } from '@/lib/format';
 import { getFormattedDate } from '@/lib/utils';
 import { useSlots } from '../api';
@@ -37,6 +38,7 @@ const SlotPicker = ( {
 		<div style={ { display: 'flex', flexDirection: 'column', gap: 8 } }>
 			<Calendar
 				mode="single"
+				weekStartsOn={ weekStartsOn() }
 				selected={ date ? new Date( `${ date }T00:00:00` ) : undefined }
 				onSelect={ day => day && onDateChange( getFormattedDate( day ) ) }
 				month={ month }

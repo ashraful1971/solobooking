@@ -40,8 +40,8 @@ class BookingForm extends Shortcode {
 
 		$redirect_url = Option::get( 'redirect_url' ) ?? '';
 		if ( $redirect_url ) {
-			$site_host    = wp_parse_url( get_site_url(), PHP_URL_HOST );
-			$redir_host   = wp_parse_url( $redirect_url, PHP_URL_HOST );
+			$site_host  = wp_parse_url( get_site_url(), PHP_URL_HOST );
+			$redir_host = wp_parse_url( $redirect_url, PHP_URL_HOST );
 			if ( ! filter_var( $redirect_url, FILTER_VALIDATE_URL ) || $redir_host !== $site_host ) {
 				$redirect_url = '';
 			}
@@ -61,6 +61,7 @@ class BookingForm extends Shortcode {
 				'business_tz'     => Option::get( 'business_timezone' ) ?? wp_timezone_string(),
 				'timezone_mode'   => Option::get( 'timezone_mode' ) ?? 'business',
 				'currency'        => Option::get( 'currency' ) ?: 'USD',
+				'start_of_week'   => (int) get_option( 'start_of_week', 0 ),
 				'business_name'   => BusinessProfile::name(),
 				'business_email'  => BusinessProfile::email(),
 				'success_message' => Option::get( 'success_message' ) ?: __( 'Thank you! Your booking is confirmed.', 'solo-booking' ),
