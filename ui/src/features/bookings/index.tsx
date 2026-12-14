@@ -16,7 +16,7 @@ import { formatMoney } from '@/lib/money';
 import type { Booking } from '@/types/api';
 import BookingDrawer from './components/BookingDrawer';
 import NewBookingDrawer from './components/NewBookingDrawer';
-import { useBookings } from './api';
+import { useBookings, useExportBookings } from './api';
 
 const getStatusTabs = () => [
 	{ key: 'all', label: __( 'All', 'solo-booking' ) },
@@ -70,6 +70,8 @@ const Bookings = () => {
 		status: filter,
 		search: debouncedSearch,
 	} );
+
+	const exportBookings = useExportBookings();
 
 	const results = data?.results ?? [];
 	const lastPage = data?.total && data?.limit ? Math.ceil( data.total / data.limit ) : 1;
@@ -181,6 +183,14 @@ const Bookings = () => {
 				title={ __( 'Bookings', 'solo-booking' ) }
 				actions={
 					<>
+						<button
+							type="button"
+							className="sb-btn sb-btn-secondary"
+							disabled={ exportBookings.isPending }
+							onClick={ () => exportBookings.mutate( { status: filter, search: debouncedSearch } ) }
+						>
+							{ __( 'Export CSV', 'solo-booking' ) }
+						</button>
 						<button
 							type="button"
 							className="sb-btn sb-btn-primary"

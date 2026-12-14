@@ -13,13 +13,17 @@ use Techimium\SoloBooking\App\Http\Requests\PublicBookingRequest;
 use Techimium\SoloBooking\App\Http\Requests\StoreBookingRequest;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
+use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\BookingService;
 use Techimium\SoloBooking\App\Services\SlotService;
 use Techimium\SoloBooking\App\Services\StripeWebhookHandler;
 use Techimium\SoloBooking\App\Services\TimezoneService;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Log;
+use Techimium\SoloBooking\Core\QueryBuilder;
 use Techimium\SoloBooking\Core\Response;
+use Techimium\SoloBooking\Support\Csv;
+use Techimium\SoloBooking\Support\Money;
 
 class BookingController {
 
@@ -36,11 +40,82 @@ class BookingController {
 	}
 
 	public function index( Request $request ): Response {
-		$page   = (int) ( $request->page ?? 1 );
+		$page = (int) ( $request->page ?? 1 );
+
+		return Response::create()->json(
+			array(
+				'success' => true,
+				'data'    => array_merge( $this->filteredQuery( $request )->with( 'payment' )->paginate( $page ), array( 'counts' => Booking::countsByStatus() ) ),
+			),
+			Response::OK
+		);
+	}
+
+	public function export( Request $request ): Response {
+		$currency = Option::get( 'currency' ) ?: 'USD';
+		$bookings = $this->filteredQuery( $request )->with( array( 'payment', 'bookingType' ) )->order_by( 'id', 'ASC' )->get();
+
+		$rows = array();
+		foreach ( $bookings as $booking ) {
+			$payment = $booking->payment;
+			$rows[]  = array(
+				$booking->id,
+				$booking->bookingType ? $booking->bookingType->name : '',
+				$booking->name,
+				$booking->email,
+				$booking->phone,
+				substr( $booking->start_local, 0, 10 ),
+				substr( $booking->start_local, 11, 5 ),
+				substr( $booking->end_local, 11, 5 ),
+				$booking->business_tz,
+				$booking->status,
+				$currency,
+				Money::toDecimal( (int) $booking->amount ),
+				Money::toDecimal( (int) $booking->paid_amount ),
+				$payment ? $payment->method : '',
+				$payment ? $payment->status : '',
+				$booking->description,
+				$booking->created_at,
+			);
+		}
+
+		$header = array(
+			__( 'Booking ID', 'solo-booking' ),
+			__( 'Service', 'solo-booking' ),
+			__( 'Customer', 'solo-booking' ),
+			__( 'Email', 'solo-booking' ),
+			__( 'Phone', 'solo-booking' ),
+			__( 'Date', 'solo-booking' ),
+			__( 'Start', 'solo-booking' ),
+			__( 'End', 'solo-booking' ),
+			__( 'Timezone', 'solo-booking' ),
+			__( 'Status', 'solo-booking' ),
+			__( 'Currency', 'solo-booking' ),
+			__( 'Price', 'solo-booking' ),
+			__( 'Paid', 'solo-booking' ),
+			__( 'Payment method', 'solo-booking' ),
+			__( 'Payment status', 'solo-booking' ),
+			__( 'Notes', 'solo-booking' ),
+			__( 'Booked at (UTC)', 'solo-booking' ),
+		);
+
+		return Response::create()->json(
+			array(
+				'success' => true,
+				'data'    => array(
+					'filename' => 'solo-booking-bookings-' . gmdate( 'Y-m-d' ) . '.csv',
+					'csv'      => Csv::build( $header, $rows ),
+				),
+			),
+			Response::OK
+		);
+	}
+
+	private function filteredQuery( Request $request ): QueryBuilder {
 		$status = (string) ( $request->status ?? '' );
 		$search = trim( (string) ( $request->search ?? '' ) );
 
-		$query = Booking::query()->with( 'payment' );
+		$query = Booking::query();
 
 		if ( '' !== $status && 'all' !== $status ) {
 			$query = $query->where( 'status', $status );
@@ -50,13 +125,7 @@ class BookingController {
 			$query = $query->where_in( 'id', Booking::search( $search ) );
 		}
 
-		return Response::create()->json(
-			array(
-				'success' => true,
-				'data'    => array_merge( $query->paginate( $page ), array( 'counts' => Booking::countsByStatus() ) ),
-			),
-			Response::OK
-		);
+		return $query;
 	}
 
 	public function show( Request $request ): Response {
