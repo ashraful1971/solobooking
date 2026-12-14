@@ -34,7 +34,12 @@ render the customer booking form.
 | Watch & rebuild the UI | `cd ui && npm run dev` |
 | Type-check the UI | `cd ui && npm run typecheck` |
 | Lint / format the UI | `cd ui && npm run lint:js` · `npm run format` |
-| Run PHP tests | `composer test` |
+| Run PHP unit tests | `composer test` |
+| Run integration tests (real WordPress + MySQL) | `composer test:integration` (env `WP_TESTS_DB_NAME/USER/PASSWORD/HOST`) |
+| Run UI unit tests | `cd ui && npx wp-scripts test-unit-js` |
+| Run browser e2e | `bin/e2e-setup.sh` then `npm run e2e` (see CLAUDE.md for env) |
+| Build the release zip | `bin/build-release.sh` → `dist/solo-booking-<version>.zip` |
+| Refresh translations template | `bin/make-pot.sh` |
 | Lint PHP (WPCS + PHP 7.4 compat) | `composer lint` (autofix: `composer lint:fix`) |
 
 Webpack writes its output to `../build` (the plugin root); PHP enqueues the
@@ -53,6 +58,7 @@ bundles from there.
 | `ui/src/features/` | Admin panel (TypeScript) |
 | `ui/src/frontend/` | Customer booking form (Shadow DOM) |
 
-PHPUnit tests cover the pure-logic core — timezone/DST, slot generation, and money
-math. See [CLAUDE.md](./CLAUDE.md) for conventions, key architecture decisions, and
+PHPUnit covers the pure-logic core (timezone/DST, slots, money) and, against a real
+WordPress, the booking, payment, webhook, email and uninstall flows; Playwright covers
+the customer and owner journeys end to end, including phone layouts. See [CLAUDE.md](./CLAUDE.md) for conventions, key architecture decisions, and
 the production-readiness roadmap.
