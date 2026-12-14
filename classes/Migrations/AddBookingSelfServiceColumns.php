@@ -6,6 +6,8 @@ namespace Techimium\SoloBooking\Migrations;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- schema migrations run DDL directly
+
 use Techimium\SoloBooking\App\Models\Option;
 
 /**
@@ -32,8 +34,8 @@ class AddBookingSelfServiceColumns extends BaseMigration {
 			'reminder_sent_at' => 'datetime DEFAULT NULL',
 		) as $column => $definition ) {
 			if ( ! $this->column_exists( $table, $column ) ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal identifiers
-				$wpdb->query( "ALTER TABLE `$table` ADD COLUMN `$column` $definition" );
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- $definition is a constant column definition
+				$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN %i $definition", $table, $column ) );
 			}
 		}
 
@@ -51,8 +53,7 @@ class AddBookingSelfServiceColumns extends BaseMigration {
 
 		foreach ( array( 'manage_seed', 'reminder_sent_at' ) as $column ) {
 			if ( $this->column_exists( $table, $column ) ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal identifiers
-				$wpdb->query( "ALTER TABLE `$table` DROP COLUMN `$column`" );
+				$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP COLUMN %i', $table, $column ) );
 			}
 		}
 	}

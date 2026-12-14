@@ -19,7 +19,7 @@ class PaymentProcessor {
 				$this->paymentGateway = new Stripe();
 				break;
 			default:
-				throw new \Exception( __( 'Payment method not supported', 'solo-booking' ) );
+				throw new \Exception( esc_html__( 'Payment method not supported', 'solo-booking' ) );
 		}
 	}
 

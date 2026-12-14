@@ -59,7 +59,6 @@ use Techimium\SoloBooking\Hooks\Actions\SendCancellationNotification;
 use Techimium\SoloBooking\Hooks\Actions\SendRescheduleNotification;
 use Techimium\SoloBooking\Hooks\Actions\SendPaymentConfirmation;
 use Techimium\SoloBooking\Hooks\Actions\SendPaymentConflictNotification;
-use Techimium\SoloBooking\Hooks\Actions\RegisterLanguageDomain;
 use Techimium\SoloBooking\Hooks\Actions\RegisterPrivacyHooks;
 use Techimium\SoloBooking\Hooks\Actions\RegisterRestApi;
 use Techimium\SoloBooking\Hooks\ActivationActions\ScheduleCronJobs;
@@ -123,7 +122,6 @@ Application::getInstance()
 			RegisterAdminMenu::class,
 			RegisterRestApi::class,
 			EnqueueScriptsAdmin::class,
-			RegisterLanguageDomain::class,
 			ExpirePendingBookings::class,
 			SendBookingNotification::class,
 			SendCancellationNotification::class,

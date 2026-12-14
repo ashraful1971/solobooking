@@ -85,7 +85,7 @@ class Container {
 		}
 
 		if ( in_array( $abstract, $this->building, true ) ) {
-			throw new RuntimeException( "Circular dependency detected while resolving [$abstract]." );
+			throw new RuntimeException( esc_html( "Circular dependency detected while resolving [$abstract]." ) );
 		}
 
 		$concrete = $this->bindings[ $abstract ]['concrete'] ?? $abstract;
@@ -120,12 +120,13 @@ class Container {
 		try {
 			$reflector = new ReflectionClass( $concrete );
 		} catch ( ReflectionException $e ) {
-			throw new RuntimeException( "Target class [$concrete] does not exist.", 0, $e );
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- $e is the previous exception object, not output
+			throw new RuntimeException( esc_html( "Target class [$concrete] does not exist." ), 0, $e );
 		}
 
 		if ( ! $reflector->isInstantiable() ) {
 			throw new RuntimeException(
-				"Target [$concrete] is not instantiable. Did you forget to bind it to a concrete class?"
+				esc_html( "Target [$concrete] is not instantiable. Did you forget to bind it to a concrete class?" )
 			);
 		}
 
@@ -178,8 +179,7 @@ class Container {
 			$className      = $declaringClass !== null ? $declaringClass->getName() : 'unknown';
 
 			throw new RuntimeException(
-				"Cannot resolve \${$param->getName()} in [{$className}]: " .
-				'no binding, no type hint, and no default value.'
+				esc_html( "Cannot resolve \${$param->getName()} in [{$className}]: no binding, no type hint, and no default value." )
 			);
 		}
 

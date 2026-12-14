@@ -377,7 +377,7 @@ class Route {
 			if ( ! is_array( $this->action ) || count( $this->action ) !== 2 ) {
 				throw new InvalidRoutActionException(
 					/* translators: %s = route endpoint path */
-					sprintf( __( 'Invalid action for route %s', 'solo-booking' ), $this->endpoint )
+					esc_html( sprintf( __( 'Invalid action for route %s', 'solo-booking' ), $this->endpoint ) )
 				);
 			}
 
@@ -386,7 +386,7 @@ class Route {
 			if ( ! class_exists( $controller ) ) {
 				throw new InvalidRoutActionException(
 					/* translators: %s = controller class name */
-					sprintf( __( 'Controller %s not found', 'solo-booking' ), $controller )
+					esc_html( sprintf( __( 'Controller %s not found', 'solo-booking' ), $controller ) )
 				);
 			}
 
@@ -395,7 +395,7 @@ class Route {
 			if ( ! method_exists( $controllerInstance, $method ) ) {
 				throw new InvalidRoutActionException(
 					/* translators: 1: method name, 2: controller class name */
-					sprintf( __( 'Method %1$s not found on %2$s', 'solo-booking' ), $method, $controller )
+					esc_html( sprintf( __( 'Method %1$s not found on %2$s', 'solo-booking' ), $method, $controller ) )
 				);
 			}
 
@@ -426,7 +426,7 @@ class Route {
 			if ( ! class_exists( $middleware ) ) {
 				throw new InvalidMiddlewareException(
 					/* translators: %s = middleware class name */
-					sprintf( __( 'Middleware %s not found', 'solo-booking' ), $middleware )
+					esc_html( sprintf( __( 'Middleware %s not found', 'solo-booking' ), $middleware ) )
 				);
 			}
 		}

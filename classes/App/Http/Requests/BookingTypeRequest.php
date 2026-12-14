@@ -56,18 +56,18 @@ class BookingTypeRequest extends FormRequest {
 		$deposit = (int) ( $validated['deposit_amount'] ?? 0 );
 
 		if ( DepositType::PERCENT === $type && $deposit > 100 ) {
-			throw new ValidationException( __( 'A percentage deposit must be between 0 and 100.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'A percentage deposit must be between 0 and 100.', 'solo-booking' ) );
 		}
 
 		if ( DepositType::FIXED === $type && $deposit > (int) ( $validated['price'] ?? 0 ) ) {
-			throw new ValidationException( __( 'The deposit cannot be more than the price.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'The deposit cannot be more than the price.', 'solo-booking' ) );
 		}
 
 		$payable = Pricing::deposit( (int) ( $validated['price'] ?? 0 ), (string) $type, $deposit );
 
 		if ( $payable > 0 && $payable < PaymentSettings::MIN_CARD_CHARGE && ( new PaymentSettings() )->acceptsCard() ) {
 			/* translators: %s: formatted minimum charge */
-			throw new ValidationException( sprintf( __( 'Card payments need a deposit of at least %s. Raise the deposit, or set it to zero.', 'solo-booking' ), Money::format( PaymentSettings::MIN_CARD_CHARGE, Option::get( 'currency' ) ?: 'USD' ) ) );
+			throw new ValidationException( esc_html( sprintf( __( 'Card payments need a deposit of at least %s. Raise the deposit, or set it to zero.', 'solo-booking' ), Money::format( PaymentSettings::MIN_CARD_CHARGE, Option::get( 'currency' ) ?: 'USD' ) ) ) );
 		}
 
 		return $validated;

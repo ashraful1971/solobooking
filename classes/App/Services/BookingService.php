@@ -111,15 +111,15 @@ class BookingService {
 		$payment = $booking->payment;
 
 		if ( BookingStatus::isTerminal( $booking->status ) ) {
-			throw new ValidationException( __( 'A cancelled or expired booking cannot be marked as paid.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'A cancelled or expired booking cannot be marked as paid.', 'solo-booking' ) );
 		}
 
 		if ( ! $payment || PaymentStatus::PENDING !== $payment->status ) {
-			throw new ValidationException( __( 'There is no pending payment for this booking.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'There is no pending payment for this booking.', 'solo-booking' ) );
 		}
 
 		if ( PaymentMethod::STRIPE === $payment->method ) {
-			throw new ValidationException( __( 'Card payments are confirmed automatically once the customer has paid.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'Card payments are confirmed automatically once the customer has paid.', 'solo-booking' ) );
 		}
 
 		DB::transaction(
@@ -159,13 +159,13 @@ class BookingService {
 
 		if ( $payable > 0 ) {
 			if ( ! $paymentMethod ) {
-				throw new ValidationException( __( 'Payment method is required.', 'solo-booking' ) );
+				throw new ValidationException( esc_html__( 'Payment method is required.', 'solo-booking' ) );
 			}
 
 			$this->assertPaymentMethodOffered( (string) $paymentMethod );
 
 			if ( PaymentMethod::STRIPE === $paymentMethod && $payable < PaymentSettings::MIN_CARD_CHARGE ) {
-				throw new ValidationException( __( 'Card payment is not available for this amount. Please choose to pay at the appointment.', 'solo-booking' ) );
+				throw new ValidationException( esc_html__( 'Card payment is not available for this amount. Please choose to pay at the appointment.', 'solo-booking' ) );
 			}
 		}
 
@@ -296,7 +296,7 @@ class BookingService {
 		$booking = Booking::findOrFail( $id );
 		if ( BookingStatus::isTerminal( $booking->status ) ) {
 			/* translators: %s: booking status */
-			throw new Exception( sprintf( __( 'Cannot cancel a booking with status: %s', 'solo-booking' ), $booking->status ), 409 );
+			throw new Exception( esc_html( sprintf( __( 'Cannot cancel a booking with status: %s', 'solo-booking' ), $booking->status ) ), 409 );
 		}
 
 		$booking->update( array( 'status' => BookingStatus::CANCELLED ) );
@@ -314,7 +314,7 @@ class BookingService {
 		$payment = $booking->payment_id ? Payment::find( (int) $booking->payment_id ) : null;
 
 		if ( $payment && PaymentStatus::COMPLETED === $payment->status ) {
-			throw new ValidationException( __( 'This booking has a recorded payment. Cancel it instead to keep your payment records accurate.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'This booking has a recorded payment. Cancel it instead to keep your payment records accurate.', 'solo-booking' ) );
 		}
 
 		DB::transaction(
@@ -335,11 +335,11 @@ class BookingService {
 	/** @throws ValidationException */
 	private function assertPaymentMethodOffered( string $paymentMethod ): void {
 		if ( $paymentMethod === PaymentMethod::CASH && ! $this->paymentSettings->acceptsCash() ) {
-			throw new ValidationException( __( 'Cash payments are not accepted.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'Cash payments are not accepted.', 'solo-booking' ) );
 		}
 
 		if ( $paymentMethod === PaymentMethod::STRIPE && ! $this->paymentSettings->acceptsCard() ) {
-			throw new ValidationException( __( 'Card payments are not available.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'Card payments are not available.', 'solo-booking' ) );
 		}
 	}
 
@@ -362,7 +362,7 @@ class BookingService {
 		$start     = $this->tzService->parseWallTime( $date, $startTime );
 
 		if ( $start === null ) {
-			throw new ValidationException( __( 'Invalid or unavailable time slot.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'Invalid or unavailable time slot.', 'solo-booking' ) );
 		}
 
 		return array( $start, $start->modify( "+{$durationMinutes} minute" ) );
@@ -415,11 +415,11 @@ class BookingService {
 	/** @throws Exception */
 	private function assertSlotAvailable( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId, int $bufferMinutes ): void {
 		if ( Booking::isBooked( $start, $end, $excludeId, $bufferMinutes, $this->slotService->defaultBufferMinutes() ) ) {
-			throw new Exception( __( 'This time slot is already booked.', 'solo-booking' ), 409 );
+			throw new Exception( esc_html__( 'This time slot is already booked.', 'solo-booking' ), 409 );
 		}
 
 		if ( ScheduleException::overlapsBlock( $start, $end ) ) {
-			throw new Exception( __( 'This time slot is unavailable.', 'solo-booking' ), 409 );
+			throw new Exception( esc_html__( 'This time slot is unavailable.', 'solo-booking' ), 409 );
 		}
 	}
 
@@ -443,7 +443,7 @@ class BookingService {
 		$bookingType = BookingType::find( $id );
 
 		if ( ! $bookingType ) {
-			throw new ValidationException( __( 'Service not found.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'Service not found.', 'solo-booking' ) );
 		}
 
 		return $bookingType;

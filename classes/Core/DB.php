@@ -6,6 +6,8 @@ namespace Techimium\SoloBooking\Core;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- transactions and advisory locks have no WordPress API
+
 use RuntimeException;
 use Throwable;
 

@@ -52,17 +52,11 @@ class Log {
 			file_put_contents( $dir . '/.htaccess', "Require all denied\nDeny from all\n" );
 		}
 
-		$file   = $dir . '/' . self::logFileName();
-		$handle = fopen( $file, 'a' );
-
-		if ( false === $handle ) {
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- appends to the protected plugin log file
+		if ( false === error_log( $line . PHP_EOL, 3, $dir . '/' . self::logFileName() ) ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log( 'SoloBooking ' . $line );
-			return;
 		}
-
-		fwrite( $handle, $line . PHP_EOL );
-		fclose( $handle );
 	}
 
 	/**

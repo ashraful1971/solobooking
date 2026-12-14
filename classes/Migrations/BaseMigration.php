@@ -6,6 +6,8 @@ namespace Techimium\SoloBooking\Migrations;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- schema migrations run DDL directly
+
 use Techimium\SoloBooking\Core\Contracts\Migration;
 
 abstract class BaseMigration implements Migration {
@@ -20,8 +22,7 @@ abstract class BaseMigration implements Migration {
 	protected function drop_table( string $table_name ): void {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from class constants
-		$wpdb->query( "DROP TABLE IF EXISTS `$table_name`" );
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table_name ) );
 	}
 
 	protected function get_table_name(): string {

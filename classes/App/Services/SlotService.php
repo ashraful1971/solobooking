@@ -113,7 +113,7 @@ class SlotService {
 		$parsed = $this->tz->parseWallTime( $date, explode( '-', $startTime, 2 )[0] );
 
 		if ( $parsed === null ) {
-			throw new ValidationException( __( 'Invalid or unavailable time slot.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'Invalid or unavailable time slot.', 'solo-booking' ) );
 		}
 
 		$month = (int) $parsed->format( 'n' );
@@ -128,7 +128,7 @@ class SlotService {
 		);
 
 		if ( ! in_array( $parsed->format( 'H:i:s' ), $offeredStarts, true ) ) {
-			throw new ValidationException( __( 'The selected time is no longer available.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'The selected time is no longer available.', 'solo-booking' ) );
 		}
 	}
 

@@ -30,7 +30,6 @@ class BookingPage {
 				'post_status'      => 'publish',
 				's'                => '[solo-booking',
 				'numberposts'      => 5,
-				'suppress_filters' => true,
 			)
 		);
 
@@ -74,7 +73,7 @@ class BookingPage {
 			);
 
 			if ( is_wp_error( $id ) ) {
-				throw new \Exception( $id->get_error_message(), 500 );
+				throw new \Exception( esc_html( $id->get_error_message() ), 500 );
 			}
 
 			$this->record( (int) $id );

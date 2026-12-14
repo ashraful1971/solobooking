@@ -24,14 +24,14 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
     <h1><?php echo esc_html( $heading ); ?></h1>
   </div>
   <div class="body">
-    <?php foreach ( $intro as $line ) : ?>
-    <p><?php echo esc_html( $line ); ?></p>
+    <?php foreach ( $intro as $solo_booking_line ) : ?>
+    <p><?php echo esc_html( $solo_booking_line ); ?></p>
     <?php endforeach; ?>
     <div class="details">
-      <?php foreach ( $rows as $label => $value ) : ?>
+      <?php foreach ( $rows as $solo_booking_label => $solo_booking_value ) : ?>
       <div class="row">
-        <span class="label"><?php echo esc_html( $label ); ?></span>
-        <span class="value"><?php echo esc_html( $value ); ?></span>
+        <span class="label"><?php echo esc_html( $solo_booking_label ); ?></span>
+        <span class="value"><?php echo esc_html( $solo_booking_value ); ?></span>
       </div>
       <?php endforeach; ?>
     </div>

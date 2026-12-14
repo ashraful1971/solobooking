@@ -42,11 +42,11 @@ class CustomerBookingService {
 		$booking = $this->findOrFail( $token );
 
 		if ( ! $this->settings->allowCustomerCancel() ) {
-			throw new ValidationException( __( 'Online cancellation is not available. Please contact us to cancel.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'Online cancellation is not available. Please contact us to cancel.', 'solo-booking' ) );
 		}
 
 		if ( ! in_array( $booking->status, array( BookingStatus::APPROVED, BookingStatus::PENDING ), true ) ) {
-			throw new ValidationException( __( 'This booking can no longer be cancelled.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'This booking can no longer be cancelled.', 'solo-booking' ) );
 		}
 
 		if ( ! $this->beforeCutoff( $booking ) ) {
@@ -54,9 +54,9 @@ class CustomerBookingService {
 
 			throw new ValidationException(
 				0 === $hours
-					? __( 'This booking has already started, so it can no longer be cancelled online.', 'solo-booking' )
+					? esc_html__( 'This booking has already started, so it can no longer be cancelled online.', 'solo-booking' )
 					/* translators: %d: number of hours */
-					: sprintf( _n( 'Bookings can only be cancelled online more than %d hour before they start. Please contact us.', 'Bookings can only be cancelled online more than %d hours before they start. Please contact us.', $hours, 'solo-booking' ), $hours )
+					: esc_html( sprintf( _n( 'Bookings can only be cancelled online more than %d hour before they start. Please contact us.', 'Bookings can only be cancelled online more than %d hours before they start. Please contact us.', $hours, 'solo-booking' ), $hours ) )
 			);
 		}
 
@@ -69,7 +69,7 @@ class CustomerBookingService {
 		$booking = $this->links->find( $token );
 
 		if ( null === $booking ) {
-			throw new ModelNotFoundException( Booking::notFoundMessage() );
+			throw new ModelNotFoundException( esc_html( Booking::notFoundMessage() ) );
 		}
 
 		return $booking;

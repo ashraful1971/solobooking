@@ -16,14 +16,14 @@ class ApiExceptionHandler {
 	public static function get_response( Throwable $exception ): Response {
 		if ( $exception instanceof ValidationException ) {
 			return Response::create()->json(
-				array( 'message' => $exception->getMessage() ),
+				array( 'message' => self::clientMessage( $exception ) ),
 				Response::UNPROCESSABLE_ENTITY,
 			);
 		}
 
 		if ( $exception instanceof ModelNotFoundException ) {
 			return Response::create()->json(
-				array( 'message' => $exception->getMessage() ),
+				array( 'message' => self::clientMessage( $exception ) ),
 				Response::NOT_FOUND,
 			);
 		}
@@ -32,7 +32,7 @@ class ApiExceptionHandler {
 
 		if ( self::isDeliberate( $exception, $status ) ) {
 			return Response::create()->json(
-				array( 'message' => $exception->getMessage() ),
+				array( 'message' => self::clientMessage( $exception ) ),
 				$status,
 			);
 		}
@@ -43,6 +43,10 @@ class ApiExceptionHandler {
 			array( 'message' => __( 'Something went wrong. Please try again.', 'solo-booking' ) ),
 			Response::INTERNAL_SERVER_ERROR,
 		);
+	}
+
+	private static function clientMessage( Throwable $exception ): string {
+		return html_entity_decode( $exception->getMessage(), ENT_QUOTES, 'UTF-8' );
 	}
 
 	/**

@@ -28,7 +28,7 @@ abstract class FormRequest {
 		$v = Validation::make( $data, $this->rules(), $this->labels() );
 
 		if ( $v->failed() ) {
-			throw new ValidationException( $v->getMessage() );
+			throw new ValidationException( esc_html( $v->getMessage() ) );
 		}
 
 		return $v->validatedData();

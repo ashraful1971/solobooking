@@ -39,7 +39,7 @@ class View {
 
 		if ( ! file_exists( $path ) ) {
 			/* translators: %s = view file path */
-			throw new Exception( sprintf( __( 'View not found: %s', 'solo-booking' ), $view ) );
+			throw new Exception( esc_html( sprintf( __( 'View not found: %s', 'solo-booking' ), $view ) ) );
 		}
 
 		return static::load_template( $path, $data );

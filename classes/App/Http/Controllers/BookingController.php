@@ -182,7 +182,7 @@ class BookingController {
 			$year  = (int) $parts[1];
 			$month = (int) $parts[2];
 		} else {
-			throw new ValidationException( __( 'Month must be in YYYY-MM format.', 'solo-booking' ) );
+			throw new ValidationException( esc_html__( 'Month must be in YYYY-MM format.', 'solo-booking' ) );
 		}
 
 		return $this->slotsResponse( BookingType::find( (int) $request->booking_type_id ), $month, $year );

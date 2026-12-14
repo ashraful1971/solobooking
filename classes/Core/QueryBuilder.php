@@ -59,7 +59,7 @@ class QueryBuilder {
 	 */
 	public static function raw( string $sql, array $bindings = array() ) {
 		if ( '' === trim( $sql ) ) {
-			throw new Exception( __( 'Raw SQL query cannot be empty', 'solo-booking' ) );
+			throw new Exception( esc_html__( 'Raw SQL query cannot be empty', 'solo-booking' ) );
 		}
 
 		$instance = new static();
@@ -152,7 +152,7 @@ class QueryBuilder {
 
 	public function order_by( string $column, string $order = 'DESC' ) {
 		if ( ! preg_match( '/^[A-Za-z0-9_.]+$/', $column ) ) {
-			throw new Exception( __( 'Invalid ORDER BY column.', 'solo-booking' ) );
+			throw new Exception( esc_html__( 'Invalid ORDER BY column.', 'solo-booking' ) );
 		}
 
 		$this->orderBys[] = array( $column, 'ASC' === strtoupper( $order ) ? 'ASC' : 'DESC' );
@@ -196,7 +196,7 @@ class QueryBuilder {
 		$record = $this->find( $id, $column );
 
 		if ( ! $record ) {
-			throw new ModelNotFoundException( $this->model ? $this->model::notFoundMessage() : __( 'Record not found.', 'solo-booking' ) );
+			throw new ModelNotFoundException( esc_html( $this->model ? $this->model::notFoundMessage() : __( 'Record not found.', 'solo-booking' ) ) );
 		}
 
 		return $record;
@@ -233,7 +233,7 @@ class QueryBuilder {
 
 	public function paginate( int $page = 1, int $limit = 10 ) {
 		if ( $limit < 1 ) {
-			throw new Exception( __( 'Limit cannot be less than 1', 'solo-booking' ) );
+			throw new Exception( esc_html__( 'Limit cannot be less than 1', 'solo-booking' ) );
 		}
 
 		$total   = $this->count();
@@ -337,7 +337,7 @@ class QueryBuilder {
 
 	protected function compile( string $head, bool $tail = false ): string {
 		if ( empty( $this->table ) ) {
-			throw new Exception( __( 'Table name is required', 'solo-booking' ) );
+			throw new Exception( esc_html__( 'Table name is required', 'solo-booking' ) );
 		}
 
 		$this->bindings = array();
@@ -406,12 +406,12 @@ class QueryBuilder {
 				return $column . ' IS NOT NULL';
 			}
 
-			throw new Exception( __( 'NULL can only be compared with =, != or <>.', 'solo-booking' ) );
+			throw new Exception( esc_html__( 'NULL can only be compared with =, != or <>.', 'solo-booking' ) );
 		}
 
 		if ( 'IN' === $operator || 'NOT IN' === $operator ) {
 			if ( ! is_array( $value ) ) {
-				throw new Exception( __( 'IN requires an array of values.', 'solo-booking' ) );
+				throw new Exception( esc_html__( 'IN requires an array of values.', 'solo-booking' ) );
 			}
 
 			// `IN ()` is invalid SQL; an empty set matches nothing (NOT IN: everything).
@@ -432,7 +432,7 @@ class QueryBuilder {
 	/** Identifiers cannot be bound via prepare(), so only `column` or `table.column` are accepted. */
 	protected function assertIdentifier( string $identifier ): void {
 		if ( ! preg_match( '/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $identifier ) ) {
-			throw new Exception( __( 'Invalid column name.', 'solo-booking' ) );
+			throw new Exception( esc_html__( 'Invalid column name.', 'solo-booking' ) );
 		}
 	}
 
@@ -440,7 +440,7 @@ class QueryBuilder {
 		$normalized = strtoupper( (string) preg_replace( '/\s+/', ' ', trim( (string) $operator ) ) );
 
 		if ( ! in_array( $normalized, self::OPERATORS, true ) ) {
-			throw new Exception( __( 'Invalid comparison operator.', 'solo-booking' ) );
+			throw new Exception( esc_html__( 'Invalid comparison operator.', 'solo-booking' ) );
 		}
 
 		return $normalized;
@@ -450,7 +450,7 @@ class QueryBuilder {
 	protected function assertScoped( string $action ): void {
 		if ( empty( $this->wheres ) && empty( $this->orWheres ) && empty( $this->betweens ) ) {
 			/* translators: %s = "update" or "delete" */
-			throw new Exception( sprintf( __( 'Refusing to %s without a WHERE condition.', 'solo-booking' ), $action ) );
+			throw new Exception( esc_html( sprintf( __( 'Refusing to %s without a WHERE condition.', 'solo-booking' ), $action ) ) );
 		}
 	}
 
@@ -460,7 +460,7 @@ class QueryBuilder {
 		if ( ! empty( $error ) ) {
 			// Read before __(): translation lookups may run queries that reset last_error.
 			/* translators: %s = database error message */
-			throw new Exception( sprintf( __( 'Database error: %s', 'solo-booking' ), $error ) );
+			throw new Exception( esc_html( sprintf( __( 'Database error: %s', 'solo-booking' ), $error ) ) );
 		}
 	}
 

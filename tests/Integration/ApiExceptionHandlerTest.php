@@ -64,4 +64,31 @@ class ApiExceptionHandlerTest extends IntegrationTestCase {
 		$this->assertSame( 503, $response->get_status() );
 		$this->assertSame( 'The server is busy. Please try again.', $response->get_data()['message'] );
 	}
+
+	public function test_apostrophes_in_an_exception_message_reach_the_rest_json_unencoded(): void {
+		$this->actAsAdmin();
+		$filter = static function ( $translation, $text ) {
+			return 'A percentage deposit must be between 0 and 100.' === $text ? "A deposit can't exceed 100%." : $translation;
+		};
+		add_filter( 'gettext', $filter, 10, 2 );
+
+		try {
+			$response = $this->dispatch(
+				'POST',
+				'/booking_types',
+				array(
+					'name'           => 'Cut',
+					'duration'       => 30,
+					'price'          => 5000,
+					'deposit_type'   => 'percent',
+					'deposit_amount' => 150,
+				)
+			);
+		} finally {
+			remove_filter( 'gettext', $filter, 10 );
+		}
+
+		$this->assertSame( 422, $response->get_status() );
+		$this->assertSame( "A deposit can't exceed 100%.", $response->get_data()['message'] );
+	}
 }

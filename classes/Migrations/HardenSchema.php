@@ -6,6 +6,8 @@ namespace Techimium\SoloBooking\Migrations;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- schema migrations run DDL directly
+
 /**
  * Hardens the schema once the base tables exist: ensures InnoDB (so transactions
  * and foreign keys work), adds referential integrity, useful composite indexes,
@@ -29,17 +31,15 @@ class HardenSchema extends BaseMigration {
 		$options  = $wpdb->prefix . 'sb_options';
 
 		foreach ( array( $types, $bookings, $payments, $options ) as $table ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table name
-			$wpdb->query( "ALTER TABLE `$table` ENGINE=InnoDB" );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ENGINE=InnoDB', $table ) );
 		}
 
 		if ( ! $this->column_exists( $types, 'active' ) ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table name
-			$wpdb->query( "ALTER TABLE `$types` ADD COLUMN `active` tinyint(1) NOT NULL DEFAULT 1" );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN `active` tinyint(1) NOT NULL DEFAULT 1', $types ) );
 		}
 
-		$this->add_index( $bookings, 'idx_status_start_utc', '`status`, `start_utc`' );
-		$this->add_index( $bookings, 'idx_payment_id', '`payment_id`' );
+		$this->add_index( $bookings, 'idx_status_start_utc', array( 'status', 'start_utc' ) );
+		$this->add_index( $bookings, 'idx_payment_id', array( 'payment_id' ) );
 
 		$this->add_foreign_key( $bookings, 'fk_bookings_booking_type', 'booking_type_id', $types, 'RESTRICT' );
 		$this->add_foreign_key( $bookings, 'fk_bookings_payment', 'payment_id', $payments, 'SET NULL' );
@@ -57,8 +57,7 @@ class HardenSchema extends BaseMigration {
 		$this->drop_index( $bookings, 'idx_payment_id' );
 
 		if ( $this->column_exists( $types, 'active' ) ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table name
-			$wpdb->query( "ALTER TABLE `$types` DROP COLUMN `active`" );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP COLUMN `active`', $types ) );
 		}
 	}
 
@@ -102,12 +101,14 @@ class HardenSchema extends BaseMigration {
 		);
 	}
 
-	private function add_index( string $table, string $index, string $columns ): void {
+	private function add_index( string $table, string $index, array $columns ): void {
 		global $wpdb;
 
 		if ( ! $this->index_exists( $table, $index ) ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal identifiers
-			$wpdb->query( "ALTER TABLE `$table` ADD INDEX `$index` ($columns)" );
+			$placeholders = implode( ', ', array_fill( 0, count( $columns ), '%i' ) );
+
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholders are only %i; the argument count follows the column list
+			$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD INDEX %i ($placeholders)", array_merge( array( $table, $index ), $columns ) ) );
 		}
 	}
 
@@ -115,8 +116,7 @@ class HardenSchema extends BaseMigration {
 		global $wpdb;
 
 		if ( $this->index_exists( $table, $index ) ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal identifiers
-			$wpdb->query( "ALTER TABLE `$table` DROP INDEX `$index`" );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP INDEX %i', $table, $index ) );
 		}
 	}
 
@@ -127,19 +127,15 @@ class HardenSchema extends BaseMigration {
 			return;
 		}
 
-		$sql = "ALTER TABLE `$table` ADD CONSTRAINT `$name` FOREIGN KEY (`$column`) "
-			. "REFERENCES `$refTable` (`id`) ON DELETE $onDelete ON UPDATE CASCADE";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- internal identifiers
-		$wpdb->query( $sql );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- $onDelete is a fixed keyword supplied by up()
+		$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD CONSTRAINT %i FOREIGN KEY (%i) REFERENCES %i (`id`) ON DELETE $onDelete ON UPDATE CASCADE", $table, $name, $column, $refTable ) );
 	}
 
 	private function drop_foreign_key( string $table, string $name ): void {
 		global $wpdb;
 
 		if ( $this->foreign_key_exists( $table, $name ) ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal identifiers
-			$wpdb->query( "ALTER TABLE `$table` DROP FOREIGN KEY `$name`" );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP FOREIGN KEY %i', $table, $name ) );
 		}
 	}
 }

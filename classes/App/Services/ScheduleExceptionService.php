@@ -92,7 +92,7 @@ class ScheduleExceptionService {
 			$end   = $this->tz->toUtc( $date, $endTime );
 
 			if ( $start === null || $end === null || $end <= $start ) {
-				throw new ValidationException( __( 'Invalid time range.', 'solo-booking' ) );
+				throw new ValidationException( esc_html__( 'Invalid time range.', 'solo-booking' ) );
 			}
 
 			return array( $start->format( 'Y-m-d H:i:s' ), $end->format( 'Y-m-d H:i:s' ) );

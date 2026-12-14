@@ -33,10 +33,10 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
         <span class="value"><?php echo esc_html( $service ); ?></span>
       </div>
       <?php endif; ?>
-      <?php foreach ( $when as $label => $value ) : ?>
+      <?php foreach ( $when as $solo_booking_label => $solo_booking_value ) : ?>
       <div class="row">
-        <span class="label"><?php echo esc_html( $label ); ?></span>
-        <span class="value"><?php echo esc_html( $value ); ?></span>
+        <span class="label"><?php echo esc_html( $solo_booking_label ); ?></span>
+        <span class="value"><?php echo esc_html( $solo_booking_value ); ?></span>
       </div>
       <?php endforeach; ?>
       <div class="row">

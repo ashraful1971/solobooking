@@ -45,9 +45,6 @@
         <!-- PHP 8.x union types and named args are fine -->
         <exclude name="Universal.Operators.DisallowShortTernary"/>
 
-        <!-- Exception messages are not HTML output — no escaping needed -->
-        <exclude name="WordPress.Security.EscapeOutput.ExceptionNotEscaped"/>
-
         <!-- QueryBuilder intentionally uses direct DB queries — it IS the abstraction layer -->
         <exclude name="WordPress.DB.DirectDatabaseQuery"/>
 
@@ -56,11 +53,6 @@
 
         <!-- Framework patterns (hooks, interfaces) legitimately have unused params -->
         <exclude name="Generic.CodeAnalysis.UnusedFunctionParameter"/>
-
-        <!-- WP_Filesystem is not appropriate for internal plugin logging -->
-        <exclude name="WordPress.WP.AlternativeFunctions.file_system_operations_fopen"/>
-        <exclude name="WordPress.WP.AlternativeFunctions.file_system_operations_fwrite"/>
-        <exclude name="WordPress.WP.AlternativeFunctions.file_system_operations_fclose"/>
     </rule>
 
     <!-- Every file must declare strict types -->

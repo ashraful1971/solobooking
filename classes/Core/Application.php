@@ -217,13 +217,13 @@ class Application extends Container {
 		foreach ( $this->migrations as $migration ) {
 			if ( ! class_exists( $migration ) ) {
 				/* translators: %s = migration class name */
-				throw new Exception( sprintf( __( 'Class "%s" does not exist.', 'solo-booking' ), $migration ) );
+				throw new Exception( esc_html( sprintf( __( 'Class "%s" does not exist.', 'solo-booking' ), $migration ) ) );
 			}
 
 			$instance = new $migration();
 
 			if ( ! $instance instanceof Migration ) {
-				throw new Exception( __( 'Class must implement Migration interface.', 'solo-booking' ) );
+				throw new Exception( esc_html__( 'Class must implement Migration interface.', 'solo-booking' ) );
 			}
 
 			$instance->up();
@@ -250,13 +250,13 @@ class Application extends Container {
 		foreach ( $actions as $action ) {
 			if ( ! class_exists( $action ) ) {
 				/* translators: %s = action class name */
-				throw new Exception( sprintf( __( 'Class "%s" does not exist.', 'solo-booking' ), $action ) );
+				throw new Exception( esc_html( sprintf( __( 'Class "%s" does not exist.', 'solo-booking' ), $action ) ) );
 			}
 
 			$instance = new $action();
 
 			if ( ! $instance instanceof Action ) {
-				throw new Exception( __( 'Class must implement Action interface.', 'solo-booking' ) );
+				throw new Exception( esc_html__( 'Class must implement Action interface.', 'solo-booking' ) );
 			}
 
 			$instance->handle();
@@ -293,13 +293,13 @@ class Application extends Container {
 		foreach ( $this->shortcodes as $shortcode ) {
 			if ( ! class_exists( $shortcode ) ) {
 				/* translators: %s = shortcode class name */
-				throw new Exception( sprintf( __( 'Class "%s" does not exist.', 'solo-booking' ), $shortcode ) );
+				throw new Exception( esc_html( sprintf( __( 'Class "%s" does not exist.', 'solo-booking' ), $shortcode ) ) );
 			}
 
 			$instance = new $shortcode();
 
 			if ( ! $instance instanceof Shortcode ) {
-				throw new Exception( __( 'Class must implement Shortcode interface.', 'solo-booking' ) );
+				throw new Exception( esc_html__( 'Class must implement Shortcode interface.', 'solo-booking' ) );
 			}
 
 			add_shortcode( $instance->get_name(), array( $instance, 'callback' ) );
@@ -312,14 +312,14 @@ class Application extends Container {
 		foreach ( $this->hooks as $hook ) {
 			if ( ! class_exists( $hook ) ) {
 				/* translators: %s = hook class name */
-				throw new Exception( sprintf( __( 'Hook class %s not found', 'solo-booking' ), $hook ) );
+				throw new Exception( esc_html( sprintf( __( 'Hook class %s not found', 'solo-booking' ), $hook ) ) );
 			}
 
 			$hook_instance = new $hook();
 
 			if ( ! $hook_instance instanceof BaseHook ) {
 				/* translators: 1: hook class name, 2: base hook class name */
-				throw new Exception( sprintf( __( 'Hook class %1$s must extend %2$s', 'solo-booking' ), $hook, BaseHook::class ) );
+				throw new Exception( esc_html( sprintf( __( 'Hook class %1$s must extend %2$s', 'solo-booking' ), $hook, BaseHook::class ) ) );
 			}
 
 			switch ( $hook_instance->get_type() ) {

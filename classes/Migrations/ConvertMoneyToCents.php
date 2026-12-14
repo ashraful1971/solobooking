@@ -6,6 +6,8 @@ namespace Techimium\SoloBooking\Migrations;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- schema migrations run DDL directly
+
 /**
  * Convert every money column from decimal(10,2) dollars to BIGINT integer cents
  * (minor units), so amounts are exact and match how Stripe represents them.
@@ -23,25 +25,23 @@ class ConvertMoneyToCents extends BaseMigration {
 		$bookings = $wpdb->prefix . 'sb_bookings';
 		$payments = $wpdb->prefix . 'sb_payments';
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table names
 		if ( $this->columnType( $types, 'price' ) === 'decimal' ) {
-			$wpdb->query( "UPDATE `$types` SET `price` = ROUND(`price` * 100)" );
-			$wpdb->query( "UPDATE `$types` SET `deposit_amount` = ROUND(`deposit_amount` * 100) WHERE `deposit_type` = 'fixed'" );
-			$wpdb->query( "ALTER TABLE `$types` MODIFY `price` bigint NOT NULL DEFAULT 0" );
-			$wpdb->query( "ALTER TABLE `$types` MODIFY `deposit_amount` bigint NOT NULL DEFAULT 0" );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET `price` = ROUND(`price` * 100)', $types ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE %i SET `deposit_amount` = ROUND(`deposit_amount` * 100) WHERE `deposit_type` = 'fixed'", $types ) );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY `price` bigint NOT NULL DEFAULT 0', $types ) );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY `deposit_amount` bigint NOT NULL DEFAULT 0', $types ) );
 		}
 
 		if ( $this->columnType( $bookings, 'amount' ) === 'decimal' ) {
-			$wpdb->query( "UPDATE `$bookings` SET `amount` = ROUND(`amount` * 100), `paid_amount` = ROUND(`paid_amount` * 100)" );
-			$wpdb->query( "ALTER TABLE `$bookings` MODIFY `amount` bigint NOT NULL DEFAULT 0" );
-			$wpdb->query( "ALTER TABLE `$bookings` MODIFY `paid_amount` bigint NOT NULL DEFAULT 0" );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET `amount` = ROUND(`amount` * 100), `paid_amount` = ROUND(`paid_amount` * 100)', $bookings ) );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY `amount` bigint NOT NULL DEFAULT 0', $bookings ) );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY `paid_amount` bigint NOT NULL DEFAULT 0', $bookings ) );
 		}
 
 		if ( $this->columnType( $payments, 'amount' ) === 'decimal' ) {
-			$wpdb->query( "UPDATE `$payments` SET `amount` = ROUND(`amount` * 100)" );
-			$wpdb->query( "ALTER TABLE `$payments` MODIFY `amount` bigint NOT NULL DEFAULT 0" );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET `amount` = ROUND(`amount` * 100)', $payments ) );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY `amount` bigint NOT NULL DEFAULT 0', $payments ) );
 		}
-		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
 	public function down(): void {
@@ -51,25 +51,23 @@ class ConvertMoneyToCents extends BaseMigration {
 		$bookings = $wpdb->prefix . 'sb_bookings';
 		$payments = $wpdb->prefix . 'sb_payments';
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table names
 		if ( $this->columnType( $types, 'price' ) === 'bigint' ) {
-			$wpdb->query( "ALTER TABLE `$types` MODIFY `price` decimal(10,2) NOT NULL DEFAULT 0.00" );
-			$wpdb->query( "ALTER TABLE `$types` MODIFY `deposit_amount` decimal(10,2) NOT NULL DEFAULT 0.00" );
-			$wpdb->query( "UPDATE `$types` SET `price` = `price` / 100" );
-			$wpdb->query( "UPDATE `$types` SET `deposit_amount` = `deposit_amount` / 100 WHERE `deposit_type` = 'fixed'" );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY `price` decimal(10,2) NOT NULL DEFAULT 0.00', $types ) );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY `deposit_amount` decimal(10,2) NOT NULL DEFAULT 0.00', $types ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET `price` = `price` / 100', $types ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE %i SET `deposit_amount` = `deposit_amount` / 100 WHERE `deposit_type` = 'fixed'", $types ) );
 		}
 
 		if ( $this->columnType( $bookings, 'amount' ) === 'bigint' ) {
-			$wpdb->query( "ALTER TABLE `$bookings` MODIFY `amount` decimal(10,2) NOT NULL DEFAULT 0.00" );
-			$wpdb->query( "ALTER TABLE `$bookings` MODIFY `paid_amount` decimal(10,2) NOT NULL DEFAULT 0.00" );
-			$wpdb->query( "UPDATE `$bookings` SET `amount` = `amount` / 100, `paid_amount` = `paid_amount` / 100" );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY `amount` decimal(10,2) NOT NULL DEFAULT 0.00', $bookings ) );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY `paid_amount` decimal(10,2) NOT NULL DEFAULT 0.00', $bookings ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET `amount` = `amount` / 100, `paid_amount` = `paid_amount` / 100', $bookings ) );
 		}
 
 		if ( $this->columnType( $payments, 'amount' ) === 'bigint' ) {
-			$wpdb->query( "ALTER TABLE `$payments` MODIFY `amount` decimal(10,2) NOT NULL DEFAULT 0.00" );
-			$wpdb->query( "UPDATE `$payments` SET `amount` = `amount` / 100" );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i MODIFY `amount` decimal(10,2) NOT NULL DEFAULT 0.00', $payments ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET `amount` = `amount` / 100', $payments ) );
 		}
-		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
 	private function columnType( string $table, string $column ): string {

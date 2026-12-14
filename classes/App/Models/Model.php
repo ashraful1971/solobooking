@@ -138,7 +138,7 @@ abstract class Model implements JsonSerializable {
 			$relation = $models[0]->relation( $name );
 
 			if ( null === $relation ) {
-				throw new InvalidArgumentException( sprintf( 'Unknown relation "%s" on %s.', $name, static::class ) );
+				throw new InvalidArgumentException( esc_html( sprintf( 'Unknown relation "%s" on %s.', $name, static::class ) ) );
 			}
 
 			$belongsTo = Relation::BELONGS_TO === $relation->type;
