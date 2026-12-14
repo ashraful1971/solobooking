@@ -19,10 +19,13 @@ Built for one-person businesses: coaches, consultants, therapists, tutors, photo
 * **Services** — set a duration, price, buffer time and an optional deposit (fixed amount or percentage) for each thing you offer.
 * **Your hours, your rules** — weekly availability, minimum notice, and how far ahead clients can book.
 * **Time off** — block holidays and vacation days, or set custom hours for a single date.
-* **Get paid** — take cards with Stripe or accept cash. Collect a deposit or the full amount.
+* **Get paid** — take cards with Stripe, or let clients pay cash at the appointment. Collect a deposit or the full amount, and mark cash as paid in one click.
 * **No double bookings** — a slot can only be taken once, even if two clients click at the same moment.
 * **Timezone-safe** — bookings are stored in UTC alongside your local time, with correct daylight-saving handling.
-* **Email notifications** — you and your client are emailed when a booking is made.
+* **Emails that do the chasing** — confirmations, automatic reminders before the appointment, and updates when a booking is moved or cancelled.
+* **Clients can cancel themselves** — every email has a manage link, with a cancellation cut-off you choose.
+* **Book on behalf of clients** — add phone or walk-in bookings from your dashboard.
+* **Set up in minutes** — a Get started checklist walks you through your first service, your hours and a one-click booking page.
 * **Embed anywhere** — add the `[solo-booking]` shortcode to any page.
 
 The booking form is rendered in an isolated Shadow DOM, so your theme's styles never break it.
@@ -36,8 +39,8 @@ If you enable Stripe as a payment option, Solo Booking uses [Stripe](https://str
 1. Upload the plugin to `/wp-content/plugins/solo-booking` (or install through the Plugins screen).
 2. Activate it through the **Plugins** screen in WordPress.
 3. Open **Solo Booking** in the admin menu and set your timezone, availability, and payment details under **Settings**.
-4. Create one or more booking types.
-5. Add the `[solo-booking]` shortcode to any page to show the booking form.
+4. Follow the **Get started** checklist on the dashboard: add a service, set your hours, and publish your booking page with one click.
+5. Or add the `[solo-booking]` shortcode to any page yourself.
 
 For card payments, add your Stripe keys under **Settings → Payments**, and set the webhook endpoint URL shown there in your Stripe dashboard.
 
@@ -71,6 +74,14 @@ Yes. Times are stored in UTC and in your business timezone, and slots that do no
 
 No. A slot is reserved the moment a client starts to book it, so it cannot be taken twice.
 
+= Can clients cancel or get reminders? =
+
+Yes. Every confirmation email includes a link where the client can cancel up to a cut-off you choose (or you can turn self-cancellation off). Reminder emails go out automatically before each appointment; choose the timing under **Settings → Notifications**.
+
+= What happens if a card payment fails or is abandoned? =
+
+The slot is held for 30 minutes while the client pays. If they don't finish, the slot is released automatically.
+
 = Is it translatable? =
 
 Yes. All text uses the `solo-booking` text domain.
@@ -78,17 +89,16 @@ Yes. All text uses the `solo-booking` text domain.
 == Screenshots ==
 
 1. The customer booking form: pick a service, a date and a time.
-2. Checking out with a card payment powered by Stripe.
-3. The bookings list in the admin dashboard.
-4. Setting up a service with price, duration and deposit.
-5. Weekly availability and time off settings.
+2. The booking form on a phone.
+3. Your dashboard with the Get started checklist.
+4. The bookings list.
+5. Setting up a service with price, duration and deposit.
+6. Weekly availability and time off settings.
 
 == Changelog ==
 
 = 1.0.0 =
-* Initial release: services, weekly availability, blocked dates, deposits, Stripe and cash payments, email notifications, and the `[solo-booking]` shortcode.
-* Fix: cash bookings are now approved immediately instead of being marked pending and expired after 24 hours, and are recorded as a payment on the Payments screen.
-* Added a Third Party Services disclosure for Stripe.
+* Initial release: services with deposits, weekly availability and time off, Stripe and pay-at-appointment cash, confirmation/reminder/cancellation emails, client self-cancellation links, admin bookings, and the `[solo-booking]` shortcode.
 
 == Upgrade Notice ==
 

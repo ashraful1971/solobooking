@@ -66,3 +66,4 @@ error.log
 /vendor/squizlabs
 /vendor/theseer
 /vendor/wp-coding-standards
+/.wordpress-org
