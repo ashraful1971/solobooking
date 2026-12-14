@@ -76,6 +76,22 @@ class Booking extends Model {
 		);
 	}
 
+	/** Bookings matching the admin list's status tab ('' or 'all' for every status) and search term. */
+	public static function filtered( string $status, string $search ): QueryBuilder {
+		$query  = static::query();
+		$search = trim( $search );
+
+		if ( '' !== $status && 'all' !== $status ) {
+			$query = $query->where( 'status', $status );
+		}
+
+		if ( '' !== $search ) {
+			$query = $query->where_in( 'id', static::search( $search ) );
+		}
+
+		return $query;
+	}
+
 	/** @return array<string,int> Booking count per status, across the full dataset. */
 	public static function countsByStatus(): array {
 		return static::query()->countBy( 'status' );

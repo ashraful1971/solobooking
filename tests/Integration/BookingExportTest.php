@@ -78,7 +78,7 @@ class BookingExportTest extends IntegrationTestCase {
 		$this->assertCount( 17, str_getcsv( $result['lines'][0] ) );
 		$row = str_getcsv( $result['lines'][1] );
 		$this->assertSame(
-			array( (string) $booking->id, 'Consultation', 'Ada Lovelace', 'ada@example.com', '555', '2030-05-06', '09:00', '10:00', 'Europe/Berlin', 'approved', 'USD', '49.00', '20.00', 'stripe', 'completed', 'First visit' ),
+			array( (string) $booking->id, 'Consultation', 'Ada Lovelace', 'ada@example.com', '555', '2030-05-06', '09:00', '10:00', 'Europe/Berlin', 'Confirmed', 'USD', '49.00', '20.00', 'stripe', 'completed', 'First visit' ),
 			array_slice( $row, 0, 16 )
 		);
 	}

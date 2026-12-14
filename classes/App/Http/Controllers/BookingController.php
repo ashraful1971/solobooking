@@ -13,30 +13,29 @@ use Techimium\SoloBooking\App\Http\Requests\PublicBookingRequest;
 use Techimium\SoloBooking\App\Http\Requests\StoreBookingRequest;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
-use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\App\Services\BookingExport;
 use Techimium\SoloBooking\App\Services\BookingService;
 use Techimium\SoloBooking\App\Services\SlotService;
 use Techimium\SoloBooking\App\Services\StripeWebhookHandler;
 use Techimium\SoloBooking\App\Services\TimezoneService;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Log;
-use Techimium\SoloBooking\Core\QueryBuilder;
 use Techimium\SoloBooking\Core\Response;
-use Techimium\SoloBooking\Support\Csv;
-use Techimium\SoloBooking\Support\Money;
 
 class BookingController {
 
 	private BookingService $bookingService;
+	private BookingExport $bookingExport;
 	private StripeWebhookHandler $webhookHandler;
 	private TimezoneService $tzService;
 	private SlotService $slotService;
 
-	public function __construct( BookingService $bookingService, StripeWebhookHandler $webhookHandler, TimezoneService $tzService, SlotService $slotService ) {
+	public function __construct( BookingService $bookingService, StripeWebhookHandler $webhookHandler, TimezoneService $tzService, SlotService $slotService, BookingExport $bookingExport ) {
 		$this->bookingService = $bookingService;
 		$this->webhookHandler = $webhookHandler;
 		$this->tzService      = $tzService;
 		$this->slotService    = $slotService;
+		$this->bookingExport  = $bookingExport;
 	}
 
 	public function index( Request $request ): Response {
@@ -45,87 +44,20 @@ class BookingController {
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => array_merge( $this->filteredQuery( $request )->with( 'payment' )->paginate( $page ), array( 'counts' => Booking::countsByStatus() ) ),
+				'data'    => array_merge( Booking::filtered( (string) ( $request->status ?? '' ), (string) ( $request->search ?? '' ) )->with( 'payment' )->paginate( $page ), array( 'counts' => Booking::countsByStatus() ) ),
 			),
 			Response::OK
 		);
 	}
 
 	public function export( Request $request ): Response {
-		$currency = Option::get( 'currency' ) ?: 'USD';
-		$bookings = $this->filteredQuery( $request )->with( array( 'payment', 'bookingType' ) )->order_by( 'id', 'ASC' )->get();
-
-		$rows = array();
-		foreach ( $bookings as $booking ) {
-			$payment = $booking->payment;
-			$rows[]  = array(
-				$booking->id,
-				$booking->bookingType ? $booking->bookingType->name : '',
-				$booking->name,
-				$booking->email,
-				$booking->phone,
-				substr( $booking->start_local, 0, 10 ),
-				substr( $booking->start_local, 11, 5 ),
-				substr( $booking->end_local, 11, 5 ),
-				$booking->business_tz,
-				$booking->status,
-				$currency,
-				Money::toDecimal( (int) $booking->amount ),
-				Money::toDecimal( (int) $booking->paid_amount ),
-				$payment ? $payment->method : '',
-				$payment ? $payment->status : '',
-				$booking->description,
-				$booking->created_at,
-			);
-		}
-
-		$header = array(
-			__( 'Booking ID', 'solo-booking' ),
-			__( 'Service', 'solo-booking' ),
-			__( 'Customer', 'solo-booking' ),
-			__( 'Email', 'solo-booking' ),
-			__( 'Phone', 'solo-booking' ),
-			__( 'Date', 'solo-booking' ),
-			__( 'Start', 'solo-booking' ),
-			__( 'End', 'solo-booking' ),
-			__( 'Timezone', 'solo-booking' ),
-			__( 'Status', 'solo-booking' ),
-			__( 'Currency', 'solo-booking' ),
-			__( 'Price', 'solo-booking' ),
-			__( 'Paid', 'solo-booking' ),
-			__( 'Payment method', 'solo-booking' ),
-			__( 'Payment status', 'solo-booking' ),
-			__( 'Notes', 'solo-booking' ),
-			__( 'Booked at (UTC)', 'solo-booking' ),
-		);
-
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => array(
-					'filename' => 'solo-booking-bookings-' . gmdate( 'Y-m-d' ) . '.csv',
-					'csv'      => Csv::build( $header, $rows ),
-				),
+				'data'    => $this->bookingExport->csv( (string) ( $request->status ?? '' ), (string) ( $request->search ?? '' ) ),
 			),
 			Response::OK
 		);
-	}
-
-	private function filteredQuery( Request $request ): QueryBuilder {
-		$status = (string) ( $request->status ?? '' );
-		$search = trim( (string) ( $request->search ?? '' ) );
-
-		$query = Booking::query();
-
-		if ( '' !== $status && 'all' !== $status ) {
-			$query = $query->where( 'status', $status );
-		}
-
-		if ( '' !== $search ) {
-			$query = $query->where_in( 'id', Booking::search( $search ) );
-		}
-
-		return $query;
 	}
 
 	public function show( Request $request ): Response {
