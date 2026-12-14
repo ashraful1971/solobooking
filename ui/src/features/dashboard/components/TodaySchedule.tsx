@@ -1,15 +1,9 @@
 import { __ } from '@wordpress/i18n';
-import { convertTo12HourFormat } from '@/lib/utils';
-
-interface ScheduleItem {
-	name: string;
-	service?: string;
-	booking_type?: string;
-	start_local: string;
-}
+import { formatTime } from '@/lib/format';
+import type { BookingSummary } from '@/types/api';
 
 interface TodayScheduleProps {
-	bookings?: ScheduleItem[];
+	bookings?: BookingSummary[];
 }
 
 const COLORS = [ 'var(--sb-accent)', 'var(--sb-teal)', 'oklch(0.65 0.10 300)', 'var(--sb-green)' ];
@@ -53,7 +47,7 @@ const TodaySchedule = ( { bookings = [] }: TodayScheduleProps ) => (
 					/>
 					<div>
 						<div style={ { fontSize: 12, fontWeight: 600, color: COLORS[ i % COLORS.length ] } }>
-							{ convertTo12HourFormat( s.start_local.substring( 11, 19 ) ) }
+							{ formatTime( s.start_local.substring( 11, 19 ) ) }
 						</div>
 						<div style={ { fontSize: 13, fontWeight: 500 } }>{ s.name }</div>
 						<div style={ { fontSize: 11.5, color: 'var(--sb-muted)' } }>

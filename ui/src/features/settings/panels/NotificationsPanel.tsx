@@ -2,21 +2,10 @@ import { __ } from '@wordpress/i18n';
 import FormField from '@/components/molecules/FormField';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
+import type { SettingsPanelProps } from '../types';
 import Toggle from '@/components/atoms/Toggle';
 
-interface NotificationsPanelProps {
-	settings: Record< string, string >;
-	onChange: ( key: string, val: string ) => void;
-	onSave: () => void;
-	isLoading: boolean;
-}
-
-const NotificationsPanel = ( {
-	settings,
-	onChange,
-	onSave,
-	isLoading,
-}: NotificationsPanelProps ) => {
+const NotificationsPanel = ( { settings, onChange, onSave, isLoading }: SettingsPanelProps ) => {
 	const emailClient = settings.notif_new_booking !== 'false';
 	const replyTo = settings.reply_to_email ?? '';
 
@@ -63,7 +52,7 @@ const NotificationsPanel = ( {
 					type="email"
 					value={ replyTo }
 					onChange={ e => onChange( 'reply_to_email', e.target.value ) }
-					placeholder="you@example.com"
+					placeholder={ __( 'you@example.com', 'solo-booking' ) }
 				/>
 			</FormField>
 

@@ -1,146 +1,113 @@
-import { useState, useEffect, useRef } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import type { ReactNode } from 'react';
+import { formatDate, formatTime } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
-import useForm from '@/hooks/useForm';
-import useFetchBookingTypes from '@/hooks/useFetchBookingTypes';
+import { useAllBookingTypes, useBookingTypeName } from '@/hooks/useBookingTypes';
+import { useAnimatedClose } from '@/hooks/useAnimatedClose';
 import Avatar from '@/components/atoms/Avatar';
 import Badge from '@/components/atoms/Badge';
 import Icon from '@/components/atoms/Icon';
 import FormField from '@/components/molecules/FormField';
 import Spinner from '@/components/atoms/Spinner';
-import SelectInput from '@/components/SelectInput';
-import CalenderInput from '@/components/CalenderInput';
-import { convertTo12HourFormat, prettyDate } from '@/lib/utils';
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { api } from '@/lib/api';
-import { toast } from '@/components/ui/use-toast';
-
-interface Booking {
-	id: number;
-	name: string;
-	phone?: string;
-	email?: string;
-	description?: string;
-	booking_type_id?: number;
-	booking_type?: string;
-	start_local: string;
-	end_local?: string;
-	status: string;
-	amount: string | number;
-	paid_amount?: string | number;
-	[ key: string ]: unknown;
-}
+import ConfirmDialog from '@/components/molecules/ConfirmDialog';
+import type { Booking } from '@/types/api';
+import SlotPicker from './SlotPicker';
+import {
+	useCancelBooking,
+	useDeleteBooking,
+	useUpdateBooking,
+	type BookingFormValues,
+} from '../api';
 
 interface BookingDrawerProps {
 	booking: Booking | null;
 	onClose: () => void;
-	onSuccess: () => void;
-	onDelete?: ( id: number ) => void;
 }
 
 const CLOSE_MS = 200;
 
-const BookingDrawer = ( { booking, onClose, onSuccess, onDelete }: BookingDrawerProps ) => {
-	const [ mode, setMode ] = useState< 'view' | 'edit' >( 'view' );
-	const [ isClosing, setIsClosing ] = useState( false );
-	const { data: inputs, setData, put, isLoading } = useForm< Partial< Booking > >( booking ?? {} );
-	const { bookingTypes } = useFetchBookingTypes();
-	const timer = useRef< ReturnType< typeof setTimeout > | null >( null );
+const toFormValues = ( booking: Booking ): BookingFormValues => ( {
+	...booking,
+	date: booking.start_local.substring( 0, 10 ),
+	start_time: booking.end_local
+		? `${ booking.start_local.substring( 11 ) }-${ booking.end_local.substring( 11 ) }`
+		: booking.start_local.substring( 11 ),
+} );
 
-	useEffect( () => {
-		const formData = booking
-			? {
-					...booking,
-					date: booking.start_local?.substring( 0, 10 ),
-					start_time:
-						booking.start_local && booking.end_local
-							? `${ booking.start_local.substring( 11 ) }-${ booking.end_local.substring( 11 ) }`
-							: booking.start_local?.substring( 11 ),
-			  }
-			: {};
-		setData( formData );
-		setMode( 'view' );
-		setIsClosing( false );
-	}, [ booking?.id ] );
+const Row = ( { label, value }: { label: string; value: ReactNode } ) => (
+	<div style={ { display: 'flex', justifyContent: 'space-between', fontSize: 13.5, gap: 12 } }>
+		<span style={ { color: 'var(--sb-muted)', flexShrink: 0 } }>{ label }</span>
+		<span style={ { fontWeight: 500, textAlign: 'right' } }>{ value }</span>
+	</div>
+);
 
-	useEffect( () => {
-		return () => {
-			if ( timer.current ) {
-				clearTimeout( timer.current );
-			}
-		};
-	}, [] );
-
-	const close = () => {
-		if ( isClosing ) {
-			return;
-		}
-		setIsClosing( true );
-		timer.current = setTimeout( onClose, CLOSE_MS );
-	};
-
+const BookingDrawer = ( { booking, onClose }: BookingDrawerProps ) => {
+	// Remount per booking so the form always starts from the selected row.
 	if ( ! booking ) {
 		return null;
 	}
+	return <BookingDrawerPanel key={ booking.id } booking={ booking } onClose={ onClose } />;
+};
 
-	const handleChange = ( name: string, value: unknown ) =>
-		setData( prev => ( { ...prev, [ name ]: value } ) );
+const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: () => void } ) => {
+	const [ mode, setMode ] = useState< 'view' | 'edit' >( 'view' );
+	const [ inputs, setInputs ] = useState< BookingFormValues >( () => toFormValues( booking ) );
+	const { isClosing, close } = useAnimatedClose( onClose, CLOSE_MS );
+	const { data: bookingTypes = [] } = useAllBookingTypes();
+	const bookingTypeName = useBookingTypeName();
+	const update = useUpdateBooking();
+	const cancel = useCancelBooking();
+	const remove = useDeleteBooking();
 
-	const handleSave = async () => {
-		// Cancelling must go through the dedicated endpoint so the status guard runs
-		// and the cancellation email/hook fires — a plain PUT with status would skip
-		// both. Close on save so the drawer never shows a stale pre-save snapshot.
-		if ( inputs.status === 'cancelled' && booking.status !== 'cancelled' ) {
-			try {
-				await api.patch( `bookings/${ booking.id }/cancel` );
-				toast( { title: __( 'Booking cancelled', 'solo-booking' ) } );
-				onSuccess();
-				close();
-			} catch ( e ) {
-				toast( {
-					variant: 'destructive',
-					title: __( "Couldn't cancel", 'solo-booking' ),
-					description: e instanceof Error ? e.message : '',
-				} );
-			}
+	const handleChange = < K extends keyof BookingFormValues >(
+		name: K,
+		value: BookingFormValues[ K ],
+	) => setInputs( prev => ( { ...prev, [ name ]: value } ) );
+
+	const handleSave = () => {
+		const isCancelling = inputs.status === 'cancelled' && booking.status !== 'cancelled';
+		if ( isCancelling ) {
+			cancel.mutate( booking.id, { onSuccess: close } );
 			return;
 		}
-		put( `bookings/${ booking.id }`, {
-			successCallback: () => {
-				onSuccess();
-				close();
-			},
-		} );
+		update.mutate( inputs, { onSuccess: close } );
 	};
 
+	const isSaving = update.isPending || cancel.isPending;
 	const backdropClass = isClosing ? 'sb-overlay-exit' : 'sb-overlay-enter';
 	const drawerClass = isClosing ? 'sb-drawer-exit' : 'sb-drawer-enter';
 
-	const Row = ( { label, value }: { label: string; value: React.ReactNode } ) => (
-		<div style={ { display: 'flex', justifyContent: 'space-between', fontSize: 13.5, gap: 12 } }>
-			<span style={ { color: 'var(--sb-muted)', flexShrink: 0 } }>{ label }</span>
-			<span style={ { fontWeight: 500, textAlign: 'right' } }>{ value }</span>
-		</div>
-	);
-
 	return (
 		<>
-			{ /* Backdrop */ }
-			<div
+			<button
+				type="button"
+				tabIndex={ -1 }
+				aria-label={ __( 'Close', 'solo-booking' ) }
 				className={ backdropClass }
-				style={ { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.2)', zIndex: 50 } }
+				style={ {
+					position: 'fixed',
+					inset: 0,
+					background: 'rgba(0,0,0,0.2)',
+					border: 'none',
+					cursor: 'default',
+					zIndex: 50,
+				} }
 				onClick={ close }
 			/>
 
-			{ /* Drawer */ }
 			<div
+				role="dialog"
+				aria-modal="true"
+				aria-label={ __( 'Booking Details', 'solo-booking' ) }
 				className={ drawerClass }
 				style={ {
 					position: 'fixed',
-					top: 0,
+					top: 'var(--wp-admin--admin-bar--height, 0px)',
 					right: 0,
+					bottom: 0,
 					width: 400,
-					height: '100%',
+					maxWidth: '100vw',
 					background: 'var(--sb-card)',
 					boxShadow: '-4px 0 32px rgba(0,0,0,0.12)',
 					overflow: 'auto',
@@ -177,6 +144,7 @@ const BookingDrawer = ( { booking, onClose, onSuccess, onDelete }: BookingDrawer
 						) }
 						<button
 							type="button"
+							aria-label={ __( 'Close', 'solo-booking' ) }
 							onClick={ close }
 							style={ {
 								background: 'none',
@@ -226,27 +194,20 @@ const BookingDrawer = ( { booking, onClose, onSuccess, onDelete }: BookingDrawer
 							>
 								<Row
 									label={ __( 'Service', 'solo-booking' ) }
-									value={
-										booking.booking_type ??
-										sprintf(
-											/* translators: %d: booking type id, shown when the type's name can't be resolved */
-											__( 'Type #%d', 'solo-booking' ),
-											booking.booking_type_id,
-										)
-									}
+									value={ bookingTypeName( booking ) }
 								/>
 								<Row
 									label={ __( 'Date', 'solo-booking' ) }
-									value={ prettyDate( booking.start_local.substring( 0, 10 ) ) }
+									value={ formatDate( booking.start_local.substring( 0, 10 ) ) }
 								/>
 								<Row
 									label={ __( 'Time', 'solo-booking' ) }
-									value={ convertTo12HourFormat( booking.start_local.substring( 11, 19 ) ) }
+									value={ formatTime( booking.start_local.substring( 11, 19 ) ) }
 								/>
 								{ booking.end_local && (
 									<Row
 										label={ __( 'End', 'solo-booking' ) }
-										value={ convertTo12HourFormat( booking.end_local.substring( 11, 19 ) ) }
+										value={ formatTime( booking.end_local.substring( 11, 19 ) ) }
 									/>
 								) }
 								<Row
@@ -294,34 +255,30 @@ const BookingDrawer = ( { booking, onClose, onSuccess, onDelete }: BookingDrawer
 							) }
 
 							<div style={ { display: 'flex', gap: 10, marginTop: 'auto' } }>
-								{ onDelete && (
-									<ConfirmationDialog
-										title={ __( 'Delete this booking?', 'solo-booking' ) }
-										description={ __( 'This action cannot be undone.', 'solo-booking' ) }
-										actionCallback={ () => {
-											onDelete( booking.id );
-											close();
+								<ConfirmDialog
+									title={ __( 'Delete this booking?', 'solo-booking' ) }
+									description={ __( 'This action cannot be undone.', 'solo-booking' ) }
+									confirmLabel={ __( 'Delete', 'solo-booking' ) }
+									onConfirm={ () => remove.mutate( booking.id, { onSuccess: close } ) }
+								>
+									<button
+										type="button"
+										style={ {
+											flex: 1,
+											background: 'var(--sb-red-light)',
+											border: 'none',
+											borderRadius: 9,
+											padding: '10px',
+											fontSize: 13.5,
+											fontWeight: 500,
+											color: 'var(--sb-red)',
+											cursor: 'pointer',
+											fontFamily: 'inherit',
 										} }
 									>
-										<button
-											type="button"
-											style={ {
-												flex: 1,
-												background: 'var(--sb-red-light)',
-												border: 'none',
-												borderRadius: 9,
-												padding: '10px',
-												fontSize: 13.5,
-												fontWeight: 500,
-												color: 'var(--sb-red)',
-												cursor: 'pointer',
-												fontFamily: 'inherit',
-											} }
-										>
-											{ __( 'Delete', 'solo-booking' ) }
-										</button>
-									</ConfirmationDialog>
-								) }
+										{ __( 'Delete', 'solo-booking' ) }
+									</button>
+								</ConfirmDialog>
 							</div>
 						</>
 					) : (
@@ -356,35 +313,49 @@ const BookingDrawer = ( { booking, onClose, onSuccess, onDelete }: BookingDrawer
 										onChange={ e => handleChange( 'description', e.target.value ) }
 									/>
 								</FormField>
-								<SelectInput
-									label={ __( 'Booking Type', 'solo-booking' ) }
-									name="booking_type_id"
-									value={ inputs.booking_type_id }
-									options={ bookingTypes }
-									onChange={ handleChange }
-								/>
+								<FormField label={ __( 'Booking Type', 'solo-booking' ) }>
+									<select
+										className="sb-input"
+										value={ inputs.booking_type_id ?? '' }
+										onChange={ e => {
+											handleChange( 'booking_type_id', Number( e.target.value ) );
+											handleChange( 'start_time', '' );
+										} }
+									>
+										{ bookingTypes.map( type => (
+											<option key={ type.id } value={ type.id }>
+												{ type.name }
+											</option>
+										) ) }
+									</select>
+								</FormField>
 								{ inputs.booking_type_id && (
-									<CalenderInput
-										label={ __( 'Date & Time', 'solo-booking' ) }
-										name="date"
-										time_name="start_time"
-										value={ inputs.date as string }
-										time_value={ inputs.start_time as string }
-										bookingType={ inputs.booking_type_id }
-										onChange={ handleChange }
-									/>
+									<FormField label={ __( 'Date & Time', 'solo-booking' ) }>
+										<SlotPicker
+											bookingTypeId={ inputs.booking_type_id }
+											date={ inputs.date }
+											time={ inputs.start_time }
+											onDateChange={ date => {
+												handleChange( 'date', date );
+												handleChange( 'start_time', '' );
+											} }
+											onTimeChange={ time => handleChange( 'start_time', time ) }
+										/>
+									</FormField>
 								) }
-								<SelectInput
-									label={ __( 'Status', 'solo-booking' ) }
-									name="status"
-									value={ inputs.status }
-									options={ [
-										{ id: 'pending', name: __( 'Pending', 'solo-booking' ) },
-										{ id: 'approved', name: __( 'Approved', 'solo-booking' ) },
-										{ id: 'cancelled', name: __( 'Cancelled', 'solo-booking' ) },
-									] }
-									onChange={ handleChange }
-								/>
+								<FormField label={ __( 'Status', 'solo-booking' ) }>
+									<select
+										className="sb-input"
+										value={ inputs.status }
+										onChange={ e =>
+											handleChange( 'status', e.target.value as Booking[ 'status' ] )
+										}
+									>
+										<option value="pending">{ __( 'Pending', 'solo-booking' ) }</option>
+										<option value="approved">{ __( 'Approved', 'solo-booking' ) }</option>
+										<option value="cancelled">{ __( 'Cancelled', 'solo-booking' ) }</option>
+									</select>
+								</FormField>
 							</div>
 
 							<div style={ { display: 'flex', gap: 10 } }>
@@ -399,10 +370,10 @@ const BookingDrawer = ( { booking, onClose, onSuccess, onDelete }: BookingDrawer
 									type="button"
 									className="sb-btn sb-btn-primary"
 									onClick={ handleSave }
-									disabled={ isLoading }
+									disabled={ isSaving || ! inputs.start_time }
 									style={ { display: 'inline-flex', alignItems: 'center', gap: 8 } }
 								>
-									{ isLoading && <Spinner size={ 14 } color="#fff" /> }
+									{ isSaving && <Spinner size={ 14 } color="#fff" /> }
 									{ __( 'Save Changes', 'solo-booking' ) }
 								</button>
 							</div>
@@ -414,5 +385,4 @@ const BookingDrawer = ( { booking, onClose, onSuccess, onDelete }: BookingDrawer
 	);
 };
 
-export type { Booking };
 export default BookingDrawer;

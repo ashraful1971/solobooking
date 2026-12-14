@@ -1,33 +1,24 @@
-import { type BookingType } from '@/types/api';
 import { useEffect, useState } from '@wordpress/element';
+import { getConfig, type ServiceOption } from '../types';
 
-interface UseFetchBookingTypesReturn {
+interface Result {
+	services: ServiceOption[];
 	isLoading: boolean;
-	bookingTypes: BookingType[];
-	invalidateState: () => void;
+	hasError: boolean;
 }
 
-const useFetchBookingTypes = (): UseFetchBookingTypesReturn => {
-	const [ tick, setTick ] = useState( 0 );
-	const [ isLoading, setIsLoading ] = useState( false );
-	const [ bookingTypes, setBookingTypes ] = useState< BookingType[] >( [] );
+export default function useFetchBookingTypes(): Result {
+	const [ services, setServices ] = useState< ServiceOption[] >( [] );
+	const [ isLoading, setIsLoading ] = useState( true );
+	const [ hasError, setHasError ] = useState( false );
 
 	useEffect( () => {
-		const fetchData = async () => {
-			setIsLoading( true );
-			try {
-				const res = await fetch( `${ soloBooking.rest_url }solo-booking/v1/all_booking_types` );
-				const json = await res.json();
-				setBookingTypes( json?.data ?? [] );
-			} finally {
-				setIsLoading( false );
-			}
-		};
+		fetch( `${ getConfig().rest_url }solo-booking/v1/all_booking_types` )
+			.then( response => ( response.ok ? response.json() : Promise.reject( response ) ) )
+			.then( json => setServices( Array.isArray( json?.data ) ? json.data : [] ) )
+			.catch( () => setHasError( true ) )
+			.finally( () => setIsLoading( false ) );
+	}, [] );
 
-		fetchData();
-	}, [ tick ] );
-
-	return { isLoading, bookingTypes, invalidateState: () => setTick( t => t + 1 ) };
-};
-
-export default useFetchBookingTypes;
+	return { services, isLoading, hasError };
+}

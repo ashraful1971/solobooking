@@ -3,12 +3,10 @@ import { __ } from '@wordpress/i18n';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import FormField from '@/components/molecules/FormField';
 import SaveRow from '@/components/molecules/SaveRow';
+import Toggle from '@/components/atoms/Toggle';
+import type { SettingsPanelProps } from '../types';
 
-interface PaymentsPanelProps {
-	settings: Record< string, string >;
-	onChange: ( key: string, val: string ) => void;
-	onSave: () => void;
-	isLoading: boolean;
+interface PaymentsPanelProps extends SettingsPanelProps {
 	hasStripeSecret?: boolean;
 }
 
@@ -31,6 +29,7 @@ const PaymentsPanel = ( {
 	hasStripeSecret = false,
 }: PaymentsPanelProps ) => {
 	// The secret is write-only (never echoed back); the server sends a boolean.
+	const acceptCash = settings.accept_cash !== '0';
 	const stripeConnected =
 		!! settings.stripe_publishable_key && ( hasStripeSecret || !! settings.stripe_secret_key );
 
@@ -113,12 +112,39 @@ const PaymentsPanel = ( {
 				>
 					{ createInterpolateElement(
 						__(
-							'Find your keys in <strong>Stripe Dashboard → Developers → API keys</strong>. Add a webhook for <code>payment_intent.succeeded</code> and paste its signing secret here. Leave blank to accept cash only.',
+							'Find your keys in <strong>Stripe Dashboard → Developers → API keys</strong>. Add a webhook for <code>payment_intent.succeeded</code> and paste its signing secret here. Leave blank to skip card payments.',
 							'solo-booking',
 						),
 						{ strong: <strong />, code: <code /> },
 					) }
 				</div>
+			</div>
+
+			{ /* Cash */ }
+			<div
+				style={ {
+					display: 'flex',
+					justifyContent: 'space-between',
+					alignItems: 'center',
+					gap: 16,
+					padding: '14px 16px',
+					background: 'var(--sb-bg)',
+					borderRadius: 12,
+				} }
+			>
+				<div>
+					<div style={ { fontWeight: 600, fontSize: 13.5, marginBottom: 2 } }>
+						{ __( 'Accept cash (pay at appointment)', 'solo-booking' ) }
+					</div>
+					<div style={ { fontSize: 12.5, color: 'var(--sb-muted)' } }>
+						{ __( 'Let clients book now and pay you in person.', 'solo-booking' ) }
+					</div>
+				</div>
+				<Toggle
+					value={ acceptCash }
+					label={ __( 'Accept cash (pay at appointment)', 'solo-booking' ) }
+					onChange={ on => onChange( 'accept_cash', on ? '1' : '0' ) }
+				/>
 			</div>
 
 			{ /* Currency */ }

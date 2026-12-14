@@ -1,16 +1,17 @@
-import { useState, useEffect, useRef } from '@wordpress/element';
+import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import useForm from '@/hooks/useForm';
 import Icon from '@/components/atoms/Icon';
 import FormField from '@/components/molecules/FormField';
 import Spinner from '@/components/atoms/Spinner';
-import type { BookingType } from './BookingTypeCard';
+import { useAnimatedClose } from '@/hooks/useAnimatedClose';
+import { formatDuration } from '@/lib/format';
 import { centsToDecimal, decimalToCents } from '@/lib/money';
+import type { BookingType, DepositType } from '@/types/api';
+import { useSaveBookingType } from '../api';
 
 interface BookingTypeModalProps {
 	record: BookingType | null;
 	onClose: () => void;
-	onSuccess: () => void;
 }
 
 const DURATION_OPTIONS = [ 15, 30, 45, 60, 90, 120, 180, 240, 480 ];
@@ -25,87 +26,77 @@ const withDefaults = ( record: BookingType | null ): Partial< BookingType > => (
 	...( record ?? {} ),
 } );
 
-const BookingTypeModal = ( { record, onClose, onSuccess }: BookingTypeModalProps ) => {
-	const isEdit = !! record?.id;
-	const {
-		data: inputs,
-		setData,
-		post,
-		put,
-		isLoading,
-	} = useForm< Partial< BookingType > >( withDefaults( record ) );
-	const [ isClosing, setIsClosing ] = useState( false );
-	// Money is kept in `data` as integer cents; these mirror the raw decimal text
-	// the owner types so the input isn't reformatted mid-keystroke.
-	const [ priceInput, setPriceInput ] = useState( '' );
-	const [ depositInput, setDepositInput ] = useState( '' );
-	const timer = useRef< ReturnType< typeof setTimeout > | null >( null );
+const initialDepositText = ( record: BookingType | null ): string => {
+	if ( record?.deposit_amount === undefined || record.deposit_amount === null ) {
+		return '';
+	}
+	return record.deposit_type === 'fixed'
+		? centsToDecimal( record.deposit_amount )
+		: String( record.deposit_amount );
+};
 
-	useEffect( () => {
-		setData( withDefaults( record ) );
-		setPriceInput( record?.price != null ? centsToDecimal( record.price ) : '' );
-		setDepositInput(
-			record?.deposit_amount != null
-				? record.deposit_type === 'fixed'
-					? centsToDecimal( record.deposit_amount )
-					: String( record.deposit_amount )
-				: '',
-		);
-		setIsClosing( false );
-	}, [ record ] );
+const choiceStyle = ( selected: boolean ) =>
+	( {
+		fontSize: 12.5,
+		fontWeight: 500,
+		borderRadius: 8,
+		border: selected ? '2px solid var(--sb-accent)' : '1px solid var(--sb-border)',
+		background: selected ? 'var(--sb-accent-light)' : 'var(--sb-bg)',
+		color: selected ? 'var(--sb-accent-dark)' : 'var(--sb-muted)',
+		cursor: 'pointer',
+		fontFamily: 'inherit',
+	} ) as const;
 
-	useEffect( () => {
-		return () => {
-			if ( timer.current ) {
-				clearTimeout( timer.current );
-			}
-		};
-	}, [] );
+const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
+	const isEdit = Boolean( record?.id );
+	const [ inputs, setInputs ] = useState< Partial< BookingType > >( () => withDefaults( record ) );
+	// Money lives in `inputs` as integer cents; these hold the raw decimal text the
+	// owner types so the field isn't reformatted mid-keystroke.
+	const [ priceText, setPriceText ] = useState(
+		record?.price === undefined ? '' : centsToDecimal( record.price ),
+	);
+	const [ depositText, setDepositText ] = useState( () => initialDepositText( record ) );
+	const { isClosing, close } = useAnimatedClose( onClose, CLOSE_MS );
+	const save = useSaveBookingType();
 
-	const close = () => {
-		if ( isClosing ) {
-			return;
-		}
-		setIsClosing( true );
-		timer.current = setTimeout( onClose, CLOSE_MS );
-	};
+	const set = < K extends keyof BookingType >( key: K, val: BookingType[ K ] | undefined ) =>
+		setInputs( prev => ( { ...prev, [ key ]: val } ) );
 
-	const set = ( key: keyof BookingType, val: unknown ) =>
-		setData( prev => ( { ...prev, [ key ]: val } ) );
+	const handleSubmit = () => save.mutate( inputs, { onSuccess: close } );
 
-	const handleSubmit = () => {
-		if ( isEdit ) {
-			put( `booking_types/${ record!.id }`, {
-				successCallback: () => {
-					onSuccess();
-					close();
-				},
-			} );
-		} else {
-			post( 'booking_types', {
-				successCallback: () => {
-					onSuccess();
-					close();
-				},
-			} );
-		}
-	};
-
-	const overlayClass = `sb-overlay ${ isClosing ? 'sb-overlay-exit' : 'sb-overlay-enter' }`;
-	const panelClass = isClosing ? 'sb-modal-exit' : 'sb-modal-enter';
+	const depositType = inputs.deposit_type ?? '';
+	const depositChoices: Array< { value: DepositType; label: string } > = [
+		{ value: '', label: __( 'No deposit', 'solo-booking' ) },
+		{ value: 'percent', label: __( 'Percent', 'solo-booking' ) },
+		{ value: 'fixed', label: __( 'Fixed amount', 'solo-booking' ) },
+	];
 
 	return (
-		<div
-			className={ overlayClass }
-			onClick={ e => {
-				if ( e.target === e.currentTarget ) {
-					close();
-				}
-			} }
-		>
-			<div
-				className={ panelClass }
+		<div className={ `sb-overlay ${ isClosing ? 'sb-overlay-exit' : 'sb-overlay-enter' }` }>
+			<button
+				type="button"
+				tabIndex={ -1 }
+				aria-label={ __( 'Close', 'solo-booking' ) }
+				onClick={ close }
 				style={ {
+					position: 'absolute',
+					inset: 0,
+					background: 'none',
+					border: 'none',
+					cursor: 'default',
+				} }
+			/>
+			<div
+				role="dialog"
+				aria-modal="true"
+				aria-label={
+					isEdit
+						? __( 'Edit Booking Type', 'solo-booking' )
+						: __( 'New Booking Type', 'solo-booking' )
+				}
+				className={ isClosing ? 'sb-modal-exit' : 'sb-modal-enter' }
+				style={ {
+					position: 'relative',
 					background: 'var(--sb-card)',
 					borderRadius: 18,
 					width: 480,
@@ -135,6 +126,7 @@ const BookingTypeModal = ( { record, onClose, onSuccess }: BookingTypeModalProps
 					</span>
 					<button
 						type="button"
+						aria-label={ __( 'Close', 'solo-booking' ) }
 						onClick={ close }
 						style={ {
 							background: 'none',
@@ -186,24 +178,7 @@ const BookingTypeModal = ( { record, onClose, onSuccess }: BookingTypeModalProps
 							>
 								{ DURATION_OPTIONS.map( v => (
 									<option key={ v } value={ v }>
-										{ v >= 60
-											? v % 60
-												? sprintf(
-														/* translators: 1: hours, 2: minutes, e.g. "1h 30m" */
-														__( '%1$dh %2$dm', 'solo-booking' ),
-														Math.floor( v / 60 ),
-														v % 60,
-												  )
-												: sprintf(
-														/* translators: %d: hours, e.g. "1h" */
-														__( '%dh', 'solo-booking' ),
-														v / 60,
-												  )
-											: sprintf(
-													/* translators: %d: minutes, e.g. "45m" */
-													__( '%dm', 'solo-booking' ),
-													v,
-											  ) }
+										{ formatDuration( v ) }
 									</option>
 								) ) }
 							</select>
@@ -213,7 +188,7 @@ const BookingTypeModal = ( { record, onClose, onSuccess }: BookingTypeModalProps
 							label={ sprintf(
 								/* translators: %s: currency code, e.g. "USD" */
 								__( 'Price (%s)', 'solo-booking' ),
-								soloBooking?.currency ?? 'USD',
+								soloBooking.currency ?? 'USD',
 							) }
 						>
 							<input
@@ -222,9 +197,9 @@ const BookingTypeModal = ( { record, onClose, onSuccess }: BookingTypeModalProps
 								min={ 0 }
 								step={ 0.01 }
 								placeholder="0.00"
-								value={ priceInput }
+								value={ priceText }
 								onChange={ e => {
-									setPriceInput( e.target.value );
+									setPriceText( e.target.value );
 									set( 'price', decimalToCents( e.target.value ) );
 								} }
 							/>
@@ -239,24 +214,8 @@ const BookingTypeModal = ( { record, onClose, onSuccess }: BookingTypeModalProps
 									type="button"
 									onClick={ () => set( 'buffer_time', v ) }
 									style={ {
-										fontSize: 12.5,
-										fontWeight: 500,
+										...choiceStyle( Number( inputs.buffer_time ?? 0 ) === v ),
 										padding: '7px 12px',
-										borderRadius: 8,
-										border:
-											Number( inputs.buffer_time ?? 0 ) === v
-												? '2px solid var(--sb-accent)'
-												: '1px solid var(--sb-border)',
-										background:
-											Number( inputs.buffer_time ?? 0 ) === v
-												? 'var(--sb-accent-light)'
-												: 'var(--sb-bg)',
-										color:
-											Number( inputs.buffer_time ?? 0 ) === v
-												? 'var(--sb-accent-dark)'
-												: 'var(--sb-muted)',
-										cursor: 'pointer',
-										fontFamily: 'inherit',
 									} }
 								>
 									{ v === 0
@@ -273,42 +232,16 @@ const BookingTypeModal = ( { record, onClose, onSuccess }: BookingTypeModalProps
 
 					<FormField label={ __( 'Deposit Type', 'solo-booking' ) }>
 						<div style={ { display: 'flex', gap: 8 } }>
-							{ (
-								[
-									{ v: '', label: __( 'No Deposit', 'solo-booking' ) },
-									{ v: 'percent', label: __( 'Percent (%)', 'solo-booking' ) },
-									{ v: 'fixed', label: __( 'Fixed ($)', 'solo-booking' ) },
-								] as const
-							 ).map( ( { v, label } ) => (
+							{ depositChoices.map( ( { value, label } ) => (
 								<button
-									key={ v }
+									key={ value }
 									type="button"
 									onClick={ () => {
-										set( 'deposit_type', v );
+										set( 'deposit_type', value );
 										set( 'deposit_amount', undefined );
-										setDepositInput( '' );
+										setDepositText( '' );
 									} }
-									style={ {
-										flex: 1,
-										fontSize: 12.5,
-										fontWeight: 500,
-										padding: '8px 6px',
-										borderRadius: 8,
-										border:
-											( inputs.deposit_type ?? '' ) === v
-												? '2px solid var(--sb-accent)'
-												: '1px solid var(--sb-border)',
-										background:
-											( inputs.deposit_type ?? '' ) === v
-												? 'var(--sb-accent-light)'
-												: 'var(--sb-bg)',
-										color:
-											( inputs.deposit_type ?? '' ) === v
-												? 'var(--sb-accent-dark)'
-												: 'var(--sb-muted)',
-										cursor: 'pointer',
-										fontFamily: 'inherit',
-									} }
+									style={ { ...choiceStyle( depositType === value ), flex: 1, padding: '8px 6px' } }
 								>
 									{ label }
 								</button>
@@ -316,28 +249,30 @@ const BookingTypeModal = ( { record, onClose, onSuccess }: BookingTypeModalProps
 						</div>
 					</FormField>
 
-					{ inputs.deposit_type && (
+					{ depositType && (
 						<FormField
-							label={ sprintf(
-								/* translators: %s: "(%)" for a percentage deposit or "($)" for a fixed-amount deposit */
-								__( 'Deposit Amount %s', 'solo-booking' ),
-								inputs.deposit_type === 'percent'
-									? __( '(%)', 'solo-booking' )
-									: __( '($)', 'solo-booking' ),
-							) }
+							label={
+								depositType === 'percent'
+									? __( 'Deposit (%)', 'solo-booking' )
+									: sprintf(
+											/* translators: %s: currency code, e.g. "USD" */
+											__( 'Deposit (%s)', 'solo-booking' ),
+											soloBooking.currency ?? 'USD',
+									  )
+							}
 						>
 							<input
 								className="sb-input"
 								type="number"
 								min={ 0 }
-								max={ inputs.deposit_type === 'percent' ? 100 : undefined }
-								placeholder={ inputs.deposit_type === 'percent' ? '30' : '50.00' }
-								value={ depositInput }
+								max={ depositType === 'percent' ? 100 : undefined }
+								placeholder={ depositType === 'percent' ? '30' : '50.00' }
+								value={ depositText }
 								onChange={ e => {
-									setDepositInput( e.target.value );
+									setDepositText( e.target.value );
 									set(
 										'deposit_amount',
-										inputs.deposit_type === 'fixed'
+										depositType === 'fixed'
 											? decimalToCents( e.target.value )
 											: Number( e.target.value ),
 									);
@@ -365,10 +300,10 @@ const BookingTypeModal = ( { record, onClose, onSuccess }: BookingTypeModalProps
 						type="button"
 						className="sb-btn sb-btn-primary"
 						onClick={ handleSubmit }
-						disabled={ isLoading }
+						disabled={ save.isPending }
 						style={ { display: 'inline-flex', alignItems: 'center', gap: 8 } }
 					>
-						{ isLoading && <Spinner size={ 14 } color="#fff" /> }
+						{ save.isPending && <Spinner size={ 14 } color="#fff" /> }
 						{ isEdit ? __( 'Save Changes', 'solo-booking' ) : __( 'Create Type', 'solo-booking' ) }
 					</button>
 				</div>

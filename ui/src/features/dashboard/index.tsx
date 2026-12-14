@@ -1,7 +1,5 @@
-import { useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useNavigate } from 'react-router';
-import useForm from '@/hooks/useForm';
 import StatCard from '@/components/molecules/StatCard';
 import PageHeader from '@/components/molecules/PageHeader';
 import Icon from '@/components/atoms/Icon';
@@ -10,16 +8,8 @@ import UpcomingBookings from './components/UpcomingBookings';
 import TodaySchedule from './components/TodaySchedule';
 import { formatMoney } from '@/lib/money';
 import { toast } from '@/components/ui/use-toast';
-
-interface DashboardData {
-	total_bookings: number;
-	approved_bookings: number;
-	pending_bookings: number;
-	total_revenue: string | number;
-	upcoming_bookings: Record< string, unknown >[];
-	today_bookings?: Record< string, unknown >[];
-	trends?: { bookings: number[]; revenue: number[] };
-}
+import { ErrorState } from '@/components/molecules/StateViews';
+import { useDashboard } from './api';
 
 /* ── Skeleton ──────────────────────────────────── */
 const StatCardSkeleton = () => (
@@ -136,12 +126,8 @@ const DashboardSkeleton = () => (
 
 /* ── Page ──────────────────────────────────────── */
 const Dashboard = () => {
-	const { data, get, isLoading } = useForm< DashboardData | null >( null );
+	const { data, isPending, isError, error, refetch } = useDashboard();
 	const navigate = useNavigate();
-
-	useEffect( () => {
-		get( 'dashboard' );
-	}, [] );
 
 	const shortcode = '[solo-booking]';
 	const copyLink = () => {
@@ -175,15 +161,15 @@ const Dashboard = () => {
 				}
 			/>
 
-			{ isLoading && ! data ? (
-				<DashboardSkeleton />
-			) : (
+			{ isPending && <DashboardSkeleton /> }
+			{ isError && <ErrorState message={ error.message } onRetry={ refetch } /> }
+			{ data && (
 				<>
 					<div className="sb-grid-4" style={ { marginBottom: 24 } }>
 						<StatCard
 							icon="calendar"
 							label={ __( 'Total Bookings', 'solo-booking' ) }
-							value={ data?.total_bookings ?? 0 }
+							value={ data.total_bookings ?? 0 }
 							sub={ __( 'All time', 'solo-booking' ) }
 							sparkData={ bookingsTrend }
 							color="var(--sb-accent)"
@@ -191,7 +177,7 @@ const Dashboard = () => {
 						<StatCard
 							icon="check"
 							label={ __( 'Approved', 'solo-booking' ) }
-							value={ data?.approved_bookings ?? 0 }
+							value={ data.approved_bookings ?? 0 }
 							sub={ __( 'Confirmed sessions', 'solo-booking' ) }
 							sparkData={ bookingsTrend }
 							color="var(--sb-green)"
@@ -199,7 +185,7 @@ const Dashboard = () => {
 						<StatCard
 							icon="clock"
 							label={ __( 'Pending', 'solo-booking' ) }
-							value={ data?.pending_bookings ?? 0 }
+							value={ data.pending_bookings ?? 0 }
 							sub={ __( 'Awaiting confirmation', 'solo-booking' ) }
 							sparkData={ bookingsTrend }
 							color="oklch(0.62 0.13 70)"
@@ -207,7 +193,7 @@ const Dashboard = () => {
 						<StatCard
 							icon="dollar"
 							label={ __( 'Est. Revenue', 'solo-booking' ) }
-							value={ formatMoney( Number( data?.total_revenue ?? 0 ) ) }
+							value={ formatMoney( Number( data.total_revenue ?? 0 ) ) }
 							sub={ __( 'Last 7 days', 'solo-booking' ) }
 							sparkData={ revenueTrend }
 							color="var(--sb-teal)"
@@ -216,18 +202,12 @@ const Dashboard = () => {
 
 					<div className="sb-grid-sidebar">
 						<UpcomingBookings
-							bookings={
-								data?.upcoming_bookings as Parameters< typeof UpcomingBookings >[ 0 ][ 'bookings' ]
-							}
+							bookings={ data.upcoming_bookings }
 							onViewAll={ () => navigate( '/bookings' ) }
 						/>
 
 						<div style={ { display: 'flex', flexDirection: 'column', gap: 14 } }>
-							<TodaySchedule
-								bookings={
-									data?.today_bookings as Parameters< typeof TodaySchedule >[ 0 ][ 'bookings' ]
-								}
-							/>
+							<TodaySchedule bookings={ data.today_bookings } />
 
 							<div
 								style={ {

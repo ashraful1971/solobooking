@@ -2,15 +2,9 @@ import { __ } from '@wordpress/i18n';
 import FormField from '@/components/molecules/FormField';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
+import type { SettingsPanelProps } from '../types';
 
-interface BookingFormPanelProps {
-	settings: Record< string, string >;
-	onChange: ( key: string, val: string ) => void;
-	onSave: () => void;
-	isLoading: boolean;
-}
-
-const BookingFormPanel = ( { settings, onChange, onSave, isLoading }: BookingFormPanelProps ) => {
+const BookingFormPanel = ( { settings, onChange, onSave, isLoading }: SettingsPanelProps ) => {
 	return (
 		<div style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
 			<SectionHeader
@@ -42,7 +36,7 @@ const BookingFormPanel = ( { settings, onChange, onSave, isLoading }: BookingFor
 			>
 				<input
 					className="sb-input"
-					placeholder="https://yoursite.com/thank-you"
+					placeholder={ __( 'https://yoursite.com/thank-you', 'solo-booking' ) }
 					value={ settings.redirect_url ?? '' }
 					onChange={ e => onChange( 'redirect_url', e.target.value ) }
 				/>

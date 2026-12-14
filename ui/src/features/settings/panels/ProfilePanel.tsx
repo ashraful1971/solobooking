@@ -2,13 +2,7 @@ import { __ } from '@wordpress/i18n';
 import FormField from '@/components/molecules/FormField';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
-
-interface ProfilePanelProps {
-	settings: Record< string, string >;
-	onChange: ( key: string, val: string ) => void;
-	onSave: () => void;
-	isLoading: boolean;
-}
+import type { SettingsPanelProps } from '../types';
 
 const FALLBACK_TIMEZONES = [
 	'America/New_York',
@@ -37,7 +31,7 @@ const timezoneOptions = (): string[] => {
 	}
 };
 
-const ProfilePanel = ( { settings, onChange, onSave, isLoading }: ProfilePanelProps ) => {
+const ProfilePanel = ( { settings, onChange, onSave, isLoading }: SettingsPanelProps ) => {
 	const name = settings.name ?? '';
 	const businessName = settings.business_name ?? '';
 	const email = settings.admin_email ?? '';
@@ -58,7 +52,7 @@ const ProfilePanel = ( { settings, onChange, onSave, isLoading }: ProfilePanelPr
 						className="sb-input"
 						value={ name }
 						onChange={ e => onChange( 'name', e.target.value ) }
-						placeholder="Alex Morgan"
+						placeholder={ __( 'e.g. Alex Morgan', 'solo-booking' ) }
 					/>
 				</FormField>
 				<FormField label={ __( 'Business Name', 'solo-booking' ) }>
@@ -66,7 +60,7 @@ const ProfilePanel = ( { settings, onChange, onSave, isLoading }: ProfilePanelPr
 						className="sb-input"
 						value={ businessName }
 						onChange={ e => onChange( 'business_name', e.target.value ) }
-						placeholder="Morgan Consulting"
+						placeholder={ __( 'e.g. Morgan Consulting', 'solo-booking' ) }
 					/>
 				</FormField>
 				<FormField label={ __( 'Email', 'solo-booking' ) }>
@@ -75,7 +69,7 @@ const ProfilePanel = ( { settings, onChange, onSave, isLoading }: ProfilePanelPr
 						type="email"
 						value={ email }
 						onChange={ e => onChange( 'admin_email', e.target.value ) }
-						placeholder="you@example.com"
+						placeholder={ __( 'you@example.com', 'solo-booking' ) }
 					/>
 				</FormField>
 				<FormField label={ __( 'Time Zone', 'solo-booking' ) }>

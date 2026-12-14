@@ -1,7 +1,6 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { toast } from '@/components/ui/use-toast';
-import useFetchOption from '@/hooks/useFetchOption';
+import { ErrorState } from '@/components/molecules/StateViews';
 import Skeleton from '@/components/atoms/Skeleton';
 import ProfilePanel from './panels/ProfilePanel';
 import AvailabilityPanel from './panels/AvailabilityPanel';
@@ -10,6 +9,8 @@ import NotificationsPanel from './panels/NotificationsPanel';
 import BookingFormPanel from './panels/BookingFormPanel';
 import Icon from '@/components/atoms/Icon';
 import type { IconName } from '@/components/atoms/Icon';
+import type { Settings as SettingsMap } from '@/types/api';
+import { useSaveSettings, useSettings } from './api';
 
 type TabKey = 'profile' | 'availability' | 'payments' | 'notifications' | 'booking-form';
 
@@ -65,51 +66,37 @@ const SettingsPanelSkeleton = () => (
 
 const Settings = () => {
 	const [ activeTab, setActiveTab ] = useState< TabKey >( 'profile' );
-	const {
-		settings: fetchedSettings,
-		isLoading: fetchLoading,
-		error: fetchError,
-		hasStripeSecret,
-		invalidateState,
-	} = useFetchOption();
-	const [ localSettings, setLocalSettings ] = useState< Record< string, unknown > >( {} );
-	const [ isSaving, setIsSaving ] = useState( false );
+	const { data, isPending, isError, error, refetch } = useSettings();
+	const save = useSaveSettings();
+	const [ draft, setDraft ] = useState< SettingsMap >( {} );
 
-	const mergedSettings = { ...fetchedSettings, ...localSettings } as Record< string, string >;
-
-	const handleChange = ( key: string, val: unknown ) => {
-		setLocalSettings( prev => ( { ...prev, [ key ]: val } ) );
-	};
-
-	const handleSave = async () => {
-		try {
-			setIsSaving( true );
-			const res = await fetch( `${ soloBooking.rest_url }solo-booking/v1/options`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': soloBooking.nonce },
-				body: JSON.stringify( mergedSettings ),
-			} );
-			const result = await res.json();
-			if ( ! res.ok ) {
-				throw new Error( result?.message ?? __( 'Save failed', 'solo-booking' ) );
-			}
-			toast( {
-				title: __( 'Saved', 'solo-booking' ),
-				description: result?.message ?? __( 'Settings updated.', 'solo-booking' ),
-			} );
-		} catch ( err ) {
-			const msg = err instanceof Error ? err.message : __( 'Something went wrong', 'solo-booking' );
-			toast( { variant: 'destructive', title: __( 'Error', 'solo-booking' ), description: msg } );
-		} finally {
-			setIsSaving( false );
-		}
-	};
+	const mergedSettings: SettingsMap = { ...data?.settings, ...draft };
 
 	const panelProps = {
 		settings: mergedSettings,
-		onChange: handleChange,
-		onSave: handleSave,
-		isLoading: isSaving,
+		onChange: ( key: string, value: string ) => setDraft( prev => ( { ...prev, [ key ]: value } ) ),
+		onSave: () => save.mutate( mergedSettings, { onSuccess: () => setDraft( {} ) } ),
+		isLoading: save.isPending,
+	};
+
+	const renderPanel = () => {
+		if ( isPending ) {
+			return <SettingsPanelSkeleton />;
+		}
+		if ( isError ) {
+			return <ErrorState message={ error.message } onRetry={ refetch } />;
+		}
+		return (
+			<div key={ activeTab } className="sb-tab-enter">
+				{ activeTab === 'profile' && <ProfilePanel { ...panelProps } /> }
+				{ activeTab === 'availability' && <AvailabilityPanel { ...panelProps } /> }
+				{ activeTab === 'payments' && (
+					<PaymentsPanel { ...panelProps } hasStripeSecret={ data.hasStripeSecret } />
+				) }
+				{ activeTab === 'notifications' && <NotificationsPanel { ...panelProps } /> }
+				{ activeTab === 'booking-form' && <BookingFormPanel { ...panelProps } /> }
+			</div>
+		);
 	};
 
 	return (
@@ -185,36 +172,7 @@ const Settings = () => {
 						gap: 24,
 					} }
 				>
-					{ fetchLoading ? (
-						<SettingsPanelSkeleton />
-					) : fetchError ? (
-						<div
-							style={ {
-								display: 'flex',
-								flexDirection: 'column',
-								alignItems: 'flex-start',
-								gap: 12,
-							} }
-						>
-							<div style={ { fontSize: 14, fontWeight: 600, color: '#c0392b' } }>
-								{ __( "Couldn't load your settings", 'solo-booking' ) }
-							</div>
-							<div style={ { fontSize: 13, color: 'var(--sb-muted)' } }>{ fetchError }</div>
-							<button type="button" className="sb-btn sb-btn-primary" onClick={ invalidateState }>
-								{ __( 'Retry', 'solo-booking' ) }
-							</button>
-						</div>
-					) : (
-						<div key={ activeTab } className="sb-tab-enter">
-							{ activeTab === 'profile' && <ProfilePanel { ...panelProps } /> }
-							{ activeTab === 'availability' && <AvailabilityPanel { ...panelProps } /> }
-							{ activeTab === 'payments' && (
-								<PaymentsPanel { ...panelProps } hasStripeSecret={ hasStripeSecret } />
-							) }
-							{ activeTab === 'notifications' && <NotificationsPanel { ...panelProps } /> }
-							{ activeTab === 'booking-form' && <BookingFormPanel { ...panelProps } /> }
-						</div>
-					) }
+					{ renderPanel() }
 				</div>
 			</div>
 		</div>

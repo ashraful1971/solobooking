@@ -3,6 +3,8 @@
  * helpers). Format only at the display edge; parse user input back to cents.
  */
 
+import { formatCurrency } from './format';
+
 export function centsToDecimal( cents: number ): string {
 	const sign = cents < 0 ? '-' : '';
 	const abs = Math.abs( Math.round( cents || 0 ) );
@@ -16,23 +18,11 @@ export function decimalToCents( value: string | number ): number {
 	return Number.isFinite( n ) ? Math.round( n * 100 ) : 0;
 }
 
-const CURRENCY_SYMBOLS: Record< string, string > = {
-	USD: '$',
-	EUR: '€',
-	GBP: '£',
-	AUD: 'A$',
-	CAD: 'C$',
-	CHF: 'CHF ',
-	INR: '₹',
-};
-
-function currencySymbol(): string {
-	const code = window.soloBooking?.currency;
-	return ( code && CURRENCY_SYMBOLS[ code ] ) || '$';
-}
-
 export function formatMoney( cents: number, symbol?: string ): string {
-	return `${ symbol ?? currencySymbol() }${ centsToDecimal( cents ) }`;
+	if ( symbol !== undefined ) {
+		return `${ symbol }${ centsToDecimal( cents ) }`;
+	}
+	return formatCurrency( cents, window.soloBooking?.currency || 'USD' );
 }
 
 /**

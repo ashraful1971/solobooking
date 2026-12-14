@@ -3,14 +3,16 @@ interface ToggleProps {
 	onChange: ( val: boolean ) => void;
 	small?: boolean;
 	disabled?: boolean;
+	label?: string;
 }
 
-const Toggle = ( { value, onChange, small, disabled }: ToggleProps ) => {
+const Toggle = ( { value, onChange, small, disabled, label }: ToggleProps ) => {
 	const s = small ? 18 : 22;
 	return (
 		<button
 			type="button"
 			role="switch"
+			aria-label={ label }
 			aria-checked={ value }
 			disabled={ disabled }
 			onClick={ () => ! disabled && onChange( ! value ) }

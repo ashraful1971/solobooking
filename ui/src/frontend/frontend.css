@@ -1,0 +1,22 @@
+/* @property is ignored inside a shadow root, so Tailwind's utility defaults
+   (border style, ring/shadow stack, translate, ...) never get their initial
+   values there. Declare them on the host so every utility resolves. */
+:host {
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-translate-z: 0;
+  --tw-space-x-reverse: 0;
+  --tw-space-y-reverse: 0;
+  --tw-border-style: solid;
+  --tw-outline-style: solid;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-alpha: 100%;
+  --tw-inset-shadow: 0 0 #0000;
+  --tw-inset-shadow-alpha: 100%;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-inset-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-drop-shadow-alpha: 100%;
+}

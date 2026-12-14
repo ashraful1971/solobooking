@@ -3,18 +3,10 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import TabBar from '@/components/molecules/TabBar';
 import SaveRow from '@/components/molecules/SaveRow';
-import Icon from '@/components/atoms/Icon';
-import Toggle from '@/components/atoms/Toggle';
 import FormField from '@/components/molecules/FormField';
-import WorkingDaysInput from '@/components/WorkingDaysInput';
+import WorkingDaysInput from '../components/WorkingDaysInput';
 import ScheduleExceptions from '../components/ScheduleExceptions';
-
-interface AvailabilityPanelProps {
-	settings: Record< string, string >;
-	onChange: ( key: string, val: unknown ) => void;
-	onSave: () => void;
-	isLoading: boolean;
-}
+import type { SettingsPanelProps } from '../types';
 
 const getSubTabs = () => [
 	{ key: 'weekly', label: __( 'Weekly Schedule', 'solo-booking' ) },
@@ -79,7 +71,7 @@ const BufferChips = ( { value, onChange }: { value: number; onChange: ( v: numbe
 	</div>
 );
 
-const AvailabilityPanel = ( { settings, onChange, onSave, isLoading }: AvailabilityPanelProps ) => {
+const AvailabilityPanel = ( { settings, onChange, onSave, isLoading }: SettingsPanelProps ) => {
 	const [ tab, setTab ] = useState( 'weekly' );
 	const bufferAfter = Number( settings.buffer_after ?? 0 );
 
@@ -111,11 +103,8 @@ const AvailabilityPanel = ( { settings, onChange, onSave, isLoading }: Availabil
 						) }
 					</div>
 					<WorkingDaysInput
-						label=""
-						name="availability"
 						value={ settings.availability }
-						minuteInterval={ 30 }
-						onChange={ ( name: string, val: unknown ) => onChange( name, val ) }
+						onChange={ value => onChange( 'availability', value ) }
 					/>
 				</div>
 			) }
@@ -146,17 +135,16 @@ const AvailabilityPanel = ( { settings, onChange, onSave, isLoading }: Availabil
 			{ tab === 'buffer' && (
 				<div style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
 					<div>
-						<label
+						<div
 							style={ {
 								fontSize: 12.5,
 								fontWeight: 500,
 								color: 'var(--sb-muted)',
-								display: 'block',
 								marginBottom: 10,
 							} }
 						>
 							{ __( 'Buffer after sessions', 'solo-booking' ) }
-						</label>
+						</div>
 						<BufferChips
 							value={ bufferAfter }
 							onChange={ v => onChange( 'buffer_after', String( v ) ) }

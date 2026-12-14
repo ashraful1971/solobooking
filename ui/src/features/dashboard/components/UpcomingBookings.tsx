@@ -1,22 +1,12 @@
 import { __ } from '@wordpress/i18n';
 import Avatar from '@/components/atoms/Avatar';
 import Badge from '@/components/atoms/Badge';
-import { convertTo12HourFormat, prettyDate } from '@/lib/utils';
+import { formatDate, formatDuration, formatTime } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
-
-interface Booking {
-	id: number;
-	name: string;
-	service?: string;
-	booking_type?: string;
-	start_local: string;
-	duration?: number;
-	amount: string | number;
-	status: string;
-}
+import type { BookingSummary } from '@/types/api';
 
 interface UpcomingBookingsProps {
-	bookings?: Booking[];
+	bookings?: BookingSummary[];
 	onViewAll?: () => void;
 }
 
@@ -76,7 +66,7 @@ const UpcomingBookings = ( { bookings = [], onViewAll }: UpcomingBookingsProps )
 		) : (
 			bookings.map( ( b, i ) => (
 				<div
-					key={ b.id }
+					key={ b.id ?? i }
 					style={ {
 						padding: '14px 22px',
 						display: 'flex',
@@ -109,13 +99,13 @@ const UpcomingBookings = ( { bookings = [], onViewAll }: UpcomingBookingsProps )
 						</div>
 						<div style={ { fontSize: 12, color: 'var(--sb-muted)' } }>
 							{ b.service || b.booking_type }
-							{ b.duration ? ` · ${ b.duration }m` : '' }
+							{ b.duration ? ` · ${ formatDuration( b.duration ) }` : '' }
 						</div>
 					</div>
 					<div style={ { textAlign: 'right', flexShrink: 0 } }>
 						<div style={ { fontSize: 12, color: 'var(--sb-muted)', marginBottom: 4 } }>
-							{ prettyDate( b.start_local.substring( 0, 10 ) ) },{ ' ' }
-							{ convertTo12HourFormat( b.start_local.substring( 11, 19 ) ) }
+							{ formatDate( b.start_local.substring( 0, 10 ) ) },{ ' ' }
+							{ formatTime( b.start_local.substring( 11, 19 ) ) }
 						</div>
 						<Badge status={ b.status } />
 					</div>
