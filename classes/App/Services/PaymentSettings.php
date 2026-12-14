@@ -6,7 +6,9 @@ namespace Techimium\SoloBooking\App\Services;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\Support\Pricing;
 
 /**
  * Which payment methods the owner currently offers customers.
@@ -32,6 +34,20 @@ class PaymentSettings {
 			&& '' !== (string) Option::get( 'stripe_webhook_secret' );
 	}
 
+	/** No way to pay while an active service asks for money: customers cannot book it online. */
+	public function blocksPaidServices(): bool {
+		if ( $this->acceptsCash() || $this->acceptsCard() ) {
+			return false;
+		}
+
+		foreach ( BookingType::offered()->get() as $type ) {
+			if ( Pricing::deposit( (int) $type->price, (string) $type->deposit_type, (int) $type->deposit_amount ) > 0 ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/** Lower-case ISO currency code, as Stripe reports it. */
 	public function currency(): string {

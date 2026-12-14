@@ -13,6 +13,11 @@ abstract class FormRequest {
 
 	abstract public function rules(): array;
 
+	/** @return array<string,string> Translated field names used in validation messages. */
+	public function labels(): array {
+		return array();
+	}
+
 	/**
 	 * Validate $data against the request's rules.
 	 * Returns the trimmed, validated data array.
@@ -20,7 +25,7 @@ abstract class FormRequest {
 	 * @throws ValidationException
 	 */
 	public function validate( array $data ): array {
-		$v = Validation::make( $data, $this->rules() );
+		$v = Validation::make( $data, $this->rules(), $this->labels() );
 
 		if ( $v->failed() ) {
 			throw new ValidationException( $v->getMessage() );

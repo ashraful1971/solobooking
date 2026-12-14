@@ -57,6 +57,34 @@ class BookingTypeRequestTest extends IntegrationTestCase {
 		$this->assertInvalid( array( 'price' => 'abc' ) );
 	}
 
+	public function test_price_and_deposit_have_a_sane_maximum_and_reject_exponent_strings(): void {
+		$this->assertInvalid( array( 'price' => 100000001 ) );
+		$this->assertInvalid( array( 'price' => '1e400' ) );
+		$this->assertInvalid( array( 'deposit_amount' => '1e4' ) );
+		$this->assertSame( 100000000, (int) $this->validate( array( 'price' => 100000000, 'deposit_amount' => 0 ) )['price'] );
+	}
+
+	public function test_messages_use_human_field_labels(): void {
+		$messages = array();
+		foreach ( array(
+			array( 'price' => -1 ),
+			array( 'name' => '' ),
+			array( 'duration' => -1 ),
+			array( 'deposit_amount' => -5 ),
+		) as $bad ) {
+			try {
+				$this->validate( $bad );
+			} catch ( ValidationException $e ) {
+				$messages[] = $e->getMessage();
+			}
+		}
+
+		$this->assertSame(
+			array( 'Price must be at least 0.', 'Name is required.', 'Duration must be at least 1.', 'Deposit amount must be at least 0.' ),
+			$messages
+		);
+	}
+
 	public function test_deposit_must_be_a_non_negative_integer(): void {
 		$this->assertInvalid( array( 'deposit_amount' => -5 ) );
 		$this->assertInvalid( array( 'deposit_amount' => 10.5 ) );

@@ -81,6 +81,7 @@ export interface SetupStatus {
 	has_booking_page: boolean;
 	booking_page_url: string | null;
 	payments_ready: boolean;
+	payments_blocked: boolean;
 }
 
 export interface DashboardData {

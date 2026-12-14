@@ -15,14 +15,29 @@ use Techimium\SoloBooking\Support\Pricing;
 
 class BookingTypeRequest extends FormRequest {
 
+	public const MAX_CENTS = 100000000;
+
+	public function labels(): array {
+		return array(
+			'name'           => __( 'Name', 'solo-booking' ),
+			'description'    => __( 'Description', 'solo-booking' ),
+			'duration'       => __( 'Duration', 'solo-booking' ),
+			'price'          => __( 'Price', 'solo-booking' ),
+			'deposit_type'   => __( 'Deposit type', 'solo-booking' ),
+			'deposit_amount' => __( 'Deposit amount', 'solo-booking' ),
+			'buffer_time'    => __( 'Buffer time', 'solo-booking' ),
+			'active'         => __( 'Active', 'solo-booking' ),
+		);
+	}
+
 	public function rules(): array {
 		return array(
 			'name'           => array( 'required' ),
 			'description'    => array( 'nullable', 'max:2000' ),
 			'duration'       => array( 'required', 'integer', 'min:1' ),
-			'price'          => array( 'nullable', 'integer', 'min:0' ),
+			'price'          => array( 'nullable', 'integer', 'min:0', 'max:' . self::MAX_CENTS ),
 			'deposit_type'   => array( 'nullable', 'in:fixed,percent' ),
-			'deposit_amount' => array( 'nullable', 'integer', 'min:0' ),
+			'deposit_amount' => array( 'nullable', 'integer', 'min:0', 'max:' . self::MAX_CENTS ),
 			'buffer_time'    => array( 'nullable', 'integer' ),
 			'active'         => array( 'nullable', 'integer' ),
 		);

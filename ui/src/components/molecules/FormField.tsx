@@ -5,6 +5,7 @@ interface FormFieldProps {
 	label: string;
 	hint?: string;
 	required?: boolean;
+	error?: string;
 	children: ReactNode;
 }
 
@@ -20,7 +21,7 @@ const labelStyle = {
 
 // A lone native control is tied to its label by id; anything composite (chip
 // groups, pickers) gets a plain caption instead.
-const FormField = ( { label, hint, required, children }: FormFieldProps ) => {
+const FormField = ( { label, hint, required, error, children }: FormFieldProps ) => {
 	const generatedId = useId();
 	const only = Children.count( children ) === 1 ? Children.toArray( children )[ 0 ] : null;
 	const control =
@@ -46,6 +47,11 @@ const FormField = ( { label, hint, required, children }: FormFieldProps ) => {
 				<span style={ labelStyle }>{ caption }</span>
 			) }
 			{ control ? cloneElement( control, { id: controlId } ) : children }
+			{ error && (
+				<span role="alert" style={ { fontSize: 12, color: 'var(--sb-red)' } }>
+					{ error }
+				</span>
+			) }
 			{ hint && (
 				<span style={ { fontSize: 11.5, color: 'var(--sb-subtle)', lineHeight: 1.5 } }>
 					{ hint }

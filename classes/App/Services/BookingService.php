@@ -310,7 +310,23 @@ class BookingService {
 	}
 
 	public function delete( int $id ): void {
-		Booking::findOrFail( $id )->delete();
+		$booking = Booking::findOrFail( $id );
+		$payment = $booking->payment_id ? Payment::find( (int) $booking->payment_id ) : null;
+
+		if ( $payment && PaymentStatus::COMPLETED === $payment->status ) {
+			throw new ValidationException( __( 'This booking has a recorded payment. Cancel it instead to keep your payment records accurate.', 'solo-booking' ) );
+		}
+
+		DB::transaction(
+			static function () use ( $booking, $payment ) {
+				$booking->delete();
+
+				if ( $payment ) {
+					$payment->delete();
+				}
+			}
+		);
+
 		$this->slotService->flushCache();
 	}
 

@@ -10,8 +10,10 @@
 
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
+use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\BookingService;
 use Techimium\SoloBooking\App\Services\ManageLinks;
+use Techimium\SoloBooking\App\Services\SlotService;
 use function Techimium\SoloBooking\app;
 
 global $wpdb;
@@ -51,8 +53,13 @@ switch ( $action ) {
 	case 'purge':
 		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}sb_bookings WHERE email LIKE %s", $wpdb->esc_like( $args[1] ) . '%' ) );
 		foreach ( $ids as $id ) {
-			app( BookingService::class )->delete( (int) $id );
+			$booking = Booking::findOrFail( (int) $id );
+			$booking->delete();
+			if ( $booking->payment_id ) {
+				Payment::query()->where( 'id', $booking->payment_id )->delete();
+			}
 		}
+		app( SlotService::class )->flushCache();
 		$out = array( 'purged' => count( $ids ) );
 		break;
 

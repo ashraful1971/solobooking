@@ -10,6 +10,7 @@ use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\BookingPage;
 use Techimium\SoloBooking\App\Services\PaymentSettings;
 use Techimium\SoloBooking\Shortcodes\Shortcode;
+use Techimium\SoloBooking\Support\BusinessProfile;
 
 class BookingForm extends Shortcode {
 
@@ -60,6 +61,8 @@ class BookingForm extends Shortcode {
 				'business_tz'     => Option::get( 'business_timezone' ) ?? wp_timezone_string(),
 				'timezone_mode'   => Option::get( 'timezone_mode' ) ?? 'business',
 				'currency'        => Option::get( 'currency' ) ?: 'USD',
+				'business_name'   => BusinessProfile::name(),
+				'business_email'  => BusinessProfile::email(),
 				'success_message' => Option::get( 'success_message' ) ?: __( 'Thank you! Your booking is confirmed.', 'solo-booking' ),
 			)
 		);

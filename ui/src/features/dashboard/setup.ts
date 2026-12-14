@@ -35,12 +35,23 @@ export const getSetupSteps = ( setup: SetupStatus ): SetupStep[] => [
 	},
 	{
 		key: 'payments',
-		title: __( 'Connect Stripe to take card payments', 'solo-booking' ),
-		description: __( 'Optional. You can always accept cash.', 'solo-booking' ),
+		title: setup.payments_blocked
+			? __( 'Choose how customers pay', 'solo-booking' )
+			: __( 'Connect Stripe to take card payments', 'solo-booking' ),
+		description: setup.payments_blocked
+			? __(
+					"Customers can't book your paid services online. Turn on cash or connect Stripe.",
+					'solo-booking',
+			  )
+			: __( 'Optional. You can always accept cash.', 'solo-booking' ),
 		done: setup.payments_ready,
-		optional: true,
+		optional: ! setup.payments_blocked,
 	},
 ];
 
 export const isSetupComplete = ( setup: SetupStatus | undefined ): boolean =>
-	! setup || ( setup.has_service && setup.has_availability && setup.has_booking_page );
+	! setup ||
+	( setup.has_service &&
+		setup.has_availability &&
+		setup.has_booking_page &&
+		! setup.payments_blocked );

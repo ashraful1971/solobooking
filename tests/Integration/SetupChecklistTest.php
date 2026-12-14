@@ -29,6 +29,7 @@ class SetupChecklistTest extends IntegrationTestCase {
 				'has_booking_page' => false,
 				'booking_page_url' => null,
 				'payments_ready'   => false,
+				'payments_blocked' => false,
 			),
 			$this->setupStatus()
 		);
@@ -120,5 +121,20 @@ class SetupChecklistTest extends IntegrationTestCase {
 		$this->assertSame( 'Services', ( new BookingTypes() )->menu_title() );
 		$this->assertSame( 'Settings', ( new Options() )->menu_title() );
 		$this->assertSame( 'solo-booking#/settings', ( new Options() )->menu_slug() );
+	}
+
+	public function test_payments_are_blocked_only_when_no_method_is_offered_and_a_service_needs_payment(): void {
+		$this->setOption( 'accept_cash', '0' );
+		$this->assertFalse( $this->setupStatus()['payments_blocked'], 'no services yet' );
+
+		$this->createBookingType( array( 'price' => 0, 'deposit_amount' => 0 ) );
+		$this->assertFalse( $this->setupStatus()['payments_blocked'], 'free services need no payment' );
+
+		$this->createBookingType();
+		$this->assertTrue( $this->setupStatus()['payments_blocked'] );
+		$this->assertTrue( $this->dispatch( 'GET', '/options' )->get_data()['payments_blocked'] );
+
+		$this->setOption( 'accept_cash', '1' );
+		$this->assertFalse( $this->setupStatus()['payments_blocked'] );
 	}
 }

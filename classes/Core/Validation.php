@@ -12,14 +12,17 @@ class Validation {
 	private string $error = '';
 	private array $data;
 	private array $options;
+	private array $labels;
 
-	public function __construct( array $data, array $options ) {
+	public function __construct( array $data, array $options, array $labels = array() ) {
 		$this->data    = $data;
 		$this->options = $options;
+		$this->labels  = $labels;
 	}
 
-	public static function make( array $data, array $options ): self {
-		$instance = new self( $data, $options );
+	/** @param array<string,string> $labels Human field names for messages, keyed by field. */
+	public static function make( array $data, array $options, array $labels = array() ): self {
+		$instance = new self( $data, $options, $labels );
 		$instance->preprocessData();
 		$instance->validate();
 
@@ -140,48 +143,96 @@ class Validation {
 
 	private function isRequired( string $key ): void {
 		if ( empty( $this->data[ $key ] ) ) {
-			$this->fail( "$key is required." );
+			$this->fail(
+				sprintf(
+					/* translators: %s: field name. */
+					__( '%s is required.', 'solo-booking' ),
+					$this->label( $key )
+				)
+			);
 		}
 	}
 
 	private function isEmail( string $key ): void {
 		if ( ! filter_var( $this->data[ $key ] ?? '', FILTER_VALIDATE_EMAIL ) ) {
-			$this->fail( "$key must be a valid email address." );
+			$this->fail(
+				sprintf(
+					/* translators: %s: field name. */
+					__( '%s must be a valid email address.', 'solo-booking' ),
+					$this->label( $key )
+				)
+			);
 		}
 	}
 
 	private function isInteger( string $key ): void {
 		if ( isset( $this->data[ $key ] ) && filter_var( $this->data[ $key ], FILTER_VALIDATE_INT ) === false ) {
-			$this->fail( "$key must be an integer." );
+			$this->fail(
+				sprintf(
+					/* translators: %s: field name. */
+					__( '%s must be an integer.', 'solo-booking' ),
+					$this->label( $key )
+				)
+			);
 		}
 	}
 
 	private function isNumeric( string $key ): void {
 		if ( isset( $this->data[ $key ] ) && ! is_numeric( $this->data[ $key ] ) ) {
-			$this->fail( "$key must be a number." );
+			$this->fail(
+				sprintf(
+					/* translators: %s: field name. */
+					__( '%s must be a number.', 'solo-booking' ),
+					$this->label( $key )
+				)
+			);
 		}
 	}
 
 	private function isDate( string $key ): void {
 		$value = $this->data[ $key ] ?? '';
 		if ( ! preg_match( '/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', $value ) ) {
-			$this->fail( "$key must be a valid date in YYYY-MM-DD format." );
+			$this->fail(
+				sprintf(
+					/* translators: %s: field name. */
+					__( '%s must be a valid date in YYYY-MM-DD format.', 'solo-booking' ),
+					$this->label( $key )
+				)
+			);
 			return;
 		}
 		if ( ! checkdate( (int) substr( $value, 5, 2 ), (int) substr( $value, 8, 2 ), (int) substr( $value, 0, 4 ) ) ) {
-			$this->fail( "$key is not a valid calendar date." );
+			$this->fail(
+				sprintf(
+					/* translators: %s: field name. */
+					__( '%s is not a valid calendar date.', 'solo-booking' ),
+					$this->label( $key )
+				)
+			);
 		}
 	}
 
 	private function isTimeRange( string $key ): void {
 		$value = $this->data[ $key ] ?? '';
 		if ( ! preg_match( '/^\d{2}:\d{2}:\d{2}-\d{2}:\d{2}:\d{2}$/', $value ) ) {
-			$this->fail( "$key must be in HH:MM:SS-HH:MM:SS format." );
+			$this->fail(
+				sprintf(
+					/* translators: %s: field name. */
+					__( '%s must be in HH:MM:SS-HH:MM:SS format.', 'solo-booking' ),
+					$this->label( $key )
+				)
+			);
 			return;
 		}
 		[ $start, $end ] = explode( '-', $value, 2 );
 		if ( $start >= $end ) {
-			$this->fail( "$key start time must be before end time." );
+			$this->fail(
+				sprintf(
+					/* translators: %s: field name. */
+					__( '%s start time must be before end time.', 'solo-booking' ),
+					$this->label( $key )
+				)
+			);
 		}
 	}
 
@@ -198,7 +249,13 @@ class Validation {
 	private function isTimezone( string $key ): void {
 		$value = $this->data[ $key ] ?? '';
 		if ( $value !== '' && ! in_array( $value, timezone_identifiers_list(), true ) ) {
-			$this->fail( "$key must be a valid IANA timezone." );
+			$this->fail(
+				sprintf(
+					/* translators: %s: field name. */
+					__( '%s must be a valid IANA timezone.', 'solo-booking' ),
+					$this->label( $key )
+				)
+			);
 		}
 	}
 
@@ -208,7 +265,14 @@ class Validation {
 			return;
 		}
 		if ( $this->measure( $key, $value ) < $min ) {
-			$this->fail( "$key must be at least $min." );
+			$this->fail(
+				sprintf(
+					/* translators: 1: field name, 2: minimum value. */
+					__( '%1$s must be at least %2$s.', 'solo-booking' ),
+					$this->label( $key ),
+					$min
+				)
+			);
 		}
 	}
 
@@ -218,7 +282,14 @@ class Validation {
 			return;
 		}
 		if ( $this->measure( $key, $value ) > $max ) {
-			$this->fail( "$key must not exceed $max." );
+			$this->fail(
+				sprintf(
+					/* translators: 1: field name, 2: maximum value. */
+					__( '%1$s must not exceed %2$s.', 'solo-booking' ),
+					$this->label( $key ),
+					$max
+				)
+			);
 		}
 	}
 
@@ -240,7 +311,14 @@ class Validation {
 
 	private function isIn( string $key, array $allowed ): void {
 		if ( isset( $this->data[ $key ] ) && ! in_array( (string) $this->data[ $key ], $allowed, true ) ) {
-			$this->fail( "$key must be one of: " . implode( ', ', $allowed ) . '.' );
+			$this->fail(
+				sprintf(
+					/* translators: 1: field name, 2: allowed values. */
+					__( '%1$s must be one of: %2$s.', 'solo-booking' ),
+					$this->label( $key ),
+					implode( ', ', $allowed )
+				)
+			);
 		}
 	}
 
@@ -256,7 +334,13 @@ class Validation {
 		}
 
 		if ( ! QueryBuilder::query()->table( $table )->where( $column, $value )->exists() ) {
-			$this->fail( "$key does not exist." );
+			$this->fail(
+				sprintf(
+					/* translators: %s: field name. */
+					__( '%s does not exist.', 'solo-booking' ),
+					$this->label( $key )
+				)
+			);
 		}
 	}
 
@@ -271,8 +355,18 @@ class Validation {
 		}
 
 		if ( ! QueryBuilder::query()->table( $table )->where( 'id', $value )->where( 'active', 1 )->exists() ) {
-			$this->fail( "$key is not currently available." );
+			$this->fail(
+				sprintf(
+					/* translators: %s: field name. */
+					__( '%s is not currently available.', 'solo-booking' ),
+					$this->label( $key )
+				)
+			);
 		}
+	}
+
+	private function label( string $key ): string {
+		return $this->labels[ $key ] ?? ucfirst( str_replace( '_', ' ', $key ) );
 	}
 
 	private function fail( string $message ): void {

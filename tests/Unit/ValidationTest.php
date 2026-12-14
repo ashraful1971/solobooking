@@ -62,4 +62,12 @@ class ValidationTest extends TestCase {
 
 		$this->assertTrue( $v->failed(), 'A numeric field over its max must fail on value' );
 	}
+
+	public function test_messages_use_the_supplied_label_and_fall_back_to_a_humanised_key(): void {
+		$labelled = Validation::make( array( 'start_time' => '' ), array( 'start_time' => array( 'required' ) ), array( 'start_time' => 'Time' ) );
+		$this->assertSame( 'Time is required.', $labelled->getMessage() );
+
+		$fallback = Validation::make( array( 'customer_tz' => '' ), array( 'customer_tz' => array( 'required' ) ) );
+		$this->assertSame( 'Customer tz is required.', $fallback->getMessage() );
+	}
 }

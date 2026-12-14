@@ -8,6 +8,20 @@ defined( 'ABSPATH' ) || exit;
 
 class StoreBookingRequest extends FormRequest {
 
+	public function labels(): array {
+		return array(
+			'booking_type_id' => __( 'Service', 'solo-booking' ),
+			'name'            => __( 'Name', 'solo-booking' ),
+			'phone'           => __( 'Phone', 'solo-booking' ),
+			'email'           => __( 'Email', 'solo-booking' ),
+			'date'            => __( 'Date', 'solo-booking' ),
+			'start_time'      => __( 'Time', 'solo-booking' ),
+			'description'     => __( 'Notes', 'solo-booking' ),
+			'status'          => __( 'Status', 'solo-booking' ),
+			'payment_status'  => __( 'Payment status', 'solo-booking' ),
+		);
+	}
+
 	public function rules(): array {
 		return array(
 			'booking_type_id' => array( 'required', 'integer', 'exists:sb_booking_types,id' ),

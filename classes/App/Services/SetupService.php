@@ -31,6 +31,7 @@ class SetupService {
 			'has_booking_page' => null !== $page,
 			'booking_page_url' => $page ? (string) get_permalink( $page ) : null,
 			'payments_ready'   => $this->payments->acceptsCard(),
+			'payments_blocked' => $this->payments->blocksPaidServices(),
 		);
 	}
 

@@ -57,7 +57,7 @@ class Booking extends Model {
 	}
 
 	/**
-	 * IDs of bookings whose own name or booking type's name contains $term.
+	 * IDs of bookings whose customer name, email, phone or booking type's name contains $term.
 	 *
 	 * @return int[]
 	 */
@@ -67,7 +67,12 @@ class Booking extends Model {
 
 		return array_map(
 			'intval',
-			static::query()->where( 'name', 'LIKE', $like )->or_where( 'booking_type_id', 'IN', array_map( 'intval', $typeIds ) )->pluck( 'id' )
+			static::query()
+				->where( 'name', 'LIKE', $like )
+				->or_where( 'email', 'LIKE', $like )
+				->or_where( 'phone', 'LIKE', $like )
+				->or_where( 'booking_type_id', 'IN', array_map( 'intval', $typeIds ) )
+				->pluck( 'id' )
 		);
 	}
 

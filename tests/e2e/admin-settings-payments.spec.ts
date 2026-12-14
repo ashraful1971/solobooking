@@ -1,6 +1,5 @@
 import { test, expect } from './support/fixtures';
-import { dayAhead } from './support/dates';
-import { fillDetails, openBookingForm, pickDayAndFirstSlot } from './support/booking-form';
+import { openBookingForm, SERVICE_NAME } from './support/booking-form';
 import { uniqueEmail } from './support/run-id';
 import { findBooking, setOption } from './support/wp';
 
@@ -33,25 +32,34 @@ test.describe( 'accept cash setting', () => {
 		await expect( customer.getByText( 'Pay by card' ) ).toHaveCount( 0 );
 	} );
 
-	test( 'with cash off and no Stripe keys a priced booking is refused and nothing is stored', async ( { customer } ) => {
+	test( 'with no way to pay the form says so up front and offers no booking form', async ( { customer } ) => {
 		const email = uniqueEmail( 'nopay' );
 		setOption( 'accept_cash', '0' );
 
 		await openBookingForm( customer );
-		await pickDayAndFirstSlot( customer, dayAhead( 2 ) );
-		await fillDetails( customer, { name: 'E2E No Payment', phone: '5550103', email } );
-		await customer.getByRole( 'button', { name: 'Book now' } ).click();
+		await customer.getByLabel( 'Service' ).selectOption( { label: SERVICE_NAME } );
 
-		await expect( customer.getByText( 'Payment method is required.' ) ).toBeVisible();
-		await expect( customer.getByText( "You're booked!" ) ).toHaveCount( 0 );
+		await expect( customer.getByText( "This service can't be booked online right now." ) ).toBeVisible();
+		await expect( customer.getByRole( 'button', { name: 'Book now' } ) ).toHaveCount( 0 );
+		await expect( customer.getByLabel( 'Name' ) ).toHaveCount( 0 );
 		expect( findBooking( email ) ).toBeNull();
 	} );
 
-	test( 'with no way to pay the form says so up front, before the customer fills it in', async ( { customer } ) => {
-		test.fail( true, 'Known gap: the form shows no payment section and no explanation; the customer only learns after submitting.' );
+	test( 'settings warn the owner when paid services cannot be booked, and the checklist reflects it', async ( { page } ) => {
 		setOption( 'accept_cash', '0' );
 
-		await openBookingForm( customer );
-		await expect( customer.getByText( /payment method|online booking|not available/i ) ).toBeVisible( { timeout: 3000 } );
+		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings' );
+		await page.getByRole( 'button', { name: 'Payments' } ).click();
+		await expect( page.getByRole( 'alert' ).filter( { hasText: "Customers can't book your paid services online" } ) ).toBeVisible();
+
+		await page.goto( '/wp-admin/admin.php?page=solo-booking#/dashboard' );
+		await page.reload();
+		await expect( page.getByRole( 'region', { name: 'Get started' } ).getByText( 'Choose how customers pay' ) ).toBeVisible();
+
+		setOption( 'accept_cash', '1' );
+		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings' );
+		await page.reload();
+		await page.getByRole( 'button', { name: 'Payments' } ).click();
+		await expect( page.getByText( "Customers can't book your paid services online" ) ).toHaveCount( 0 );
 	} );
 } );

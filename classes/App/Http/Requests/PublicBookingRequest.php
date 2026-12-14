@@ -8,6 +8,19 @@ defined( 'ABSPATH' ) || exit;
 
 class PublicBookingRequest extends FormRequest {
 
+	public function labels(): array {
+		return array(
+			'booking_type_id' => __( 'Service', 'solo-booking' ),
+			'name'            => __( 'Name', 'solo-booking' ),
+			'phone'           => __( 'Phone', 'solo-booking' ),
+			'email'           => __( 'Email', 'solo-booking' ),
+			'date'            => __( 'Date', 'solo-booking' ),
+			'start_time'      => __( 'Time', 'solo-booking' ),
+			'payment_method'  => __( 'Payment method', 'solo-booking' ),
+			'customer_tz'     => __( 'Time zone', 'solo-booking' ),
+		);
+	}
+
 	public function rules(): array {
 		return array(
 			'booking_type_id' => array(

@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Services\OptionService;
+use Techimium\SoloBooking\App\Services\PaymentSettings;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
 
@@ -31,6 +32,7 @@ class OptionController {
 		$payload                              = $response->get_data();
 		$payload['has_stripe_secret']         = $this->options->hasStripeSecret();
 		$payload['has_stripe_webhook_secret'] = $this->options->hasStripeWebhookSecret();
+		$payload['payments_blocked']          = ( new PaymentSettings() )->blocksPaidServices();
 		$response->set_data( $payload );
 
 		return $response;

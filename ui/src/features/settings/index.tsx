@@ -100,6 +100,7 @@ const Settings = () => {
 						{ ...panelProps }
 						hasStripeSecret={ data.hasStripeSecret }
 						hasStripeWebhookSecret={ data.hasStripeWebhookSecret }
+						paymentsBlocked={ data.paymentsBlocked }
 					/>
 				) }
 				{ activeTab === 'notifications' && <NotificationsPanel { ...panelProps } /> }

@@ -14,6 +14,18 @@ final class BookingStatus {
 	const CANCELLED = 'cancelled';
 	const EXPIRED   = 'expired';
 
+	public static function label( string $status ): string {
+		$labels = array(
+			self::PENDING   => __( 'Pending', 'solo-booking' ),
+			self::APPROVED  => __( 'Confirmed', 'solo-booking' ),
+			self::REJECTED  => __( 'Rejected', 'solo-booking' ),
+			self::CANCELLED => __( 'Cancelled', 'solo-booking' ),
+			self::EXPIRED   => __( 'Expired', 'solo-booking' ),
+		);
+
+		return $labels[ $status ] ?? ucfirst( $status );
+	}
+
 	/**
 	 * Terminal states — no further transitions. APPROVED is deliberately not
 	 * terminal: a confirmed appointment can still be cancelled by the owner.

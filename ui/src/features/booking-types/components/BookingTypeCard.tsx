@@ -78,7 +78,16 @@ const BookingTypeCard = ( {
 							</div>
 						) }
 					</div>
-					<Toggle value={ isActive } onChange={ () => onToggleActive( type ) } small />
+					<Toggle
+						value={ isActive }
+						onChange={ () => onToggleActive( type ) }
+						small
+						label={ sprintf(
+							/* translators: %s: service name */
+							__( 'Active: %s', 'solo-booking' ),
+							type.name,
+						) }
+					/>
 				</div>
 
 				{ /* Meta tags */ }

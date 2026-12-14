@@ -5,7 +5,7 @@ import FormField from '@/components/molecules/FormField';
 import Spinner from '@/components/atoms/Spinner';
 import { useAnimatedClose } from '@/hooks/useAnimatedClose';
 import { formatDuration } from '@/lib/format';
-import { centsToDecimal, decimalToCents } from '@/lib/money';
+import { centsToDecimal, parseMoneyInput } from '@/lib/money';
 import type { BookingType, DepositType } from '@/types/api';
 import { useSaveBookingType } from '../api';
 
@@ -62,9 +62,17 @@ const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
 	const set = < K extends keyof BookingType >( key: K, val: BookingType[ K ] | undefined ) =>
 		setInputs( prev => ( { ...prev, [ key ]: val } ) );
 
-	const handleSubmit = () => save.mutate( inputs, { onSuccess: close } );
-
 	const depositType = inputs.deposit_type ?? '';
+	const priceError = parseMoneyInput( priceText ).error;
+	const depositError = depositType === 'fixed' ? parseMoneyInput( depositText ).error : undefined;
+	const hasInputError = Boolean( priceError || depositError );
+
+	const handleSubmit = () => {
+		if ( ! hasInputError ) {
+			save.mutate( inputs, { onSuccess: close } );
+		}
+	};
+
 	const depositChoices: Array< { value: DepositType; label: string } > = [
 		{ value: '', label: __( 'No deposit', 'solo-booking' ) },
 		{ value: 'percent', label: __( 'Percent', 'solo-booking' ) },
@@ -186,17 +194,18 @@ const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
 								__( 'Price (%s)', 'solo-booking' ),
 								soloBooking.currency ?? 'USD',
 							) }
+							error={ priceError }
 						>
 							<input
 								className="sb-input"
-								type="number"
-								min={ 0 }
-								step={ 0.01 }
+								type="text"
+								inputMode="decimal"
+								aria-invalid={ Boolean( priceError ) }
 								placeholder="0.00"
 								value={ priceText }
 								onChange={ e => {
 									setPriceText( e.target.value );
-									set( 'price', decimalToCents( e.target.value ) );
+									set( 'price', parseMoneyInput( e.target.value ).cents ?? 0 );
 								} }
 							/>
 						</FormField>
@@ -256,12 +265,15 @@ const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
 											soloBooking.currency ?? 'USD',
 									  )
 							}
+							error={ depositError }
 						>
 							<input
 								className="sb-input"
-								type="number"
-								min={ 0 }
+								type={ depositType === 'percent' ? 'number' : 'text' }
+								inputMode="decimal"
+								min={ depositType === 'percent' ? 0 : undefined }
 								max={ depositType === 'percent' ? 100 : undefined }
+								aria-invalid={ Boolean( depositError ) }
 								placeholder={ depositType === 'percent' ? '30' : '50.00' }
 								value={ depositText }
 								onChange={ e => {
@@ -269,7 +281,7 @@ const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
 									set(
 										'deposit_amount',
 										depositType === 'fixed'
-											? decimalToCents( e.target.value )
+											? parseMoneyInput( e.target.value ).cents ?? 0
 											: Number( e.target.value ),
 									);
 								} }
@@ -296,7 +308,7 @@ const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
 						type="button"
 						className="sb-btn sb-btn-primary"
 						onClick={ handleSubmit }
-						disabled={ save.isPending }
+						disabled={ save.isPending || hasInputError }
 						style={ { display: 'inline-flex', alignItems: 'center', gap: 8 } }
 					>
 						{ save.isPending && <Spinner size={ 14 } color="#fff" /> }

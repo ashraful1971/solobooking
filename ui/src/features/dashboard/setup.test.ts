@@ -8,6 +8,7 @@ const setup = ( overrides = {} ) => ( {
 	has_booking_page: false,
 	booking_page_url: null,
 	payments_ready: false,
+	payments_blocked: false,
 	...overrides,
 } );
 
@@ -38,6 +39,18 @@ describe( 'isSetupComplete', () => {
 				} ),
 			),
 		).toBe( true );
+	} );
+} );
+
+describe( 'blocked payments', () => {
+	const ready = { has_service: true, has_availability: true, has_booking_page: true };
+
+	it( 'keeps setup incomplete and makes the payments step required', () => {
+		const blocked = setup( { ...ready, payments_blocked: true } );
+		expect( isSetupComplete( blocked ) ).toBe( false );
+		const step = getSetupSteps( blocked ).find( item => item.key === 'payments' );
+		expect( step?.optional ).toBe( false );
+		expect( step?.description ).toContain( "can't book" );
 	} );
 } );
 

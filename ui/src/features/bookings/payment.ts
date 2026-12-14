@@ -35,5 +35,8 @@ export const canMarkPaid = ( booking: Pick< Booking, 'status' | 'payment' > ): b
 	booking.status !== 'rejected' &&
 	booking.status !== 'expired';
 
+export const canDeleteBooking = ( booking: Pick< Booking, 'payment' > ): boolean =>
+	booking.payment?.status !== 'completed';
+
 // Slots are "HH:MM-HH:MM"; the create endpoint wants only the start.
 export const slotStart = ( slot: string ): string => slot.split( '-' )[ 0 ];

@@ -184,7 +184,7 @@ const Dashboard = () => {
 						/>
 						<StatCard
 							icon="check"
-							label={ __( 'Approved', 'solo-booking' ) }
+							label={ __( 'Confirmed', 'solo-booking' ) }
 							value={ data.approved_bookings ?? 0 }
 							sub={ __( 'Confirmed sessions', 'solo-booking' ) }
 							sparkData={ bookingsTrend }

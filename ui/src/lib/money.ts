@@ -3,7 +3,11 @@
  * helpers). Format only at the display edge; parse user input back to cents.
  */
 
+import { __ } from '@wordpress/i18n';
 import { formatCurrency } from './format';
+
+// Mirrors BookingTypeRequest::MAX_CENTS.
+export const MAX_MONEY_CENTS = 100000000;
 
 export function centsToDecimal( cents: number ): string {
 	const sign = cents < 0 ? '-' : '';
@@ -16,6 +20,21 @@ export function centsToDecimal( cents: number ): string {
 export function decimalToCents( value: string | number ): number {
 	const n = typeof value === 'number' ? value : parseFloat( value );
 	return Number.isFinite( n ) ? Math.round( n * 100 ) : 0;
+}
+
+export function parseMoneyInput( text: string ): { cents?: number; error?: string } {
+	const trimmed = text.trim();
+	if ( trimmed === '' ) {
+		return { cents: undefined };
+	}
+	const amount = /^-?\d*\.?\d+$/.test( trimmed ) ? Number( trimmed ) : NaN;
+	if ( ! Number.isFinite( amount ) ) {
+		return { error: __( 'Enter a valid amount, like 49.99.', 'solo-booking' ) };
+	}
+	if ( Math.abs( amount ) * 100 > MAX_MONEY_CENTS ) {
+		return { error: __( 'That amount is too large.', 'solo-booking' ) };
+	}
+	return { cents: Math.round( amount * 100 ) };
 }
 
 export function formatMoney( cents: number, symbol?: string ): string {

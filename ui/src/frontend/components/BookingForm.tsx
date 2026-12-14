@@ -5,7 +5,7 @@ import { depositCents } from '@/lib/money';
 import useFetchBookingTypes from '../hooks/useFetchBookingTypes';
 import { refreshNonce, submitBooking } from '../lib/api';
 import { formatMoney } from '../lib/locale';
-import { availablePaymentMethods } from '../lib/payments';
+import { availablePaymentMethods, paymentUnavailableNotice } from '../lib/payments';
 import { customerTimeZone } from '../lib/timezone';
 import {
 	getConfig,
@@ -72,6 +72,7 @@ export default function BookingForm() {
 		? depositCents( priceCents, service.deposit_type, service.deposit_amount ?? 0 )
 		: 0;
 	const needsPayment = payableCents > 0 && methods.length > 0;
+	const cannotTakePayment = payableCents > 0 && methods.length === 0;
 	const onlyMethod = needsPayment && methods.length === 1 ? methods[ 0 ] : '';
 
 	useEffect( () => {
@@ -246,7 +247,16 @@ export default function BookingForm() {
 					) }
 				</Field>
 
-				{ service && (
+				{ cannotTakePayment && (
+					<p
+						role="status"
+						className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900"
+					>
+						{ paymentUnavailableNotice() }
+					</p>
+				) }
+
+				{ service && ! cannotTakePayment && (
 					<SchedulePicker
 						key={ service.id }
 						serviceId={ String( service.id ) }
@@ -259,109 +269,128 @@ export default function BookingForm() {
 					/>
 				) }
 
-				<Field name="name" label={ __( 'Name', 'solo-booking' ) } error={ errors.name } required>
-					{ control => (
-						<input
-							{ ...control }
-							className={ controlClass }
-							type="text"
-							autoComplete="name"
-							maxLength={ 150 }
-							placeholder={ __( 'Your full name', 'solo-booking' ) }
-							value={ values.name }
-							onChange={ event => update( 'name', event.target.value ) }
-						/>
-					) }
-				</Field>
-
-				<Field name="phone" label={ __( 'Phone', 'solo-booking' ) } error={ errors.phone } required>
-					{ control => (
-						<input
-							{ ...control }
-							className={ controlClass }
-							type="tel"
-							autoComplete="tel"
-							maxLength={ 30 }
-							placeholder={ __( 'Your phone number', 'solo-booking' ) }
-							value={ values.phone }
-							onChange={ event => update( 'phone', event.target.value ) }
-						/>
-					) }
-				</Field>
-
-				<Field name="email" label={ __( 'Email', 'solo-booking' ) } error={ errors.email } required>
-					{ control => (
-						<input
-							{ ...control }
-							className={ controlClass }
-							type="email"
-							autoComplete="email"
-							maxLength={ 254 }
-							placeholder={ __( 'you@example.com', 'solo-booking' ) }
-							value={ values.email }
-							onChange={ event => update( 'email', event.target.value ) }
-						/>
-					) }
-				</Field>
-
-				<Field name="description" label={ __( 'Message (optional)', 'solo-booking' ) }>
-					{ control => (
-						<textarea
-							{ ...control }
-							className={ `${ controlClass } h-auto min-h-24 py-2` }
-							rows={ 3 }
-							placeholder={ __(
-								'Anything we should know before your appointment?',
-								'solo-booking',
+				{ ! cannotTakePayment && (
+					<>
+						<Field
+							name="name"
+							label={ __( 'Name', 'solo-booking' ) }
+							error={ errors.name }
+							required
+						>
+							{ control => (
+								<input
+									{ ...control }
+									className={ controlClass }
+									type="text"
+									autoComplete="name"
+									maxLength={ 150 }
+									placeholder={ __( 'Your full name', 'solo-booking' ) }
+									value={ values.name }
+									onChange={ event => update( 'name', event.target.value ) }
+								/>
 							) }
-							value={ values.description }
-							onChange={ event => update( 'description', event.target.value ) }
-						/>
-					) }
-				</Field>
+						</Field>
 
-				{ needsPayment && (
-					<PaymentMethods
-						methods={ methods }
-						value={ values.payment_method }
-						error={ errors.payment_method }
-						onChange={ ( method: PaymentChoice ) => update( 'payment_method', method ) }
-					/>
-				) }
+						<Field
+							name="phone"
+							label={ __( 'Phone', 'solo-booking' ) }
+							error={ errors.phone }
+							required
+						>
+							{ control => (
+								<input
+									{ ...control }
+									className={ controlClass }
+									type="tel"
+									autoComplete="tel"
+									maxLength={ 30 }
+									placeholder={ __( 'Your phone number', 'solo-booking' ) }
+									value={ values.phone }
+									onChange={ event => update( 'phone', event.target.value ) }
+								/>
+							) }
+						</Field>
 
-				{ priceCents > 0 && (
-					<dl className="space-y-1 border-t border-zinc-200 pt-3 text-sm">
-						<div className="flex justify-between">
-							<dt className="text-zinc-700">{ __( 'Total', 'solo-booking' ) }</dt>
-							<dd className="font-semibold">{ formatMoney( priceCents ) }</dd>
-						</div>
-						{ values.payment_method === 'stripe' && payableCents < priceCents && (
-							<div className="flex justify-between">
-								<dt className="text-zinc-700">{ __( 'Due now (deposit)', 'solo-booking' ) }</dt>
-								<dd className="font-semibold">{ formatMoney( payableCents ) }</dd>
-							</div>
+						<Field
+							name="email"
+							label={ __( 'Email', 'solo-booking' ) }
+							error={ errors.email }
+							required
+						>
+							{ control => (
+								<input
+									{ ...control }
+									className={ controlClass }
+									type="email"
+									autoComplete="email"
+									maxLength={ 254 }
+									placeholder={ __( 'you@example.com', 'solo-booking' ) }
+									value={ values.email }
+									onChange={ event => update( 'email', event.target.value ) }
+								/>
+							) }
+						</Field>
+
+						<Field name="description" label={ __( 'Message (optional)', 'solo-booking' ) }>
+							{ control => (
+								<textarea
+									{ ...control }
+									className={ `${ controlClass } h-auto min-h-24 py-2` }
+									rows={ 3 }
+									placeholder={ __(
+										'Anything we should know before your appointment?',
+										'solo-booking',
+									) }
+									value={ values.description }
+									onChange={ event => update( 'description', event.target.value ) }
+								/>
+							) }
+						</Field>
+
+						{ needsPayment && (
+							<PaymentMethods
+								methods={ methods }
+								value={ values.payment_method }
+								error={ errors.payment_method }
+								onChange={ ( method: PaymentChoice ) => update( 'payment_method', method ) }
+							/>
 						) }
-					</dl>
+
+						{ priceCents > 0 && (
+							<dl className="space-y-1 border-t border-zinc-200 pt-3 text-sm">
+								<div className="flex justify-between">
+									<dt className="text-zinc-700">{ __( 'Total', 'solo-booking' ) }</dt>
+									<dd className="font-semibold">{ formatMoney( priceCents ) }</dd>
+								</div>
+								{ values.payment_method === 'stripe' && payableCents < priceCents && (
+									<div className="flex justify-between">
+										<dt className="text-zinc-700">{ __( 'Due now (deposit)', 'solo-booking' ) }</dt>
+										<dd className="font-semibold">{ formatMoney( payableCents ) }</dd>
+									</div>
+								) }
+							</dl>
+						) }
+
+						<div aria-live="assertive">
+							{ serverError && (
+								<p className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
+									{ serverError }
+								</p>
+							) }
+						</div>
+
+						<button type="submit" disabled={ isSubmitting } className={ primaryButtonClass }>
+							{ isSubmitting && <Spinner /> }
+							{ values.payment_method === 'stripe' && payableCents > 0
+								? sprintf(
+										/* translators: %s: formatted amount due now, e.g. "$25.00" */
+										__( 'Continue to payment (%s)', 'solo-booking' ),
+										formatMoney( payableCents ),
+								  )
+								: __( 'Book now', 'solo-booking' ) }
+						</button>
+					</>
 				) }
-
-				<div aria-live="assertive">
-					{ serverError && (
-						<p className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
-							{ serverError }
-						</p>
-					) }
-				</div>
-
-				<button type="submit" disabled={ isSubmitting } className={ primaryButtonClass }>
-					{ isSubmitting && <Spinner /> }
-					{ values.payment_method === 'stripe' && payableCents > 0
-						? sprintf(
-								/* translators: %s: formatted amount due now, e.g. "$25.00" */
-								__( 'Continue to payment (%s)', 'solo-booking' ),
-								formatMoney( payableCents ),
-						  )
-						: __( 'Book now', 'solo-booking' ) }
-				</button>
 			</form>
 		);
 	}

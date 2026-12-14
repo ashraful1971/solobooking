@@ -23,7 +23,7 @@ test.describe( 'services', () => {
 		await page.reload();
 		const card = page.locator( 'div' ).filter( { hasText: name } ).filter( { has: page.getByRole( 'button', { name: 'Delete' } ) } ).last();
 		await expect( card ).toContainText( '$25.50' );
-		const toggle = card.getByRole( 'switch' );
+		const toggle = card.getByRole( 'switch', { name: `Active: ${ name }` } );
 		await expect( toggle ).toHaveAttribute( 'aria-checked', 'true' );
 
 		await openBookingForm( customer );
@@ -32,19 +32,35 @@ test.describe( 'services', () => {
 		await toggle.click();
 		await expect( toggle ).toHaveAttribute( 'aria-checked', 'false' );
 		await page.reload();
-		await expect( card.getByRole( 'switch' ) ).toHaveAttribute( 'aria-checked', 'false' );
+		await expect( card.getByRole( 'switch', { name: `Active: ${ name }` } ) ).toHaveAttribute( 'aria-checked', 'false' );
 
 		await openBookingForm( customer );
 		await expect( customer.getByLabel( 'Service' ).locator( 'option', { hasText: name } ) ).toHaveCount( 0 );
 
-		await card.getByRole( 'switch' ).click();
-		await expect( card.getByRole( 'switch' ) ).toHaveAttribute( 'aria-checked', 'true' );
+		await card.getByRole( 'switch', { name: `Active: ${ name }` } ).click();
+		await expect( card.getByRole( 'switch', { name: `Active: ${ name }` } ) ).toHaveAttribute( 'aria-checked', 'true' );
 		await openBookingForm( customer );
 		await expect( customer.getByLabel( 'Service' ).locator( 'option', { hasText: name } ) ).toHaveCount( 1 );
 
 		await card.getByRole( 'button', { name: 'Delete' } ).click();
 		await page.getByRole( 'alertdialog' ).getByRole( 'button', { name: 'Delete' } ).click();
 		await expect( page.getByText( name ) ).toHaveCount( 0 );
+	} );
+
+	test( 'an unreadable or absurd price is flagged inline and cannot be saved', async ( { page } ) => {
+		await page.getByRole( 'button', { name: 'New Service' } ).first().click();
+		const dialog = page.getByRole( 'dialog', { name: 'New Service' } );
+		await dialog.getByLabel( 'Service Name' ).fill( uniqueName( 'Huge Price' ) );
+
+		for ( const bad of [ '1e400', 'abc', '99999999' ] ) {
+			await dialog.getByLabel( 'Price (USD)' ).fill( bad );
+			await expect( dialog.getByRole( 'alert' ) ).toBeVisible();
+			await expect( dialog.getByRole( 'button', { name: 'Create Service' } ) ).toBeDisabled();
+		}
+
+		await dialog.getByLabel( 'Price (USD)' ).fill( '12.50' );
+		await expect( dialog.getByRole( 'alert' ) ).toHaveCount( 0 );
+		await expect( dialog.getByRole( 'button', { name: 'Create Service' } ) ).toBeEnabled();
 	} );
 
 	test( 'a bad price or deposit is rejected with a clear message and nothing is saved', async ( { page } ) => {
@@ -56,7 +72,7 @@ test.describe( 'services', () => {
 
 		await dialog.getByLabel( 'Price (USD)' ).fill( '-5' );
 		await dialog.getByRole( 'button', { name: 'Create Service' } ).click();
-		await expect( page.getByText( 'price must be at least 0.' ).first() ).toBeVisible();
+		await expect( page.getByText( 'Price must be at least 0.' ).first() ).toBeVisible();
 		await expect( dialog ).toBeVisible();
 
 		await dialog.getByLabel( 'Price (USD)' ).fill( '10' );

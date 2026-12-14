@@ -8,6 +8,16 @@ defined( 'ABSPATH' ) || exit;
 
 class ScheduleExceptionRequest extends FormRequest {
 
+	public function labels(): array {
+		return array(
+			'type'       => __( 'Type', 'solo-booking' ),
+			'date'       => __( 'Date', 'solo-booking' ),
+			'start_time' => __( 'Start time', 'solo-booking' ),
+			'end_time'   => __( 'End time', 'solo-booking' ),
+			'title'      => __( 'Title', 'solo-booking' ),
+		);
+	}
+
 	public function rules(): array {
 		return array(
 			'type'       => array( 'required', 'in:block,open' ),

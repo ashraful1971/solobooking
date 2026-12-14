@@ -14,7 +14,7 @@ const statusMap = (): Record< string, { bg: string; color: string; label: string
 	approved: {
 		bg: 'var(--sb-green-light)',
 		color: 'var(--sb-green)',
-		label: __( 'Approved', 'solo-booking' ),
+		label: __( 'Confirmed', 'solo-booking' ),
 	},
 	pending: {
 		bg: 'oklch(0.96 0.04 70)',

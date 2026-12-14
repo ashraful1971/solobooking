@@ -1,6 +1,6 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { describe, expect, it } from '@jest/globals';
-import { canMarkPaid, paymentDisplay, slotStart } from './payment';
+import { canDeleteBooking, canMarkPaid, paymentDisplay, slotStart } from './payment';
 import { validateNewBooking } from './validation';
 
 const payment = ( status: 'pending' | 'completed' | 'rejected' | 'refunded' ) => ( {
@@ -56,5 +56,13 @@ describe( 'validateNewBooking', () => {
 				start_time: '09:00-10:00',
 			} ),
 		).toEqual( {} );
+	} );
+} );
+
+describe( 'canDeleteBooking', () => {
+	it( 'blocks deleting a booking with a completed payment only', () => {
+		expect( canDeleteBooking( { payment: payment( 'completed' ) } ) ).toBe( false );
+		expect( canDeleteBooking( { payment: payment( 'pending' ) } ) ).toBe( true );
+		expect( canDeleteBooking( { payment: null } ) ).toBe( true );
 	} );
 } );

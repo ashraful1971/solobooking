@@ -9,6 +9,7 @@ import type { SettingsPanelProps } from '../types';
 interface PaymentsPanelProps extends SettingsPanelProps {
 	hasStripeSecret?: boolean;
 	hasStripeWebhookSecret?: boolean;
+	paymentsBlocked?: boolean;
 }
 
 // Value is the ISO code Stripe expects; label is what the owner sees.
@@ -29,6 +30,7 @@ const PaymentsPanel = ( {
 	isLoading,
 	hasStripeSecret = false,
 	hasStripeWebhookSecret = false,
+	paymentsBlocked = false,
 }: PaymentsPanelProps ) => {
 	// The secret is write-only (never echoed back); the server sends a boolean.
 	const acceptCash = settings.accept_cash !== '0';
@@ -50,6 +52,25 @@ const PaymentsPanel = ( {
 					'solo-booking',
 				) }
 			/>
+
+			{ paymentsBlocked && ! acceptCash && ! stripeConnected && (
+				<div
+					role="alert"
+					style={ {
+						fontSize: 13,
+						fontWeight: 600,
+						color: 'var(--sb-red)',
+						background: 'var(--sb-red-light)',
+						borderRadius: 8,
+						padding: '10px 12px',
+					} }
+				>
+					{ __(
+						"Customers can't book your paid services online: turn on cash or connect Stripe.",
+						'solo-booking',
+					) }
+				</div>
+			) }
 
 			{ /* Stripe */ }
 			<div style={ { display: 'flex', flexDirection: 'column', gap: 14 } }>

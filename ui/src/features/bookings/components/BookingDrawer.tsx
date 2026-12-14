@@ -14,7 +14,7 @@ import ConfirmDialog from '@/components/molecules/ConfirmDialog';
 import type { Booking } from '@/types/api';
 import PaymentStatusPill from './PaymentStatusPill';
 import SlotPicker from './SlotPicker';
-import { canMarkPaid } from '../payment';
+import { canDeleteBooking, canMarkPaid } from '../payment';
 import {
 	useCancelBooking,
 	useDeleteBooking,
@@ -198,31 +198,47 @@ const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: 
 								</button>
 							) }
 
-							<div style={ { display: 'flex', gap: 10, marginTop: 'auto' } }>
-								<ConfirmDialog
-									title={ __( 'Delete this booking?', 'solo-booking' ) }
-									description={ __( 'This action cannot be undone.', 'solo-booking' ) }
-									confirmLabel={ __( 'Delete', 'solo-booking' ) }
-									onConfirm={ () => remove.mutate( booking.id, { onSuccess: close } ) }
-								>
-									<button
-										type="button"
-										style={ {
-											flex: 1,
-											background: 'var(--sb-red-light)',
-											border: 'none',
-											borderRadius: 9,
-											padding: '10px',
-											fontSize: 13.5,
-											fontWeight: 500,
-											color: 'var(--sb-red)',
-											cursor: 'pointer',
-											fontFamily: 'inherit',
-										} }
+							<div
+								style={ { display: 'flex', flexDirection: 'column', gap: 8, marginTop: 'auto' } }
+							>
+								{ canDeleteBooking( booking ) ? (
+									<ConfirmDialog
+										title={ __( 'Delete this booking?', 'solo-booking' ) }
+										description={ __( 'This action cannot be undone.', 'solo-booking' ) }
+										confirmLabel={ __( 'Delete', 'solo-booking' ) }
+										onConfirm={ () => remove.mutate( booking.id, { onSuccess: close } ) }
 									>
-										{ __( 'Delete', 'solo-booking' ) }
-									</button>
-								</ConfirmDialog>
+										<button
+											type="button"
+											style={ {
+												flex: 1,
+												background: 'var(--sb-red-light)',
+												border: 'none',
+												borderRadius: 9,
+												padding: '10px',
+												fontSize: 13.5,
+												fontWeight: 500,
+												color: 'var(--sb-red)',
+												cursor: 'pointer',
+												fontFamily: 'inherit',
+											} }
+										>
+											{ __( 'Delete', 'solo-booking' ) }
+										</button>
+									</ConfirmDialog>
+								) : (
+									<>
+										<button type="button" disabled className="sb-btn sb-btn-secondary">
+											{ __( 'Delete', 'solo-booking' ) }
+										</button>
+										<span style={ { fontSize: 12.5, color: 'var(--sb-muted)' } }>
+											{ __(
+												'This booking has a recorded payment. Cancel it instead to keep your payment records accurate.',
+												'solo-booking',
+											) }
+										</span>
+									</>
+								) }
 							</div>
 						</>
 					) : (
@@ -298,7 +314,7 @@ const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: 
 										{ booking.status === 'pending' && (
 											<option value="pending">{ __( 'Pending', 'solo-booking' ) }</option>
 										) }
-										<option value="approved">{ __( 'Approved', 'solo-booking' ) }</option>
+										<option value="approved">{ __( 'Confirmed', 'solo-booking' ) }</option>
 										<option value="cancelled">{ __( 'Cancelled', 'solo-booking' ) }</option>
 									</select>
 								</FormField>
