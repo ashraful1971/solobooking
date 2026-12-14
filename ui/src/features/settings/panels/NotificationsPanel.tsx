@@ -4,6 +4,8 @@ import SectionHeader from '@/components/molecules/SectionHeader';
 import SaveRow from '@/components/molecules/SaveRow';
 import type { SettingsPanelProps } from '../types';
 import Toggle from '@/components/atoms/Toggle';
+import EmailContentSection from '../components/EmailContentSection';
+import type { EmailDefaults } from '@/types/api';
 
 const REMINDER_HOURS = [ 0, 1, 2, 12, 24, 48 ];
 const CUTOFF_HOURS = [ 0, 1, 2, 12, 24, 48, 72 ];
@@ -24,7 +26,17 @@ const intOption = ( value: string | undefined, fallback: number ): number => {
 	return Number.isFinite( parsed ) && parsed >= 0 ? parsed : fallback;
 };
 
-const NotificationsPanel = ( { settings, onChange, onSave, isLoading }: SettingsPanelProps ) => {
+interface NotificationsPanelProps extends SettingsPanelProps {
+	emailDefaults?: EmailDefaults;
+}
+
+const NotificationsPanel = ( {
+	settings,
+	onChange,
+	onSave,
+	isLoading,
+	emailDefaults,
+}: NotificationsPanelProps ) => {
 	const emailClient = settings.notif_new_booking !== 'false';
 	const replyTo = settings.reply_to_email ?? '';
 	const reminderHours = intOption( settings.reminder_hours, 24 );
@@ -156,6 +168,14 @@ const NotificationsPanel = ( { settings, onChange, onSave, isLoading }: Settings
 						) ) }
 					</select>
 				</FormField>
+			) }
+
+			{ emailDefaults && (
+				<EmailContentSection
+					settings={ settings }
+					onChange={ onChange }
+					defaults={ emailDefaults }
+				/>
 			) }
 
 			<SaveRow onSave={ onSave } isLoading={ isLoading } />

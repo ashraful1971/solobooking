@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\Support\EmailTemplates;
 
 /**
  * Reads and writes the owner's settings. Only the keys listed in ALLOWED can be
@@ -48,6 +49,10 @@ class OptionService {
 
 	private const HOURS = array( 'reminder_hours', 'cancel_cutoff_hours' );
 
+	private const EMAIL_SUBJECT_MAX = 200;
+
+	private const EMAIL_MESSAGE_MAX = 2000;
+
 	private SlotService $slotService;
 
 	public function __construct( SlotService $slotService ) {
@@ -80,7 +85,7 @@ class OptionService {
 		foreach ( $input as $key => $value ) {
 			$key = sanitize_key( (string) $key );
 
-			if ( ! in_array( $key, self::ALLOWED, true ) ) {
+			if ( ! in_array( $key, self::ALLOWED, true ) && ! $this->isEmailContent( $key ) ) {
 				continue;
 			}
 
@@ -129,6 +134,16 @@ class OptionService {
 		}
 	}
 
+	private function isEmailContent( string $key ): bool {
+		foreach ( EmailTemplates::KINDS as $kind ) {
+			if ( "email_{$kind}_subject" === $key || "email_{$kind}_message" === $key ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private function redact( Option $option ): Option {
 		if ( in_array( $option->name, self::SECRETS, true ) ) {
 			$option->value = '';
@@ -155,6 +170,12 @@ class OptionService {
 
 		if ( 'allow_customer_cancel' === $key ) {
 			return in_array( (string) $value, array( '0', 'false', '' ), true ) ? '0' : '1';
+		}
+
+		if ( $this->isEmailContent( $key ) ) {
+			return '_subject' === substr( $key, -8 )
+				? mb_substr( sanitize_text_field( (string) $value ), 0, self::EMAIL_SUBJECT_MAX )
+				: mb_substr( sanitize_textarea_field( (string) $value ), 0, self::EMAIL_MESSAGE_MAX );
 		}
 
 		return sanitize_text_field( (string) $value );

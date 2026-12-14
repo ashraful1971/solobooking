@@ -10,6 +10,7 @@ use Techimium\SoloBooking\App\Services\OptionService;
 use Techimium\SoloBooking\App\Services\PaymentSettings;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
+use Techimium\SoloBooking\Support\EmailTemplates;
 
 class OptionController {
 
@@ -33,6 +34,7 @@ class OptionController {
 		$payload['has_stripe_secret']         = $this->options->hasStripeSecret();
 		$payload['has_stripe_webhook_secret'] = $this->options->hasStripeWebhookSecret();
 		$payload['payments_blocked']          = ( new PaymentSettings() )->blocksPaidServices();
+		$payload['email_defaults']            = EmailTemplates::defaults();
 		$response->set_data( $payload );
 
 		return $response;
