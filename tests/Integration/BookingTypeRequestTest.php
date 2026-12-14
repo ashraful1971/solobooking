@@ -96,4 +96,19 @@ class BookingTypeRequestTest extends IntegrationTestCase {
 
 		$this->assertSame( 80, (int) $data['deposit_amount'] );
 	}
+
+	public function test_a_card_deposit_below_the_stripe_minimum_is_refused_when_card_is_accepted(): void {
+		$this->setOption( 'stripe_publishable_key', 'pk' );
+		$this->setOption( 'stripe_secret_key', 'sk' );
+		$this->setOption( 'stripe_webhook_secret', 'whsec' );
+
+		$this->assertInvalid( array( 'deposit_amount' => 30 ) );
+		$this->assertInvalid( array( 'deposit_type' => 'percent', 'price' => 1000, 'deposit_amount' => 3 ) );
+		$this->assertSame( 50, (int) $this->validate( array( 'deposit_amount' => 50 ) )['deposit_amount'] );
+		$this->assertSame( 0, (int) $this->validate( array( 'deposit_amount' => 0 ) )['deposit_amount'] );
+	}
+
+	public function test_a_small_deposit_is_fine_while_card_is_not_accepted(): void {
+		$this->assertSame( 30, (int) $this->validate( array( 'deposit_amount' => 30 ) )['deposit_amount'] );
+	}
 }

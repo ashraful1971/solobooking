@@ -49,7 +49,10 @@ class RateLimitMiddleware implements Middleware {
 		if ( defined( 'SOLO_BOOKING_TRUSTED_PROXY' ) && SOLO_BOOKING_TRUSTED_PROXY && isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
 			$forwarded = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
 			if ( '' !== $forwarded ) {
-				return trim( explode( ',', $forwarded )[0] );
+				// The trusted proxy appends the address it saw; earlier entries are client-supplied.
+				$hops = explode( ',', $forwarded );
+
+				return trim( (string) end( $hops ) );
 			}
 		}
 

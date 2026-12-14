@@ -49,4 +49,15 @@ class IcsTest extends TestCase {
 
 		$this->assertStringContainsString( 'SUMMARY:Booking - Acme', $ics );
 	}
+
+	public function test_description_is_the_given_text_with_line_breaks_escaped(): void {
+		$ics = Ics::forBooking( $this->booking(), 'Haircut', 'Acme', 'h', 'o@h', "Booking for Jane; Acme\r\nBring ID" );
+
+		$this->assertStringContainsString( 'DESCRIPTION:Booking for Jane\\; Acme\\nBring ID', $ics );
+		$this->assertSame( 0, preg_match( '/[^\r]\n/', $ics ) );
+	}
+
+	public function test_no_description_line_when_none_is_given(): void {
+		$this->assertStringNotContainsString( 'DESCRIPTION', Ics::forBooking( $this->booking(), 'Haircut', 'Acme', 'h', 'o@h' ) );
+	}
 }

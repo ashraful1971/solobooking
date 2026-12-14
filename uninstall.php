@@ -34,5 +34,16 @@ $wpdb->query(
 	)
 );
 
+// Only the plugin's own log directory (see Core\Log): its flat files, then the directory itself.
+$sb_log_dir = trailingslashit( wp_upload_dir()['basedir'] ) . 'solo-booking';
+if ( is_dir( $sb_log_dir ) && ! is_link( $sb_log_dir ) ) {
+	foreach ( (array) scandir( $sb_log_dir ) as $sb_log_file ) {
+		if ( is_file( $sb_log_dir . '/' . $sb_log_file ) ) {
+			wp_delete_file( $sb_log_dir . '/' . $sb_log_file );
+		}
+	}
+	@rmdir( $sb_log_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir,WordPress.PHP.NoSilencedErrors.Discouraged -- leaves the directory if something unexpected remains in it
+}
+
 wp_clear_scheduled_hook( 'solo_booking_expire_pending' );
 wp_clear_scheduled_hook( 'solo_booking_send_reminders' );

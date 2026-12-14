@@ -30,7 +30,7 @@ class SetupService {
 			'has_availability' => $this->hasAvailability(),
 			'has_booking_page' => null !== $page,
 			'booking_page_url' => $page ? (string) get_permalink( $page ) : null,
-			'payments_ready'   => $this->payments->acceptsCard() && '' !== (string) Option::get( 'stripe_webhook_secret' ),
+			'payments_ready'   => $this->payments->acceptsCard(),
 		);
 	}
 

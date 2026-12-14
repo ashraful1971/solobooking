@@ -28,8 +28,9 @@ class OptionController {
 		);
 
 		// json() drops unknown top-level keys, so append after formatting.
-		$payload                      = $response->get_data();
-		$payload['has_stripe_secret'] = $this->options->hasStripeSecret();
+		$payload                              = $response->get_data();
+		$payload['has_stripe_secret']         = $this->options->hasStripeSecret();
+		$payload['has_stripe_webhook_secret'] = $this->options->hasStripeWebhookSecret();
 		$response->set_data( $payload );
 
 		return $response;

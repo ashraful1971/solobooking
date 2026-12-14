@@ -22,8 +22,9 @@ final class Ics {
 	 * @param string $business       Business / site name.
 	 * @param string $host           Host used to namespace the event UID.
 	 * @param string $organizerEmail Owner email for ORGANIZER.
+	 * @param string $description    Translated DESCRIPTION text; line breaks are kept, escaped as "\n".
 	 */
-	public static function forBooking( object $booking, string $service, string $business, string $host, string $organizerEmail ): string {
+	public static function forBooking( object $booking, string $service, string $business, string $host, string $organizerEmail, string $description = '' ): string {
 		$utc   = new DateTimeZone( 'UTC' );
 		$start = new DateTimeImmutable( (string) $booking->start_utc, $utc );
 		$end   = new DateTimeImmutable( (string) $booking->end_utc, $utc );
@@ -44,21 +45,21 @@ final class Ics {
 			'DTSTART:' . $start->format( 'Ymd\THis\Z' ),
 			'DTEND:' . $end->format( 'Ymd\THis\Z' ),
 			'SUMMARY:' . self::escape( $summary ),
-			'DESCRIPTION:' . self::escape( sprintf( 'Booking for %s with %s.', (string) $booking->name, $business ) ),
+			'' !== $description ? 'DESCRIPTION:' . self::escape( $description ) : null,
 			'ORGANIZER;CN=' . self::escape( $business ) . ':mailto:' . $organizerEmail,
 			'STATUS:CONFIRMED',
 			'END:VEVENT',
 			'END:VCALENDAR',
 		);
 
-		return implode( "\r\n", $lines ) . "\r\n";
+		return implode( "\r\n", array_filter( $lines, 'is_string' ) ) . "\r\n";
 	}
 
 	private static function escape( string $value ): string {
 		return str_replace(
-			array( '\\', ';', ',', "\n", "\r" ),
-			array( '\\\\', '\\;', '\\,', '\\n', '' ),
-			$value
+			array( '\\', ';', ',', "\n" ),
+			array( '\\\\', '\\;', '\\,', '\\n' ),
+			str_replace( array( "\r\n", "\r" ), "\n", $value )
 		);
 	}
 }

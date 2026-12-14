@@ -7,6 +7,7 @@ import type { ApiResponse, ScheduleException, Settings } from '@/types/api';
 
 interface OptionsResponse extends ApiResponse< { name: string; value: string }[] > {
 	has_stripe_secret?: boolean;
+	has_stripe_webhook_secret?: boolean;
 }
 
 export function useSettings() {
@@ -18,7 +19,11 @@ export function useSettings() {
 			( res.data ?? [] ).forEach( option => {
 				settings[ option.name ] = option.value;
 			} );
-			return { settings, hasStripeSecret: Boolean( res.has_stripe_secret ) };
+			return {
+				settings,
+				hasStripeSecret: Boolean( res.has_stripe_secret ),
+				hasStripeWebhookSecret: Boolean( res.has_stripe_webhook_secret ),
+			};
 		},
 	} );
 }

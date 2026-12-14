@@ -86,6 +86,10 @@ class OptionsTest extends IntegrationTestCase {
 
 		$this->assertSame( '', $byName['stripe_secret_key'] );
 		$this->assertTrue( $data['has_stripe_secret'] );
+		$this->assertFalse( $data['has_stripe_webhook_secret'] );
+
+		$this->store( array( 'stripe_webhook_secret' => 'whsec_1' ) );
+		$this->assertTrue( app( OptionController::class )->index( $this->request() )->get_data()['has_stripe_webhook_secret'] );
 	}
 
 	public function test_a_missing_option_is_a_404(): void {

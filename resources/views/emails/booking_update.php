@@ -36,7 +36,7 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
       <?php endforeach; ?>
     </div>
     <?php if ( ! empty( $manageUrl ) ) : ?>
-    <p><?php esc_html_e( 'Manage or cancel your booking:', 'solo-booking' ); ?><br><a href="<?php echo esc_url( $manageUrl ); ?>"><?php echo esc_html( $manageUrl ); ?></a></p>
+    <p><?php echo esc_html( $linkLabel ); ?><br><a href="<?php echo esc_url( $manageUrl ); ?>"><?php echo esc_html( $manageUrl ); ?></a></p>
     <?php endif; ?>
     <?php if ( ! empty( $outro ) ) : ?>
     <p><?php echo esc_html( $outro ); ?></p>

@@ -1,5 +1,5 @@
 import { createInterpolateElement } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import SectionHeader from '@/components/molecules/SectionHeader';
 import FormField from '@/components/molecules/FormField';
 import SaveRow from '@/components/molecules/SaveRow';
@@ -8,6 +8,7 @@ import type { SettingsPanelProps } from '../types';
 
 interface PaymentsPanelProps extends SettingsPanelProps {
 	hasStripeSecret?: boolean;
+	hasStripeWebhookSecret?: boolean;
 }
 
 // Value is the ISO code Stripe expects; label is what the owner sees.
@@ -27,11 +28,18 @@ const PaymentsPanel = ( {
 	onSave,
 	isLoading,
 	hasStripeSecret = false,
+	hasStripeWebhookSecret = false,
 }: PaymentsPanelProps ) => {
 	// The secret is write-only (never echoed back); the server sends a boolean.
 	const acceptCash = settings.accept_cash !== '0';
-	const stripeConnected =
-		!! settings.stripe_publishable_key && ( hasStripeSecret || !! settings.stripe_secret_key );
+	const missing = [
+		! settings.stripe_publishable_key && __( 'publishable key', 'solo-booking' ),
+		! ( hasStripeSecret || settings.stripe_secret_key ) && __( 'secret key', 'solo-booking' ),
+		! ( hasStripeWebhookSecret || settings.stripe_webhook_secret ) &&
+			__( 'webhook signing secret', 'solo-booking' ),
+	].filter( Boolean );
+	// Cards are only offered to customers once all three are saved.
+	const stripeConnected = missing.length === 0;
 
 	return (
 		<div style={ { display: 'flex', flexDirection: 'column', gap: 24 } }>
@@ -64,6 +72,18 @@ const PaymentsPanel = ( {
 							: __( 'Not connected', 'solo-booking' ) }
 					</span>
 				</div>
+				{ ! stripeConnected && (
+					<div style={ { fontSize: 12.5, color: 'var(--sb-muted)' } }>
+						{ sprintf(
+							/* translators: %s: comma-separated list of missing Stripe settings */
+							__(
+								'Card payments are off until you add: %s. Customers can only pay in cash until then.',
+								'solo-booking',
+							),
+							missing.join( ', ' ),
+						) }
+					</div>
+				) }
 
 				<FormField label={ __( 'Publishable key', 'solo-booking' ) }>
 					<input
@@ -93,7 +113,7 @@ const PaymentsPanel = ( {
 						value={ settings.stripe_webhook_secret ?? '' }
 						onChange={ e => onChange( 'stripe_webhook_secret', e.target.value ) }
 						placeholder={
-							hasStripeSecret
+							hasStripeWebhookSecret
 								? __( 'Saved — enter a new secret to replace', 'solo-booking' )
 								: 'whsec_…'
 						}

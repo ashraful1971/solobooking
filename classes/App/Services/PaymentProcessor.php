@@ -23,7 +23,8 @@ class PaymentProcessor {
 		}
 	}
 
-	public function create( int $amount, string $orderId ) {
+	/** @return array{id: string, client_secret: string} */
+	public function create( int $amount, string $orderId ): array {
 		return $this->paymentGateway->create( $amount, $orderId );
 	}
 }

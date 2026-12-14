@@ -13,15 +13,25 @@ use Techimium\SoloBooking\App\Models\Option;
  */
 class PaymentSettings {
 
+	/** Stripe rejects charges below this many minor units. */
+	public const MIN_CARD_CHARGE = 50;
+
 	/** Cash ("pay at the appointment") is on unless the owner switches it off. */
 	public function acceptsCash(): bool {
 		return '0' !== (string) Option::get( 'accept_cash' );
 	}
 
-	/** Card payments need both Stripe keys; otherwise a customer could never complete one. */
+	/**
+	 * Card payments need both Stripe keys and the webhook secret: without the webhook
+	 * nothing ever approves a paid booking, so the customer would be charged for a
+	 * slot that is released again after the hold expires.
+	 */
 	public function acceptsCard(): bool {
-		return '' !== (string) Option::get( 'stripe_publishable_key' ) && '' !== (string) Option::get( 'stripe_secret_key' );
+		return '' !== (string) Option::get( 'stripe_publishable_key' )
+			&& '' !== (string) Option::get( 'stripe_secret_key' )
+			&& '' !== (string) Option::get( 'stripe_webhook_secret' );
 	}
+
 
 	/** Lower-case ISO currency code, as Stripe reports it. */
 	public function currency(): string {

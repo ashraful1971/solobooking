@@ -33,6 +33,7 @@ class BookingFormFlagsTest extends IntegrationTestCase {
 		$this->setOption( 'accept_cash', '0' );
 		$this->setOption( 'stripe_publishable_key', 'pk_test_x' );
 		$this->setOption( 'stripe_secret_key', 'sk_test_x' );
+		$this->setOption( 'stripe_webhook_secret', 'whsec_x' );
 
 		$data = $this->localizedData();
 

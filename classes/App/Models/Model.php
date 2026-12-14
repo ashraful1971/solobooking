@@ -27,6 +27,9 @@ abstract class Model implements JsonSerializable {
 	/** @var array<string,string> Column => int | bool | json. */
 	protected static $casts = array();
 
+	/** Whether created_at / updated_at are written by the model, in UTC, instead of the database's session timezone. */
+	protected static $timestamps = false;
+
 	/** @var string[] Columns that never leave the server in JSON. */
 	protected static $hidden = array();
 
@@ -96,8 +99,16 @@ abstract class Model implements JsonSerializable {
 	 * Narrow $data to what may be stored: only $fillable columns, JSON-cast arrays
 	 * encoded, booleans as 0/1.
 	 */
-	public static function forStorage( array $data ): array {
+	public static function forStorage( array $data, bool $creating = false ): array {
 		$data = array_intersect_key( $data, array_flip( static::$fillable ) );
+
+		if ( static::$timestamps && ! empty( $data ) ) {
+			$now                = gmdate( 'Y-m-d H:i:s' );
+			$data['updated_at'] = $now;
+			if ( $creating ) {
+				$data['created_at'] = $now;
+			}
+		}
 
 		foreach ( $data as $name => $value ) {
 			$cast = static::$casts[ $name ] ?? null;

@@ -295,7 +295,9 @@ const BookingDrawerPanel = ( { booking, onClose }: { booking: Booking; onClose: 
 											handleChange( 'status', e.target.value as Booking[ 'status' ] )
 										}
 									>
-										<option value="pending">{ __( 'Pending', 'solo-booking' ) }</option>
+										{ booking.status === 'pending' && (
+											<option value="pending">{ __( 'Pending', 'solo-booking' ) }</option>
+										) }
 										<option value="approved">{ __( 'Approved', 'solo-booking' ) }</option>
 										<option value="cancelled">{ __( 'Cancelled', 'solo-booking' ) }</option>
 									</select>

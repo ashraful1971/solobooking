@@ -284,7 +284,7 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public function create( array $data ) {
-		$data    = $this->writable( $data );
+		$data    = $this->writable( $data, true );
 		$formats = array_map( array( $this, 'placeholderFor' ), array_values( $data ) );
 
 		$id = $this->db->insert( $this->table, $data, $formats ) ? $this->db->insert_id : false;
@@ -526,8 +526,8 @@ class QueryBuilder {
 		return is_int( $value ) ? '%d' : ( is_float( $value ) ? '%f' : '%s' );
 	}
 
-	private function writable( array $data ): array {
-		return $this->model ? $this->model::forStorage( $data ) : $data;
+	private function writable( array $data, bool $creating = false ): array {
+		return $this->model ? $this->model::forStorage( $data, $creating ) : $data;
 	}
 
 	private function written(): void {

@@ -74,7 +74,14 @@ class SlotCacheTest extends IntegrationTestCase {
 		$a    = $this->createBookingType();
 		$date = $this->futureDate();
 		$id   = $this->approvedBooking( $a, $date );
-		Booking::query()->where( 'id', $id )->update( array( 'status' => BookingStatus::PENDING ) );
+		$paymentId = \Techimium\SoloBooking\App\Models\Payment::create(
+			array(
+				'amount' => 2000,
+				'method' => \Techimium\SoloBooking\Enums\PaymentMethod::STRIPE,
+				'status' => \Techimium\SoloBooking\Enums\PaymentStatus::PENDING,
+			)
+		)->id;
+		Booking::query()->where( 'id', $id )->update( array( 'status' => BookingStatus::PENDING, 'payment_id' => $paymentId ) );
 		$this->setTimestamp( 'sb_bookings', $id, 'created_at', gmdate( 'Y-m-d H:i:s', time() - 3600 ) );
 		$this->slotsFor( $a, $date );
 

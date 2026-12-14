@@ -66,6 +66,10 @@ class OptionService {
 		return (bool) Option::get( 'stripe_secret_key' );
 	}
 
+	public function hasStripeWebhookSecret(): bool {
+		return (bool) Option::get( 'stripe_webhook_secret' );
+	}
+
 	/** Store the allowed keys of $input; everything else is ignored. */
 	public function save( array $input ): void {
 		foreach ( $input as $key => $value ) {

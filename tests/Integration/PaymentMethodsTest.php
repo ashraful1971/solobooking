@@ -98,8 +98,23 @@ class PaymentMethodsTest extends IntegrationTestCase {
 		$this->setOption( 'accept_cash', '0' );
 		$this->setOption( 'stripe_publishable_key', 'pk_test_x' );
 		$this->setOption( 'stripe_secret_key', 'sk_test_x' );
+		$this->setOption( 'stripe_webhook_secret', 'whsec_x' );
 
 		$this->assertFalse( $settings->acceptsCash() );
 		$this->assertTrue( $settings->acceptsCard() );
+	}
+
+	public function test_card_is_not_offered_until_the_webhook_secret_is_set(): void {
+		$this->setOption( 'stripe_publishable_key', 'pk_test_x' );
+		$this->setOption( 'stripe_secret_key', 'sk_test_x' );
+		$type = $this->createBookingType();
+
+		$this->assertFalse( app( \Techimium\SoloBooking\App\Services\PaymentSettings::class )->acceptsCard() );
+
+		$this->expectException( ValidationException::class );
+
+		app( BookingService::class )->createFromPublic(
+			$this->publicPayload( $type, '10:00:00-11:00:00', array( 'payment_method' => PaymentMethod::STRIPE ) )
+		);
 	}
 }

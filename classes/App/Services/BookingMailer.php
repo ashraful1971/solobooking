@@ -23,9 +23,11 @@ use Techimium\SoloBooking\Support\Money;
 class BookingMailer {
 
 	private ManageLinks $links;
+	private BookingPage $page;
 
-	public function __construct( ManageLinks $links ) {
+	public function __construct( ManageLinks $links, BookingPage $page ) {
 		$this->links = $links;
+		$this->page  = $page;
 	}
 
 	public function notify( object $booking ): void {
@@ -111,7 +113,7 @@ class BookingMailer {
 	public function sendCancelled( object $booking, bool $byCustomer ): void {
 		$service = $this->serviceName( $booking );
 
-		if ( ! empty( $booking->email ) ) {
+		if ( ! empty( $booking->email ) && ! $this->hasStarted( $booking ) ) {
 			$this->sendUpdate(
 				$booking->email,
 				__( 'Your booking has been cancelled', 'solo-booking' ),
@@ -131,23 +133,91 @@ class BookingMailer {
 		}
 
 		if ( $byCustomer ) {
+			$intro = array(
+				/* translators: %s: customer name */
+				sprintf( __( '%s cancelled their booking. The time is free again.', 'solo-booking' ), $booking->name ),
+			);
+			$rows  = array( __( 'Email', 'solo-booking' ) => (string) $booking->email );
+
+			if ( (int) $booking->paid_amount > 0 ) {
+				$paid                                   = Money::format( (int) $booking->paid_amount, Option::get( 'currency' ) ?: 'USD' );
+				$rows[ __( 'Deposit paid', 'solo-booking' ) ] = $paid;
+				/* translators: %s: formatted amount */
+				$intro[] = sprintf( __( 'They had paid a deposit of %s, which needs to be refunded if you are refunding it.', 'solo-booking' ), $paid );
+			}
+
 			$this->sendUpdate(
 				(string) get_option( 'admin_email' ),
 				/* translators: %s: customer name */
 				sprintf( __( '[Solo Booking] %s cancelled their booking', 'solo-booking' ), $booking->name ),
 				__( 'Booking cancelled by customer', 'solo-booking' ),
-				array(
-					/* translators: %s: customer name */
-					sprintf( __( '%s cancelled their booking. The time is free again.', 'solo-booking' ), $booking->name ),
-				),
+				$intro,
 				$booking,
 				$service,
 				null,
 				'',
-				array( __( 'Email', 'solo-booking' ) => (string) $booking->email ),
+				$rows,
 				(string) $booking->email
 			);
 		}
+	}
+
+	/**
+	 * A card payment succeeded for a booking that could not be approved: tell the
+	 * owner to refund it in Stripe, and the customer that the business will.
+	 */
+	public function sendPaymentConflict( object $booking, int $paidAmount ): void {
+		$service  = $this->serviceName( $booking );
+		$amount   = Money::format( $paidAmount, Option::get( 'currency' ) ?: 'USD' );
+		$business = BusinessProfile::name();
+
+		$this->sendUpdate(
+			(string) get_option( 'admin_email' ),
+			/* translators: %s: customer name */
+			sprintf( __( '[Solo Booking] Action needed: refund %s', 'solo-booking' ), $booking->name ),
+			__( 'A paid booking could not be confirmed', 'solo-booking' ),
+			array(
+				/* translators: 1: customer name, 2: formatted amount */
+				sprintf( __( '%1$s paid %2$s by card, but the time they chose was no longer available, so the booking was not confirmed.', 'solo-booking' ), $booking->name, $amount ),
+				__( 'Please refund the payment in your Stripe dashboard and contact the customer.', 'solo-booking' ),
+			),
+			$booking,
+			$service,
+			null,
+			'',
+			array(
+				__( 'Customer', 'solo-booking' ) => (string) $booking->name,
+				__( 'Email', 'solo-booking' )    => (string) $booking->email,
+				__( 'Phone', 'solo-booking' )    => (string) $booking->phone,
+				__( 'Paid', 'solo-booking' )     => $amount,
+			),
+			(string) $booking->email
+		);
+
+		if ( empty( $booking->email ) ) {
+			return;
+		}
+
+		$this->sendUpdate(
+			$booking->email,
+			__( 'We could not confirm your booking', 'solo-booking' ),
+			__( 'Booking not confirmed', 'solo-booking' ),
+			array(
+				/* translators: %s: customer name */
+				sprintf( __( 'Hi %s,', 'solo-booking' ), $booking->name ),
+				/* translators: 1: business name, 2: formatted amount */
+				sprintf( __( 'We are very sorry: your payment of %2$s was received, but the time you chose was no longer available, so we could not confirm your booking with %1$s.', 'solo-booking' ), $business, $amount ),
+				__( 'Your payment will be refunded by the business. Please choose another time below.', 'solo-booking' ),
+			),
+			$booking,
+			$service,
+			$this->page->url(),
+			__( 'If you have any questions, just reply to this email.', 'solo-booking' ),
+			array(),
+			BusinessProfile::email(),
+			null,
+			__( 'Book another time:', 'solo-booking' )
+		);
 	}
 
 	public function sendRescheduled( object $booking ): void {
@@ -211,7 +281,7 @@ class BookingMailer {
 	 * @param string[]              $intro
 	 * @param array<string, string> $extraRows
 	 */
-	private function sendUpdate( string $to, string $subject, string $heading, array $intro, object $booking, string $service, ?string $manageUrl, string $outro, array $extraRows, string $replyTo, ?string $ics = null ): void {
+	private function sendUpdate( string $to, string $subject, string $heading, array $intro, object $booking, string $service, ?string $manageUrl, string $outro, array $extraRows, string $replyTo, ?string $ics = null, ?string $linkLabel = null ): void {
 		$rows = array();
 		if ( '' !== $service ) {
 			$rows[ __( 'Service', 'solo-booking' ) ] = $service;
@@ -225,6 +295,7 @@ class BookingMailer {
 				'intro'     => $intro,
 				'rows'      => $rows,
 				'manageUrl' => $manageUrl,
+				'linkLabel' => $linkLabel ?? __( 'Manage or cancel your booking:', 'solo-booking' ),
 				'outro'     => $outro,
 				'business'  => BusinessProfile::name(),
 				'contact'   => BusinessProfile::email(),
@@ -253,6 +324,10 @@ class BookingMailer {
 		}
 
 		return $rows;
+	}
+
+	private function hasStarted( object $booking ): bool {
+		return strtotime( (string) $booking->start_utc . ' UTC' ) < time();
 	}
 
 	private function zone( string $name ): DateTimeZone {
@@ -322,7 +397,9 @@ class BookingMailer {
 			$service,
 			(string) get_bloginfo( 'name' ),
 			is_string( $host ) ? $host : 'solo-booking',
-			(string) get_option( 'admin_email' )
+			(string) get_option( 'admin_email' ),
+			/* translators: 1: customer name, 2: business name */
+			sprintf( __( 'Booking for %1$s with %2$s.', 'solo-booking' ), (string) $booking->name, (string) get_bloginfo( 'name' ) )
 		);
 
 		$path = trailingslashit( get_temp_dir() ) . 'solo-booking-' . (int) $booking->id . '-' . wp_generate_password( 8, false ) . '.ics';

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Techimium\SoloBooking\Tests\Integration;
 
 use Techimium\SoloBooking\App\Models\Booking;
+use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Enums\PaymentMethod;
+use Techimium\SoloBooking\Enums\PaymentStatus;
 use Techimium\SoloBooking\Hooks\Actions\ExpirePendingBookings;
 
 class PendingExpiryTest extends IntegrationTestCase {
@@ -14,9 +17,18 @@ class PendingExpiryTest extends IntegrationTestCase {
 		$type = $this->createBookingType();
 		$date = $this->futureDate();
 
+		$paymentId = Payment::create(
+			array(
+				'amount' => 2000,
+				'method' => PaymentMethod::STRIPE,
+				'status' => PaymentStatus::PENDING,
+			)
+		)->id;
+
 		$id = (int) Booking::query()->create(
 			array(
 				'booking_type_id' => (int) $type->id,
+				'payment_id'      => $paymentId,
 				'name'            => 'Jane',
 				'phone'           => '1',
 				'email'           => 'j@example.com',

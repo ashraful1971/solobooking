@@ -80,4 +80,23 @@ class UninstallTest extends IntegrationTestCase {
 
 		$this->assertSame( array(), $this->pluginTables() );
 	}
+
+	public function test_uninstall_removes_only_the_plugin_log_directory(): void {
+		$uploads = wp_upload_dir()['basedir'];
+		$logs    = $uploads . '/solo-booking';
+		$other   = $uploads . '/other-plugin';
+		wp_mkdir_p( $logs );
+		wp_mkdir_p( $other );
+		file_put_contents( $logs . '/index.php', '<?php' );
+		file_put_contents( $logs . '/.htaccess', 'Require all denied' );
+		file_put_contents( $logs . '/debug-abc.log', 'x' );
+		file_put_contents( $other . '/keep.txt', 'x' );
+
+		$this->runUninstall();
+
+		$this->assertDirectoryDoesNotExist( $logs );
+		$this->assertFileExists( $other . '/keep.txt' );
+		unlink( $other . '/keep.txt' );
+		rmdir( $other );
+	}
 }

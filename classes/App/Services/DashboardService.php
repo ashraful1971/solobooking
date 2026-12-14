@@ -85,8 +85,8 @@ class DashboardService {
 
 	/**
 	 * Per business-local day for the last seven days, oldest first, zero-filled:
-	 * bookings created, and money received (completed payments, in cents) — a
-	 * payment counts on the day it was completed.
+	 * bookings created, and money kept (completed payments less partial refunds, in
+	 * cents) — a payment counts on the day it was completed.
 	 */
 	private function trends( DateTimeImmutable $today ): array {
 		$days = array();
@@ -106,13 +106,15 @@ class DashboardService {
 		}
 
 		$payments = Payment::query()
-			->select( array( 'amount', 'updated_at' ) )
+			->select( array( 'amount', 'data', 'updated_at' ) )
 			->where( 'status', PaymentStatus::COMPLETED )
 			->where( 'updated_at', '>=', $windowStart )
 			->get();
 
 		foreach ( $payments as $payment ) {
-			$revenue[ $this->localDay( $payment->updated_at ) ] += $payment->amount;
+			$refunded = is_array( $payment->data ) ? (int) ( $payment->data['amount_refunded'] ?? 0 ) : 0;
+
+			$revenue[ $this->localDay( $payment->updated_at ) ] += $payment->amount - $refunded;
 		}
 
 		return array(

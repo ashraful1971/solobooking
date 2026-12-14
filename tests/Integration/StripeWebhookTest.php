@@ -23,13 +23,14 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$this->setOption( 'currency', 'USD' );
 	}
 
-	private function pendingStripeBooking( int $payable = 2000 ): object {
+	private function pendingStripeBooking( int $payable = 2000, string $status = BookingStatus::PENDING ): object {
 		$type      = $this->createBookingType();
 		$paymentId = (int) Payment::query()->create(
 			array(
-				'amount' => $payable,
-				'method' => PaymentMethod::STRIPE,
-				'status' => PaymentStatus::PENDING,
+				'amount'         => $payable,
+				'method'         => PaymentMethod::STRIPE,
+				'transaction_id' => 'pi_123',
+				'status'         => PaymentStatus::PENDING,
 			)
 		);
 		$date      = $this->futureDate();
@@ -47,7 +48,7 @@ class StripeWebhookTest extends IntegrationTestCase {
 				'start_utc'       => "$date 10:00:00",
 				'end_utc'         => "$date 11:00:00",
 				'business_tz'     => 'UTC',
-				'status'          => BookingStatus::PENDING,
+				'status'          => $status,
 			)
 		);
 
@@ -61,6 +62,34 @@ class StripeWebhookTest extends IntegrationTestCase {
 				'object' => 'event',
 				'type'   => $type,
 				'data'   => array( 'object' => array_merge( array( 'object' => 'payment_intent' ), $intent ) ),
+			)
+		);
+		$time    = time();
+		$sig     = "t={$time},v1=" . hash_hmac( 'sha256', "{$time}.{$payload}", self::SECRET );
+
+		app( StripeWebhookHandler::class )->handle( $payload, $sig );
+	}
+
+	private function charge( array $overrides = array() ): array {
+		return array_merge(
+			array(
+				'object'          => 'charge',
+				'payment_intent'  => 'pi_123',
+				'amount'          => 2000,
+				'amount_refunded' => 2000,
+				'refunded'        => true,
+			),
+			$overrides
+		);
+	}
+
+	private function sendCharge( array $charge ): void {
+		$payload = wp_json_encode(
+			array(
+				'id'     => 'evt_2',
+				'object' => 'event',
+				'type'   => 'charge.refunded',
+				'data'   => array( 'object' => $charge ),
 			)
 		);
 		$time    = time();
@@ -147,5 +176,105 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
 
 		$this->assertGreaterThan( $before, (int) get_option( 'sb_slots_version', 0 ) );
+	}
+
+	public function test_an_intent_that_is_not_the_one_created_for_the_booking_is_ignored(): void {
+		$booking = $this->pendingStripeBooking();
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking, array( 'id' => 'pi_other_site' ) ) );
+
+		$fresh = Booking::query()->find( (int) $booking->id );
+		$this->assertSame( BookingStatus::PENDING, $fresh->status );
+		$this->assertSame( PaymentStatus::PENDING, Payment::query()->find( (int) $fresh->payment_id )->status );
+	}
+
+	public function test_a_full_refund_marks_the_payment_refunded(): void {
+		$booking = $this->pendingStripeBooking();
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$this->sendCharge( $this->charge() );
+
+		$this->assertSame( PaymentStatus::REFUNDED, Payment::query()->find( (int) Booking::query()->find( (int) $booking->id )->payment_id )->status );
+	}
+
+	public function test_a_partial_refund_keeps_the_payment_completed_and_records_the_refunded_amount(): void {
+		$booking = $this->pendingStripeBooking();
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$this->sendCharge( $this->charge( array( 'amount_refunded' => 500, 'refunded' => false ) ) );
+
+		$payment = Payment::query()->find( (int) Booking::query()->find( (int) $booking->id )->payment_id );
+		$this->assertSame( PaymentStatus::COMPLETED, $payment->status );
+		$this->assertSame( 500, (int) $payment->data['amount_refunded'] );
+		$this->assertSame( 'pi_123', $payment->data['id'] );
+	}
+
+	public function test_a_cancelled_booking_is_not_re_approved_by_a_late_payment(): void {
+		$booking = $this->pendingStripeBooking( 2000, BookingStatus::CANCELLED );
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$this->assertSame( BookingStatus::REJECTED, Booking::query()->find( (int) $booking->id )->status );
+	}
+
+	public function test_an_expired_booking_whose_slot_is_still_free_is_approved(): void {
+		$booking = $this->pendingStripeBooking( 2000, BookingStatus::EXPIRED );
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$this->assertSame( BookingStatus::APPROVED, Booking::query()->find( (int) $booking->id )->status );
+	}
+
+	public function test_a_manually_approved_booking_still_records_the_card_payment(): void {
+		$booking = $this->pendingStripeBooking( 2000, BookingStatus::APPROVED );
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$fresh   = Booking::query()->find( (int) $booking->id );
+		$payment = Payment::query()->find( (int) $fresh->payment_id );
+		$this->assertSame( BookingStatus::APPROVED, $fresh->status );
+		$this->assertSame( 2000, (int) $fresh->paid_amount );
+		$this->assertSame( PaymentStatus::COMPLETED, $payment->status );
+	}
+
+	public function test_a_redelivered_event_sends_the_confirmation_only_once(): void {
+		$booking = $this->pendingStripeBooking();
+		$this->captureMail();
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$this->assertCount( 1, $this->mailTo( 'j@example.com' ) );
+	}
+
+	public function test_a_conflicting_payment_tells_the_owner_to_refund_and_apologises_to_the_customer(): void {
+		$this->setOption( 'business_name', 'Sunny Studio' );
+		$booking = $this->pendingStripeBooking( 2000, BookingStatus::CANCELLED );
+		$this->captureMail();
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$owner    = $this->mailTo( get_option( 'admin_email' ) );
+		$customer = $this->mailTo( 'j@example.com' );
+		$this->assertCount( 1, $owner );
+		$this->assertCount( 1, $customer );
+		$this->assertStringContainsString( 'refund', strtolower( $owner[0]['message'] ) );
+		$this->assertStringContainsString( 'Stripe', $owner[0]['message'] );
+		$this->assertStringContainsString( 'j@example.com', $owner[0]['message'] );
+		$this->assertStringContainsString( '20.00', $owner[0]['message'] );
+		$this->assertStringContainsString( 'refunded', strtolower( $customer[0]['message'] ) );
+		$this->assertStringContainsString( home_url(), $customer[0]['message'] );
+	}
+
+	public function test_conflict_emails_escape_the_customer_name(): void {
+		$booking = $this->pendingStripeBooking( 2000, BookingStatus::CANCELLED );
+		Booking::query()->where( 'id', $booking->id )->update( array( 'name' => '<script>x</script>' ) );
+		$this->captureMail();
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		foreach ( $this->sentMail as $mail ) {
+			$this->assertStringNotContainsString( '<script>', $mail['message'] );
+		}
 	}
 }

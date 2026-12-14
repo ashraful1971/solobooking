@@ -11,7 +11,10 @@ use DateTimeZone;
 use Techimium\SoloBooking\App\Services\SlotService;
 use Techimium\SoloBooking\Hooks\BaseHook;
 use Techimium\SoloBooking\App\Models\Booking;
+use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Enums\PaymentMethod;
+use Techimium\SoloBooking\Enums\PaymentStatus;
 use function Techimium\SoloBooking\app;
 
 class ExpirePendingBookings extends BaseHook {
@@ -52,9 +55,21 @@ class ExpirePendingBookings extends BaseHook {
 			->modify( '-' . self::HOLD_MINUTES . ' minutes' )
 			->format( 'Y-m-d H:i:s' );
 
+		// Only unpaid card holds expire: a pending booking without a waiting Stripe
+		// payment (set by the owner, or cash) holds its slot until the owner acts.
+		$cardPaymentIds = Payment::query()
+			->where( 'method', PaymentMethod::STRIPE )
+			->where( 'status', PaymentStatus::PENDING )
+			->pluck( 'id' );
+
+		if ( empty( $cardPaymentIds ) ) {
+			return;
+		}
+
 		$expired = Booking::query()
 			->where( 'status', BookingStatus::PENDING )
 			->where( 'created_at', '<', $cutoff )
+			->where_in( 'payment_id', array_map( 'intval', $cardPaymentIds ) )
 			->update( array( 'status' => BookingStatus::EXPIRED ) );
 
 		if ( $expired ) {

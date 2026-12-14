@@ -15,6 +15,8 @@ class Booking extends Model {
 
 	protected static $table_name = 'sb_bookings';
 
+	protected static $timestamps = true;
+
 	protected static $fillable = array(
 		'booking_type_id',
 		'payment_id',

@@ -96,7 +96,11 @@ const Settings = () => {
 				{ activeTab === 'profile' && <ProfilePanel { ...panelProps } /> }
 				{ activeTab === 'availability' && <AvailabilityPanel { ...panelProps } /> }
 				{ activeTab === 'payments' && (
-					<PaymentsPanel { ...panelProps } hasStripeSecret={ data.hasStripeSecret } />
+					<PaymentsPanel
+						{ ...panelProps }
+						hasStripeSecret={ data.hasStripeSecret }
+						hasStripeWebhookSecret={ data.hasStripeWebhookSecret }
+					/>
 				) }
 				{ activeTab === 'notifications' && <NotificationsPanel { ...panelProps } /> }
 				{ activeTab === 'booking-form' && <BookingFormPanel { ...panelProps } /> }

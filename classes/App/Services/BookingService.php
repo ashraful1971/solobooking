@@ -157,6 +157,10 @@ class BookingService {
 			}
 
 			$this->assertPaymentMethodOffered( (string) $paymentMethod );
+
+			if ( PaymentMethod::STRIPE === $paymentMethod && $payable < PaymentSettings::MIN_CARD_CHARGE ) {
+				throw new ValidationException( __( 'Card payment is not available for this amount. Please choose to pay at the appointment.', 'solo-booking' ) );
+			}
 		}
 
 		$this->slotService->assertBookable( $bookingType, $data['date'], $data['start_time'] );
@@ -207,7 +211,9 @@ class BookingService {
 		$clientSecret = null;
 		if ( $awaitingCardPayment ) {
 			try {
-				$clientSecret = ( new PaymentProcessor( $paymentMethod ) )->create( $payable, (string) $bookingId );
+				$intent       = ( new PaymentProcessor( $paymentMethod ) )->create( $payable, (string) $bookingId );
+				$clientSecret = $intent['client_secret'];
+				Payment::findOrFail( $paymentId )->update( array( 'transaction_id' => $intent['id'] ) );
 			} catch ( Throwable $e ) {
 				// Payment setup failed: release the held slot now instead of leaving
 				// an orphan pending booking for the expiry cron to clean up later.
@@ -246,11 +252,13 @@ class BookingService {
 		// not overwrite the financial record (e.g. a completed Stripe payment)
 		// with the type's *current* price.
 		if ( (int) $existing->booking_type_id !== (int) $bookingType->id ) {
-			$data['amount']      = (int) $bookingType->price;
-			$data['paid_amount'] = $this->calculateDeposit( $bookingType );
+			$data['amount'] = (int) $bookingType->price;
 		} else {
-			unset( $data['amount'], $data['paid_amount'] );
+			unset( $data['amount'] );
 		}
+
+		// paid_amount only ever reflects a payment that was actually received.
+		unset( $data['paid_amount'] );
 
 		$previousStart = $existing->start_local;
 

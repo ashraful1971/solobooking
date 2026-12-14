@@ -8,12 +8,12 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use DomainException;
 use Exception;
 use Stripe\Webhook;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\Core\DB;
 use Techimium\SoloBooking\Core\Log;
 use Techimium\SoloBooking\Enums\BookingStatus;
 use Techimium\SoloBooking\Enums\PaymentMethod;
@@ -23,6 +23,10 @@ use Techimium\SoloBooking\Enums\PaymentStatus;
  * Applies verified Stripe events to bookings and payments.
  */
 class StripeWebhookHandler {
+
+	private const APPROVED = 'approved';
+	private const RECORDED = 'recorded';
+	private const CONFLICT = 'conflict';
 
 	private BookingService $bookingService;
 	private SlotService $slotService;
@@ -53,106 +57,186 @@ class StripeWebhookHandler {
 		// until a retry succeeds or the pending-booking expiry releases it.
 
 		if ( $event->type === 'charge.refunded' ) {
-			Payment::query()
-				->where( 'transaction_id', $event->data->object['payment_intent'] )
-				->update( array( 'status' => PaymentStatus::REFUNDED ) );
+			$this->recordRefund( $event->data->object );
 		}
 	}
 
 	/**
-	 * Approve the booking a succeeded payment intent belongs to — but only when the
-	 * intent really is the payment that booking is waiting for: same booking id
-	 * (our own `sb_booking_id` metadata), amount and currency. Anything else is
-	 * logged and ignored so a crafted or unrelated intent cannot approve a booking.
+	 * A fully refunded charge marks the payment REFUNDED; a partial refund leaves it
+	 * COMPLETED and only records how much has been given back.
+	 */
+	private function recordRefund( $charge ): void {
+		$payment = Payment::query()->where( 'transaction_id', $charge['payment_intent'] )->first();
+
+		if ( ! $payment ) {
+			return;
+		}
+
+		if ( true === $charge['refunded'] ) {
+			$payment->update( array( 'status' => PaymentStatus::REFUNDED ) );
+			return;
+		}
+
+		$data                    = is_array( $payment->data ) ? $payment->data : array();
+		$data['amount_refunded'] = (int) $charge['amount_refunded'];
+		$payment->update( array( 'data' => $data ) );
+	}
+
+	/**
+	 * Apply a succeeded payment intent to the booking it was created for — but only
+	 * when the intent really is the payment that booking is waiting for: the very
+	 * intent recorded when it was created, same booking id, amount and currency.
+	 * Anything else is logged and ignored so a crafted or unrelated intent (or one
+	 * from another site on a shared Stripe account) cannot approve a booking.
 	 */
 	private function approvePaidBooking( $intent ): void {
 		$booking = Booking::find( (int) ( $intent['metadata']['sb_booking_id'] ?? 0 ) );
 
-		if ( ! $booking || $booking->status === BookingStatus::APPROVED ) {
+		if ( ! $booking ) {
 			return;
 		}
 
-		if ( Payment::query()->where( 'transaction_id', $intent['id'] )->exists() ) {
-			return;
-		}
-
-		$payment = $booking->payment;
-
-		if (
-			! $payment
-			|| $payment->method !== PaymentMethod::STRIPE
-			|| $payment->status !== PaymentStatus::PENDING
-			|| (int) $intent['amount'] !== $payment->amount
-			|| strtolower( (string) $intent['currency'] ) !== $this->paymentSettings->currency()
-		) {
-			Log::error(
-				sprintf(
-					'Stripe intent %s ignored: it does not match the payment expected for booking %d (amount %s %s).',
-					$intent['id'],
-					$booking->id,
-					$intent['amount'],
-					$intent['currency']
-				)
-			);
-			return;
-		}
-
-		$received = array(
-			'transaction_id' => $intent['id'],
-			'status'         => PaymentStatus::COMPLETED,
-			'data'           => wp_json_encode( $intent ),
-		);
-
-		$utc   = new DateTimeZone( 'UTC' );
-		$start = new DateTimeImmutable( (string) $booking->start_utc, $utc );
-		$end   = new DateTimeImmutable( (string) $booking->end_utc, $utc );
-		$type  = $booking->bookingType;
+		$utc    = new DateTimeZone( 'UTC' );
+		$start  = new DateTimeImmutable( (string) $booking->start_utc, $utc );
+		$end    = new DateTimeImmutable( (string) $booking->end_utc, $utc );
+		$type   = $booking->bookingType;
+		$buffer = $type ? $this->slotService->bufferMinutes( $type ) : 0;
 
 		try {
-			$this->bookingService->withSlotGuard(
+			$outcome = $this->bookingService->withSlotGuard(
 				$start,
 				$end,
 				$booking->id,
-				$type ? $this->slotService->bufferMinutes( $type ) : 0,
-				function () use ( $booking, $payment, $received, $intent ) {
-					$payment->update( $received );
-					$booking->update(
-						array(
-							'status'      => BookingStatus::APPROVED,
-							'paid_amount' => (int) $intent['amount'],
-						)
-					);
+				$buffer,
+				function () use ( $booking, $intent ) {
+					return $this->applyIntent( $booking->id, $intent, true );
 				}
 			);
 		} catch ( Exception $e ) {
-			// The slot this booking held has since been reclaimed by another booking (e.g.
-			// this booking expired or was cancelled before the webhook arrived). The charge
-			// already succeeded on Stripe's side, so the payment is still recorded — the
-			// booking is rejected instead of approved into a conflicting slot, and the owner
-			// is notified to reconcile it manually (refund or offer a different slot).
-			DB::transaction(
-				function () use ( $booking, $payment, $received, $intent ) {
-					$payment->update( $received );
-					$booking->update(
-						array(
-							'status'      => BookingStatus::REJECTED,
-							'paid_amount' => (int) $intent['amount'],
-						)
-					);
+			if ( ! $e instanceof DomainException && 409 !== $e->getCode() ) {
+				throw $e;
+			}
+
+			// The slot this booking held has since been reclaimed, or the booking was
+			// cancelled before the webhook arrived. The charge already succeeded on
+			// Stripe's side, so the payment is still recorded — the booking is rejected
+			// instead of approved into a conflict, and the owner is notified to refund it.
+			$outcome = $this->bookingService->withSlotGuard(
+				null,
+				null,
+				null,
+				0,
+				function () use ( $booking, $intent ) {
+					return $this->applyIntent( $booking->id, $intent, false );
 				}
 			);
+		}
 
-			$this->slotService->flushCache();
-
-			// Fired instead of `solo_booking/payment_completed` when a webhook's approval
-			// conflicts with a slot reclaimed by another booking. Payload: the (now rejected)
-			// booking and the id of the payment recorded against it, for manual reconciliation.
-			do_action( 'solo_booking/payment_conflict', $booking, $payment->id );
+		if ( null === $outcome ) {
 			return;
 		}
 
 		$this->slotService->flushCache();
 
-		do_action( 'solo_booking/payment_completed', $booking, $payment->id );
+		$fresh = Booking::findOrFail( $booking->id );
+
+		if ( self::CONFLICT === $outcome['result'] ) {
+			// Fired instead of `solo_booking/payment_completed` when a paid booking cannot be
+			// approved. Payload: the (now rejected) booking and the id of the payment recorded
+			// against it, for manual reconciliation.
+			do_action( 'solo_booking/payment_conflict', $fresh, $outcome['payment_id'] );
+		} elseif ( self::APPROVED === $outcome['result'] ) {
+			do_action( 'solo_booking/payment_completed', $fresh, $outcome['payment_id'] );
+		} else {
+			do_action( 'solo_booking/booking_paid', $fresh, Payment::findOrFail( $outcome['payment_id'] ) );
+		}
+	}
+
+	/**
+	 * Runs inside the booking lock and a transaction, on freshly read rows, so a
+	 * duplicate delivery racing this one finds the payment already completed.
+	 *
+	 * @param bool $approve False records the payment but rejects the booking (the conflict path).
+	 * @return array{result: string, payment_id: int}|null Null when the intent was ignored.
+	 * @throws DomainException When the booking can no longer be approved.
+	 */
+	private function applyIntent( int $bookingId, $intent, bool $approve ): ?array {
+		$booking = Booking::findOrFail( $bookingId );
+		$payment = $booking->payment;
+
+		if ( ! $this->isExpectedPayment( $booking, $payment, $intent ) ) {
+			return null;
+		}
+
+		$received = array(
+			'status' => PaymentStatus::COMPLETED,
+			'data'   => wp_json_encode( $intent ),
+		);
+		$paid     = (int) $intent['amount'];
+		$result   = array( 'payment_id' => $payment->id );
+
+		if ( ! $approve ) {
+			$payment->update( $received );
+			$booking->update(
+				array(
+					'status'      => BookingStatus::REJECTED,
+					'paid_amount' => $paid,
+				)
+			);
+
+			return array_merge( $result, array( 'result' => self::CONFLICT ) );
+		}
+
+		if ( BookingStatus::APPROVED === $booking->status ) {
+			// Approved by the owner while the card payment was still outstanding: record
+			// the money without touching the status.
+			$payment->update( $received );
+			$booking->update( array( 'paid_amount' => $paid ) );
+
+			return array_merge( $result, array( 'result' => self::RECORDED ) );
+		}
+
+		if ( ! in_array( $booking->status, array( BookingStatus::PENDING, BookingStatus::EXPIRED ), true ) ) {
+			throw new DomainException( 'The booking can no longer be approved.' );
+		}
+
+		$payment->update( $received );
+		$booking->update(
+			array(
+				'status'      => BookingStatus::APPROVED,
+				'paid_amount' => $paid,
+			)
+		);
+
+		return array_merge( $result, array( 'result' => self::APPROVED ) );
+	}
+
+	private function isExpectedPayment( Booking $booking, ?Payment $payment, $intent ): bool {
+		if ( $payment && PaymentStatus::COMPLETED === $payment->status && $payment->transaction_id === $intent['id'] ) {
+			return false;
+		}
+
+		if (
+			$payment
+			&& PaymentMethod::STRIPE === $payment->method
+			&& PaymentStatus::PENDING === $payment->status
+			&& $payment->transaction_id === $intent['id']
+			&& (int) $intent['amount'] === $payment->amount
+			&& strtolower( (string) $intent['currency'] ) === $this->paymentSettings->currency()
+		) {
+			return true;
+		}
+
+		Log::error(
+			sprintf(
+				'Stripe intent %s ignored: it does not match the payment expected for booking %d (amount %s %s).',
+				$intent['id'],
+				$booking->id,
+				$intent['amount'],
+				$intent['currency']
+			)
+		);
+
+		return false;
 	}
 }

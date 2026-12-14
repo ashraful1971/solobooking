@@ -78,7 +78,7 @@ class AdminBookingTest extends IntegrationTestCase {
 		$repriced = $this->service()->updateFromAdmin( $booking->id, $this->payload( $other, '10:00' ) );
 
 		$this->assertSame( 1000, $repriced->amount );
-		$this->assertSame( 100, $repriced->paid_amount );
+		$this->assertSame( 0, $repriced->paid_amount );
 	}
 
 	public function test_missing_bookings_are_404s(): void {
