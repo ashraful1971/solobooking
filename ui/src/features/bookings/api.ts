@@ -29,17 +29,23 @@ export interface BookingFilters {
 	search: string;
 }
 
+function filterParams( { status, search }: Pick< BookingFilters, 'status' | 'search' > ) {
+	const params = new URLSearchParams();
+	if ( status !== 'all' ) {
+		params.set( 'status', status );
+	}
+	if ( search ) {
+		params.set( 'search', search );
+	}
+	return params;
+}
+
 export function useBookings( { page, status, search }: BookingFilters ) {
 	return useQuery( {
 		queryKey: [ ...queryKeys.bookings, { page, status, search } ],
 		queryFn: async () => {
-			const params = new URLSearchParams( { page: String( page ) } );
-			if ( status !== 'all' ) {
-				params.set( 'status', status );
-			}
-			if ( search ) {
-				params.set( 'search', search );
-			}
+			const params = filterParams( { status, search } );
+			params.set( 'page', String( page ) );
 			return (
 				await api.get< ApiResponse< PaginatedResponse< Booking > > >( `bookings?${ params }` )
 			).data;
@@ -59,17 +65,10 @@ function downloadCsv( filename: string, csv: string ) {
 
 export function useExportBookings() {
 	return useMutation( {
-		mutationFn: async ( { status, search }: Pick< BookingFilters, 'status' | 'search' > ) => {
-			const params = new URLSearchParams();
-			if ( status !== 'all' ) {
-				params.set( 'status', status );
-			}
-			if ( search ) {
-				params.set( 'search', search );
-			}
+		mutationFn: async ( filters: Pick< BookingFilters, 'status' | 'search' > ) => {
 			return (
 				await api.get< ApiResponse< { filename: string; csv: string } > >(
-					`bookings/export?${ params }`,
+					`bookings/export?${ filterParams( filters ) }`,
 				)
 			).data;
 		},
@@ -95,15 +94,19 @@ export function useSlots( bookingTypeId: number, month: Date ) {
 	} );
 }
 
-// A booking change moves revenue, counts and available slots, and a cancel can
-// trigger a refund row — refresh everything derived from bookings.
+// A booking change moves revenue, counts, client totals and available slots, and
+// a cancel can trigger a refund row — refresh everything derived from bookings.
 function useInvalidateBookings() {
 	const queryClient = useQueryClient();
 	return () =>
 		Promise.all(
-			[ queryKeys.bookings, queryKeys.dashboard, queryKeys.payments, queryKeys.slots ].map(
-				queryKey => queryClient.invalidateQueries( { queryKey } ),
-			),
+			[
+				queryKeys.bookings,
+				queryKeys.clients,
+				queryKeys.dashboard,
+				queryKeys.payments,
+				queryKeys.slots,
+			].map( queryKey => queryClient.invalidateQueries( { queryKey } ) ),
 		);
 }
 
