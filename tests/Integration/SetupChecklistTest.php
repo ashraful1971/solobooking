@@ -67,7 +67,7 @@ class SetupChecklistTest extends IntegrationTestCase {
 		$this->assertSame( $data, $second->get_data()['data'] );
 		$this->assertSame( 'Book an appointment', $page->post_title );
 		$this->assertSame( 'publish', $page->post_status );
-		$this->assertSame( '[solo-booking]', $page->post_content );
+		$this->assertSame( '<!-- wp:solo-booking/booking-form /-->', $page->post_content );
 		$this->assertSame( get_permalink( $page ), $data['url'] );
 		$this->assertStringContainsString( 'post=' . $page->ID, $data['edit_url'] );
 		$this->assertCount( 1, get_posts( array( 'post_type' => 'page', 'title' => 'Book an appointment', 'numberposts' => -1 ) ) );
@@ -79,6 +79,15 @@ class SetupChecklistTest extends IntegrationTestCase {
 
 	public function test_an_existing_page_with_the_shortcode_is_reused(): void {
 		$id = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => 'Hi [solo-booking]' ) );
+
+		$data = $this->dispatch( 'POST', '/setup/booking_page' )->get_data()['data'];
+
+		$this->assertSame( get_permalink( $id ), $data['url'] );
+		$this->assertSame( (string) $id, Option::get( 'booking_page_id' ) );
+	}
+
+	public function test_an_existing_page_with_the_block_is_reused(): void {
+		$id = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<!-- wp:solo-booking/booking-form /-->' ) );
 
 		$data = $this->dispatch( 'POST', '/setup/booking_page' )->get_data()['data'];
 

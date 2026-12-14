@@ -28,7 +28,7 @@ rm -f "$ZIP"
 
 LIST="$WORK/list.txt"
 unzip -Z1 "$ZIP" > "$LIST"
-for required in "$SLUG/vendor/autoload.php" "$SLUG/build/index.js" "$SLUG/build/frontend.js" "$SLUG/$SLUG.php"; do
+for required in "$SLUG/vendor/autoload.php" "$SLUG/build/index.js" "$SLUG/build/frontend.js" "$SLUG/build/blocks/booking-form/block.json" "$SLUG/$SLUG.php"; do
 	grep -qxF "$required" "$LIST" || { echo "Missing from zip: $required" >&2; exit 1; }
 done
 if grep -E "^$SLUG/(ui|tests|openspec|bin|dist|node_modules|\.git|\.github)(/|$)|/(phpunit|phpcs|squizlabs|wp-coding-standards|dealerdirect|phpcompatibility|phpcsstandards|yoast|wp-phpunit|sebastian)(/|$)|/tests/|phpunit[^/]*\.xml$|/\.git/|playwright" "$LIST"; then

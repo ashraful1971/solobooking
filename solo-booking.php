@@ -53,6 +53,7 @@ use Techimium\SoloBooking\Core\View;
 use Techimium\SoloBooking\Hooks\Actions\EnqueueScriptsAdmin;
 use Techimium\SoloBooking\Hooks\Actions\ExpirePendingBookings;
 use Techimium\SoloBooking\Hooks\Actions\RegisterAdminMenu;
+use Techimium\SoloBooking\Hooks\Actions\RegisterBlocks;
 use Techimium\SoloBooking\Hooks\Actions\SendBookingNotification;
 use Techimium\SoloBooking\Hooks\Actions\SendBookingReminders;
 use Techimium\SoloBooking\Hooks\Actions\SendCancellationNotification;
@@ -130,6 +131,7 @@ Application::getInstance()
 			SendPaymentConfirmation::class,
 			SendPaymentConflictNotification::class,
 			RegisterPrivacyHooks::class,
+			RegisterBlocks::class,
 		)
 	)
 	->with_shortcodes(
