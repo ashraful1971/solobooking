@@ -10,5 +10,5 @@ setup( 'log in as the site owner and reset plugin data', async ( { page } ) => {
 	await page.locator( '#wp-submit' ).click();
 	await expect( page.locator( '#wpadminbar' ) ).toBeVisible();
 
-	await page.context().storageState( { path: 'tests/e2e/.auth/admin.json' } );
+	await page.context().storageState( { path: process.env.E2E_AUTH_FILE ?? 'tests/e2e/.auth/admin.json' } );
 } );
