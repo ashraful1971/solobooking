@@ -9,11 +9,10 @@ const BOOKINGS_URL = '/wp-admin/admin.php?page=solo-booking#/bookings';
 async function revenueCents( page: import( '@playwright/test' ).Page ): Promise< number > {
 	await page.goto( DASHBOARD_URL );
 	await page.reload();
-	const text = await page.locator( '#solo-booking' ).innerText();
-	const match = text.match( /(?:^|\n)\s*REVENUE\s+\$([\d,]+)\.(\d\d)/i );
-	if ( ! match ) {
-		throw new Error( 'Revenue tile not found on the dashboard' );
-	}
+	const tile = /(?:^|\n)\s*REVENUE\s+\$([\d,]+)\.(\d\d)/i;
+	const root = page.locator( '#solo-booking' );
+	await expect.poll( () => root.innerText(), { message: 'Revenue tile not found on the dashboard' } ).toMatch( tile );
+	const match = ( await root.innerText() ).match( tile ) as RegExpMatchArray;
 	return Number( match[ 1 ].replace( /,/g, '' ) ) * 100 + Number( match[ 2 ] );
 }
 

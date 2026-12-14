@@ -39,6 +39,7 @@ test.describe( 'bookings list', () => {
 		await expect( details ).toContainText( 'This booking has a recorded payment. Cancel it instead to keep your payment records accurate.' );
 
 		await page.reload();
+		await expect( page.getByText( paidEmail ) ).toBeVisible();
 		await page.getByLabel( 'Search bookings' ).fill( unpaidEmail );
 		await expect( page.getByText( paidEmail ) ).toHaveCount( 0 );
 		await page.getByRole( 'button', { name: 'View booking' } ).click();
