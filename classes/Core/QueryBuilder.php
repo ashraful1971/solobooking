@@ -236,9 +236,15 @@ class QueryBuilder {
 			throw new Exception( esc_html__( 'Limit cannot be less than 1', 'solo-booking' ) );
 		}
 
+		$page    = max( 1, $page );
 		$total   = $this->count();
 		$results = $this->limit( $limit )->offset( ( $page - 1 ) * $limit )->get();
 
+		return static::pageResult( $results, $total, $limit, $page );
+	}
+
+	/** The paginated response envelope, also for pages built from raw queries. */
+	public static function pageResult( array $results, int $total, int $limit, int $page ): array {
 		return array(
 			'results'      => $results,
 			'count'        => count( $results ),

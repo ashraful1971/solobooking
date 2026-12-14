@@ -60,7 +60,7 @@ class BookingForm extends Shortcode {
 				'nonce'           => wp_create_nonce( 'solo_booking_public' ),
 				'business_tz'     => Option::get( 'business_timezone' ) ?? wp_timezone_string(),
 				'timezone_mode'   => Option::get( 'timezone_mode' ) ?? 'business',
-				'currency'        => Option::get( 'currency' ) ?: 'USD',
+				'currency'        => BusinessProfile::currency(),
 				'start_of_week'   => (int) get_option( 'start_of_week', 0 ),
 				'business_name'   => BusinessProfile::name(),
 				'business_email'  => BusinessProfile::email(),

@@ -7,8 +7,8 @@ namespace Techimium\SoloBooking\App\Services;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Support\BusinessProfile;
 use Techimium\SoloBooking\Support\Csv;
 use Techimium\SoloBooking\Support\Money;
 
@@ -16,7 +16,7 @@ class BookingExport {
 
 	/** @return array{filename: string, csv: string} */
 	public function csv( string $status, string $search ): array {
-		$currency = Option::get( 'currency' ) ?: 'USD';
+		$currency = BusinessProfile::currency();
 		$bookings = Booking::filtered( $status, $search )->with( array( 'payment', 'bookingType' ) )->order_by( 'id', 'ASC' )->get();
 
 		$rows = array();
