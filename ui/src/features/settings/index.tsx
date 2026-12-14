@@ -103,7 +103,9 @@ const Settings = () => {
 						paymentsBlocked={ data.paymentsBlocked }
 					/>
 				) }
-				{ activeTab === 'notifications' && <NotificationsPanel { ...panelProps } /> }
+				{ activeTab === 'notifications' && (
+					<NotificationsPanel { ...panelProps } emailDefaults={ data.emailDefaults } />
+				) }
 				{ activeTab === 'booking-form' && <BookingFormPanel { ...panelProps } /> }
 			</div>
 		);

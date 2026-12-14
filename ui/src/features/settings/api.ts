@@ -3,12 +3,13 @@ import { __ } from '@wordpress/i18n';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { toast } from '@/components/ui/use-toast';
-import type { ApiResponse, ScheduleException, Settings } from '@/types/api';
+import type { ApiResponse, EmailDefaults, ScheduleException, Settings } from '@/types/api';
 
 interface OptionsResponse extends ApiResponse< { name: string; value: string }[] > {
 	has_stripe_secret?: boolean;
 	has_stripe_webhook_secret?: boolean;
 	payments_blocked?: boolean;
+	email_defaults?: EmailDefaults;
 }
 
 export function useSettings() {
@@ -25,6 +26,7 @@ export function useSettings() {
 				hasStripeSecret: Boolean( res.has_stripe_secret ),
 				hasStripeWebhookSecret: Boolean( res.has_stripe_webhook_secret ),
 				paymentsBlocked: Boolean( res.payments_blocked ),
+				emailDefaults: res.email_defaults,
 			};
 		},
 	} );

@@ -25,7 +25,7 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
   </div>
   <div class="body">
     <?php foreach ( $intro as $solo_booking_line ) : ?>
-    <p><?php echo esc_html( $solo_booking_line ); ?></p>
+    <p><?php echo nl2br( esc_html( $solo_booking_line ) ); ?></p>
     <?php endforeach; ?>
     <div class="details">
       <?php foreach ( $rows as $solo_booking_label => $solo_booking_value ) : ?>

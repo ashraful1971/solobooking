@@ -106,3 +106,8 @@ export interface ScheduleException {
 }
 
 export type Settings = Record< string, string >;
+
+export type EmailDefaults = Record<
+	'confirmation' | 'reminder' | 'reschedule' | 'cancellation',
+	{ subject: string; message: string }
+>;

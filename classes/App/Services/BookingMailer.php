@@ -12,6 +12,7 @@ use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Core\View;
 use Techimium\SoloBooking\Support\BusinessProfile;
+use Techimium\SoloBooking\Support\EmailTemplates;
 use Techimium\SoloBooking\Support\Ics;
 use Techimium\SoloBooking\Support\Money;
 
@@ -74,10 +75,12 @@ class BookingMailer {
 	}
 
 	private function notifyCustomer( object $booking, string $service, string $amount, ?string $ics ): void {
+		$vars = $this->placeholders( $booking, $service );
 		$body = View::render(
 			'emails.booking_confirmed',
 			array(
 				'booking'   => $booking,
+				'message'   => EmailTemplates::message( EmailTemplates::CONFIRMATION, $vars ),
 				'service'   => $service,
 				'amount'    => $amount,
 				'when'      => $this->whenRows( $booking ),
@@ -89,7 +92,7 @@ class BookingMailer {
 
 		$this->sendMail(
 			$booking->email,
-			__( 'Your booking is confirmed', 'solo-booking' ),
+			EmailTemplates::subject( EmailTemplates::CONFIRMATION, $vars ),
 			$body,
 			$this->headers( BusinessProfile::email() ),
 			$this->attachments( $ics )
@@ -114,15 +117,12 @@ class BookingMailer {
 		$service = $this->serviceName( $booking );
 
 		if ( ! empty( $booking->email ) && ! $this->hasStarted( $booking ) ) {
+			$vars = $this->placeholders( $booking, $service );
 			$this->sendUpdate(
 				$booking->email,
-				__( 'Your booking has been cancelled', 'solo-booking' ),
+				EmailTemplates::subject( EmailTemplates::CANCELLATION, $vars ),
 				__( 'Booking cancelled', 'solo-booking' ),
-				array(
-					/* translators: %s: customer name */
-					sprintf( __( 'Hi %s,', 'solo-booking' ), $booking->name ),
-					__( 'Your booking has been cancelled. Here is what was booked:', 'solo-booking' ),
-				),
+				array( EmailTemplates::message( EmailTemplates::CANCELLATION, $vars ) ),
 				$booking,
 				$service,
 				null,
@@ -226,20 +226,17 @@ class BookingMailer {
 		}
 
 		$service = $this->serviceName( $booking );
+		$vars    = $this->placeholders( $booking, $service );
 
 		$this->withIcs(
 			$booking,
 			$service,
-			function ( ?string $ics ) use ( $booking, $service ) {
+			function ( ?string $ics ) use ( $booking, $service, $vars ) {
 				$this->sendUpdate(
 					$booking->email,
-					__( 'Your booking has a new time', 'solo-booking' ),
+					EmailTemplates::subject( EmailTemplates::RESCHEDULE, $vars ),
 					__( 'Booking time changed', 'solo-booking' ),
-					array(
-						/* translators: %s: customer name */
-						sprintf( __( 'Hi %s,', 'solo-booking' ), $booking->name ),
-						__( 'Your booking has moved to a new time:', 'solo-booking' ),
-					),
+					array( EmailTemplates::message( EmailTemplates::RESCHEDULE, $vars ) ),
 					$booking,
 					$service,
 					$this->manageUrl( $booking ),
@@ -258,16 +255,13 @@ class BookingMailer {
 		}
 
 		$service = $this->serviceName( $booking );
+		$vars    = $this->placeholders( $booking, $service );
 
 		$this->sendUpdate(
 			$booking->email,
-			__( 'Reminder: your upcoming booking', 'solo-booking' ),
+			EmailTemplates::subject( EmailTemplates::REMINDER, $vars ),
 			__( 'See you soon', 'solo-booking' ),
-			array(
-				/* translators: %s: customer name */
-				sprintf( __( 'Hi %s,', 'solo-booking' ), $booking->name ),
-				__( 'This is a friendly reminder about your upcoming booking:', 'solo-booking' ),
-			),
+			array( EmailTemplates::message( EmailTemplates::REMINDER, $vars ) ),
 			$booking,
 			$service,
 			$this->manageUrl( $booking ),
@@ -303,6 +297,16 @@ class BookingMailer {
 		);
 
 		$this->sendMail( $to, $subject, $body, $this->headers( $replyTo ), $this->attachments( $ics ) );
+	}
+
+	/** @return array<string, string> placeholder name => value */
+	private function placeholders( object $booking, string $service ): array {
+		return array(
+			'customer_name' => (string) $booking->name,
+			'service'       => $service,
+			'business_name' => BusinessProfile::name(),
+			'date_time'     => (string) current( $this->whenRows( $booking ) ),
+		);
 	}
 
 	/** @return array<string, string> label => value, in the business timezone and (when different) the customer's. */
