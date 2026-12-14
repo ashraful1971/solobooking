@@ -35,3 +35,4 @@ $wpdb->query(
 );
 
 wp_clear_scheduled_hook( 'solo_booking_expire_pending' );
+wp_clear_scheduled_hook( 'solo_booking_send_reminders' );

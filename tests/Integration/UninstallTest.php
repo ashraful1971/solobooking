@@ -50,6 +50,7 @@ class UninstallTest extends IntegrationTestCase {
 
 		app()->activate();
 		wp_schedule_event( time(), 'hourly', self::CRON_HOOK );
+		wp_schedule_event( time(), 'hourly', 'solo_booking_send_reminders' );
 		set_transient( 'sb_slots_test', array( 1 ), HOUR_IN_SECONDS );
 		set_transient( 'sb_rate_test', 1, HOUR_IN_SECONDS );
 		set_transient( 'unrelated_transient', 1, HOUR_IN_SECONDS );
@@ -69,6 +70,7 @@ class UninstallTest extends IntegrationTestCase {
 		$this->assertFalse( get_transient( 'sb_rate_test' ) );
 		$this->assertSame( 1, (int) get_transient( 'unrelated_transient' ) );
 		$this->assertFalse( wp_next_scheduled( self::CRON_HOOK ) );
+		$this->assertFalse( wp_next_scheduled( 'solo_booking_send_reminders' ) );
 		$this->assertSame( 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_%sb\\_%'" ) );
 	}
 

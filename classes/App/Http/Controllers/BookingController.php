@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
 use Exception;
+use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Http\Requests\PublicBookingRequest;
 use Techimium\SoloBooking\App\Http\Requests\StoreBookingRequest;
 use Techimium\SoloBooking\App\Models\Booking;
@@ -39,7 +40,7 @@ class BookingController {
 		$status = (string) ( $request->status ?? '' );
 		$search = trim( (string) ( $request->search ?? '' ) );
 
-		$query = Booking::query();
+		$query = Booking::query()->with( 'payment' );
 
 		if ( '' !== $status && 'all' !== $status ) {
 			$query = $query->where( 'status', $status );
@@ -62,7 +63,7 @@ class BookingController {
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => Booking::findOrFail( (int) $request->id ),
+				'data'    => Booking::query()->with( 'payment' )->findOrFail( (int) $request->id ),
 			),
 			Response::OK
 		);
@@ -76,9 +77,22 @@ class BookingController {
 			array(
 				'success' => true,
 				'message' => __( 'Booking has been created', 'solo-booking' ),
-				'data'    => $booking,
+				'data'    => Booking::query()->with( 'payment' )->findOrFail( $booking->id ),
 			),
 			Response::CREATED
+		);
+	}
+
+	public function mark_paid( Request $request ): Response {
+		$booking = $this->bookingService->markPaid( (int) $request->id );
+
+		return Response::create()->json(
+			array(
+				'success' => true,
+				'message' => __( 'Payment has been marked as received', 'solo-booking' ),
+				'data'    => Booking::query()->with( 'payment' )->findOrFail( $booking->id ),
+			),
+			Response::OK
 		);
 	}
 
@@ -91,7 +105,7 @@ class BookingController {
 			array(
 				'success' => true,
 				'message' => __( 'Booking has been updated', 'solo-booking' ),
-				'data'    => $updated,
+				'data'    => Booking::query()->with( 'payment' )->findOrFail( $updated->id ),
 			),
 			Response::OK
 		);
@@ -154,20 +168,39 @@ class BookingController {
 		$now   = new DateTimeImmutable( 'now', $this->tzService->getBusinessTimezone() );
 		$month = (int) ( $request->month ?? $now->format( 'n' ) );
 		$year  = (int) ( $request->year ?? $now->format( 'Y' ) );
-		$month = max( 1, min( 12, $month ) );
-		$year  = max( 2020, min( 2100, $year ) );
 
-		$bookingType = BookingType::find( (int) $request->type );
+		return $this->slotsResponse( BookingType::find( (int) $request->type ), $month, $year );
+	}
 
+	public function admin_slots( Request $request ): Response {
+		$now = new DateTimeImmutable( 'now', $this->tzService->getBusinessTimezone() );
+
+		if ( null === $request->month ) {
+			$year  = (int) $now->format( 'Y' );
+			$month = (int) $now->format( 'n' );
+		} elseif ( preg_match( '/^(\d{4})-(\d{2})$/', (string) $request->month, $parts ) ) {
+			$year  = (int) $parts[1];
+			$month = (int) $parts[2];
+		} else {
+			throw new ValidationException( __( 'Month must be in YYYY-MM format.', 'solo-booking' ) );
+		}
+
+		return $this->slotsResponse( BookingType::find( (int) $request->booking_type_id ), $month, $year );
+	}
+
+	private function slotsResponse( ?BookingType $bookingType, int $month, int $year ): Response {
 		if ( ! $bookingType ) {
 			return Response::create()->json(
 				array(
 					'success' => false,
-					'message' => __( 'Unknown booking type.', 'solo-booking' ),
+					'message' => __( 'Unknown service.', 'solo-booking' ),
 				),
 				Response::NOT_FOUND
 			);
 		}
+
+		$month = max( 1, min( 12, $month ) );
+		$year  = max( 2020, min( 2100, $year ) );
 
 		return Response::create()->json(
 			array(

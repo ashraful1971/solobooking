@@ -27,6 +27,9 @@ abstract class Model implements JsonSerializable {
 	/** @var array<string,string> Column => int | bool | json. */
 	protected static $casts = array();
 
+	/** @var string[] Columns that never leave the server in JSON. */
+	protected static $hidden = array();
+
 	protected $attributes = array();
 	protected $relations  = array();
 
@@ -207,7 +210,7 @@ abstract class Model implements JsonSerializable {
 	}
 
 	public function toArray(): array {
-		$array = $this->attributes;
+		$array = array_diff_key( $this->attributes, array_flip( static::$hidden ) );
 
 		foreach ( $this->relations as $name => $value ) {
 			$key           = strtolower( (string) preg_replace( '/(?<!^)[A-Z]/', '_$0', $name ) );

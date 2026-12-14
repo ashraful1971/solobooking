@@ -33,16 +33,12 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
         <span class="value"><?php echo esc_html( $service ); ?></span>
       </div>
       <?php endif; ?>
+      <?php foreach ( $when as $label => $value ) : ?>
       <div class="row">
-        <span class="label"><?php esc_html_e( 'Date & Time', 'solo-booking' ); ?></span>
-        <span class="value"><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $booking->start_local ) ) ); ?></span>
+        <span class="label"><?php echo esc_html( $label ); ?></span>
+        <span class="value"><?php echo esc_html( $value ); ?></span>
       </div>
-      <?php if ( ! empty( $booking->end_local ) ) : ?>
-      <div class="row">
-        <span class="label"><?php esc_html_e( 'Until', 'solo-booking' ); ?></span>
-        <span class="value"><?php echo esc_html( date_i18n( get_option( 'time_format' ), strtotime( $booking->end_local ) ) ); ?></span>
-      </div>
-      <?php endif; ?>
+      <?php endforeach; ?>
       <div class="row">
         <span class="label"><?php esc_html_e( 'Status', 'solo-booking' ); ?></span>
         <span class="value"><?php echo esc_html( ucfirst( $booking->status ) ); ?></span>
@@ -55,9 +51,12 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
       <?php endif; ?>
     </div>
     <p><?php esc_html_e( 'A calendar invite is attached so you can add this to your calendar. If you have any questions, just reply to this email.', 'solo-booking' ); ?></p>
+    <?php if ( ! empty( $manageUrl ) ) : ?>
+    <p><?php esc_html_e( 'Need to cancel? You can manage your booking here:', 'solo-booking' ); ?><br><a href="<?php echo esc_url( $manageUrl ); ?>"><?php echo esc_html( $manageUrl ); ?></a></p>
+    <?php endif; ?>
   </div>
   <div class="footer">
-    <?php echo esc_html( get_bloginfo( 'name' ) ); ?>
+    <?php echo esc_html( $business ); ?><?php if ( ! empty( $contact ) ) : ?> · <?php echo esc_html( $contact ); ?><?php endif; ?>
   </div>
 </div>
 </body>

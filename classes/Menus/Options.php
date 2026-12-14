@@ -17,11 +17,11 @@ class Options extends Menu {
 	}
 
 	public function page_title(): string {
-		return __( 'Options', 'solo-booking' );
+		return __( 'Settings', 'solo-booking' );
 	}
 
 	public function menu_title(): string {
-		return __( 'Options', 'solo-booking' );
+		return __( 'Settings', 'solo-booking' );
 	}
 
 	public function capability(): string {
@@ -29,6 +29,6 @@ class Options extends Menu {
 	}
 
 	public function menu_slug(): string {
-		return 'solo-booking#/options';
+		return 'solo-booking#/settings';
 	}
 }

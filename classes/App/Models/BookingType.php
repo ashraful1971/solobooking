@@ -24,7 +24,7 @@ class BookingType extends Model {
 	);
 
 	public static function notFoundMessage(): string {
-		return __( 'Booking type not found.', 'solo-booking' );
+		return __( 'Service not found.', 'solo-booking' );
 	}
 
 	/** Types still offered to customers (archived ones have active = 0). */

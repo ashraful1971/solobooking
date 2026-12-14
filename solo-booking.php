@@ -54,6 +54,9 @@ use Techimium\SoloBooking\Hooks\Actions\EnqueueScriptsAdmin;
 use Techimium\SoloBooking\Hooks\Actions\ExpirePendingBookings;
 use Techimium\SoloBooking\Hooks\Actions\RegisterAdminMenu;
 use Techimium\SoloBooking\Hooks\Actions\SendBookingNotification;
+use Techimium\SoloBooking\Hooks\Actions\SendBookingReminders;
+use Techimium\SoloBooking\Hooks\Actions\SendCancellationNotification;
+use Techimium\SoloBooking\Hooks\Actions\SendRescheduleNotification;
 use Techimium\SoloBooking\Hooks\Actions\SendPaymentConfirmation;
 use Techimium\SoloBooking\Hooks\Actions\RegisterLanguageDomain;
 use Techimium\SoloBooking\Hooks\Actions\RegisterPrivacyHooks;
@@ -62,6 +65,7 @@ use Techimium\SoloBooking\Hooks\ActivationActions\ScheduleCronJobs;
 use Techimium\SoloBooking\Hooks\ActivationActions\SeedDefaultOptions;
 use Techimium\SoloBooking\Hooks\DeactivationAction\FlushRewriteRules;
 use Techimium\SoloBooking\Hooks\DeactivationAction\UnscheduleCronJobs;
+use Techimium\SoloBooking\Migrations\AddBookingSelfServiceColumns;
 use Techimium\SoloBooking\Migrations\CreateBookingsTable;
 use Techimium\SoloBooking\Migrations\CreateBookingTypesTable;
 use Techimium\SoloBooking\Migrations\CreateOptionsTable;
@@ -110,6 +114,7 @@ Application::getInstance()
 			CreateOptionsTable::class,
 			CreateScheduleExceptionsTable::class,
 			HardenSchema::class,
+			AddBookingSelfServiceColumns::class,
 		)
 	)
 	->with_hooks(
@@ -120,6 +125,9 @@ Application::getInstance()
 			RegisterLanguageDomain::class,
 			ExpirePendingBookings::class,
 			SendBookingNotification::class,
+			SendCancellationNotification::class,
+			SendRescheduleNotification::class,
+			SendBookingReminders::class,
 			SendPaymentConfirmation::class,
 			RegisterPrivacyHooks::class,
 		)

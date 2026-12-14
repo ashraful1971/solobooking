@@ -14,6 +14,6 @@ defined( 'ABSPATH' ) || exit;
 class BookingTypesRateLimitMiddleware extends RateLimitMiddleware {
 
 	protected string $keyPrefix  = 'sb_rate_types_';
-	protected int $maxRequests   = 20;
+	protected int $maxRequests   = 60;
 	protected int $windowSeconds = 60;
 }

@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\Shortcodes;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\App\Services\BookingPage;
 use Techimium\SoloBooking\App\Services\PaymentSettings;
 use Techimium\SoloBooking\Shortcodes\Shortcode;
 
@@ -15,6 +16,10 @@ class BookingForm extends Shortcode {
 	protected $name = 'solo-booking';
 
 	public function callback( $attributes, string $content = '', string $shortcode_tag = '' ) {
+		if ( is_singular() ) {
+			( new BookingPage() )->recordIfMissing( (int) get_queried_object_id() );
+		}
+
 		$asset = include SOLO_BOOKING_PLUGIN_PATH . 'build/frontend.asset.php';
 		wp_register_script(
 			'solo-booking-frontend-script',

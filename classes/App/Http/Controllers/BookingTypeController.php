@@ -48,7 +48,7 @@ class BookingTypeController {
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'message' => __( 'Booking type has been created', 'solo-booking' ),
+				'message' => __( 'Service has been created', 'solo-booking' ),
 				'data'    => $this->bookingTypes->create( $data ),
 			),
 			Response::CREATED
@@ -71,7 +71,7 @@ class BookingTypeController {
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'message' => __( 'Booking type has been updated', 'solo-booking' ),
+				'message' => __( 'Service has been updated', 'solo-booking' ),
 				'data'    => $this->bookingTypes->update( (int) $request->id, $data ),
 			),
 			Response::OK
@@ -85,8 +85,8 @@ class BookingTypeController {
 			array(
 				'success' => true,
 				'message' => $archived
-					? __( 'Booking type archived — it has existing bookings.', 'solo-booking' )
-					: __( 'Booking type has been deleted', 'solo-booking' ),
+					? __( 'Service archived — it has existing bookings.', 'solo-booking' )
+					: __( 'Service has been deleted', 'solo-booking' ),
 				'data'    => array(),
 			),
 			Response::OK

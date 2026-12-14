@@ -34,33 +34,108 @@ class BookingService {
 	}
 
 	/**
-	 * Create a booking from the admin panel.
+	 * Create a booking from the admin panel. The owner may book any slot the
+	 * business offers; it is confirmed straight away, and the deposit is either
+	 * recorded as received in cash or left pending.
 	 *
 	 * @return Booking The stored booking
 	 */
 	public function createFromAdmin( array $data ): Booking {
-		$bookingType   = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
-		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
+		$bookingType = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
+		$startTime   = $this->normalizeStart( (string) $data['start_time'] );
 
-		$data['status']      = $data['status'] ?? BookingStatus::PENDING;
+		$this->slotService->assertBookable( $bookingType, $data['date'], $startTime );
+
+		[$start, $end] = $this->parseSlot( $data['date'], $startTime, (int) $bookingType->duration );
+
+		$payable        = $this->calculateDeposit( $bookingType );
+		$paid           = ( $data['payment_status'] ?? 'unpaid' ) === 'paid';
+		$notifyCustomer = ! empty( $data['notify_customer'] );
+
+		$data['status']      = $data['status'] ?? BookingStatus::APPROVED;
 		$data['amount']      = (int) $bookingType->price;
-		$data['paid_amount'] = $this->calculateDeposit( $bookingType );
+		$data['paid_amount'] = $paid ? $payable : 0;
 		$data                = array_merge( $data, $this->scheduleFields( $start, $end ) );
 
-		unset( $data['date'], $data['start_time'] );
+		unset( $data['date'], $data['start_time'], $data['payment_status'], $data['notify_customer'] );
 
+		$payment = null;
 		$booking = $this->withSlotGuard(
 			$start,
 			$end,
 			null,
 			$this->slotService->bufferMinutes( $bookingType ),
-			function () use ( $data ) {
+			function () use ( $data, $payable, $paid, &$payment ) {
+				if ( $payable > 0 ) {
+					$payment            = Payment::create(
+						array(
+							'amount' => $payable,
+							'method' => PaymentMethod::CASH,
+							'status' => $paid ? PaymentStatus::COMPLETED : PaymentStatus::PENDING,
+						)
+					);
+					$data['payment_id'] = $payment->id;
+				}
+
 				return Booking::create( $data );
 			}
 		);
 
-		do_action( 'solo_booking/booking_created', $booking );
+		do_action(
+			'solo_booking/booking_created',
+			$booking,
+			false,
+			array(
+				'source'          => 'admin',
+				'notify_customer' => $notifyCustomer,
+			)
+		);
+
+		if ( $paid && $payment ) {
+			do_action( 'solo_booking/booking_paid', $booking, $payment );
+		}
+
 		$this->slotService->flushCache();
+
+		return $booking;
+	}
+
+	/**
+	 * The owner confirms they received a pending (cash) payment.
+	 *
+	 * @throws ValidationException
+	 */
+	public function markPaid( int $id ): Booking {
+		$booking = Booking::findOrFail( $id );
+		$payment = $booking->payment;
+
+		if ( BookingStatus::isTerminal( $booking->status ) ) {
+			throw new ValidationException( __( 'A cancelled or expired booking cannot be marked as paid.', 'solo-booking' ) );
+		}
+
+		if ( ! $payment || PaymentStatus::PENDING !== $payment->status ) {
+			throw new ValidationException( __( 'There is no pending payment for this booking.', 'solo-booking' ) );
+		}
+
+		if ( PaymentMethod::STRIPE === $payment->method ) {
+			throw new ValidationException( __( 'Card payments are confirmed automatically once the customer has paid.', 'solo-booking' ) );
+		}
+
+		DB::transaction(
+			static function () use ( $booking, $payment ) {
+				$payment->update( array( 'status' => PaymentStatus::COMPLETED ) );
+				$booking->update(
+					array(
+						'status'      => BookingStatus::APPROVED,
+						'paid_amount' => $payment->amount,
+					)
+				);
+			}
+		);
+
+		$booking = Booking::findOrFail( $id );
+
+		do_action( 'solo_booking/booking_paid', $booking, $payment );
 
 		return $booking;
 	}
@@ -155,26 +230,29 @@ class BookingService {
 	 */
 	public function updateFromAdmin( int $id, array $data ): Booking {
 		$bookingType = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
+		$existing    = Booking::findOrFail( $id );
 
-		$start = null;
-		$end   = null;
-		if ( strpos( $data['start_time'], '-' ) !== false ) {
-			[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
-			$data          = array_merge( $data, $this->scheduleFields( $start, $end ) );
+		[$start, $end] = $this->parseSlot( $data['date'], $this->normalizeStart( (string) $data['start_time'] ), (int) $bookingType->duration );
+
+		$data = array_merge( $data, $this->scheduleFields( $start, $end ) );
+		unset( $data['date'], $data['start_time'], $data['payment_status'], $data['notify_customer'] );
+
+		$rescheduled = $data['start_utc'] !== $existing->start_utc || $data['end_utc'] !== $existing->end_utc;
+		if ( $rescheduled ) {
+			$data['reminder_sent_at'] = null;
 		}
-
-		unset( $data['date'], $data['start_time'] );
 
 		// Reprice only when the service actually changed — an ordinary edit must
 		// not overwrite the financial record (e.g. a completed Stripe payment)
 		// with the type's *current* price.
-		$existing = Booking::findOrFail( $id );
 		if ( (int) $existing->booking_type_id !== (int) $bookingType->id ) {
 			$data['amount']      = (int) $bookingType->price;
 			$data['paid_amount'] = $this->calculateDeposit( $bookingType );
 		} else {
 			unset( $data['amount'], $data['paid_amount'] );
 		}
+
+		$previousStart = $existing->start_local;
 
 		$this->withSlotGuard(
 			$start,
@@ -188,6 +266,10 @@ class BookingService {
 
 		$this->slotService->flushCache();
 
+		if ( $rescheduled && BookingStatus::APPROVED === $existing->status ) {
+			do_action( 'solo_booking/booking_rescheduled', $existing, $previousStart );
+		}
+
 		return $existing;
 	}
 
@@ -196,7 +278,7 @@ class BookingService {
 	 *
 	 * @throws Exception
 	 */
-	public function cancel( int $id ): void {
+	public function cancel( int $id, bool $byCustomer = false ): void {
 		$booking = Booking::findOrFail( $id );
 		if ( BookingStatus::isTerminal( $booking->status ) ) {
 			/* translators: %s: booking status */
@@ -206,7 +288,11 @@ class BookingService {
 		$booking->update( array( 'status' => BookingStatus::CANCELLED ) );
 		$this->slotService->flushCache();
 
-		do_action( 'solo_booking/booking_cancelled', $booking );
+		do_action( 'solo_booking/booking_cancelled', $booking, $byCustomer );
+
+		if ( $byCustomer ) {
+			do_action( 'solo_booking/booking_cancelled_by_customer', $booking );
+		}
 	}
 
 	public function delete( int $id ): void {
@@ -225,6 +311,11 @@ class BookingService {
 		if ( $paymentMethod === PaymentMethod::STRIPE && ! $this->paymentSettings->acceptsCard() ) {
 			throw new ValidationException( __( 'Card payments are not available.', 'solo-booking' ) );
 		}
+	}
+
+	/** Accepts "H:i" as well as the "H:i:s" the slot grid uses. */
+	private function normalizeStart( string $startTime ): string {
+		return preg_match( '/^\d{2}:\d{2}$/', $startTime ) ? $startTime . ':00' : $startTime;
 	}
 
 	/**
@@ -322,7 +413,7 @@ class BookingService {
 		$bookingType = BookingType::find( $id );
 
 		if ( ! $bookingType ) {
-			throw new ValidationException( __( 'Booking type not found.', 'solo-booking' ) );
+			throw new ValidationException( __( 'Service not found.', 'solo-booking' ) );
 		}
 
 		return $bookingType;

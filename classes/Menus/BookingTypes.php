@@ -17,11 +17,11 @@ class BookingTypes extends Menu {
 	}
 
 	public function page_title(): string {
-		return __( 'Booking Types', 'solo-booking' );
+		return __( 'Services', 'solo-booking' );
 	}
 
 	public function menu_title(): string {
-		return __( 'Booking Types', 'solo-booking' );
+		return __( 'Services', 'solo-booking' );
 	}
 
 	public function capability(): string {

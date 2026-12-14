@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\App\Services;
+
+defined( 'ABSPATH' ) || exit;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use RuntimeException;
+use Techimium\SoloBooking\App\Models\Booking;
+use Techimium\SoloBooking\Core\DB;
+use Techimium\SoloBooking\Enums\BookingStatus;
+
+/**
+ * Emails each customer one reminder, `reminder_hours` before their booking starts.
+ */
+class ReminderService {
+
+	private SelfServiceSettings $settings;
+	private BookingMailer $mailer;
+
+	public function __construct( SelfServiceSettings $settings, BookingMailer $mailer ) {
+		$this->settings = $settings;
+		$this->mailer   = $mailer;
+	}
+
+	/** @return int Reminders sent. */
+	public function sendDue(): int {
+		$hours = $this->settings->reminderHours();
+
+		if ( 0 === $hours ) {
+			return 0;
+		}
+
+		try {
+			return (int) DB::withLock(
+				'reminders',
+				0,
+				function () use ( $hours ) {
+					return $this->sweep( $hours );
+				}
+			);
+		} catch ( RuntimeException $e ) {
+			// Another sweep holds the lock; it will send these.
+			return 0;
+		}
+	}
+
+	private function sweep( int $hours ): int {
+		$utc    = new DateTimeZone( 'UTC' );
+		$now    = new DateTimeImmutable( 'now', $utc );
+		$window = $now->modify( "+{$hours} hours" );
+		$sent   = 0;
+
+		$due = Booking::query()
+			->with( 'bookingType' )
+			->where( 'status', BookingStatus::APPROVED )
+			->where( 'reminder_sent_at', null )
+			->where( 'start_utc', '>', $now->format( 'Y-m-d H:i:s' ) )
+			->where( 'start_utc', '<=', $window->format( 'Y-m-d H:i:s' ) )
+			->get();
+
+		foreach ( $due as $booking ) {
+			// Booked inside the window: the confirmation email already said everything.
+			$start = new DateTimeImmutable( (string) $booking->start_utc, $utc );
+			if ( new DateTimeImmutable( (string) $booking->created_at, $utc ) > $start->modify( "-{$hours} hours" ) ) {
+				continue;
+			}
+
+			// Marked before sending, so a crash can never cause a second reminder.
+			$booking->update( array( 'reminder_sent_at' => $now->format( 'Y-m-d H:i:s' ) ) );
+
+			$this->mailer->sendReminder( $booking );
+			do_action( 'solo_booking/reminder_sent', $booking );
+			++$sent;
+		}
+
+		return $sent;
+	}
+}

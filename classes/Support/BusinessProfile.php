@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\Support;
+
+defined( 'ABSPATH' ) || exit;
+
+use Techimium\SoloBooking\App\Models\Option;
+
+/**
+ * How the business presents itself to customers.
+ */
+final class BusinessProfile {
+
+	public static function name(): string {
+		return (string) ( Option::get( 'business_name' ) ?: get_bloginfo( 'name' ) );
+	}
+
+	/** Where customers reach the owner: the reply-to address, else the owner's email. */
+	public static function email(): string {
+		return (string) ( Option::get( 'reply_to_email' ) ?: Option::get( 'admin_email' ) ?: get_option( 'admin_email' ) );
+	}
+}

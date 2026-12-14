@@ -23,8 +23,11 @@ class DashboardService {
 
 	private TimezoneService $tz;
 
-	public function __construct( TimezoneService $tz ) {
-		$this->tz = $tz;
+	private SetupService $setup;
+
+	public function __construct( TimezoneService $tz, SetupService $setup ) {
+		$this->tz    = $tz;
+		$this->setup = $setup;
 	}
 
 	public function summary(): array {
@@ -40,6 +43,7 @@ class DashboardService {
 			'upcoming_bookings' => $this->upcomingBookings(),
 			'today_bookings'    => $this->todayBookings( $today->format( 'Y-m-d' ) ),
 			'trends'            => $trends,
+			'setup'             => $this->setup->status(),
 		);
 	}
 

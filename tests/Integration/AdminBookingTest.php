@@ -44,8 +44,8 @@ class AdminBookingTest extends IntegrationTestCase {
 
 		$this->assertInstanceOf( Booking::class, $booking );
 		$this->assertSame( 5000, $booking->amount );
-		$this->assertSame( 2000, $booking->paid_amount );
-		$this->assertSame( BookingStatus::PENDING, $booking->status );
+		$this->assertSame( 0, $booking->paid_amount );
+		$this->assertSame( BookingStatus::APPROVED, $booking->status );
 		$this->assertSame( $this->futureDate() . ' 11:00:00', $booking->end_local );
 		$this->assertSame( $booking->id, Booking::find( $booking->id )->id );
 	}

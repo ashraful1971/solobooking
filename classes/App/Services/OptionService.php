@@ -35,12 +35,17 @@ class OptionService {
 		'success_message',
 		'redirect_url',
 		'notif_new_booking',
+		'reminder_hours',
+		'allow_customer_cancel',
+		'cancel_cutoff_hours',
 	);
 
 	/** Secrets are write-only: never returned to the browser, never overwritten with an empty value. */
 	private const SECRETS = array( 'stripe_secret_key', 'stripe_webhook_secret' );
 
 	private const URLS = array( 'redirect_url' );
+
+	private const HOURS = array( 'reminder_hours', 'cancel_cutoff_hours' );
 
 	private SlotService $slotService;
 
@@ -100,6 +105,14 @@ class OptionService {
 
 		if ( in_array( $key, self::URLS, true ) ) {
 			return esc_url_raw( (string) $value );
+		}
+
+		if ( in_array( $key, self::HOURS, true ) ) {
+			return (string) max( 0, min( 720, (int) $value ) );
+		}
+
+		if ( 'allow_customer_cancel' === $key ) {
+			return in_array( (string) $value, array( '0', 'false', '' ), true ) ? '0' : '1';
 		}
 
 		return sanitize_text_field( (string) $value );

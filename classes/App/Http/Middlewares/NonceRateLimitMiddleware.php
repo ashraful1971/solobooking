@@ -14,6 +14,6 @@ defined( 'ABSPATH' ) || exit;
 class NonceRateLimitMiddleware extends RateLimitMiddleware {
 
 	protected string $keyPrefix  = 'sb_rate_nonce_';
-	protected int $maxRequests   = 20;
+	protected int $maxRequests   = 60;
 	protected int $windowSeconds = 60;
 }

@@ -24,6 +24,10 @@ class RateLimitMiddleware implements Middleware {
 	 * @return bool|\WP_Error
 	 */
 	public function handle( $request ) {
+		if ( current_user_can( 'manage_options' ) ) {
+			return true;
+		}
+
 		$ip    = $this->getClientIp();
 		$key   = $this->keyPrefix . md5( $ip );
 		$count = (int) get_transient( $key );

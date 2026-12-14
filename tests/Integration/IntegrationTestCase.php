@@ -7,6 +7,8 @@ namespace Techimium\SoloBooking\Tests\Integration;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Core\Request;
+use WP_REST_Request;
+use WP_REST_Response;
 use WP_UnitTestCase;
 
 /**
@@ -29,9 +31,72 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		}
 		$wpdb->query( 'SET FOREIGN_KEY_CHECKS = 1' );
 
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%\\_sb\\_rate\\_%'" );
 		delete_option( 'sb_slots_version' );
 		wp_cache_flush();
 		Option::written();
+	}
+
+	/** @var array<int, array{to: string[], subject: string, message: string, headers: mixed, attachments: array}> */
+	protected array $sentMail = array();
+
+	/** Capture wp_mail() instead of sending it. */
+	protected function captureMail(): void {
+		$this->sentMail = array();
+
+		add_filter(
+			'pre_wp_mail',
+			function ( $short, $atts ) {
+				$atts['to']       = (array) $atts['to'];
+				$this->sentMail[] = $atts;
+
+				return true;
+			},
+			10,
+			2
+		);
+	}
+
+	/** @return array[] Captured mail addressed to $email. */
+	protected function mailTo( string $email ): array {
+		return array_values(
+			array_filter(
+				$this->sentMail,
+				static function ( array $mail ) use ( $email ): bool {
+					return in_array( $email, $mail['to'], true );
+				}
+			)
+		);
+	}
+
+	/** Dispatch through the real REST server (routes, permission callbacks and middleware included). */
+	protected function dispatch( string $method, string $route, array $body = array(), array $headers = array() ): WP_REST_Response {
+		$request = new WP_REST_Request( $method, '/solo-booking/v1' . $route );
+
+		if ( 'GET' === $method ) {
+			$request->set_query_params( $body );
+		} else {
+			$request->set_header( 'Content-Type', 'application/json' );
+			$request->set_body( (string) wp_json_encode( $body ) );
+		}
+
+		foreach ( $headers as $name => $value ) {
+			$request->set_header( $name, $value );
+		}
+
+		$response = rest_get_server()->dispatch( $request );
+		$response->set_data( json_decode( (string) wp_json_encode( $response->get_data() ), true ) );
+
+		// Response::create() reuses one instance, so later calls would rewrite this one.
+		return clone $response;
+	}
+
+	protected function actAsAdmin(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+	}
+
+	protected function publicNonce(): array {
+		return array( 'X-SB-Nonce' => wp_create_nonce( 'solo_booking_public' ) );
 	}
 
 	protected function setOption( string $name, string $value ): void {

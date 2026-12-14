@@ -16,6 +16,6 @@ defined( 'ABSPATH' ) || exit;
 class SlotsRateLimitMiddleware extends RateLimitMiddleware {
 
 	protected string $keyPrefix  = 'sb_rate_slots_';
-	protected int $maxRequests   = 30;
+	protected int $maxRequests   = 60;
 	protected int $windowSeconds = 60;
 }

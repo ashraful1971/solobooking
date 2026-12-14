@@ -31,7 +31,11 @@ class Booking extends Model {
 		'business_tz',
 		'customer_tz',
 		'status',
+		'manage_seed',
+		'reminder_sent_at',
 	);
+
+	protected static $hidden = array( 'manage_seed' );
 
 	protected static $casts = array(
 		'id'              => 'int',

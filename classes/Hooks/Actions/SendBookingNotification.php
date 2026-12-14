@@ -27,14 +27,25 @@ class SendBookingNotification extends BaseHook {
 	}
 
 	public function get_args_count() {
-		return 2;
+		return 3;
 	}
 
 	public function handle( ...$args ): void {
 		$booking             = $args[0] ?? null;
 		$awaitingCardPayment = $args[1] ?? false;
+		$context             = $args[2] ?? array();
 
 		if ( ! $booking || $awaitingCardPayment ) {
+			return;
+		}
+
+		// The owner made an admin booking themselves: no alert for it, and the
+		// customer is only emailed when the owner asked for that.
+		if ( 'admin' === ( $context['source'] ?? '' ) ) {
+			if ( ! empty( $context['notify_customer'] ) ) {
+				app( BookingMailer::class )->notifyCustomerOnly( $booking );
+			}
+
 			return;
 		}
 

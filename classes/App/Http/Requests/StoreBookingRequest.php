@@ -16,8 +16,20 @@ class StoreBookingRequest extends FormRequest {
 			'email'           => array( 'required', 'email', 'max:254' ),
 			'description'     => array( 'nullable', 'max:2000' ),
 			'date'            => array( 'required', 'date' ),
-			'start_time'      => array( 'required', 'time_range' ),
+			'start_time'      => array( 'required', 'slot_start' ),
 			'status'          => array( 'nullable', 'in:pending,approved,rejected,cancelled,expired' ),
+			'payment_status'  => array( 'nullable', 'in:unpaid,paid' ),
 		);
+	}
+
+	public function validate( array $data ): array {
+		if ( isset( $data['message'] ) && ! isset( $data['description'] ) ) {
+			$data['description'] = $data['message'];
+		}
+
+		$validated                    = parent::validate( $data );
+		$validated['notify_customer'] = ! empty( $data['notify_customer'] ) && 'false' !== $data['notify_customer'];
+
+		return $validated;
 	}
 }

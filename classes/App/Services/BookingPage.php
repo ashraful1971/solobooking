@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\App\Services;
+
+defined( 'ABSPATH' ) || exit;
+
+use Techimium\SoloBooking\App\Models\Option;
+use WP_Post;
+
+/**
+ * The public page that carries the [solo-booking] shortcode.
+ */
+class BookingPage {
+
+	public const OPTION = 'booking_page_id';
+
+	/** The recorded page if it is still published, else a published page that already holds the shortcode. */
+	public function current(): ?WP_Post {
+		$page = $this->recorded();
+
+		if ( null !== $page ) {
+			return $page;
+		}
+
+		$found = get_posts(
+			array(
+				'post_type'        => 'page',
+				'post_status'      => 'publish',
+				's'                => '[solo-booking',
+				'numberposts'      => 5,
+				'suppress_filters' => true,
+			)
+		);
+
+		foreach ( $found as $post ) {
+			if ( has_shortcode( $post->post_content, 'solo-booking' ) ) {
+				$this->record( (int) $post->ID );
+
+				return $post;
+			}
+		}
+
+		return null;
+	}
+
+	public function url(): string {
+		$page = $this->recorded();
+
+		return null !== $page ? (string) get_permalink( $page ) : home_url( '/' );
+	}
+
+	/** Remember the page the shortcode is rendered on, unless a published one is already recorded. */
+	public function recordIfMissing( int $postId ): void {
+		if ( $postId > 0 && null === $this->recorded() ) {
+			$this->record( $postId );
+		}
+	}
+
+	/** @return array{url: string, edit_url: string} */
+	public function ensure(): array {
+		$page = $this->current();
+
+		if ( null === $page ) {
+			$id = wp_insert_post(
+				array(
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_title'   => __( 'Book an appointment', 'solo-booking' ),
+					'post_content' => '[solo-booking]',
+				),
+				true
+			);
+
+			if ( is_wp_error( $id ) ) {
+				throw new \Exception( $id->get_error_message(), 500 );
+			}
+
+			$this->record( (int) $id );
+			$page = get_post( (int) $id );
+		}
+
+		return array(
+			'url'      => (string) get_permalink( $page ),
+			'edit_url' => (string) get_edit_post_link( $page->ID, 'raw' ),
+		);
+	}
+
+	private function recorded(): ?WP_Post {
+		$id = (int) ( Option::get( self::OPTION ) ?? 0 );
+
+		if ( $id <= 0 ) {
+			return null;
+		}
+
+		$post = get_post( $id );
+
+		return $post && 'publish' === $post->post_status ? $post : null;
+	}
+
+	private function record( int $postId ): void {
+		Option::set( self::OPTION, (string) $postId );
+	}
+}

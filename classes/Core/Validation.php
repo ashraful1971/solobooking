@@ -103,6 +103,9 @@ class Validation {
 			case 'time_range':
 				$this->isTimeRange( $key );
 				break;
+			case 'slot_start':
+				$this->isSlotStart( $key );
+				break;
 			case 'timezone':
 				$this->isTimezone( $key );
 				break;
@@ -180,6 +183,16 @@ class Validation {
 		if ( $start >= $end ) {
 			$this->fail( "$key start time must be before end time." );
 		}
+	}
+
+	/** A slot's start: "HH:MM", "HH:MM:SS", or a "HH:MM:SS-HH:MM:SS" range. */
+	private function isSlotStart( string $key ): void {
+		$value = $this->data[ $key ] ?? '';
+		if ( preg_match( '/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $value ) ) {
+			return;
+		}
+
+		$this->isTimeRange( $key );
 	}
 
 	private function isTimezone( string $key ): void {
