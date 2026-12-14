@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "solo-booking/booking-form",
+  "title": "Booking form",
+  "description": "Shows your Solo Booking form.",
+  "category": "widgets",
+  "icon": "calendar-alt",
+  "textdomain": "solo-booking",
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js"
+}

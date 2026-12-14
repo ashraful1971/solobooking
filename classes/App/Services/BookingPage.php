@@ -10,13 +10,14 @@ use Techimium\SoloBooking\App\Models\Option;
 use WP_Post;
 
 /**
- * The public page that carries the [solo-booking] shortcode.
+ * The public page that carries the booking form block or the [solo-booking] shortcode.
  */
 class BookingPage {
 
 	public const OPTION = 'booking_page_id';
+	public const BLOCK  = 'solo-booking/booking-form';
 
-	/** The recorded page if it is still published, else a published page that already holds the shortcode. */
+	/** The recorded page if it is still published, else a published page that already holds the block or shortcode. */
 	public function current(): ?WP_Post {
 		$page = $this->recorded();
 
@@ -28,13 +29,13 @@ class BookingPage {
 			array(
 				'post_type'        => 'page',
 				'post_status'      => 'publish',
-				's'                => '[solo-booking',
+				's'                => 'solo-booking',
 				'numberposts'      => 5,
 			)
 		);
 
 		foreach ( $found as $post ) {
-			if ( has_shortcode( $post->post_content, 'solo-booking' ) ) {
+			if ( has_block( self::BLOCK, $post ) || has_shortcode( $post->post_content, 'solo-booking' ) ) {
 				$this->record( (int) $post->ID );
 
 				return $post;
@@ -50,7 +51,7 @@ class BookingPage {
 		return null !== $page ? (string) get_permalink( $page ) : home_url( '/' );
 	}
 
-	/** Remember the page the shortcode is rendered on, unless a published one is already recorded. */
+	/** Remember the page the form is rendered on, unless a published one is already recorded. */
 	public function recordIfMissing( int $postId ): void {
 		if ( $postId > 0 && null === $this->recorded() ) {
 			$this->record( $postId );
@@ -67,7 +68,7 @@ class BookingPage {
 					'post_type'    => 'page',
 					'post_status'  => 'publish',
 					'post_title'   => __( 'Book an appointment', 'solo-booking' ),
-					'post_content' => '[solo-booking]',
+					'post_content' => '<!-- wp:' . self::BLOCK . ' /-->',
 				),
 				true
 			);
