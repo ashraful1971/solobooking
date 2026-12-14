@@ -48,6 +48,35 @@ export function useBookings( { page, status, search }: BookingFilters ) {
 	} );
 }
 
+function downloadCsv( filename: string, csv: string ) {
+	const url = URL.createObjectURL( new Blob( [ csv ], { type: 'text/csv;charset=utf-8' } ) );
+	const link = document.createElement( 'a' );
+	link.href = url;
+	link.download = filename;
+	link.click();
+	setTimeout( () => URL.revokeObjectURL( url ), 0 );
+}
+
+export function useExportBookings() {
+	return useMutation( {
+		mutationFn: async ( { status, search }: Pick< BookingFilters, 'status' | 'search' > ) => {
+			const params = new URLSearchParams();
+			if ( status !== 'all' ) {
+				params.set( 'status', status );
+			}
+			if ( search ) {
+				params.set( 'search', search );
+			}
+			return (
+				await api.get< ApiResponse< { filename: string; csv: string } > >(
+					`bookings/export?${ params }`,
+				)
+			).data;
+		},
+		onSuccess: ( { filename, csv } ) => downloadCsv( filename, csv ),
+	} );
+}
+
 export const slotsMonth = ( month: Date ): string =>
 	`${ month.getFullYear() }-${ String( month.getMonth() + 1 ).padStart( 2, '0' ) }`;
 

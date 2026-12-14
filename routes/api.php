@@ -29,6 +29,7 @@ Route::group(
 		Route::get('/dashboard', [DashboardController::class, 'index']);
 
 		Route::resource('booking_types', BookingTypeController::class);
+		Route::get('/bookings/export', [BookingController::class, 'export']);
 		Route::resource('bookings', BookingController::class);
 		Route::post('/bookings/{id}/mark_paid', [BookingController::class, 'mark_paid'])->where('id', '\d+');
 		Route::get('/admin/slots', [BookingController::class, 'admin_slots']);

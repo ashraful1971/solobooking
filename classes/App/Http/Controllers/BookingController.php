@@ -13,6 +13,7 @@ use Techimium\SoloBooking\App\Http\Requests\PublicBookingRequest;
 use Techimium\SoloBooking\App\Http\Requests\StoreBookingRequest;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
+use Techimium\SoloBooking\App\Services\BookingExport;
 use Techimium\SoloBooking\App\Services\BookingService;
 use Techimium\SoloBooking\App\Services\SlotService;
 use Techimium\SoloBooking\App\Services\StripeWebhookHandler;
@@ -24,36 +25,36 @@ use Techimium\SoloBooking\Core\Response;
 class BookingController {
 
 	private BookingService $bookingService;
+	private BookingExport $bookingExport;
 	private StripeWebhookHandler $webhookHandler;
 	private TimezoneService $tzService;
 	private SlotService $slotService;
 
-	public function __construct( BookingService $bookingService, StripeWebhookHandler $webhookHandler, TimezoneService $tzService, SlotService $slotService ) {
+	public function __construct( BookingService $bookingService, StripeWebhookHandler $webhookHandler, TimezoneService $tzService, SlotService $slotService, BookingExport $bookingExport ) {
 		$this->bookingService = $bookingService;
 		$this->webhookHandler = $webhookHandler;
 		$this->tzService      = $tzService;
 		$this->slotService    = $slotService;
+		$this->bookingExport  = $bookingExport;
 	}
 
 	public function index( Request $request ): Response {
-		$page   = (int) ( $request->page ?? 1 );
-		$status = (string) ( $request->status ?? '' );
-		$search = trim( (string) ( $request->search ?? '' ) );
-
-		$query = Booking::query()->with( 'payment' );
-
-		if ( '' !== $status && 'all' !== $status ) {
-			$query = $query->where( 'status', $status );
-		}
-
-		if ( '' !== $search ) {
-			$query = $query->where_in( 'id', Booking::search( $search ) );
-		}
+		$page = (int) ( $request->page ?? 1 );
 
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => array_merge( $query->paginate( $page ), array( 'counts' => Booking::countsByStatus() ) ),
+				'data'    => array_merge( Booking::filtered( (string) ( $request->status ?? '' ), (string) ( $request->search ?? '' ) )->with( 'payment' )->paginate( $page ), array( 'counts' => Booking::countsByStatus() ) ),
+			),
+			Response::OK
+		);
+	}
+
+	public function export( Request $request ): Response {
+		return Response::create()->json(
+			array(
+				'success' => true,
+				'data'    => $this->bookingExport->csv( (string) ( $request->status ?? '' ), (string) ( $request->search ?? '' ) ),
 			),
 			Response::OK
 		);

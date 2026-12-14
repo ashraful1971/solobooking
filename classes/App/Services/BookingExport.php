@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\App\Services;
+
+defined( 'ABSPATH' ) || exit;
+
+use Techimium\SoloBooking\App\Models\Booking;
+use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Support\Csv;
+use Techimium\SoloBooking\Support\Money;
+
+class BookingExport {
+
+	/** @return array{filename: string, csv: string} */
+	public function csv( string $status, string $search ): array {
+		$currency = Option::get( 'currency' ) ?: 'USD';
+		$bookings = Booking::filtered( $status, $search )->with( array( 'payment', 'bookingType' ) )->order_by( 'id', 'ASC' )->get();
+
+		$rows = array();
+		foreach ( $bookings as $booking ) {
+			$payment = $booking->payment;
+			$rows[]  = array(
+				$booking->id,
+				$booking->bookingType ? $booking->bookingType->name : '',
+				$booking->name,
+				$booking->email,
+				$booking->phone,
+				substr( $booking->start_local, 0, 10 ),
+				substr( $booking->start_local, 11, 5 ),
+				substr( $booking->end_local, 11, 5 ),
+				$booking->business_tz,
+				BookingStatus::label( $booking->status ),
+				$currency,
+				Money::toDecimal( (int) $booking->amount ),
+				Money::toDecimal( (int) $booking->paid_amount ),
+				$payment ? $payment->method : '',
+				$payment ? $payment->status : '',
+				$booking->description,
+				$booking->created_at,
+			);
+		}
+
+		return array(
+			'filename' => 'solo-booking-bookings-' . gmdate( 'Y-m-d' ) . '.csv',
+			'csv'      => Csv::build( $this->header(), $rows ),
+		);
+	}
+
+	/** @return string[] */
+	private function header(): array {
+		return array(
+			__( 'Booking ID', 'solo-booking' ),
+			__( 'Service', 'solo-booking' ),
+			__( 'Customer', 'solo-booking' ),
+			__( 'Email', 'solo-booking' ),
+			__( 'Phone', 'solo-booking' ),
+			__( 'Date', 'solo-booking' ),
+			__( 'Start', 'solo-booking' ),
+			__( 'End', 'solo-booking' ),
+			__( 'Timezone', 'solo-booking' ),
+			__( 'Status', 'solo-booking' ),
+			__( 'Currency', 'solo-booking' ),
+			__( 'Price', 'solo-booking' ),
+			__( 'Paid', 'solo-booking' ),
+			__( 'Payment method', 'solo-booking' ),
+			__( 'Payment status', 'solo-booking' ),
+			__( 'Notes', 'solo-booking' ),
+			__( 'Booked at (UTC)', 'solo-booking' ),
+		);
+	}
+}
