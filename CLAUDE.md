@@ -79,7 +79,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 | Frontend | React (via `@wordpress/scripts`), TypeScript (Phase 9+) |
 | Styling | Tailwind v4 CSS-first config (`ui/src/input.css`) |
 | Components | Shadcn/ui (new-york), Radix UI primitives |
-| State | Zustand (global), TanStack Query (server state) |
+| State | TanStack Query (server state); UI state stays local |
 | Build | Webpack (`ui/webpack.config.js`) → outputs to `build/` at plugin root |
 | DB | WordPress `wpdb`, custom `QueryBuilder`, migrations via `dbDelta` |
 | Payments | Stripe (via `stripe/stripe-php`) |
@@ -93,7 +93,7 @@ solo-booking/
 │   ├── Core/                 # Framework: Container, Application, Route, Request, Response…
 │   │   ├── Container.php     # DI container — bind/singleton/instance/make/bound
 │   │   ├── Application.php   # extends Container; singleton; boots hooks/migrations
-│   │   └── helpers.php       # global app() function
+│   │   └── helpers.php       # namespaced Techimium\SoloBooking\app() helper
 │   ├── App/
 │   │   ├── Http/Controllers/ # Thin HTTP handlers only — delegate to services
 │   │   ├── Http/Middlewares/ # AuthMiddleware etc.
@@ -101,7 +101,7 @@ solo-booking/
 │   │   └── Services/         # Business logic lives here
 │   ├── Migrations/           # dbDelta-based; always implement both up() and down()
 │   ├── Hooks/                # WordPress action/filter subscribers
-│   ├── Enums/                # PHP 8.1 backed enums (BookingStatus, PaymentMethod)
+│   ├── Enums/                # final classes of string constants (BookingStatus, PaymentStatus…)
 │   └── Menus/                # Admin menu registration
 ├── routes/api.php            # Route definitions only — no logic
 ├── configs/                  # Menu config arrays
@@ -110,12 +110,12 @@ solo-booking/
     ├── package.json
     ├── webpack.config.js     # output.path → ../build
     ├── src/
-    │   ├── index.js          # Admin panel entry
+    │   ├── index.tsx         # Admin panel entry
     │   ├── frontend/         # Customer-facing booking form (Shadow DOM)
     │   ├── components/ui/    # Shadcn primitives
-    │   ├── pages/            # Admin page components
-    │   ├── hooks/            # Custom React hooks
-    │   └── context/          # React context / Zustand stores
+    │   ├── features/         # Admin screens; each has api.ts (TanStack Query hooks)
+    │   ├── lib/              # API client, queryClient, Intl formatting
+    │   └── hooks/            # Shared React hooks
     └── input.css             # Tailwind v4 CSS-first config
 ```
 
@@ -123,11 +123,12 @@ solo-booking/
 
 - **No Repository pattern** — Services call Models directly (`Booking::query()->...`). Complex reusable queries live as static scope methods on the Model.
 - **No external DI library** — Custom `Container` in `classes/Core/Container.php`.
-- **`Application extends Container`** — app IS the container. Use `app()` / `app(Class::class)`.
+- **`Application extends Container`** — app IS the container. Use the namespaced `app()` / `app(Class::class)` (`use function Techimium\SoloBooking\app;`). Never add unprefixed globals.
 - **Tailwind prefix removed** — v4 uses no prefix; Shadow DOM isolates the customer form.
 - **`build/` at plugin root** — PHP enqueues from `SOLO_BOOKING_PLUGIN_PATH/build/`. Webpack output path set to `../build` relative to `ui/`.
 - **Text domain** — always `'solo-booking'`, never `'crowdfunding'` (legacy leftover).
-- **Migration order** — `CreateBookingTypesTable → CreateBookingsTable → CreatePaymentsTable → CreateOptionsTable → HardenSchema`. `undo_migrations()` runs them in reverse. Tables are InnoDB (transactions + FKs).
+- **Migrations** — listed in `solo-booking.php` (`with_migrations`); append new ones at the end. They re-run whenever `sb_db_version` differs from `SOLO_BOOKING_VERSION`, so they must be idempotent (dbDelta). Uninstall is the standalone `uninstall.php`: anything new (tables, options, cron hooks, transients) must be removed there. Tables are InnoDB (transactions + FKs).
+- **Models** — `$fillable` guards writes (unlisted keys are dropped), `$casts`, `$hidden`, `belongsTo`/`hasMany` + `with()`, `findOrFail()` (→ 404). Raw SQL only in `Core\DB`, `QueryBuilder::raw`, migrations and `uninstall.php`.
 - **Concurrency** — booking time writes go through `BookingService::withSlotGuard()` (MySQL advisory lock via `Core\DB::withLock` + a transaction). Never insert/update a booking's slot outside it, or double-booking becomes possible.
 - **Timezone** — UTC is authoritative (stored alongside the business-local copy). Parse business wall-clock times ONLY via `TimezoneService::parseWallTime()`, which returns null for non-existent spring-forward times. A slot's end always derives from the booking-type duration, never the client.
 
@@ -151,16 +152,18 @@ are in place. Current hardening/finishing status:
 
 | Phase | Scope | Status |
 |---|---|---|
-| Tests & CI | Focused PHPUnit unit suite (tz/DST, slots, money) + lint/compat | ✅ Harness + core tests |
+| Tests & CI | Unit + WP integration suites, Jest, Playwright e2e; lint/compat, Plugin Check, release zip | ✅ Done |
 | Data integrity | InnoDB, FKs, indexes, transactions + advisory lock → no double-booking | ✅ Done |
 | Timezone / DST | Centralized parsing, spring-forward handling, DST test matrix | ✅ Done |
-| Payment integrity | Reserve-then-pay, Stripe idempotency key, free slot on failure | ✅ Done |
+| Payment integrity | Reserve-then-pay, idempotency key, webhook matches booking/amount/currency, failed card keeps slot until 30-min expiry, cash = pay at appointment | ✅ Done |
 | Server-side validation | Reject slots the business doesn't actually offer (`SlotService`) | ✅ Done |
 | Architecture cleanup | Rate-limit dedup, Log fallback, PHP 7.4 floor + compat lint | ✅ Done |
 | Money → integer cents | Schema + API + UI all in cents; migration up/down validated on MySQL | ✅ Done |
-| Frontend modernization | API client, money, trimmed+wired Settings ✅; TanStack Query + full TS migration pending | ⏳ In progress |
+| Frontend modernization | Full TypeScript, TanStack Query, single API client, Intl locale formatting | ✅ Done |
 | Blocked dates / time off | Unified `sb_schedule_exceptions` table — engine, REST API, and owner UI | ✅ Done |
-| Google Calendar sync | OAuth, busy-event import, booking push | ⏳ Planned |
-| Release polish | Uninstall cleanup ✅; i18n, a11y, readme.txt, QA | ⏳ In progress |
+| v1 self-service | Customer cancel link, reminder/cancel/reschedule emails, admin New Booking + Mark as paid, Get started checklist | ✅ Done |
+| Google Calendar sync | OAuth, busy-event import, booking push | ⏳ Deferred (post-1.0) |
+| Release polish | Uninstall, i18n + POT, a11y, readme.txt, QA | ✅ Done |
 
 > No Zustand: TanStack Query owns server state; UI state stays local.
+> Deferred past 1.0: Google Calendar sync, calendar grid view, customer self-reschedule, dashboard sparklines.
