@@ -14,6 +14,9 @@ final class BookingStatus {
 	const CANCELLED = 'cancelled';
 	const EXPIRED   = 'expired';
 
+	/** Statuses whose booking keeps its time slot. */
+	const HOLDING_SLOT = array( self::APPROVED, self::PENDING );
+
 	public static function label( string $status ): string {
 		$labels = array(
 			self::PENDING   => __( 'Pending', 'solo-booking' ),
@@ -24,6 +27,10 @@ final class BookingStatus {
 		);
 
 		return $labels[ $status ] ?? ucfirst( $status );
+	}
+
+	public static function holdsSlot( string $status ): bool {
+		return in_array( $status, self::HOLDING_SLOT, true );
 	}
 
 	/**

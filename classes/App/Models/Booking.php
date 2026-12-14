@@ -53,7 +53,7 @@ class Booking extends Model {
 
 	/** Bookings that currently hold their time slot. */
 	public static function holdingSlot(): QueryBuilder {
-		return static::query()->where_in( 'status', array( BookingStatus::APPROVED, BookingStatus::PENDING ) );
+		return static::query()->where_in( 'status', BookingStatus::HOLDING_SLOT );
 	}
 
 	/**
@@ -86,7 +86,7 @@ class Booking extends Model {
 	 */
 	public static function clientAggregates( string $search, int $page, int $perPage ): array {
 		$table   = static::tableName();
-		$holding = array( BookingStatus::APPROVED, BookingStatus::PENDING );
+		$holding = BookingStatus::HOLDING_SLOT;
 		$now     = gmdate( 'Y-m-d H:i:s' );
 		$like    = QueryBuilder::like( $search );
 		$having  = '' === $search ? '' : ' HAVING SUM(name LIKE %s OR email LIKE %s OR phone LIKE %s) > 0';

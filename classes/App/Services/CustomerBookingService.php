@@ -45,7 +45,7 @@ class CustomerBookingService {
 			throw new ValidationException( esc_html__( 'Online cancellation is not available. Please contact us to cancel.', 'solo-booking' ) );
 		}
 
-		if ( ! in_array( $booking->status, array( BookingStatus::APPROVED, BookingStatus::PENDING ), true ) ) {
+		if ( ! BookingStatus::holdsSlot( $booking->status ) ) {
 			throw new ValidationException( esc_html__( 'This booking can no longer be cancelled.', 'solo-booking' ) );
 		}
 
@@ -86,7 +86,7 @@ class CustomerBookingService {
 		$type = $booking->bookingType;
 
 		$canCancel = $this->settings->allowCustomerCancel()
-			&& in_array( $booking->status, array( BookingStatus::APPROVED, BookingStatus::PENDING ), true )
+			&& BookingStatus::holdsSlot( $booking->status )
 			&& $this->beforeCutoff( $booking );
 
 		return array(
