@@ -40,6 +40,7 @@ class HardenSchema extends BaseMigration {
 
 		$this->add_index( $bookings, 'idx_status_start_utc', array( 'status', 'start_utc' ) );
 		$this->add_index( $bookings, 'idx_payment_id', array( 'payment_id' ) );
+		$this->add_index( $bookings, 'idx_email', array( 'email' ) );
 
 		$this->add_foreign_key( $bookings, 'fk_bookings_booking_type', 'booking_type_id', $types, 'RESTRICT' );
 		$this->add_foreign_key( $bookings, 'fk_bookings_payment', 'payment_id', $payments, 'SET NULL' );
@@ -55,6 +56,7 @@ class HardenSchema extends BaseMigration {
 		$this->drop_foreign_key( $bookings, 'fk_bookings_payment' );
 		$this->drop_index( $bookings, 'idx_status_start_utc' );
 		$this->drop_index( $bookings, 'idx_payment_id' );
+		$this->drop_index( $bookings, 'idx_email' );
 
 		if ( $this->column_exists( $types, 'active' ) ) {
 			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP COLUMN `active`', $types ) );
