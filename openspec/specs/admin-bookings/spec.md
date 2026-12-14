@@ -141,3 +141,40 @@ Admin screens SHALL read services from `booking_types` and slots from `admin/slo
 #### Scenario: Slot request
 - **WHEN** the New Booking drawer loads a month
 - **THEN** it calls `admin/slots?booking_type_id=&month=YYYY-MM`
+
+### Requirement: Paid amount reflects received payments
+Changing a booking's service SHALL NOT change `paid_amount`.
+
+#### Scenario: Service change on unpaid booking
+- **WHEN** the service of an unpaid booking changes
+- **THEN** `paid_amount` stays 0
+
+### Requirement: Admin cannot set Pending
+The booking drawer SHALL offer "Pending" only when the booking is already pending.
+
+#### Scenario: Approved booking
+- **WHEN** the owner edits an approved booking
+- **THEN** the status choices are Approved and Cancelled
+
+### Requirement: Approved bookings are labelled Confirmed
+Every user-facing label for status `approved` SHALL read "Confirmed", including emails.
+
+#### Scenario: Status badge
+- **WHEN** a booking is approved
+- **THEN** its badge, drawer and emails read "Confirmed"
+
+### Requirement: Search matches customer contact details
+Booking search SHALL match customer name, email, phone and service name.
+
+#### Scenario: Email search
+- **WHEN** the owner searches a customer's email
+- **THEN** that customer's bookings are listed
+
+### Requirement: Bookings with a recorded payment are not deletable
+Deleting a booking whose payment is completed SHALL fail with 422 and the message "This booking has
+a recorded payment. Cancel it instead to keep your payment records accurate." Other deletions SHALL
+remove the booking's payment row in the same transaction. The UI SHALL disable Delete and show that message.
+
+#### Scenario: Paid booking
+- **WHEN** the owner opens a booking with a completed payment
+- **THEN** Delete is disabled with the explanation

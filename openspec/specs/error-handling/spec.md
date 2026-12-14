@@ -53,3 +53,11 @@ error.
 - **WHEN** a database error or a payment-SDK error reaches the router
 - **THEN** the response is a 500 with a generic message containing none of the internal text
 - **AND** the original message is written to the plugin log
+
+### Requirement: Validation messages use human field labels
+Validation messages SHALL name fields with translated labels supplied by the request (falling back
+to the humanised key), e.g. "Price must be at least 0."
+
+#### Scenario: Negative price
+- **WHEN** price is -1
+- **THEN** the message is "Price must be at least 0."
