@@ -77,8 +77,8 @@ const WorkingDaysInput = ( { value, onChange, minuteInterval = 30 }: WorkingDays
 			{ orderedDayKeys().map( day => {
 				const slots = availability[ day ] ?? [];
 				return (
-					<div className="flex gap-5" key={ day }>
-						<div className="w-32 flex gap-2 text-gray-800 font-medium mt-2">
+					<div className="flex flex-col gap-2 md:flex-row md:gap-5" key={ day }>
+						<div className="flex min-h-10 shrink-0 items-center gap-2 font-medium text-gray-800 md:mt-0 md:w-32">
 							<Switch
 								checked={ slots.length > 0 }
 								aria-label={ labels[ day ] }
@@ -87,15 +87,15 @@ const WorkingDaysInput = ( { value, onChange, minuteInterval = 30 }: WorkingDays
 							{ labels[ day ] }
 						</div>
 
-						<div className="space-y-2">
+						<div className="min-w-0 flex-1 space-y-2">
 							{ slots.map( ( slot, i ) => (
-								<div className="flex items-center gap-4 px-4" key={ i }>
+								<div className="flex items-center gap-2 md:gap-4 md:px-4" key={ i }>
 									<Select
 										value={ slot.start }
 										onValueChange={ time => editSlot( day, i, 'start', time ) }
 									>
 										<SelectTrigger
-											className="w-[110px]"
+											className="h-10 min-w-0 flex-1 md:h-9 md:w-[110px] md:flex-none"
 											aria-label={ __( 'Start', 'solo-booking' ) }
 										>
 											<SelectValue placeholder={ __( 'Start', 'solo-booking' ) } />
@@ -115,7 +115,10 @@ const WorkingDaysInput = ( { value, onChange, minuteInterval = 30 }: WorkingDays
 										}
 										onValueChange={ time => editSlot( day, i, 'end', time ) }
 									>
-										<SelectTrigger className="w-[110px]" aria-label={ __( 'End', 'solo-booking' ) }>
+										<SelectTrigger
+											className="h-10 min-w-0 flex-1 md:h-9 md:w-[110px] md:flex-none"
+											aria-label={ __( 'End', 'solo-booking' ) }
+										>
 											<SelectValue placeholder={ __( 'End', 'solo-booking' ) } />
 										</SelectTrigger>
 										<SelectContent>
@@ -133,7 +136,7 @@ const WorkingDaysInput = ( { value, onChange, minuteInterval = 30 }: WorkingDays
 										<button
 											type="button"
 											aria-label={ __( 'Add hours', 'solo-booking' ) }
-											className="flex items-center justify-center text-black size-9 rounded hover:bg-slate-100 transition-all"
+											className="flex items-center justify-center text-black size-10 shrink-0 md:size-9 rounded hover:bg-slate-100 transition-all"
 											onClick={ () => setDay( day, [ ...slots, ...freshSlots() ] ) }
 										>
 											<PlusIcon />
@@ -142,7 +145,7 @@ const WorkingDaysInput = ( { value, onChange, minuteInterval = 30 }: WorkingDays
 										<button
 											type="button"
 											aria-label={ __( 'Remove hours', 'solo-booking' ) }
-											className="flex items-center justify-center text-black size-9 rounded hover:bg-red-200 transition-all"
+											className="flex items-center justify-center text-black size-10 shrink-0 md:size-9 rounded hover:bg-red-200 transition-all"
 											onClick={ () =>
 												setDay(
 													day,

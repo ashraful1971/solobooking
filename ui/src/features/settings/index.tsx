@@ -132,7 +132,7 @@ const Settings = () => {
 
 			<div className="sb-grid-settings">
 				{ /* Left nav */ }
-				<div style={ { display: 'flex', flexDirection: 'column', gap: 2 } }>
+				<div className="sb-settings-nav">
 					{ getTabs().map( tab => {
 						const isActive = activeTab === tab.key;
 						return (
@@ -170,20 +170,7 @@ const Settings = () => {
 				</div>
 
 				{ /* Right panel — white card */ }
-				<div
-					style={ {
-						background: 'var(--sb-card)',
-						borderRadius: 'var(--sb-radius)',
-						boxShadow: 'var(--sb-shadow-sm)',
-						border: '1px solid var(--sb-border)',
-						padding: '26px 28px',
-						display: 'flex',
-						flexDirection: 'column',
-						gap: 24,
-					} }
-				>
-					{ renderPanel() }
-				</div>
+				<div className="sb-settings-panel">{ renderPanel() }</div>
 			</div>
 		</div>
 	);

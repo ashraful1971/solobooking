@@ -130,6 +130,7 @@ const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
 					</span>
 					<button
 						type="button"
+						className="sb-icon-btn"
 						aria-label={ __( 'Close', 'solo-booking' ) }
 						onClick={ close }
 						style={ {

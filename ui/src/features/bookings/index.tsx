@@ -38,22 +38,22 @@ const ellipsis = {
 } as const;
 
 const BookingRowSkeleton = () => (
-	<DataRow template={ TABLE_COLS }>
-		<div style={ { display: 'flex', alignItems: 'center', gap: 10 } }>
+	<DataRow>
+		<div className="sb-cell-primary" style={ { display: 'flex', alignItems: 'center', gap: 10 } }>
 			<Skeleton width={ 30 } height={ 30 } radius={ 15 } />
 			<div style={ { display: 'flex', flexDirection: 'column', gap: 5 } }>
 				<Skeleton width={ 100 } height={ 12 } />
 				<Skeleton width={ 72 } height={ 10 } />
 			</div>
 		</div>
-		<Skeleton width={ 90 } height={ 12 } />
-		<div style={ { display: 'flex', flexDirection: 'column', gap: 5 } }>
+		<Skeleton className="sb-cell-full" width={ 90 } height={ 12 } />
+		<div className="sb-cell-when" style={ { display: 'flex', flexDirection: 'column', gap: 5 } }>
 			<Skeleton width={ 72 } height={ 12 } />
 			<Skeleton width={ 52 } height={ 10 } />
 		</div>
-		<Skeleton width={ 40 } height={ 13 } />
-		<Skeleton width={ 64 } height={ 22 } radius={ 99 } />
-		<Skeleton width={ 32 } height={ 28 } radius={ 6 } />
+		<Skeleton className="sb-cell-aside" width={ 40 } height={ 13 } />
+		<Skeleton className="sb-cell-status" width={ 64 } height={ 22 } radius={ 99 } />
+		<Skeleton className="sb-cell-action" width={ 32 } height={ 28 } radius={ 6 } />
 	</DataRow>
 );
 
@@ -107,8 +107,11 @@ const Bookings = () => {
 			);
 		}
 		return results.map( b => (
-			<DataRow key={ b.id } template={ TABLE_COLS } onClick={ () => setSelected( b ) }>
-				<div style={ { display: 'flex', alignItems: 'center', gap: 10 } }>
+			<DataRow key={ b.id } onClick={ () => setSelected( b ) }>
+				<div
+					className="sb-cell-primary"
+					style={ { display: 'flex', alignItems: 'center', gap: 10 } }
+				>
 					<Avatar name={ b.name } size={ 30 } />
 					<div style={ { minWidth: 0 } }>
 						<div style={ { fontWeight: 500, fontSize: 13.5, ...ellipsis } }>{ b.name }</div>
@@ -121,13 +124,14 @@ const Bookings = () => {
 				</div>
 
 				<div
+					className="sb-cell-full"
 					title={ bookingTypeName( b ) }
 					style={ { fontSize: 13, color: 'var(--sb-text)', paddingRight: 16, ...ellipsis } }
 				>
 					{ bookingTypeName( b ) }
 				</div>
 
-				<div>
+				<div className="sb-cell-when">
 					<div style={ { fontSize: 13, fontWeight: 500 } }>
 						{ formatDate( b.start_local.substring( 0, 10 ) ) }
 					</div>
@@ -136,15 +140,18 @@ const Bookings = () => {
 					</div>
 				</div>
 
-				<div style={ { fontWeight: 600, fontSize: 13.5 } }>{ formatMoney( b.amount ) }</div>
+				<div className="sb-cell-aside" style={ { fontWeight: 600, fontSize: 13.5 } }>
+					{ formatMoney( b.amount ) }
+				</div>
 
-				<div>
+				<div className="sb-cell-status">
 					<Badge status={ b.status } />
 				</div>
 
-				<div style={ { display: 'flex', gap: 6 } }>
+				<div className="sb-cell-action" style={ { display: 'flex', gap: 6 } }>
 					<button
 						type="button"
+						className="sb-icon-btn"
 						aria-label={ __( 'View booking', 'solo-booking' ) }
 						onClick={ e => {
 							e.stopPropagation();
@@ -182,6 +189,7 @@ const Bookings = () => {
 							<Icon name="plus" size={ 14 } /> { __( 'New Booking', 'solo-booking' ) }
 						</button>
 						<div
+							className="sb-search-box"
 							style={ {
 								display: 'flex',
 								alignItems: 'center',
@@ -196,6 +204,7 @@ const Bookings = () => {
 							<Icon name="search" size={ 14 } stroke="var(--sb-muted)" />
 							<input
 								type="search"
+								className="sb-search"
 								value={ search }
 								aria-label={ __( 'Search bookings', 'solo-booking' ) }
 								onChange={ e => {
@@ -209,7 +218,6 @@ const Bookings = () => {
 									outline: 'none',
 									fontSize: 13.5,
 									color: 'var(--sb-text)',
-									width: 180,
 									fontFamily: 'inherit',
 								} }
 							/>

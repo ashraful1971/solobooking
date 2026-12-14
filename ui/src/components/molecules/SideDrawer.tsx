@@ -38,7 +38,7 @@ const SideDrawer = ( { title, ariaLabel, headerActions, onClose, children }: Sid
 				role="dialog"
 				aria-modal="true"
 				aria-label={ ariaLabel ?? title }
-				className={ isClosing ? 'sb-drawer-exit' : 'sb-drawer-enter' }
+				className={ `sb-drawer ${ isClosing ? 'sb-drawer-exit' : 'sb-drawer-enter' }` }
 				style={ {
 					position: 'fixed',
 					top: 'var(--wp-admin--admin-bar--height, 0px)',
@@ -70,6 +70,7 @@ const SideDrawer = ( { title, ariaLabel, headerActions, onClose, children }: Sid
 						<button
 							type="button"
 							aria-label={ __( 'Close', 'solo-booking' ) }
+							className="sb-icon-btn"
 							onClick={ close }
 							style={ {
 								background: 'none',

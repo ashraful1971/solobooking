@@ -67,6 +67,7 @@ const UpcomingBookings = ( { bookings = [], onViewAll }: UpcomingBookingsProps )
 			bookings.map( ( b, i ) => (
 				<div
 					key={ b.id ?? i }
+					className="sb-upcoming-row"
 					style={ {
 						padding: '14px 22px',
 						display: 'flex',
@@ -102,7 +103,7 @@ const UpcomingBookings = ( { bookings = [], onViewAll }: UpcomingBookingsProps )
 							{ b.duration ? ` · ${ formatDuration( b.duration ) }` : '' }
 						</div>
 					</div>
-					<div style={ { textAlign: 'right', flexShrink: 0 } }>
+					<div className="sb-upcoming-when" style={ { textAlign: 'right', flexShrink: 0 } }>
 						<div style={ { fontSize: 12, color: 'var(--sb-muted)', marginBottom: 4 } }>
 							{ formatDate( b.start_local.substring( 0, 10 ) ) },{ ' ' }
 							{ formatTime( b.start_local.substring( 11, 19 ) ) }

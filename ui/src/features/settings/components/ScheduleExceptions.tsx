@@ -103,6 +103,7 @@ const ScheduleExceptions = () => {
 						</div>
 						<button
 							type="button"
+							className="sb-icon-btn"
 							aria-label={ __( 'Remove', 'solo-booking' ) }
 							onClick={ () => deleteException.mutate( item.id ) }
 							style={ {
@@ -144,6 +145,7 @@ const ScheduleExceptions = () => {
 						<button
 							key={ v }
 							type="button"
+							className="sb-tab-btn"
 							onClick={ () => setType( v ) }
 							style={ {
 								flex: 1,

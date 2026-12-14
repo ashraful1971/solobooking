@@ -15,24 +15,16 @@ const TABLE_COLS = '2fr 1.2fr 1fr 0.9fr 1.2fr';
 const MIN_TABLE_WIDTH = 560;
 
 const PaymentRowSkeleton = () => (
-	<div
-		style={ {
-			display: 'grid',
-			gridTemplateColumns: TABLE_COLS,
-			padding: '14px 20px',
-			borderBottom: '1px solid var(--sb-border)',
-			alignItems: 'center',
-		} }
-	>
-		<div style={ { display: 'flex', alignItems: 'center', gap: 10 } }>
+	<DataRow>
+		<div className="sb-cell-primary" style={ { display: 'flex', alignItems: 'center', gap: 10 } }>
 			<Skeleton width={ 32 } height={ 32 } radius={ 8 } />
 			<Skeleton width={ 130 } height={ 12 } />
 		</div>
-		<Skeleton width={ 60 } height={ 12 } />
-		<Skeleton width={ 48 } height={ 14 } />
-		<Skeleton width={ 64 } height={ 22 } radius={ 99 } />
-		<Skeleton width={ 88 } height={ 12 } />
-	</div>
+		<Skeleton className="sb-cell-full" width={ 60 } height={ 12 } />
+		<Skeleton className="sb-cell-aside" width={ 48 } height={ 14 } />
+		<Skeleton className="sb-cell-status" width={ 64 } height={ 22 } radius={ 99 } />
+		<Skeleton className="sb-cell-when" width={ 88 } height={ 12 } />
+	</DataRow>
 );
 
 const Payments = () => {
@@ -62,8 +54,11 @@ const Payments = () => {
 			);
 		}
 		return results.map( p => (
-			<DataRow key={ p.id } template={ TABLE_COLS }>
-				<div style={ { display: 'flex', alignItems: 'center', gap: 10 } }>
+			<DataRow key={ p.id }>
+				<div
+					className="sb-cell-primary"
+					style={ { display: 'flex', alignItems: 'center', gap: 10 } }
+				>
 					<div
 						style={ {
 							width: 32,
@@ -93,12 +88,16 @@ const Payments = () => {
 					</span>
 				</div>
 
-				<div style={ { fontSize: 13, textTransform: 'capitalize' } }>{ p.method }</div>
-				<div style={ { fontWeight: 600, fontSize: 14 } }>{ formatMoney( p.amount ) }</div>
-				<div>
+				<div className="sb-cell-full" style={ { fontSize: 13, textTransform: 'capitalize' } }>
+					{ p.method }
+				</div>
+				<div className="sb-cell-aside" style={ { fontWeight: 600, fontSize: 14 } }>
+					{ formatMoney( p.amount ) }
+				</div>
+				<div className="sb-cell-status">
 					<Badge status={ p.status } />
 				</div>
-				<div style={ { fontSize: 13, color: 'var(--sb-muted)' } }>
+				<div className="sb-cell-when" style={ { fontSize: 13, color: 'var(--sb-muted)' } }>
 					{ formatDate( p.created_at ) }
 				</div>
 			</DataRow>

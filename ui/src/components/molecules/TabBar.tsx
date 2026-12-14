@@ -30,6 +30,7 @@ const TabBar = ( { tabs, active, onChange, size = 'md' }: TabBarProps ) => {
 				<button
 					key={ t.key }
 					type="button"
+					className="sb-tab-btn"
 					onClick={ () => onChange( t.key ) }
 					style={ {
 						fontSize: fs,
