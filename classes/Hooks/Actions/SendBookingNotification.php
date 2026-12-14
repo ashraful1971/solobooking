@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Services\BookingMailer;
 use Techimium\SoloBooking\Hooks\BaseHook;
+use function Techimium\SoloBooking\app;
 
 /**
  * Notify both parties when a booking is created — unless it is awaiting an

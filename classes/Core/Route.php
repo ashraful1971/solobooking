@@ -11,6 +11,7 @@ use Techimium\SoloBooking\Core\ApiExceptionHandler;
 use Techimium\SoloBooking\App\Exceptions\InvalidMiddlewareException;
 use Techimium\SoloBooking\App\Exceptions\InvalidRoutActionException;
 use Techimium\SoloBooking\Core\Request;
+use function Techimium\SoloBooking\app;
 
 /**
  * Handles route registration and middleware for the Solo Booking REST API.
@@ -68,12 +69,12 @@ class Route {
 	protected $action;
 
 	/**
-	 * Optional middleware class.
+	 * Middleware classes, run in order; the first to return anything but true stops the request.
 	 *
 	 * @since 3.0.0
-	 * @var string|null
+	 * @var string[]
 	 */
-	protected $middleware = null;
+	protected $middleware = array();
 
 	/**
 	 * Regex patterns.
@@ -100,11 +101,11 @@ class Route {
 	 *
 	 * @since 3.0.0
 	 *
-	 * @param string $middleware The fully qualified class name of the middleware.
+	 * @param string|string[] $middleware Fully qualified middleware class name(s).
 	 * @return $this
 	 */
-	public function middleware( string $middleware ) {
-		$this->middleware = $middleware;
+	public function middleware( $middleware ) {
+		$this->middleware = array_values( array_unique( array_merge( $this->middleware, (array) $middleware ) ) );
 
 		return $this;
 	}
@@ -258,10 +259,10 @@ class Route {
 	 *
 	 * @param string $name The base URI for the resource (e.g., 'bookings').
 	 * @param string $controller The controller class.
-	 * @param string $middleware Optional middleware.
+	 * @param string|string[] $middleware Optional middleware.
 	 * @return void
 	 */
-	public static function resource( string $name, string $controller, string $middleware ) {
+	public static function resource( string $name, string $controller, $middleware = array() ) {
 		// Index - GET /resource
 		static::get( "/{$name}", array( $controller, 'index' ) )->middleware( $middleware );
 
@@ -411,27 +412,37 @@ class Route {
 	 *
 	 * @since 3.0.0
 	 *
-	 * @return callable|null
+	 * @return callable
 	 * @throws InvalidMiddlewareException
 	 */
 	protected function resolve_middleware() {
-		if ( is_null( $this->middleware ) ) {
+		if ( empty( $this->middleware ) ) {
 			// Public route. WP requires an explicit permission_callback since 5.5;
 			// null triggers a _doing_it_wrong notice on every REST bootstrap.
 			return '__return_true';
 		}
 
-		if ( ! class_exists( $this->middleware ) ) {
-			throw new InvalidMiddlewareException(
-				/* translators: %s = middleware class name */
-				sprintf( __( 'Middleware %s not found', 'solo-booking' ), $this->middleware )
-			);
+		foreach ( $this->middleware as $middleware ) {
+			if ( ! class_exists( $middleware ) ) {
+				throw new InvalidMiddlewareException(
+					/* translators: %s = middleware class name */
+					sprintf( __( 'Middleware %s not found', 'solo-booking' ), $middleware )
+				);
+			}
 		}
 
 		return function ( $restRequest ) {
 			$request = Request::from_wp_rest_request( $restRequest );
 
-			return ( new $this->middleware() )->handle( $request );
+			foreach ( $this->middleware as $middleware ) {
+				$result = ( new $middleware() )->handle( $request );
+
+				if ( true !== $result ) {
+					return $result;
+				}
+			}
+
+			return true;
 		};
 	}
 }

@@ -11,6 +11,7 @@ use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Services\BookingService;
 use Techimium\SoloBooking\App\Services\SlotService;
 use Techimium\SoloBooking\Enums\PaymentMethod;
+use function Techimium\SoloBooking\app;
 
 class BufferTimeTest extends IntegrationTestCase {
 

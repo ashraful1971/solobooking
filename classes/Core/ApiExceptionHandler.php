@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\Core;
 defined( 'ABSPATH' ) || exit;
 
 use Stripe\Exception\ExceptionInterface as StripeException;
+use Techimium\SoloBooking\App\Exceptions\ModelNotFoundException;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Throwable;
 
@@ -17,6 +18,13 @@ class ApiExceptionHandler {
 			return Response::create()->json(
 				array( 'message' => $exception->getMessage() ),
 				Response::UNPROCESSABLE_ENTITY,
+			);
+		}
+
+		if ( $exception instanceof ModelNotFoundException ) {
+			return Response::create()->json(
+				array( 'message' => $exception->getMessage() ),
+				Response::NOT_FOUND,
 			);
 		}
 

@@ -8,120 +8,102 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Techimium\SoloBooking\Core\QueryBuilder;
 use Techimium\SoloBooking\Enums\BookingStatus;
 
 class Booking extends Model {
 
 	protected static $table_name = 'sb_bookings';
 
+	protected static $fillable = array(
+		'booking_type_id',
+		'payment_id',
+		'name',
+		'phone',
+		'email',
+		'description',
+		'amount',
+		'paid_amount',
+		'start_local',
+		'end_local',
+		'start_utc',
+		'end_utc',
+		'business_tz',
+		'customer_tz',
+		'status',
+	);
+
+	protected static $casts = array(
+		'id'              => 'int',
+		'booking_type_id' => 'int',
+		'payment_id'      => 'int',
+		'amount'          => 'int',
+		'paid_amount'     => 'int',
+	);
+
+	public static function notFoundMessage(): string {
+		return __( 'Booking not found.', 'solo-booking' );
+	}
+
+	/** Bookings that currently hold their time slot. */
+	public static function holdingSlot(): QueryBuilder {
+		return static::query()->where_in( 'status', array( BookingStatus::APPROVED, BookingStatus::PENDING ) );
+	}
+
 	/**
-	 * Find booking IDs whose own name or joined booking type's name matches $term.
-	 * Bypasses QueryBuilder's `where(..., 'LIKE', ...)` (which double-escapes `%`
-	 * and never wraps the term in wildcards) by building the LIKE pattern directly
-	 * with `$wpdb->esc_like()`, the same way the rest of this model hand-writes SQL.
+	 * IDs of bookings whose own name or booking type's name contains $term.
 	 *
 	 * @return int[]
 	 */
 	public static function search( string $term ): array {
-		global $wpdb;
+		$like    = QueryBuilder::like( $term );
+		$typeIds = BookingType::query()->where( 'name', 'LIKE', $like )->pluck( 'id' );
 
-		$bookingsTable = static::tableName();
-		$typesTable    = BookingType::tableName();
-		$like          = '%' . $wpdb->esc_like( $term ) . '%';
-
-		$ids = $wpdb->get_col(
-			$wpdb->prepare(
-				'SELECT b.id FROM %i b LEFT JOIN %i t ON b.booking_type_id = t.id WHERE b.name LIKE %s OR t.name LIKE %s',
-				$bookingsTable,
-				$typesTable,
-				$like,
-				$like
-			)
+		return array_map(
+			'intval',
+			static::query()->where( 'name', 'LIKE', $like )->or_where( 'booking_type_id', 'IN', array_map( 'intval', $typeIds ) )->pluck( 'id' )
 		);
-
-		return array_map( 'intval', $ids );
 	}
 
-	/**
-	 * Count bookings grouped by status, across the full dataset (not a single page).
-	 *
-	 * @return array<string,int>
-	 */
+	/** @return array<string,int> Booking count per status, across the full dataset. */
 	public static function countsByStatus(): array {
-		global $wpdb;
-
-		$rows = $wpdb->get_results(
-			$wpdb->prepare( 'SELECT status, COUNT(*) AS count FROM %i GROUP BY status', static::tableName() ),
-			ARRAY_A
-		);
-
-		$counts = array();
-		foreach ( $rows as $row ) {
-			$counts[ $row['status'] ] = (int) $row['count'];
-		}
-
-		return $counts;
+		return static::query()->countBy( 'status' );
 	}
 
 	/**
-	 * Find bookings by exact customer email, one page at a time, joined with the
-	 * booking type's name. Used by the privacy exporter/eraser (see
-	 * Hooks\Actions\RegisterPrivacyHooks) — the exporter uses $page for genuine
-	 * OFFSET-based paging since export doesn't mutate data between calls; the
-	 * eraser always requests page 1, since each erased row stops matching $email
-	 * and the "next page" is therefore always at offset 0.
+	 * One page of bookings for an exact customer email, with their booking type
+	 * loaded. The privacy exporter pages with $page; the eraser always asks for
+	 * page 1, because each erased row stops matching and the next page is again
+	 * at offset 0.
 	 *
-	 * @return object[]
+	 * @return static[]
 	 */
 	public static function findByEmail( string $email, int $page, int $perPage = 20 ): array {
-		global $wpdb;
-
-		$offset = ( max( 1, $page ) - 1 ) * $perPage;
-
-		return $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT b.*, t.name AS booking_type_name FROM %i b LEFT JOIN %i t ON b.booking_type_id = t.id
-				 WHERE b.email = %s ORDER BY b.id ASC LIMIT %d OFFSET %d',
-				static::tableName(),
-				BookingType::tableName(),
-				$email,
-				$perPage,
-				$offset
-			)
-		);
+		return static::query()
+			->with( 'bookingType' )
+			->where( 'email', $email )
+			->order_by( 'id', 'ASC' )
+			->limit( $perPage )
+			->offset( ( max( 1, $page ) - 1 ) * $perPage )
+			->get();
 	}
 
 	/**
-	 * Fetch all approved/pending bookings for a calendar month in one query.
-	 * Returns bookings grouped by date:
+	 * Booked time ranges of a calendar month, grouped by local date:
 	 * ['Y-m-d' => [['H:i:s', 'H:i:s', buffer_minutes], ...]], where buffer_minutes is
 	 * the booking type's own buffer (0 when it has none).
 	 */
 	public static function getBookedSlotsForMonth( int $month, int $year ): array {
-		global $wpdb;
-
-		$table    = static::getTableName( static::$table_name );
 		$firstDay = sprintf( '%04d-%02d-01 00:00:00', $year, $month );
-		$lastDay  = sprintf( '%04d-%02d-%02d 23:59:59', $year, $month, (int) ( new \DateTimeImmutable( sprintf( '%04d-%02d-01', $year, $month ) ) )->format( 't' ) );
-
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT DATE(b.start_local) AS date, TIME(b.start_local) AS start_time, TIME(b.end_local) AS end_time, COALESCE(t.buffer_time, 0) AS buffer
-				 FROM %i b LEFT JOIN %i t ON t.id = b.booking_type_id
-				 WHERE b.status IN (%s, %s) AND b.start_local BETWEEN %s AND %s',
-				$table,
-				BookingType::tableName(),
-				BookingStatus::APPROVED,
-				BookingStatus::PENDING,
-				$firstDay,
-				$lastDay,
-			),
-			ARRAY_A,
-		);
+		$lastDay  = sprintf( '%04d-%02d-%02d 23:59:59', $year, $month, (int) ( new DateTimeImmutable( $firstDay ) )->format( 't' ) );
 
 		$byDate = array();
-		foreach ( $rows as $row ) {
-			$byDate[ $row['date'] ][] = array( $row['start_time'], $row['end_time'], (int) $row['buffer'] );
+		foreach ( static::holdingSlot()->with( 'bookingType' )->where_between( 'start_local', $firstDay, $lastDay )->get() as $booking ) {
+			$byDate[ substr( $booking->start_local, 0, 10 ) ][] = array(
+				substr( $booking->start_local, 11 ),
+				substr( $booking->end_local, 11 ),
+				$booking->ownBufferMinutes(),
+			);
 		}
 
 		return $byDate;
@@ -141,30 +123,47 @@ class Booking extends Model {
 	 * @param int               $defaultBuffer Buffer for existing bookings whose type has none.
 	 */
 	public static function isBooked( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId = null, int $bufferMinutes = 0, int $defaultBuffer = 0 ): bool {
-		global $wpdb;
+		$utc           = new DateTimeZone( 'UTC' );
+		$startUtc      = $start->setTimezone( $utc );
+		$endUtc        = $end->setTimezone( $utc )->modify( '+' . max( 0, $bufferMinutes ) . ' minutes' );
+		$defaultBuffer = max( 0, $defaultBuffer );
+		$widestBuffer  = max( $defaultBuffer, (int) BookingType::query()->max( 'buffer_time' ) );
 
-		$utc  = new DateTimeZone( 'UTC' );
-		$sUtc = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-		$eUtc = $end->setTimezone( $utc )->modify( '+' . max( 0, $bufferMinutes ) . ' minutes' )->format( 'Y-m-d H:i:s' );
+		// A booking can only reach the proposed start through its buffer if it ended
+		// no more than the widest buffer in use before it; the exact check follows in PHP.
+		$candidates = static::holdingSlot()
+			->with( 'bookingType' )
+			->where( 'start_utc', '<', $endUtc->format( 'Y-m-d H:i:s' ) )
+			->where( 'end_utc', '>', $startUtc->modify( "-{$widestBuffer} minutes" )->format( 'Y-m-d H:i:s' ) );
 
-		$sql = $wpdb->prepare(
-			'SELECT COUNT(*) FROM %i b LEFT JOIN %i t ON t.id = b.booking_type_id
-			 WHERE b.status IN (%s, %s) AND b.start_utc < %s
-			 AND DATE_ADD(b.end_utc, INTERVAL IF(COALESCE(t.buffer_time, 0) > 0, t.buffer_time, %d) MINUTE) > %s
-			 AND b.id != %d',
-			static::getTableName( static::$table_name ),
-			BookingType::tableName(),
-			BookingStatus::APPROVED,
-			BookingStatus::PENDING,
-			$eUtc,
-			max( 0, $defaultBuffer ),
-			$sUtc,
-			(int) $excludeId
-		);
+		if ( null !== $excludeId ) {
+			$candidates->where( 'id', '!=', $excludeId );
+		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql is the result of $wpdb->prepare() above
-		$count = $wpdb->get_var( $sql );
+		foreach ( $candidates->get() as $booking ) {
+			$buffer    = $booking->ownBufferMinutes() > 0 ? $booking->ownBufferMinutes() : $defaultBuffer;
+			$heldUntil = ( new DateTimeImmutable( $booking->end_utc, $utc ) )->modify( "+{$buffer} minutes" );
 
-		return (int) $count > 0;
+			if ( $heldUntil > $startUtc ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** The booking type's own buffer after a booking; 0 when it has none (or the type is gone). */
+	public function ownBufferMinutes(): int {
+		$type = $this->bookingType;
+
+		return $type ? $type->buffer_time : 0;
+	}
+
+	protected function bookingType(): Relation {
+		return $this->belongsTo( BookingType::class, 'booking_type_id' );
+	}
+
+	protected function payment(): Relation {
+		return $this->belongsTo( Payment::class, 'payment_id' );
 	}
 }

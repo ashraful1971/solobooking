@@ -174,10 +174,10 @@ class SlotService {
 		$openByDate = array();
 		$blocks     = array();
 
-		foreach ( ScheduleException::overlappingUtc( $rangeStart, $rangeEnd ) as $ex ) {
-			foreach ( $this->tz->splitToLocalDays( $ex['start_utc'], $ex['end_utc'] ) as $date => $ranges ) {
+		foreach ( ScheduleException::overlapping( $rangeStart, $rangeEnd )->get() as $ex ) {
+			foreach ( $this->tz->splitToLocalDays( $ex->start_utc, $ex->end_utc ) as $date => $ranges ) {
 				foreach ( $ranges as $range ) {
-					if ( $ex['type'] === ExceptionType::OPEN ) {
+					if ( $ex->type === ExceptionType::OPEN ) {
 						$openByDate[ $date ][] = array(
 							'start' => $range[0],
 							'end'   => $range[1],

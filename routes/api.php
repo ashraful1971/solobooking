@@ -15,25 +15,30 @@ use Techimium\SoloBooking\App\Http\Middlewares\PublicBookingMiddleware;
 use Techimium\SoloBooking\App\Http\Middlewares\SlotsRateLimitMiddleware;
 use Techimium\SoloBooking\Core\Route;
 
-Route::set_namespace('/solo-booking/v1');
+Route::set_namespace('solo-booking/v1');
 
 // Admin routes
-Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(AuthMiddleware::class);
+Route::group(
+	array( 'middleware' => AuthMiddleware::class ),
+	function () {
+		Route::get('/dashboard', [DashboardController::class, 'index']);
 
-Route::resource('booking_types', BookingTypeController::class, AuthMiddleware::class);
-Route::resource('bookings', BookingController::class, AuthMiddleware::class);
-Route::get('/options', [OptionController::class, 'index'])->middleware(AuthMiddleware::class);
-Route::post('/options', [OptionController::class, 'store'])->middleware(AuthMiddleware::class);
-Route::get('/options/{id}', [OptionController::class, 'show'])->where('id', '\d+')->middleware(AuthMiddleware::class);
+		Route::resource('booking_types', BookingTypeController::class);
+		Route::resource('bookings', BookingController::class);
+		Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel'])->where('id', '\d+');
 
-Route::get('/payments', [PaymentController::class, 'index'])->middleware(AuthMiddleware::class);
-Route::delete('/payments/{id}', [PaymentController::class, 'destroy'])->where('id', '\d+')->middleware(AuthMiddleware::class);
+		Route::get('/options', [OptionController::class, 'index']);
+		Route::post('/options', [OptionController::class, 'store']);
+		Route::get('/options/{id}', [OptionController::class, 'show'])->where('id', '\d+');
 
-Route::get('/schedule_exceptions', [ScheduleExceptionController::class, 'index'])->middleware(AuthMiddleware::class);
-Route::post('/schedule_exceptions', [ScheduleExceptionController::class, 'store'])->middleware(AuthMiddleware::class);
-Route::delete('/schedule_exceptions/{id}', [ScheduleExceptionController::class, 'destroy'])->where('id', '\d+')->middleware(AuthMiddleware::class);
+		// Payments are an audit trail: read-only.
+		Route::get('/payments', [PaymentController::class, 'index']);
 
-Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel'])->where('id', '\d+')->middleware(AuthMiddleware::class);
+		Route::get('/schedule_exceptions', [ScheduleExceptionController::class, 'index']);
+		Route::post('/schedule_exceptions', [ScheduleExceptionController::class, 'store']);
+		Route::delete('/schedule_exceptions/{id}', [ScheduleExceptionController::class, 'destroy'])->where('id', '\d+');
+	}
+);
 
 // Public routes
 Route::get('/nonce', [BookingController::class, 'nonce'])->middleware(NonceRateLimitMiddleware::class);

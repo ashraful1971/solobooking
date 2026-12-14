@@ -29,7 +29,6 @@ class ApiExceptionHandlerTest extends IntegrationTestCase {
 	public function test_database_errors_are_not_leaked(): void {
 		global $wpdb;
 		$wpdb->suppress_errors( true );
-		$this->setExpectedIncorrectUsage( 'wpdb::prepare' );
 
 		try {
 			QueryBuilder::raw( 'SELECT * FROM table_that_does_not_exist' );

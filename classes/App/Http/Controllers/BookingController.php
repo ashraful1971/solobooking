@@ -14,6 +14,7 @@ use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Services\BookingService;
 use Techimium\SoloBooking\App\Services\SlotService;
+use Techimium\SoloBooking\App\Services\StripeWebhookHandler;
 use Techimium\SoloBooking\App\Services\TimezoneService;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Log;
@@ -22,11 +23,13 @@ use Techimium\SoloBooking\Core\Response;
 class BookingController {
 
 	private BookingService $bookingService;
+	private StripeWebhookHandler $webhookHandler;
 	private TimezoneService $tzService;
 	private SlotService $slotService;
 
-	public function __construct( BookingService $bookingService, TimezoneService $tzService, SlotService $slotService ) {
+	public function __construct( BookingService $bookingService, StripeWebhookHandler $webhookHandler, TimezoneService $tzService, SlotService $slotService ) {
 		$this->bookingService = $bookingService;
+		$this->webhookHandler = $webhookHandler;
 		$this->tzService      = $tzService;
 		$this->slotService    = $slotService;
 	}
@@ -43,29 +46,7 @@ class BookingController {
 		}
 
 		if ( '' !== $search ) {
-			$ids = Booking::search( $search );
-
-			// No matches: short-circuit instead of running `WHERE id IN ()`, which is
-			// invalid SQL — return the same shape `paginate()` would for zero results.
-			if ( empty( $ids ) ) {
-				return Response::create()->json(
-					array(
-						'success' => true,
-						'data'    => array(
-							'results'      => array(),
-							'count'        => 0,
-							'total'        => 0,
-							'limit'        => 10,
-							'current_page' => $page,
-							'has_more'     => false,
-							'counts'       => Booking::countsByStatus(),
-						),
-					),
-					Response::OK
-				);
-			}
-
-			$query = $query->where_in( 'id', $ids );
+			$query = $query->where_in( 'id', Booking::search( $search ) );
 		}
 
 		return Response::create()->json(
@@ -78,12 +59,10 @@ class BookingController {
 	}
 
 	public function show( Request $request ): Response {
-		$data = Booking::query()->find( (int) $request->id );
-
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => $data,
+				'data'    => Booking::findOrFail( (int) $request->id ),
 			),
 			Response::OK
 		);
@@ -178,7 +157,7 @@ class BookingController {
 		$month = max( 1, min( 12, $month ) );
 		$year  = max( 2020, min( 2100, $year ) );
 
-		$bookingType = BookingType::query()->find( (int) $request->type );
+		$bookingType = BookingType::find( (int) $request->type );
 
 		if ( ! $bookingType ) {
 			return Response::create()->json(
@@ -207,7 +186,7 @@ class BookingController {
 		$sig     = is_array( $sig ) ? ( $sig[0] ?? '' ) : (string) ( $sig ?? '' );
 
 		try {
-			$this->bookingService->handleWebhook( $payload, $sig );
+			$this->webhookHandler->handle( $payload, $sig );
 		} catch ( \Stripe\Exception\SignatureVerificationException $e ) {
 			return Response::create()->json( array( 'message' => __( 'Invalid signature.', 'solo-booking' ) ), 400 );
 		} catch ( \UnexpectedValueException $e ) {

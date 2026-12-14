@@ -8,31 +8,24 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Techimium\SoloBooking\Core\QueryBuilder;
 use Techimium\SoloBooking\Enums\ExceptionType;
 
 class ScheduleException extends Model {
 
 	protected static $table_name = 'sb_schedule_exceptions';
 
-	/**
-	 * All exceptions overlapping a UTC window, as ['type','start_utc','end_utc'] rows.
-	 */
-	public static function overlappingUtc( string $startUtc, string $endUtc ): array {
-		global $wpdb;
+	protected static $fillable = array( 'type', 'start_utc', 'end_utc', 'source', 'external_id', 'title' );
 
-		$table = static::getTableName( static::$table_name );
+	protected static $casts = array( 'id' => 'int' );
 
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT type, start_utc, end_utc FROM %i WHERE start_utc < %s AND end_utc > %s',
-				$table,
-				$endUtc,
-				$startUtc
-			),
-			ARRAY_A
-		);
+	public static function notFoundMessage(): string {
+		return __( 'Schedule exception not found.', 'solo-booking' );
+	}
 
-		return $rows ?: array();
+	/** Exceptions overlapping a UTC window. */
+	public static function overlapping( string $startUtc, string $endUtc ): QueryBuilder {
+		return static::query()->where( 'start_utc', '<', $endUtc )->where( 'end_utc', '>', $startUtc );
 	}
 
 	/**
@@ -40,23 +33,10 @@ class ScheduleException extends Model {
 	 * used when creating a booking). Input may be in any timezone; compared in UTC.
 	 */
 	public static function overlapsBlock( DateTimeImmutable $start, DateTimeImmutable $end ): bool {
-		global $wpdb;
+		$utc = new DateTimeZone( 'UTC' );
 
-		$utc   = new DateTimeZone( 'UTC' );
-		$sUtc  = $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-		$eUtc  = $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-		$table = static::getTableName( static::$table_name );
-
-		$count = $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT COUNT(*) FROM %i WHERE type = %s AND start_utc < %s AND end_utc > %s',
-				$table,
-				ExceptionType::BLOCK,
-				$eUtc,
-				$sUtc
-			)
-		);
-
-		return (int) $count > 0;
+		return static::overlapping( $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ), $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' ) )
+			->where( 'type', ExceptionType::BLOCK )
+			->exists();
 	}
 }

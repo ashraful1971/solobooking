@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Services\BookingMailer;
 use Techimium\SoloBooking\Hooks\BaseHook;
+use function Techimium\SoloBooking\app;
 
 /**
  * Send the booking emails once an online payment has completed — the point at

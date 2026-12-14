@@ -6,10 +6,11 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\App\Services\BookingService;
+use Techimium\SoloBooking\App\Services\StripeWebhookHandler;
 use Techimium\SoloBooking\Enums\BookingStatus;
 use Techimium\SoloBooking\Enums\PaymentMethod;
 use Techimium\SoloBooking\Enums\PaymentStatus;
+use function Techimium\SoloBooking\app;
 
 class StripeWebhookTest extends IntegrationTestCase {
 
@@ -65,7 +66,7 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$time    = time();
 		$sig     = "t={$time},v1=" . hash_hmac( 'sha256', "{$time}.{$payload}", self::SECRET );
 
-		app( BookingService::class )->handleWebhook( $payload, $sig );
+		app( StripeWebhookHandler::class )->handle( $payload, $sig );
 	}
 
 	private function intent( object $booking, array $overrides = array() ): array {

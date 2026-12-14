@@ -11,6 +11,7 @@ use Techimium\SoloBooking\App\Services\BookingService;
 use Techimium\SoloBooking\Enums\BookingStatus;
 use Techimium\SoloBooking\Enums\PaymentMethod;
 use Techimium\SoloBooking\Enums\PaymentStatus;
+use function Techimium\SoloBooking\app;
 
 class PaymentMethodsTest extends IntegrationTestCase {
 

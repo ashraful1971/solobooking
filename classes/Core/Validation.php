@@ -237,18 +237,12 @@ class Validation {
 	 * the rule definition in code, never by request input.
 	 */
 	private function existsInTable( string $key, string $table, string $column ): void {
-		global $wpdb;
-
 		$value = $this->data[ $key ] ?? null;
 		if ( $value === null ) {
 			return;
 		}
 
-		$found = $wpdb->get_var(
-			$wpdb->prepare( 'SELECT 1 FROM %i WHERE %i = %s LIMIT 1', $wpdb->prefix . $table, $column, $value )
-		);
-
-		if ( ! $found ) {
+		if ( ! QueryBuilder::query()->table( $table )->where( $column, $value )->exists() ) {
 			$this->fail( "$key does not exist." );
 		}
 	}
@@ -258,18 +252,12 @@ class Validation {
 	 * whose `active` column is truthy. Assumes $table has an `active` tinyint(1) column.
 	 */
 	private function isActiveInTable( string $key, string $table ): void {
-		global $wpdb;
-
 		$value = $this->data[ $key ] ?? null;
 		if ( $value === null ) {
 			return;
 		}
 
-		$active = $wpdb->get_var(
-			$wpdb->prepare( 'SELECT active FROM %i WHERE id = %s LIMIT 1', $wpdb->prefix . $table, $value )
-		);
-
-		if ( (int) $active !== 1 ) {
+		if ( ! QueryBuilder::query()->table( $table )->where( 'id', $value )->where( 'active', 1 )->exists() ) {
 			$this->fail( "$key is not currently available." );
 		}
 	}

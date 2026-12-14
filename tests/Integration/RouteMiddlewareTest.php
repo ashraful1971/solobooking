@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\Tests\Integration;
+
+use ReflectionMethod;
+use Techimium\SoloBooking\Core\Contracts\Middleware;
+use Techimium\SoloBooking\Core\Route;
+use WP_Error;
+use WP_REST_Request;
+
+class AllowMiddleware implements Middleware {
+
+	public static $calls = array();
+
+	public function handle( $request ) {
+		self::$calls[] = 'allow';
+
+		return true;
+	}
+}
+
+class SecondAllowMiddleware implements Middleware {
+
+	public function handle( $request ) {
+		AllowMiddleware::$calls[] = 'second';
+
+		return true;
+	}
+}
+
+class DenyMiddleware implements Middleware {
+
+	public function handle( $request ) {
+		AllowMiddleware::$calls[] = 'deny';
+
+		return new WP_Error( 'denied', 'No.', array( 'status' => 403 ) );
+	}
+}
+
+class RouteMiddlewareTest extends IntegrationTestCase {
+
+	private function permission( $middleware ) {
+		$route = new Route();
+		if ( null !== $middleware ) {
+			$route->middleware( $middleware );
+		}
+
+		$resolver = new ReflectionMethod( $route, 'resolve_middleware' );
+		$resolver->setAccessible( true );
+
+		return $resolver->invoke( $route );
+	}
+
+	public function set_up() {
+		parent::set_up();
+		AllowMiddleware::$calls = array();
+	}
+
+	public function test_a_route_without_middleware_is_public(): void {
+		$this->assertSame( '__return_true', $this->permission( null ) );
+	}
+
+	public function test_a_single_class_name_still_works(): void {
+		$callback = $this->permission( AllowMiddleware::class );
+
+		$this->assertTrue( $callback( new WP_REST_Request( 'GET', '/x' ) ) );
+	}
+
+	public function test_middleware_array_runs_in_order(): void {
+		$callback = $this->permission( array( AllowMiddleware::class, SecondAllowMiddleware::class ) );
+
+		$this->assertTrue( $callback( new WP_REST_Request( 'GET', '/x' ) ) );
+		$this->assertSame( array( 'allow', 'second' ), AllowMiddleware::$calls );
+	}
+
+	public function test_the_first_failing_middleware_stops_the_chain_and_its_error_is_returned(): void {
+		$callback = $this->permission( array( AllowMiddleware::class, DenyMiddleware::class ) );
+
+		$result = $callback( new WP_REST_Request( 'GET', '/x' ) );
+
+		$this->assertInstanceOf( WP_Error::class, $result );
+		$this->assertSame( array( 'allow', 'deny' ), AllowMiddleware::$calls );
+	}
+
+	public function test_a_failing_middleware_short_circuits_later_ones(): void {
+		$callback = $this->permission( array( DenyMiddleware::class, AllowMiddleware::class ) );
+
+		$callback( new WP_REST_Request( 'GET', '/x' ) );
+
+		$this->assertSame( array( 'deny' ), AllowMiddleware::$calls );
+	}
+
+	public function test_a_missing_middleware_class_is_reported_when_the_route_is_registered(): void {
+		$this->expectException( \Techimium\SoloBooking\App\Exceptions\InvalidMiddlewareException::class );
+		$this->permission( 'Nope\\Missing' );
+	}
+
+	public function test_admin_endpoints_reject_visitors_and_payments_cannot_be_deleted(): void {
+		wp_set_current_user( 0 );
+		rest_get_server();
+
+		$this->assertSame( 403, rest_do_request( new WP_REST_Request( 'GET', '/solo-booking/v1/dashboard' ) )->get_status() );
+		$this->assertSame( 404, rest_do_request( new WP_REST_Request( 'DELETE', '/solo-booking/v1/payments/1' ) )->get_status() );
+	}
+}

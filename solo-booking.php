@@ -40,7 +40,7 @@ if ( ! file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 // Autoloader
 require_once __DIR__ . '/vendor/autoload.php';
 
-// Global helpers (app(), etc.)
+// Namespaced helper functions
 require_once __DIR__ . '/classes/Core/helpers.php';
 
 // Routes
@@ -69,8 +69,6 @@ use Techimium\SoloBooking\Migrations\CreatePaymentsTable;
 use Techimium\SoloBooking\Migrations\CreateScheduleExceptionsTable;
 use Techimium\SoloBooking\Migrations\HardenSchema;
 use Techimium\SoloBooking\Migrations\ConvertMoneyToCents;
-use Techimium\SoloBooking\Hooks\UninstallActions\CleanupOptions;
-use Techimium\SoloBooking\Hooks\UninstallActions\CleanupTransients;
 use Techimium\SoloBooking\Shortcodes\BookingForm;
 
 // Constants
@@ -96,12 +94,6 @@ Application::getInstance()
 		array(
 			FlushRewriteRules::class,
 			UnscheduleCronJobs::class,
-		)
-	)
-	->with_uninstall_actions(
-		array(
-			CleanupTransients::class,
-			CleanupOptions::class,
 		)
 	)
 	->with_migrations(

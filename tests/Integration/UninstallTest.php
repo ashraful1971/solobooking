@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\Tests\Integration;
+
+use Techimium\SoloBooking\App\Models\Option;
+use function Techimium\SoloBooking\app;
+
+class UninstallTest extends IntegrationTestCase {
+
+	private const CRON_HOOK = 'solo_booking_expire_pending';
+
+	public function set_up() {
+		parent::set_up();
+
+		// The suite turns CREATE/DROP TABLE into temporary-table statements, which cannot
+		// carry the foreign keys; this test needs the real tables.
+		remove_filter( 'query', array( $this, '_create_temporary_tables' ) );
+		remove_filter( 'query', array( $this, '_drop_temporary_tables' ) );
+	}
+
+	public function tear_down() {
+		// Put back what the test uninstalled so the rest of the suite has its tables.
+		app()->activate();
+		Option::written();
+
+		parent::tear_down();
+	}
+
+	private function pluginTables(): array {
+		global $wpdb;
+
+		return $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'sb_' ) . '%' ) );
+	}
+
+	private function runUninstall(): void {
+		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
+			define( 'WP_UNINSTALL_PLUGIN', 'solo-booking/solo-booking.php' );
+		}
+
+		include dirname( __DIR__, 2 ) . '/uninstall.php';
+
+		// Uninstall ends the request; here the in-process caches would still serve deleted rows.
+		wp_cache_flush();
+	}
+
+	public function test_uninstall_removes_every_table_option_transient_and_cron_event(): void {
+		global $wpdb;
+
+		app()->activate();
+		wp_schedule_event( time(), 'hourly', self::CRON_HOOK );
+		set_transient( 'sb_slots_test', array( 1 ), HOUR_IN_SECONDS );
+		set_transient( 'sb_rate_test', 1, HOUR_IN_SECONDS );
+		set_transient( 'unrelated_transient', 1, HOUR_IN_SECONDS );
+		update_option( 'sb_slots_version', 123 );
+		update_option( 'solo_booking_log_suffix', 'abc' );
+
+		$this->assertCount( 5, $this->pluginTables() );
+		$this->assertNotFalse( wp_next_scheduled( self::CRON_HOOK ) );
+
+		$this->runUninstall();
+
+		$this->assertSame( array(), $this->pluginTables() );
+		$this->assertFalse( get_option( 'sb_db_version' ) );
+		$this->assertFalse( get_option( 'sb_slots_version' ) );
+		$this->assertFalse( get_option( 'solo_booking_log_suffix' ) );
+		$this->assertFalse( get_transient( 'sb_slots_test' ) );
+		$this->assertFalse( get_transient( 'sb_rate_test' ) );
+		$this->assertSame( 1, (int) get_transient( 'unrelated_transient' ) );
+		$this->assertFalse( wp_next_scheduled( self::CRON_HOOK ) );
+		$this->assertSame( 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_%sb\\_%'" ) );
+	}
+
+	public function test_uninstall_is_harmless_when_nothing_is_installed(): void {
+		$this->runUninstall();
+		$this->runUninstall();
+
+		$this->assertSame( array(), $this->pluginTables() );
+	}
+}

@@ -18,20 +18,7 @@ class PaymentController {
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => Payment::query()->paginate( $page ) ?? array(),
-			),
-			Response::OK
-		);
-	}
-
-	public function destroy( Request $request ): Response {
-		Payment::query()->where( 'id', (int) $request->id )->delete();
-
-		return Response::create()->json(
-			array(
-				'success' => true,
-				'message' => __( 'Payment has been deleted', 'solo-booking' ),
-				'data'    => array(),
+				'data'    => Payment::query()->paginate( $page ),
 			),
 			Response::OK
 		);

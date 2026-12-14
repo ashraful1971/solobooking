@@ -12,6 +12,7 @@ use Techimium\SoloBooking\App\Services\SlotService;
 use Techimium\SoloBooking\Hooks\BaseHook;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\Enums\BookingStatus;
+use function Techimium\SoloBooking\app;
 
 class ExpirePendingBookings extends BaseHook {
 

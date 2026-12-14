@@ -96,7 +96,7 @@ class Request implements BaseRequest {
 		$instance->method     = $request->get_method();
 		$instance->route      = $request->get_route();
 		$instance->headers    = $request->get_headers();
-		$instance->body       = json_decode( $request->get_body(), true );
+		$instance->body       = json_decode( (string) $request->get_body(), true );
 
 		return $instance;
 	}

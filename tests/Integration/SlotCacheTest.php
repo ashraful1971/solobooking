@@ -11,6 +11,7 @@ use Techimium\SoloBooking\App\Services\SlotService;
 use Techimium\SoloBooking\Enums\BookingStatus;
 use Techimium\SoloBooking\Hooks\Actions\ExpirePendingBookings;
 use Techimium\SoloBooking\Enums\PaymentMethod;
+use function Techimium\SoloBooking\app;
 
 class SlotCacheTest extends IntegrationTestCase {
 
@@ -73,12 +74,8 @@ class SlotCacheTest extends IntegrationTestCase {
 		$a    = $this->createBookingType();
 		$date = $this->futureDate();
 		$id   = $this->approvedBooking( $a, $date );
-		Booking::query()->where( 'id', $id )->update(
-			array(
-				'status'     => BookingStatus::PENDING,
-				'created_at' => gmdate( 'Y-m-d H:i:s', time() - 3600 ),
-			)
-		);
+		Booking::query()->where( 'id', $id )->update( array( 'status' => BookingStatus::PENDING ) );
+		$this->setTimestamp( 'sb_bookings', $id, 'created_at', gmdate( 'Y-m-d H:i:s', time() - 3600 ) );
 		$this->slotsFor( $a, $date );
 
 		( new ExpirePendingBookings() )->handle();

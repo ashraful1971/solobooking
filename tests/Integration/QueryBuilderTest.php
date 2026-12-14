@@ -125,4 +125,35 @@ class QueryBuilderTest extends IntegrationTestCase {
 		$this->builder()->where( 'name', 'a' )->delete();
 		$this->assertSame( 1, $this->builder()->count() );
 	}
+
+	public function test_like_pattern_matches_the_term_literally(): void {
+		$this->setOption( '100% sure', '1' );
+		$this->setOption( '1000 sure', '1' );
+
+		$names = $this->builder()->where( 'name', 'LIKE', QueryBuilder::like( '100%' ) )->pluck( 'name' );
+
+		$this->assertSame( array( '100% sure' ), $names );
+	}
+
+	public function test_pluck_and_count_by(): void {
+		$this->setOption( 'a', 'x' );
+		$this->setOption( 'b', 'x' );
+		$this->setOption( 'c', 'y' );
+
+		$this->assertEqualsCanonicalizing( array( 'a', 'b', 'c' ), $this->builder()->pluck( 'name' ) );
+		$this->assertSame(
+			array(
+				'x' => 2,
+				'y' => 1,
+			),
+			$this->builder()->countBy( 'value' )
+		);
+		$this->assertSame( 3, $this->builder()->count(), 'Aggregates must not alter the builder they run on.' );
+	}
+
+	public function test_where_in_with_an_empty_list_matches_nothing(): void {
+		$this->setOption( 'a', 'x' );
+
+		$this->assertSame( 0, $this->builder()->where_in( 'id', array() )->count() );
+	}
 }

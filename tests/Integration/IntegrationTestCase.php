@@ -31,26 +31,22 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 
 		delete_option( 'sb_slots_version' );
 		wp_cache_flush();
+		Option::written();
 	}
 
 	protected function setOption( string $name, string $value ): void {
-		$record = Option::query()->where( 'name', $name )->first();
-
-		if ( $record ) {
-			Option::query()->where( 'id', $record->id )->update( array( 'value' => $value ) );
-			return;
-		}
-
-		Option::query()->create(
-			array(
-				'name'  => $name,
-				'value' => $value,
-			)
-		);
+		Option::set( $name, $value );
 	}
 
-	protected function createBookingType( array $overrides = array() ): object {
-		$id = BookingType::query()->create(
+	/** Timestamps are not mass-assignable, so tests that need a past one write it directly. */
+	protected function setTimestamp( string $table, int $id, string $column, string $value ): void {
+		global $wpdb;
+
+		$wpdb->update( $wpdb->prefix . $table, array( $column => $value ), array( 'id' => $id ) );
+	}
+
+	protected function createBookingType( array $overrides = array() ): BookingType {
+		return BookingType::create(
 			array_merge(
 				array(
 					'name'           => 'Consultation',
@@ -63,8 +59,6 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 				$overrides
 			)
 		);
-
-		return BookingType::query()->find( (int) $id );
 	}
 
 	protected function futureDate( int $days = 3 ): string {

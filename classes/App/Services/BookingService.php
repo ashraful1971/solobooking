@@ -9,16 +9,13 @@ defined( 'ABSPATH' ) || exit;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
-use Stripe\Webhook;
 use Throwable;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
-use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Models\ScheduleException;
 use Techimium\SoloBooking\Core\DB;
-use Techimium\SoloBooking\Core\Log;
 use Techimium\SoloBooking\Enums\BookingStatus;
 use Techimium\SoloBooking\Enums\PaymentMethod;
 use Techimium\SoloBooking\Enums\PaymentStatus;
@@ -39,9 +36,9 @@ class BookingService {
 	/**
 	 * Create a booking from the admin panel.
 	 *
-	 * @return array Created booking data
+	 * @return Booking The stored booking
 	 */
-	public function createFromAdmin( array $data ): array {
+	public function createFromAdmin( array $data ): Booking {
 		$bookingType   = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
 		[$start, $end] = $this->parseSlot( $data['date'], $data['start_time'], (int) $bookingType->duration );
 
@@ -52,20 +49,20 @@ class BookingService {
 
 		unset( $data['date'], $data['start_time'] );
 
-		$bookingId = (int) $this->withSlotGuard(
+		$booking = $this->withSlotGuard(
 			$start,
 			$end,
 			null,
 			$this->slotService->bufferMinutes( $bookingType ),
 			function () use ( $data ) {
-				return Booking::query()->create( $data );
+				return Booking::create( $data );
 			}
 		);
 
-		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ) );
+		do_action( 'solo_booking/booking_created', $booking );
 		$this->slotService->flushCache();
 
-		return $data;
+		return $booking;
 	}
 
 	/**
@@ -104,7 +101,7 @@ class BookingService {
 		unset( $data['date'], $data['start_time'], $data['payment_method'] );
 
 		$paymentId = null;
-		$bookingId = (int) $this->withSlotGuard(
+		$booking   = $this->withSlotGuard(
 			$start,
 			$end,
 			null,
@@ -114,21 +111,22 @@ class BookingService {
 					// The payment row records what is owed; it only becomes COMPLETED
 					// once the money is actually received (Stripe webhook, or the owner
 					// collecting cash).
-					$paymentId           = (int) Payment::query()->create(
+					$paymentId          = Payment::create(
 						array(
 							'amount' => $payable,
 							'method' => $paymentMethod,
 							'status' => PaymentStatus::PENDING,
 						)
-					);
+					)->id;
 					$data['payment_id'] = $paymentId;
 				}
 
-				return Booking::query()->create( $data );
+				return Booking::create( $data );
 			}
 		);
+		$bookingId = $booking->id;
 
-		do_action( 'solo_booking/booking_created', Booking::query()->find( $bookingId ), $awaitingCardPayment );
+		do_action( 'solo_booking/booking_created', $booking, $awaitingCardPayment );
 		$this->slotService->flushCache();
 
 		$clientSecret = null;
@@ -138,8 +136,8 @@ class BookingService {
 			} catch ( Throwable $e ) {
 				// Payment setup failed: release the held slot now instead of leaving
 				// an orphan pending booking for the expiry cron to clean up later.
-				Booking::query()->where( 'id', $bookingId )->update( array( 'status' => BookingStatus::EXPIRED ) );
-				Payment::query()->where( 'id', $paymentId )->update( array( 'status' => PaymentStatus::REJECTED ) );
+				$booking->update( array( 'status' => BookingStatus::EXPIRED ) );
+				Payment::findOrFail( $paymentId )->update( array( 'status' => PaymentStatus::REJECTED ) );
 				$this->slotService->flushCache();
 				throw $e;
 			}
@@ -154,9 +152,8 @@ class BookingService {
 	/**
 	 * Update a booking from the admin panel.
 	 *
-	 * @throws Exception
 	 */
-	public function updateFromAdmin( int $id, array $data ): array {
+	public function updateFromAdmin( int $id, array $data ): Booking {
 		$bookingType = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
 
 		$start = null;
@@ -171,10 +168,7 @@ class BookingService {
 		// Reprice only when the service actually changed — an ordinary edit must
 		// not overwrite the financial record (e.g. a completed Stripe payment)
 		// with the type's *current* price.
-		$existing = Booking::query()->find( $id );
-		if ( ! $existing ) {
-			throw new Exception( __( 'Booking not found.', 'solo-booking' ), 404 );
-		}
+		$existing = Booking::findOrFail( $id );
 		if ( (int) $existing->booking_type_id !== (int) $bookingType->id ) {
 			$data['amount']      = (int) $bookingType->price;
 			$data['paid_amount'] = $this->calculateDeposit( $bookingType );
@@ -187,14 +181,14 @@ class BookingService {
 			$end,
 			$id,
 			$this->slotService->bufferMinutes( $bookingType ),
-			function () use ( $id, $data ) {
-				return Booking::query()->where( 'id', $id )->update( $data );
+			function () use ( $existing, $data ) {
+				return $existing->update( $data );
 			}
 		);
 
 		$this->slotService->flushCache();
 
-		return $data;
+		return $existing;
 	}
 
 	/**
@@ -203,151 +197,24 @@ class BookingService {
 	 * @throws Exception
 	 */
 	public function cancel( int $id ): void {
-		$booking = Booking::query()->find( $id );
-		if ( ! $booking ) {
-			throw new Exception( __( 'Booking not found.', 'solo-booking' ), 404 );
-		}
+		$booking = Booking::findOrFail( $id );
 		if ( BookingStatus::isTerminal( $booking->status ) ) {
 			/* translators: %s: booking status */
 			throw new Exception( sprintf( __( 'Cannot cancel a booking with status: %s', 'solo-booking' ), $booking->status ), 409 );
 		}
 
-		Booking::query()->where( 'id', $id )->update( array( 'status' => BookingStatus::CANCELLED ) );
+		$booking->update( array( 'status' => BookingStatus::CANCELLED ) );
 		$this->slotService->flushCache();
 
 		do_action( 'solo_booking/booking_cancelled', $booking );
 	}
 
 	public function delete( int $id ): void {
-		Booking::query()->where( 'id', $id )->delete();
+		Booking::findOrFail( $id )->delete();
 		$this->slotService->flushCache();
-	}
-
-	/**
-	 * Handle an incoming Stripe webhook.
-	 *
-	 * @throws \UnexpectedValueException|\Stripe\Exception\SignatureVerificationException
-	 */
-	public function handleWebhook( string $payload, string $signature ): void {
-		$secret = (string) ( Option::get( 'stripe_webhook_secret' ) ?? '' );
-		if ( '' === $secret ) {
-			throw new \UnexpectedValueException( 'Webhook secret is not configured.' );
-		}
-		$event = Webhook::constructEvent( $payload, $signature, $secret );
-
-		if ( $event->type === 'payment_intent.succeeded' ) {
-			$this->approvePaidBooking( $event->data->object );
-		}
-
-		// payment_intent.payment_failed is deliberately not handled: Stripe lets the
-		// customer retry on the same intent, so the booking keeps holding its slot
-		// until a retry succeeds or the pending-booking expiry releases it.
-
-		if ( $event->type === 'charge.refunded' ) {
-			Payment::query()
-				->where( 'transaction_id', $event->data->object['payment_intent'] )
-				->update( array( 'status' => PaymentStatus::REFUNDED ) );
-		}
 	}
 
 	// ── Private helpers ───────────────────────────────────────────────────────
-
-	/**
-	 * Approve the booking a succeeded payment intent belongs to — but only when the
-	 * intent really is the payment that booking is waiting for: same booking id
-	 * (our own `sb_booking_id` metadata), amount and currency. Anything else is
-	 * logged and ignored so a crafted or unrelated intent cannot approve a booking.
-	 */
-	private function approvePaidBooking( $intent ): void {
-		$booking = Booking::query()->find( (int) ( $intent['metadata']['sb_booking_id'] ?? 0 ) );
-
-		if ( ! $booking || $booking->status === BookingStatus::APPROVED ) {
-			return;
-		}
-
-		if ( Payment::query()->where( 'transaction_id', $intent['id'] )->first() ) {
-			return;
-		}
-
-		$payment = $booking->payment_id ? Payment::query()->find( (int) $booking->payment_id ) : null;
-
-		if (
-			! $payment
-			|| $payment->method !== PaymentMethod::STRIPE
-			|| $payment->status !== PaymentStatus::PENDING
-			|| (int) $intent['amount'] !== (int) $payment->amount
-			|| strtolower( (string) $intent['currency'] ) !== $this->paymentSettings->currency()
-		) {
-			Log::error(
-				sprintf(
-					'Stripe intent %s ignored: it does not match the payment expected for booking %d (amount %s %s).',
-					$intent['id'],
-					$booking->id,
-					$intent['amount'],
-					$intent['currency']
-				)
-			);
-			return;
-		}
-
-		$received = array(
-			'transaction_id' => $intent['id'],
-			'status'         => PaymentStatus::COMPLETED,
-			'data'           => wp_json_encode( $intent ),
-		);
-
-		$utc   = new DateTimeZone( 'UTC' );
-		$start = new DateTimeImmutable( (string) $booking->start_utc, $utc );
-		$end   = new DateTimeImmutable( (string) $booking->end_utc, $utc );
-		$type  = BookingType::query()->find( (int) $booking->booking_type_id );
-
-		try {
-			$this->withSlotGuard(
-				$start,
-				$end,
-				(int) $booking->id,
-				$type ? $this->slotService->bufferMinutes( $type ) : 0,
-				function () use ( $booking, $payment, $received, $intent ) {
-					Payment::query()->where( 'id', $payment->id )->update( $received );
-					Booking::query()->where( 'id', $booking->id )->update(
-						array(
-							'status'      => BookingStatus::APPROVED,
-							'paid_amount' => (int) $intent['amount'],
-						)
-					);
-				}
-			);
-		} catch ( Exception $e ) {
-			// The slot this booking held has since been reclaimed by another booking (e.g.
-			// this booking expired or was cancelled before the webhook arrived). The charge
-			// already succeeded on Stripe's side, so the payment is still recorded — the
-			// booking is rejected instead of approved into a conflicting slot, and the owner
-			// is notified to reconcile it manually (refund or offer a different slot).
-			DB::transaction(
-				function () use ( $booking, $payment, $received, $intent ) {
-					Payment::query()->where( 'id', $payment->id )->update( $received );
-					Booking::query()->where( 'id', $booking->id )->update(
-						array(
-							'status'      => BookingStatus::REJECTED,
-							'paid_amount' => (int) $intent['amount'],
-						)
-					);
-				}
-			);
-
-			$this->slotService->flushCache();
-
-			// Fired instead of `solo_booking/payment_completed` when a webhook's approval
-			// conflicts with a slot reclaimed by another booking. Payload: the (now rejected)
-			// booking and the id of the payment recorded against it, for manual reconciliation.
-			do_action( 'solo_booking/payment_conflict', $booking, (int) $payment->id );
-			return;
-		}
-
-		$this->slotService->flushCache();
-
-		do_action( 'solo_booking/payment_completed', $booking, (int) $payment->id );
-	}
 
 	/** @throws ValidationException */
 	private function assertPaymentMethodOffered( string $paymentMethod ): void {
@@ -406,7 +273,7 @@ class BookingService {
 	 *
 	 * @return mixed
 	 */
-	private function withSlotGuard( ?DateTimeImmutable $start, ?DateTimeImmutable $end, ?int $excludeId, int $bufferMinutes, callable $write ) {
+	public function withSlotGuard( ?DateTimeImmutable $start, ?DateTimeImmutable $end, ?int $excludeId, int $bufferMinutes, callable $write ) {
 		return DB::withLock(
 			'booking',
 			5,
@@ -451,8 +318,8 @@ class BookingService {
 	 *
 	 * @throws ValidationException
 	 */
-	private function findBookingTypeOrFail( int $id ): object {
-		$bookingType = BookingType::query()->find( $id );
+	private function findBookingTypeOrFail( int $id ): BookingType {
+		$bookingType = BookingType::find( $id );
 
 		if ( ! $bookingType ) {
 			throw new ValidationException( __( 'Booking type not found.', 'solo-booking' ) );

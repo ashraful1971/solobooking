@@ -7,819 +7,393 @@ namespace Techimium\SoloBooking\Core;
 defined( 'ABSPATH' ) || exit;
 
 use Exception;
+use Techimium\SoloBooking\App\Exceptions\ModelNotFoundException;
 use wpdb;
 
 /**
- * Class QueryBuilder
- *
- * A lightweight query builder for interacting with WordPress's $wpdb.
+ * A small query builder over $wpdb. Bound to a Model class (see Model::query())
+ * it returns hydrated models, eager-loads relations and applies the model's
+ * mass-assignment guard on writes; unbound it returns plain row objects.
  */
 class QueryBuilder {
 
 	private const OPERATORS = array( '=', '!=', '<>', '<', '<=', '>', '>=', 'LIKE', 'NOT LIKE', 'IN', 'NOT IN' );
 
-	/**
-	 * @var wpdb
-	 */
+	/** @var wpdb */
 	protected $db;
 
-	/**
-	 * @var string
-	 */
-	protected string $query = '';
-
-	/**
-	 * @var string
-	 */
 	protected string $table;
 
-	/**
-	 * @var array
-	 */
-	protected array $select_clauses        = array( '*' );
-	protected array $join_clauses          = array();
-	protected array $set_clauses           = array();
-	protected array $where_clauses         = array();
-	protected array $where_between_clauses = array();
-	protected array $or_where_clauses      = array();
-	protected array $order_by_clauses      = array();
-	protected array $group_by_clauses      = array();
-	protected array $having_clauses        = array();
-	protected array $or_having_clauses     = array();
+	/** @var string|null Model class rows are hydrated into. */
+	protected $model = null;
 
-	/**
-	 * @var int
-	 */
-	protected int $limit;
+	protected array $columns   = array( '*' );
+	protected array $wheres    = array();
+	protected array $orWheres  = array();
+	protected array $betweens  = array();
+	protected array $orderBys  = array();
+	protected array $groupBys  = array();
+	protected array $eagerLoad = array();
 
-	/**
-	 * @var int
-	 */
-	protected int $offset;
+	protected ?int $limit  = null;
+	protected ?int $offset = null;
 
-	/**
-	 * @var array
-	 */
+	/** @var array Values to bind, in placeholder order, filled by build_query(). */
 	protected array $bindings = array();
 
-	/**
-	 * QueryBuilder constructor.
-	 */
 	public function __construct() {
 		global $wpdb;
 		$this->db = $wpdb;
 	}
 
-	/**
-	 * Create a new instance.
-	 *
-	 * @return static
-	 */
 	public static function query() {
 		return new static();
 	}
 
 	/**
-	 * Run a raw SQL query (Must contain only named placeholders).
+	 * Run a hand-written statement. This is the only raw-SQL escape hatch of the
+	 * query layer; use %s / %d / %i placeholders with $bindings.
 	 *
-	 * @param string $sql
-	 * @param array  $bindings
 	 * @return mixed
 	 * @throws Exception
 	 */
 	public static function raw( string $sql, array $bindings = array() ) {
-		if ( empty( $sql ) ) {
+		if ( '' === trim( $sql ) ) {
 			throw new Exception( __( 'Raw SQL query cannot be empty', 'solo-booking' ) );
 		}
 
 		$instance = new static();
 
-		$prepared_sql = $instance->prepare( $sql, $bindings );
-
-		// Decide type of query by inspecting it
-		$command = strtoupper( explode( ' ', trim( $sql ), 2 )[0] );
-
-		switch ( $command ) {
-			case 'SELECT':
-				$result = $instance->db->get_results( $prepared_sql );
-				break;
-			case 'INSERT':
-			case 'UPDATE':
-			case 'DELETE':
-			default:
-				$result = $instance->db->query( $prepared_sql );
-				break;
+		if ( ! empty( $bindings ) ) {
+			$sql = $instance->db->prepare( $sql, $bindings );
 		}
+
+		$isSelect = 'SELECT' === strtoupper( explode( ' ', ltrim( $sql ), 2 )[0] );
+		$result   = $isSelect ? $instance->db->get_results( $sql ) : $instance->db->query( $sql );
 
 		$instance->check_error();
 
 		return $result;
 	}
 
+	/** Build a `%term%` LIKE pattern that matches $term literally. */
+	public static function like( string $term ): string {
+		global $wpdb;
 
-	/**
-	 * Set the table for the query.
-	 *
-	 * @param string $table
-	 * @param bool   $is_prefixed
-	 * @return $this
-	 */
+		return '%' . $wpdb->esc_like( $term ) . '%';
+	}
+
 	public function table( string $table, bool $is_prefixed = false ) {
-		$this->table = ! $is_prefixed ? $this->db->prefix . $table : $table;
+		$this->table = $is_prefixed ? $table : $this->db->prefix . $table;
 
 		return $this;
 	}
 
-	/**
-	 * Get the table name for the query.
-	 *
-	 * @return string
-	 */
 	public function get_table_name() {
 		return $this->table;
 	}
 
+	/** Hydrate results into $modelClass instances and guard writes with its $fillable. */
+	public function model( string $modelClass ) {
+		$this->model = $modelClass;
+
+		return $this;
+	}
+
 	/**
-	 * Set selected columns.
+	 * Eager-load model relations: with('bookingType') or with(array('bookingType', 'payment')).
 	 *
-	 * @param array $columns
-	 * @return $this
+	 * @param string|string[] $relations
 	 */
+	public function with( $relations ) {
+		$this->eagerLoad = array_merge( $this->eagerLoad, (array) $relations );
+
+		return $this;
+	}
+
 	public function select( array $columns = array( '*' ) ) {
-		$this->select_clauses = $columns;
+		$this->columns = $columns;
 
 		return $this;
 	}
 
-	/**
-	 * Add a JOIN clause.
-	 *
-	 * @param string $table
-	 * @param string $first
-	 * @param string $second
-	 * @param string $type
-	 * @return $this
-	 */
-	public function join( string $table, string $first, string $second, string $type = 'INNER' ) {
-		$this->assertIdentifier( $table );
-		$this->assertIdentifier( $first );
-		$this->assertIdentifier( $second );
-
-		$table                = $this->db->prefix . $table;
-		$this->join_clauses[] = strtoupper( $type ) . ' JOIN ' . $table . ' ON ' . $first . ' = ' . $second;
-
-		return $this;
-	}
-
-	/**
-	 * Add a JOIN clause using raw SQL condition.
-	 *
-	 * @param string $table Table name
-	 * @param string $type Join type (INNER, LEFT, RIGHT, CROSS)
-	 * @param string $raw_condition Raw SQL condition
-	 *
-	 * @return $this
-	 */
-	public function join_raw( string $table, string $type, string $raw_condition ) {
-		$table                = $this->db->prefix . $table;
-		$this->join_clauses[] = strtoupper( $type ) . ' JOIN ' . $table . ' ON ' . $raw_condition;
-
-		return $this;
-	}
-
-	/**
-	 * Add Inner Join
-	 *
-	 * @param string $table
-	 * @param string $first
-	 * @param string $second
-	 * @return $this
-	 */
-	public function inner_join( string $table, string $first, string $second ) {
-		return $this->join( $table, $first, $second, 'INNER' );
-	}
-
-	/**
-	 * Add Left Join
-	 *
-	 * @param string $table
-	 * @param string $first
-	 * @param string $second
-	 * @return $this
-	 */
-	public function left_join( string $table, string $first, string $second ) {
-		return $this->join( $table, $first, $second, 'LEFT' );
-	}
-
-	/**
-	 * Add Right Join
-	 *
-	 * @param string $table
-	 * @param string $first
-	 * @param string $second
-	 * @return $this
-	 */
-	public function right_join( string $table, string $first, string $second ) {
-		return $this->join( $table, $first, $second, 'RIGHT' );
-	}
-
-
-	/**
-	 * Add a WHERE condition.
-	 *
-	 * @param string     $column
-	 * @param mixed      $operator
-	 * @param mixed|null $value
-	 * @return $this
-	 */
 	public function where( string $column, $operator, $value = null ) {
-		if ( count( func_get_args() ) === 2 ) {
-			$value    = $operator;
-			$operator = '=';
-		}
-
-		$this->assertIdentifier( $column );
-
-		$this->where_clauses[] = array( $column, $this->normalizeOperator( $operator ), $value );
-
-		return $this;
+		return $this->addCondition( $this->wheres, $column, $operator, $value, func_num_args() );
 	}
 
-	/**
-	 * Add a WHERE date condition.
-	 *
-	 * @param string     $column
-	 * @param mixed      $operator
-	 * @param mixed|null $value
-	 * @return $this
-	 */
+	public function or_where( string $column, $operator, $value = null ) {
+		return $this->addCondition( $this->orWheres, $column, $operator, $value, func_num_args() );
+	}
+
 	public function where_date( string $column, $operator, $value = null ) {
-		if ( count( func_get_args() ) === 2 ) {
-			$value    = $operator;
-			$operator = '=';
-		}
-
 		$this->assertIdentifier( $column );
 
-		$this->where_clauses[] = array( 'DATE(' . $column . ')', $this->normalizeOperator( $operator ), $value );
-
-		return $this;
+		return $this->addCondition( $this->wheres, 'DATE(' . $column . ')', $operator, $value, func_num_args(), false );
 	}
 
-	/**
-	 * Add an AND WHERE BEETWEN condition.
-	 * Add a WHERE IN condition.
-	 *
-	 * @param string $column
-	 * @param array  $value
-	 * @return $this
-	 */
 	public function where_in( string $column, array $value ) {
 		return $this->where( $column, 'IN', $value );
 	}
 
-	/*
-	Add an AND WHERE BEETWEN condition.
-	 * @param string $column
-	 * @param mixed $start
-	 * @param mixed $end
-	 *
-	 * @return static
-	 */
 	public function where_between( string $column, $start, $end ) {
 		$this->assertIdentifier( $column );
 
-		$this->where_between_clauses[] = array( $column, $start, $end );
+		$this->betweens[] = array( $column, $start, $end );
 
 		return $this;
 	}
 
-	/**
-	 * Add an OR WHERE condition. Each OR condition is its own parenthesised
-	 * alternative to the AND-ed where conditions taken together:
-	 * `(w1 AND w2) OR (o1) OR (o2)`.
-	 *
-	 * @param string     $column
-	 * @param mixed      $operator
-	 * @param mixed|null $value
-	 * @return $this
-	 */
-	public function or_where( string $column, $operator, $value = null ) {
-		if ( count( func_get_args() ) === 2 ) {
-			$value    = $operator;
-			$operator = '=';
-		}
-
-		$this->assertIdentifier( $column );
-
-		$this->or_where_clauses[] = array( $column, $this->normalizeOperator( $operator ), $value );
-
-		return $this;
-	}
-
-	/**
-	 * Add GROUP BY clause.
-	 *
-	 * @param string|array $columns
-	 * @return $this
-	 */
+	/** @param string|string[] $columns */
 	public function group_by( $columns ) {
-		if ( is_string( $columns ) ) {
-			$columns = array( $columns );
-		}
-
-		$this->group_by_clauses = $columns;
+		$this->groupBys = (array) $columns;
 
 		return $this;
 	}
 
-	/**
-	 * Add HAVING clause.
-	 *
-	 * @param string     $column
-	 * @param mixed      $operator
-	 * @param mixed|null $value
-	 * @return $this
-	 */
-	public function having( string $column, $operator, $value = null ) {
-		if ( count( func_get_args() ) === 2 ) {
-			$value    = $operator;
-			$operator = '=';
-		}
-
-		$this->assertIdentifier( $column );
-
-		$this->having_clauses[] = array( $column, $this->normalizeOperator( $operator ), $value );
-
-		return $this;
-	}
-
-	/**
-	 * Add ORHAVING clause.
-	 *
-	 * @param string     $column
-	 * @param mixed      $operator
-	 * @param mixed|null $value
-	 * @return $this
-	 */
-	public function or_having( string $column, $operator, $value = null ) {
-		if ( func_num_args() === 2 ) {
-			$value    = $operator;
-			$operator = '=';
-		}
-
-		$this->assertIdentifier( $column );
-
-		$this->or_having_clauses[] = array( $column, $this->normalizeOperator( $operator ), $value );
-
-		return $this;
-	}
-
-
-
-	/**
-	 * Add ORDER BY clause.
-	 *
-	 * @param string $column
-	 * @param string $order
-	 * @return $this
-	 */
 	public function order_by( string $column, string $order = 'DESC' ) {
-		// Identifiers can't be bound via prepare(); constrain them here so the
-		// builder stays injection-safe even if a caller ever forwards input.
 		if ( ! preg_match( '/^[A-Za-z0-9_.]+$/', $column ) ) {
 			throw new Exception( __( 'Invalid ORDER BY column.', 'solo-booking' ) );
 		}
 
-		$order                    = strtoupper( $order ) === 'ASC' ? 'ASC' : 'DESC';
-		$this->order_by_clauses[] = array( $column, $order );
+		$this->orderBys[] = array( $column, 'ASC' === strtoupper( $order ) ? 'ASC' : 'DESC' );
 
 		return $this;
 	}
 
-	/**
-	 * Set query limit.
-	 *
-	 * @param int $limit
-	 * @return $this
-	 */
 	public function limit( int $limit ) {
 		$this->limit = $limit;
 
 		return $this;
 	}
 
-	/**
-	 * Set query offset.
-	 *
-	 * @param int $offset
-	 * @return $this
-	 */
 	public function offset( int $offset ) {
 		$this->offset = $offset;
 
 		return $this;
 	}
 
-	private function bind( string $sql ): string {
-		return empty( $this->bindings ) ? $sql : $this->db->prepare( $sql, $this->bindings );
-	}
-
-	/**
-	 * Get the prepared SQL query.
-	 *
-	 * @return string
-	 */
 	public function to_sql() {
 		return $this->bind( $this->build_query() );
 	}
 
-	/**
-	 * Get the first result row.
-	 *
-	 * @return object|null
-	 * @throws Exception
-	 */
+	/** @return object|null Model instance when bound to a model, else a row object. */
 	public function first() {
-		$sql    = $this->bind( $this->build_query() );
-		$result = $this->db->get_row( $sql );
+		$row = $this->fetch( 'get_row', $this->to_sql() );
 
-		$this->check_error();
+		return $row ? $this->hydrate( array( $row ) )[0] : null;
+	}
 
-		return $result;
+	/** @return object|null */
+	public function find( $id, string $column = 'id' ) {
+		return $this->where( $column, $id )->first();
 	}
 
 	/**
-	 * Find by primary key (assumes `ID` column).
-	 *
-	 * @param mixed $id
-	 * @return object|null
-	 * @throws Exception
+	 * @return object
+	 * @throws ModelNotFoundException
 	 */
-	public function find( $id, $columns = 'ID' ) {
-		return $this->where( $columns, $id )->first();
+	public function findOrFail( $id, string $column = 'id' ) {
+		$record = $this->find( $id, $column );
+
+		if ( ! $record ) {
+			throw new ModelNotFoundException( $this->model ? $this->model::notFoundMessage() : __( 'Record not found.', 'solo-booking' ) );
+		}
+
+		return $record;
 	}
 
-	/**
-	 * Get all matching results.
-	 *
-	 * @return array
-	 * @throws Exception
-	 */
+	/** @return array */
 	public function get() {
-		$sql    = $this->bind( $this->build_query() );
-		$result = $this->db->get_results( $sql );
-
-		$this->check_error();
-
-		return $result;
+		return $this->hydrate( (array) $this->fetch( 'get_results', $this->to_sql() ) );
 	}
 
-	/**
-	 * Alias for get().
-	 *
-	 * @return array
-	 */
 	public function all() {
 		return $this->get();
 	}
 
-	/**
-	 * Paginate results.
-	 *
-	 * @param int $page
-	 * @param int $limit
-	 * @return array
-	 */
+	/** @return array */
+	public function pluck( string $column ) {
+		$this->assertIdentifier( $column );
+
+		return (array) $this->fetch( 'get_col', ( clone $this )->select( array( $column ) )->to_sql() );
+	}
+
+	/** @return array<string,int> Row count per distinct value of $column. */
+	public function countBy( string $column ): array {
+		$this->assertIdentifier( $column );
+
+		$rows   = (array) $this->fetch( 'get_results', ( clone $this )->select( array( $column . ' AS value', 'COUNT(*) AS total' ) )->group_by( $column )->to_sql() );
+		$counts = array();
+		foreach ( $rows as $row ) {
+			$counts[ $row->value ] = (int) $row->total;
+		}
+
+		return $counts;
+	}
+
 	public function paginate( int $page = 1, int $limit = 10 ) {
 		if ( $limit < 1 ) {
 			throw new Exception( __( 'Limit cannot be less than 1', 'solo-booking' ) );
 		}
 
-		$data        = array();
-		$query_obj   = clone $this;
-		$total_count = $query_obj->count();
+		$total   = $this->count();
+		$results = $this->limit( $limit )->offset( ( $page - 1 ) * $limit )->get();
 
-		$offset          = ( (int) $page - 1 ) * $limit;
-		$data['results'] = $this->limit( $limit )->offset( $offset )->get();
-
-		$data['count']        = count( $data['results'] );
-		$data['total']        = $total_count;
-		$data['limit']        = $limit;
-		$data['current_page'] = $page;
-		$data['has_more']     = (int) ceil( $total_count / $limit ) > $page;
-
-		return $data;
-	}
-
-	/**
-	 * Count the total matching records.
-	 *
-	 * @return int
-	 * @throws Exception
-	 */
-	public function count( string $column = '*' ) {
-		if ( '*' !== $column ) {
-			$this->assertIdentifier( $column );
-		}
-
-		$this->select( array( "COUNT({$column})" ) );
-		$sql    = $this->bind( $this->build_query() );
-		$result = (int) $this->db->get_var( $sql );
-
-		$this->check_error();
-
-		return $result;
-	}
-
-	/**
-	 * Sum a numeric column.
-	 *
-	 * @param string $column
-	 * @return float|int|null
-	 * @throws Exception
-	 */
-	public function sum( string $column ) {
-		$this->assertIdentifier( $column );
-		$this->select( array( 'SUM(' . $column . ')' ) );
-		$sql = $this->bind( $this->build_query() );
-
-		$result = $this->db->get_var( $sql );
-
-		$this->check_error();
-
-		return $result;
-	}
-
-	/**
-	 * Average a numeric column.
-	 *
-	 * @param string $column
-	 * @return float|int|null
-	 * @throws Exception
-	 */
-	public function avg( string $column ) {
-		$this->assertIdentifier( $column );
-		$this->select( array( 'AVG(' . $column . ')' ) );
-		$sql = $this->bind( $this->build_query() );
-
-		$result = $this->db->get_var( $sql );
-
-		$this->check_error();
-
-		return $result;
-	}
-
-	/**
-	 * Max value of a column.
-	 *
-	 * @param string $column
-	 * @return float|int|null
-	 */
-	public function max( string $column ) {
-		$this->assertIdentifier( $column );
-		$this->select( array( 'MAX(' . $column . ')' ) );
-		$sql = $this->bind( $this->build_query() );
-
-		return $this->db->get_var( $sql );
-	}
-
-	/**
-	 * Min value of a column.
-	 *
-	 * @param string $column
-	 * @return float|int|null
-	 */
-	public function min( string $column ) {
-		$this->assertIdentifier( $column );
-		$this->select( array( 'MIN(' . $column . ')' ) );
-		$sql = $this->bind( $this->build_query() );
-
-		return $this->db->get_var( $sql );
-	}
-
-	/**
-	 * Insert a new record.
-	 *
-	 * @param array $data
-	 * @return int|false
-	 * @throws Exception
-	 */
-	public function create( $data ) {
-		$formats = array_map(
-			function ( $value ) {
-				return $this->get_placeholder_by_value( $value );
-			},
-			array_values( $data )
+		return array(
+			'results'      => $results,
+			'count'        => count( $results ),
+			'total'        => $total,
+			'limit'        => $limit,
+			'current_page' => $page,
+			'has_more'     => (int) ceil( $total / $limit ) > $page,
 		);
+	}
 
-		$id = $this->db->insert( $this->table, $data, $formats )
-			? $this->db->insert_id
-			: false;
+	public function exists(): bool {
+		return $this->count() > 0;
+	}
+
+	public function count( string $column = '*' ): int {
+		return (int) $this->aggregate( 'COUNT', $column );
+	}
+
+	/** @return string|null */
+	public function sum( string $column ) {
+		return $this->aggregate( 'SUM', $column );
+	}
+
+	/** @return string|null */
+	public function avg( string $column ) {
+		return $this->aggregate( 'AVG', $column );
+	}
+
+	/** @return string|null */
+	public function max( string $column ) {
+		return $this->aggregate( 'MAX', $column );
+	}
+
+	/** @return string|null */
+	public function min( string $column ) {
+		return $this->aggregate( 'MIN', $column );
+	}
+
+	/**
+	 * Insert a row.
+	 *
+	 * @return int|false The new row's id.
+	 * @throws Exception
+	 */
+	public function create( array $data ) {
+		$data    = $this->writable( $data );
+		$formats = array_map( array( $this, 'placeholderFor' ), array_values( $data ) );
+
+		$id = $this->db->insert( $this->table, $data, $formats ) ? $this->db->insert_id : false;
 
 		$this->check_error();
+		$this->written();
 
 		return $id;
 	}
 
 	/**
-	 * Insert a multiple records.
-	 *
-	 * @param array $data
-	 * @return bool
-	 * @throws Exception
-	 */
-	public function insert( array $data ) {
-		if ( empty( $data ) || ! isset( $data[0] ) ) {
-			throw new Exception( __( 'Data for insert cannot be empty', 'solo-booking' ) );
-		}
-
-		$columns = array_keys( $data[0] );
-		array_map( array( $this, 'assertIdentifier' ), $columns );
-
-		$value_sets = array();
-		$bindings   = array();
-
-		foreach ( $data as $data_item ) {
-			$placeholders = array();
-
-			foreach ( $data_item as $key => $value ) {
-				$placeholders[] = $this->get_placeholder_by_value( $value );
-				$bindings[]     = $value;
-			}
-
-			$value_sets[] = '(' . implode( ',', $placeholders ) . ')';
-		}
-
-		$sql = 'INSERT INTO ' . $this->table . ' (' . implode( ',', $columns ) . ') VALUES ' . implode( ',', $value_sets );
-
-		$prepared_sql = $this->db->prepare( $sql, $bindings );
-
-		$is_success = $this->db->query( $prepared_sql );
-
-		$this->check_error();
-
-		return $is_success;
-	}
-
-	/**
-	 * Update existing record(s).
-	 *
-	 * @param array $data
-	 * @return int|false Number of rows affected or false on failure
+	 * @return int|false Rows affected.
 	 * @throws Exception
 	 */
 	public function update( array $data ) {
 		$this->assertScoped( 'update' );
 
-		$this->set_clauses = $data;
+		$data = $this->writable( $data );
+		if ( empty( $data ) ) {
+			return 0;
+		}
 
-		$sql    = $this->bind( $this->build_query( 'update' ) );
-		$result = $this->db->query( $sql );
+		$assignments = array();
+		$values      = array();
+		foreach ( $data as $column => $value ) {
+			$this->assertIdentifier( (string) $column );
+			$assignments[] = '`' . $column . '` = ' . $this->placeholderFor( $value );
+			if ( null !== $value ) {
+				$values[] = $value;
+			}
+		}
 
-		$this->check_error();
-
-		return $result;
+		return $this->write( 'UPDATE ' . $this->table . ' SET ' . implode( ', ', $assignments ), $values );
 	}
 
 	/**
-	 * Delete matching records.
-	 *
-	 * @return int|false Number of rows deleted or false on failure
+	 * @return int|false Rows deleted.
 	 * @throws Exception
 	 */
 	public function delete() {
 		$this->assertScoped( 'delete' );
 
-		$sql    = $this->bind( $this->build_query( 'delete' ) );
-		$result = $this->db->query( $sql );
-
-		$this->check_error();
-
-		return $result;
+		return $this->write( 'DELETE FROM ' . $this->table );
 	}
 
+	/** Build the SELECT statement, filling $this->bindings. */
+	public function build_query(): string {
+		return $this->compile( 'SELECT ' . implode( ', ', $this->columns ) . ' FROM ' . $this->table, true );
+	}
 
-	/**
-	 * Build SQL query string.
-	 *
-	 * @param string $type
-	 * @return string
-	 */
-	public function build_query( string $type = 'select' ): string {
+	protected function compile( string $head, bool $tail = false ): string {
 		if ( empty( $this->table ) ) {
 			throw new Exception( __( 'Table name is required', 'solo-booking' ) );
 		}
 
 		$this->bindings = array();
+		$sql            = $head . $this->compileWhere();
 
-		switch ( $type ) {
-			case 'select':
-				$this->query = 'SELECT ' . implode( ', ', $this->select_clauses ) . ' FROM ' . $this->table;
+		if ( $tail ) {
+			if ( ! empty( $this->groupBys ) ) {
+				$sql .= ' GROUP BY ' . implode( ', ', $this->groupBys );
+			}
 
-				if ( ! empty( $this->join_clauses ) ) {
-					$this->query .= ' ' . implode( ' ', $this->join_clauses );
+			if ( ! empty( $this->orderBys ) ) {
+				$orders = array();
+				foreach ( $this->orderBys as [ $column, $direction ] ) {
+					$orders[] = $column . ' ' . $direction;
 				}
-				break;
-			case 'update':
-				$this->query = 'UPDATE ' . $this->table . ' SET ';
-				foreach ( $this->set_clauses as $key => $value ) {
-					$this->assertIdentifier( (string) $key );
-					$this->query .= '`' . $key . '` = ' . $this->get_placeholder_by_value( $value ) . ', ';
-					$this->add_binding( $value );
-				}
-				$this->query = rtrim( $this->query, ', ' );
-				break;
-			case 'delete':
-				$this->query = 'DELETE FROM ' . $this->table;
-				break;
-			default:
-				break;
+				$sql .= ' ORDER BY ' . implode( ', ', $orders );
+			}
+
+			if ( null !== $this->limit ) {
+				$sql             .= ' LIMIT %d';
+				$this->bindings[] = $this->limit;
+			}
+
+			if ( null !== $this->offset ) {
+				$sql             .= ' OFFSET %d';
+				$this->bindings[] = $this->offset;
+			}
 		}
 
-		$and = array();
-		foreach ( $this->where_clauses as $where ) {
-			$and[] = $this->compile_condition( $where );
-		}
+		return $sql . ';';
+	}
 
-		foreach ( $this->where_between_clauses as $where ) {
-			$and[] = implode( ' ', array( '(', $where[0], 'BETWEEN', $this->get_placeholder_by_value( $where[1] ), 'AND', $this->get_placeholder_by_value( $where[2] ), ')' ) );
-			$this->add_binding( $where[1] );
-			$this->add_binding( $where[2] );
+	/** `(a AND b) OR (c) OR (d)`: OR conditions are alternatives to the AND group as a whole. */
+	protected function compileWhere(): string {
+		$and = array_map( array( $this, 'compile_condition' ), $this->wheres );
+
+		foreach ( $this->betweens as [ $column, $start, $end ] ) {
+			$and[] = '( ' . $column . ' BETWEEN ' . $this->placeholderFor( $start ) . ' AND ' . $this->placeholderFor( $end ) . ' )';
+			array_push( $this->bindings, $start, $end );
 		}
 
 		$or = array();
-		foreach ( $this->or_where_clauses as $or_where ) {
-			$or[] = '(' . $this->compile_condition( $or_where ) . ')';
+		foreach ( $this->orWheres as $condition ) {
+			$or[] = '(' . $this->compile_condition( $condition ) . ')';
 		}
 
-		if ( ! empty( $or ) && ! empty( $and ) ) {
+		if ( ! empty( $and ) && ! empty( $or ) ) {
 			array_unshift( $or, '(' . implode( ' AND ', $and ) . ')' );
-			$this->query .= ' WHERE ' . implode( ' OR ', $or );
-		} elseif ( ! empty( $or ) ) {
-			$this->query .= ' WHERE ' . implode( ' OR ', $or );
 		} elseif ( ! empty( $and ) ) {
-			$this->query .= ' WHERE ' . implode( ' AND ', $and );
+			return ' WHERE ' . implode( ' AND ', $and );
 		}
 
-		if ( ! empty( $this->group_by_clauses ) ) {
-			$this->query .= ' GROUP BY ' . implode( ', ', $this->group_by_clauses );
-		}
-
-		if ( ! empty( $this->having_clauses ) || ! empty( $this->or_having_clauses ) ) {
-			$this->query .= ' HAVING';
-		}
-
-		if ( ! empty( $this->having_clauses ) ) {
-			$having_clauses = array();
-			foreach ( $this->having_clauses as $having ) {
-				$having_clauses[] = $this->compile_condition( $having );
-			}
-
-			$this->query .= ' ' . implode( ' AND ', $having_clauses );
-		}
-
-		if ( ! empty( $this->or_having_clauses ) ) {
-			$or_having_clauses = array();
-			foreach ( $this->or_having_clauses as $or_having ) {
-				$or_having_clauses[] = $this->compile_condition( $or_having );
-			}
-
-			$this->query .= ' OR ' . implode( ' OR ', $or_having_clauses );
-		}
-
-		if ( ! empty( $this->order_by_clauses ) ) {
-			$order_by_clause = array();
-
-			foreach ( $this->order_by_clauses as $orderBy ) {
-				$order_by_clause[] = implode( ' ', $orderBy );
-			}
-
-			$this->query .= ' ORDER BY ' . implode( ', ', $order_by_clause );
-		}
-
-		if ( isset( $this->limit ) ) {
-			$this->query .= ' LIMIT ' . $this->get_placeholder_by_value( $this->limit );
-			$this->add_binding( $this->limit );
-		}
-
-		if ( isset( $this->offset ) ) {
-			$this->query .= ' OFFSET ' . $this->get_placeholder_by_value( $this->offset );
-			$this->add_binding( $this->offset );
-		}
-
-		$this->query .= ';';
-
-		return $this->query;
+		return empty( $or ) ? '' : ' WHERE ' . implode( ' OR ', $or );
 	}
 
-	/**
-	 * Compile one [column, operator, value] condition and register its bindings.
-	 *
-	 * @param array $condition
-	 * @return string
-	 * @throws Exception
-	 */
+	/** Compile one [column, operator, value] condition and register its bindings. */
 	protected function compile_condition( array $condition ): string {
 		[ $column, $operator, $value ] = $condition;
 
@@ -845,40 +419,23 @@ class QueryBuilder {
 				return 'IN' === $operator ? '0 = 1' : '1 = 1';
 			}
 
-			$placeholders = array();
-			foreach ( $value as $item ) {
-				$placeholders[] = $this->get_placeholder_by_value( $item );
-				$this->add_binding( $item );
-			}
+			$this->bindings = array_merge( $this->bindings, array_values( $value ) );
 
-			return $column . ' ' . $operator . ' (' . implode( ',', $placeholders ) . ')';
+			return $column . ' ' . $operator . ' (' . implode( ',', array_map( array( $this, 'placeholderFor' ), $value ) ) . ')';
 		}
 
-		if ( 'LIKE' === $operator || 'NOT LIKE' === $operator ) {
-			$value = str_replace( '%', '%%', $value );
-		}
+		$this->bindings[] = $value;
 
-		$this->add_binding( $value );
-
-		return $column . ' ' . $operator . ' ' . $this->get_placeholder_by_value( $value );
+		return $column . ' ' . $operator . ' ' . $this->placeholderFor( $value );
 	}
 
-	/**
-	 * Identifiers cannot be bound via prepare(), so only plain `column` or
-	 * `table.column` names are accepted.
-	 *
-	 * @throws Exception
-	 */
+	/** Identifiers cannot be bound via prepare(), so only `column` or `table.column` are accepted. */
 	protected function assertIdentifier( string $identifier ): void {
 		if ( ! preg_match( '/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $identifier ) ) {
 			throw new Exception( __( 'Invalid column name.', 'solo-booking' ) );
 		}
 	}
 
-	/**
-	 * @param mixed $operator
-	 * @throws Exception
-	 */
 	protected function normalizeOperator( $operator ): string {
 		$normalized = strtoupper( (string) preg_replace( '/\s+/', ' ', trim( (string) $operator ) ) );
 
@@ -889,153 +446,14 @@ class QueryBuilder {
 		return $normalized;
 	}
 
-	/** @throws Exception */
+	/** An update/delete with no condition would hit every row. */
 	protected function assertScoped( string $action ): void {
-		if ( ! $this->has_where_clause() && ! $this->has_or_where_clause() && ! $this->has_where_between_clause() ) {
+		if ( empty( $this->wheres ) && empty( $this->orWheres ) && empty( $this->betweens ) ) {
 			/* translators: %s = "update" or "delete" */
 			throw new Exception( sprintf( __( 'Refusing to %s without a WHERE condition.', 'solo-booking' ), $action ) );
 		}
 	}
 
-	/**
-	 * Prepare a query and its bindings using named placeholders.
-	 *
-	 * @param string $sql
-	 * @param array  $bindings
-	 * @return string
-	 * @throws Exception
-	 */
-	protected function prepare( string $sql, array $bindings = array() ) {
-		$accepted_types = array( 'string', 'integer', 'double', 'boolean' );
-		$type_map       = array(
-			'string'  => '%s',
-			'integer' => '%d',
-			'double'  => '%f',
-			'boolean' => '%d',
-		);
-
-		$binding_map = array();
-
-		foreach ( $bindings as $key => $value ) {
-			$type      = gettype( $value );
-			$type      = in_array( $type, $accepted_types, true ) ? $type : 'string';
-			$specifier = $type_map[ $type ];
-
-			switch ( $type ) {
-				case 'boolean':
-					$value = (int) $value;
-					break;
-				case 'integer':
-					$value = (int) $value;
-					break;
-				case 'double':
-					$value = (float) $value;
-					break;
-				case 'string':
-				default:
-					$value = is_null( $value ) ? null : (string) $value;
-			}
-
-			$binding_map[ $key ] = array(
-				'specifier' => $specifier,
-				'value'     => $value,
-			);
-		}
-
-		$prepared_bindings = array();
-
-		$sql = preg_replace_callback(
-			'/:(\w+)/',
-			function ( $matches ) use ( $binding_map, &$prepared_bindings, $sql ) {
-				$key = $matches[1];
-
-				if ( ! isset( $binding_map[ $key ] ) ) {
-					throw new Exception(
-						/* translators: 1: parameter name, 2: SQL query string */
-						sprintf( __( "Missing binding for parameter ':%1\$s' in SQL: %2\$s", 'solo-booking' ), $key, $sql )
-					);
-				}
-
-				$binding = $binding_map[ $key ];
-
-				if ( $binding['value'] === null ) {
-					return 'NULL';
-				}
-
-				$prepared_bindings[] = $binding['value'];
-				return $binding['specifier'];
-			},
-			$sql
-		);
-
-		return $this->db->prepare( $sql, $prepared_bindings );
-	}
-
-
-	/**
-	 * Get the placeholder type based on value.
-	 *
-	 * @param mixed $value
-	 * @return string
-	 */
-	protected function get_placeholder_by_value( $value ): string {
-		if ( is_null( $value ) ) {
-			return 'NULL';
-		} elseif ( is_int( $value ) ) {
-			return '%d';
-		} elseif ( is_float( $value ) ) {
-			return '%f';
-		}
-
-		return '%s';
-	}
-
-	/**
-	 * Adds a value to the bindings array, but only if it's not null.
-	 * This is useful for adding values to the bindings array that may or may not exist.
-	 *
-	 * @param mixed $value
-	 * @return void
-	 */
-	protected function add_binding( $value ) {
-		if ( ! is_null( $value ) ) {
-			$this->bindings[] = $value;
-		}
-	}
-
-	/**
-	 * Check if WHERE clauses exist.
-	 *
-	 * @return bool
-	 */
-	protected function has_where_clause() {
-		return is_array( $this->where_clauses ) && count( $this->where_clauses ) > 0;
-	}
-
-	/**
-	 * Check if WHERE BEETWEN clauses exist.
-	 *
-	 * @return bool
-	 */
-	protected function has_where_between_clause() {
-		return is_array( $this->where_between_clauses ) && count( $this->where_between_clauses ) > 0;
-	}
-
-	/**
-	 * Check if OR WHERE clauses exist.
-	 *
-	 * @return bool
-	 */
-	protected function has_or_where_clause() {
-		return is_array( $this->or_where_clauses ) && count( $this->or_where_clauses ) > 0;
-	}
-
-	/**
-	 * Check for error
-	 *
-	 * @return void
-	 * @throws Exception
-	 */
 	protected function check_error() {
 		$error = $this->db->last_error;
 
@@ -1044,5 +462,91 @@ class QueryBuilder {
 			/* translators: %s = database error message */
 			throw new Exception( sprintf( __( 'Database error: %s', 'solo-booking' ), $error ) );
 		}
+	}
+
+	/**
+	 * @param string|null $operator Pass-through of where()'s second argument.
+	 * @param int         $argCount func_num_args() of the caller: 2 means `where(col, value)`.
+	 */
+	private function addCondition( array &$target, string $column, $operator, $value, int $argCount, bool $validate = true ) {
+		if ( 2 === $argCount ) {
+			$value    = $operator;
+			$operator = '=';
+		}
+
+		if ( $validate ) {
+			$this->assertIdentifier( $column );
+		}
+
+		$target[] = array( $column, $this->normalizeOperator( $operator ), $value );
+
+		return $this;
+	}
+
+	private function bind( string $sql ): string {
+		return empty( $this->bindings ) ? $sql : $this->db->prepare( $sql, $this->bindings );
+	}
+
+	/** @return mixed */
+	private function aggregate( string $aggregate, string $column ) {
+		if ( '*' !== $column ) {
+			$this->assertIdentifier( $column );
+		}
+
+		return $this->fetch( 'get_var', ( clone $this )->select( array( $aggregate . '(' . $column . ')' ) )->to_sql() );
+	}
+
+	/** @return mixed */
+	private function fetch( string $method, string $sql ) {
+		$result = $this->db->$method( $sql );
+
+		$this->check_error();
+
+		return $result;
+	}
+
+	/** @return int|false */
+	private function write( string $head, array $values = array() ) {
+		$sql      = $this->compile( $head );
+		$bindings = array_merge( $values, $this->bindings );
+
+		$result = $this->db->query( empty( $bindings ) ? $sql : $this->db->prepare( $sql, $bindings ) );
+
+		$this->check_error();
+		$this->written();
+
+		return $result;
+	}
+
+	private function placeholderFor( $value ): string {
+		if ( is_null( $value ) ) {
+			return 'NULL';
+		}
+
+		return is_int( $value ) ? '%d' : ( is_float( $value ) ? '%f' : '%s' );
+	}
+
+	private function writable( array $data ): array {
+		return $this->model ? $this->model::forStorage( $data ) : $data;
+	}
+
+	private function written(): void {
+		if ( $this->model ) {
+			$this->model::written();
+		}
+	}
+
+	private function hydrate( array $rows ): array {
+		if ( ! $this->model ) {
+			return $rows;
+		}
+
+		$models = array_map( array( $this->model, 'newFromRow' ), $rows );
+
+		if ( ! empty( $this->eagerLoad ) ) {
+			$this->model::loadRelations( $models, array_unique( $this->eagerLoad ) );
+		}
+
+		return $models;
 	}
 }

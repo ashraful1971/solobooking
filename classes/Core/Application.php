@@ -58,13 +58,6 @@ class Application extends Container {
 	protected array $deactivation_actions = array();
 
 	/**
-	 * Uninstall actions
-	 *
-	 * @var array<string>
-	 */
-	protected array $uninstall_actions = array();
-
-	/**
 	 * Constructor.
 	 *
 	 * Sets the timezone according to the option in WordPress
@@ -95,10 +88,9 @@ class Application extends Container {
 	 * @return void
 	 */
 	public function boot() {
-		// activation, deactivation and uninstallation hook
+		// Uninstall is handled by uninstall.php, which runs without booting the plugin.
 		register_activation_hook( SOLO_BOOKING_PLUGIN_FILE, array( $this, 'activate' ) );
 		register_deactivation_hook( SOLO_BOOKING_PLUGIN_FILE, array( $this, 'deactivate' ) );
-		register_uninstall_hook( SOLO_BOOKING_PLUGIN_FILE, array( self::class, 'uninstall' ) );
 
 		// Migrations otherwise only run on activation, so a code update that adds a
 		// table (e.g. schedule exceptions) would never create it on existing sites.
@@ -150,27 +142,6 @@ class Application extends Container {
 	}
 
 	/**
-	 * Uninstall the Solo Booking plugin and clean up the database.
-	 *
-	 * @return void
-	 */
-	public static function uninstall() {
-		$instance = static::getInstance();
-
-		$instance->undo_migrations();
-
-		$instance->run_uninstall_actions();
-
-		// Core removes the `uninstall_plugins` entry, then re-includes this plugin
-		// to reach the callback — and that include re-registers the hook, putting
-		// the entry back. Drop it again here, after the include, so the option is
-		// not left pointing at files that are about to be deleted.
-		$uninstallable = (array) get_option( 'uninstall_plugins' );
-		unset( $uninstallable[ plugin_basename( SOLO_BOOKING_PLUGIN_FILE ) ] );
-		update_option( 'uninstall_plugins', $uninstallable );
-	}
-
-	/**
 	 * Set the migrations
 	 *
 	 * @param string[] $migrations
@@ -202,18 +173,6 @@ class Application extends Container {
 	 */
 	public function with_deactivation_actions( array $deactivation_actions ) {
 		$this->deactivation_actions = $deactivation_actions;
-
-		return $this;
-	}
-
-	/**
-	 * Set the uninstall actions
-	 *
-	 * @param string[] $uninstall_actions
-	 * @return self
-	 */
-	public function with_uninstall_actions( array $uninstall_actions ) {
-		$this->uninstall_actions = $uninstall_actions;
 
 		return $this;
 	}
@@ -272,33 +231,6 @@ class Application extends Container {
 	}
 
 	/**
-	 * Reverse the migrations.
-	 *
-	 * Iterates over the migrations array and runs the `down` method on each
-	 * migration class. If the class does not exist or does not implement the
-	 * Migration interface, an exception is thrown.
-	 *
-	 * @return void
-	 * @throws Exception
-	 */
-	protected function undo_migrations() {
-		foreach ( array_reverse( $this->migrations ) as $migration ) {
-			if ( ! class_exists( $migration ) ) {
-				/* translators: %s = migration class name */
-				throw new Exception( sprintf( __( 'Class "%s" does not exist.', 'solo-booking' ), $migration ) );
-			}
-
-			$instance = new $migration();
-
-			if ( ! $instance instanceof Migration ) {
-				throw new Exception( __( 'Class must implement Migration interface.', 'solo-booking' ) );
-			}
-
-			$instance->down();
-		}
-	}
-
-	/**
 	 * Runs the given actions.
 	 *
 	 * Iterates over the given $actions array and runs the `handle` method on each
@@ -349,16 +281,6 @@ class Application extends Container {
 	 */
 	protected function run_deactivation_actions() {
 		$this->run_actions( $this->deactivation_actions );
-	}
-
-	/**
-	 * Runs the uninstall actions.
-	 *
-	 * @return void
-	 * @throws Exception
-	 */
-	protected function run_uninstall_actions() {
-		$this->run_actions( $this->uninstall_actions );
 	}
 
 	/**

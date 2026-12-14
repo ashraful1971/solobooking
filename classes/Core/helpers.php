@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
+namespace Techimium\SoloBooking;
+
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\Core\Application;
 
-if ( ! function_exists( 'app' ) ) {
-	/**
-	 * Resolve something from the container, or return the Application itself.
-	 *
-	 * Usage:
-	 *   app()                          → Application (the container)
-	 *   app(MyService::class)          → resolved MyService instance
-	 *   app(MyService::class, ['x'=>1])→ resolved with primitive overrides
-	 */
-	/**
-	 * @param string|null $abstract
-	 * @return mixed
-	 */
-	function app( ?string $abstract = null, array $parameters = array() ) {
-		$application = Application::getInstance();
+/**
+ * Resolve something from the container, or return the Application itself.
+ *
+ * Namespaced on purpose: a global app() could silently bind to another plugin's
+ * (Acorn/Sage). Import it with `use function Techimium\SoloBooking\app;`.
+ *
+ *   app()                           → Application (the container)
+ *   app( MyService::class )         → resolved MyService instance
+ *   app( MyService::class, [...] )  → resolved with primitive overrides
+ *
+ * @return mixed
+ */
+function app( ?string $abstract = null, array $parameters = array() ) {
+	$application = Application::getInstance();
 
-		if ( $abstract === null ) {
-			return $application;
-		}
-
-		return $application->make( $abstract, $parameters );
+	if ( null === $abstract ) {
+		return $application;
 	}
+
+	return $application->make( $abstract, $parameters );
 }

@@ -78,7 +78,7 @@ class RegisterPrivacyHooks extends BaseHook {
 				'data'        => array(
 					array(
 						'name'  => __( 'Service', 'solo-booking' ),
-						'value' => (string) ( $booking->booking_type_name ?? '' ),
+						'value' => (string) ( $booking->bookingType ? $booking->bookingType->name : '' ),
 					),
 					array(
 						'name'  => __( 'Date', 'solo-booking' ),
