@@ -91,3 +91,19 @@ optional plugin top bar variant.
 | e2e | Playwright | Journeys from the handoff against real WordPress data |
 | Visual | Playwright (`tests/visual`) | Plugin vs V8 reference side-by-side + regression baselines with frozen browser clock |
 | A11y | axe-core in Playwright | Each screen and the three visitor designs |
+
+## Decision log (lead)
+
+| # | Question (from V8-AUDIT §12) | Decision |
+|---|---|---|
+| D1 | "Pending", Needs attention, Confirm booking | Keep server semantics: `pending` = card checkout in flight (expires after 30 min); cash bookings are `approved` with a pending payment. No manual-approval feature and no new confirm endpoint. **Needs attention** = pending (in-flight) bookings + past appointments whose cash is still uncollected. The only owner action is the existing **Mark as paid** (`POST bookings/{id}/mark_paid`). Upcoming cash appears under Payments → **Cash to collect**. The Bookings **Pending** tab filters `status=pending`. |
+| D2 | Layout preferences persistence | Per-user user meta, delivered in the localized admin config, saved via a small admin REST endpoint. |
+| D3 | Fonts | Inter (UI), Literata Medium (admin editorial headings, from TT5, OFL), Cardo (visitor display type). All bundled with licences and registered in document scope under unique family names. |
+| D4 | `timezone_mode`, `buffer_before` | Kept. They are real server features: `buffer_before` lives in Booking rules next to the default buffer, and `timezone_mode` in Booking form. |
+| D5 | Plugin top bar variant | Not built. |
+| D6 | Dialogs vs drawers | Follow V8 per screen. Shared organisms provide both. |
+| D7 | Page sizes | `per_page` request param on every list. UI defaults follow V8 (grouped agenda shows a day-bounded page). The server caps it at 100. |
+| D8 | RTL | Use logical CSS properties in admin and visitor CSS and never force `direction:ltr`. |
+| D9 | Visitor CSS | Own scoped stylesheet per design inside the shadow root (`all: initial` container, px units, `@container` queries), sharing tokens only. The admin `input.css` is no longer imported into the visitor bundle. |
+| D10 | Heavy assets | `coast.png` is re-encoded (WebP with a PNG fallback, target < 300 KB). Artwork is decorative (`aria-hidden`, empty alt). |
+| D11 | Payment receipts | C8 adds `paid_at` and `refunded_amount` columns to payments (migration, backfill, uninstall) for SQL period reporting. |
