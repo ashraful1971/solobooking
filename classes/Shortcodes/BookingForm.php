@@ -11,6 +11,7 @@ use Techimium\SoloBooking\App\Services\BookingPage;
 use Techimium\SoloBooking\App\Services\PaymentSettings;
 use Techimium\SoloBooking\Shortcodes\Shortcode;
 use Techimium\SoloBooking\Support\BusinessProfile;
+use Techimium\SoloBooking\Support\Fonts;
 
 class BookingForm extends Shortcode {
 
@@ -32,6 +33,7 @@ class BookingForm extends Shortcode {
 			)
 		);
 		wp_enqueue_script( 'solo-booking-frontend-script' );
+		Fonts::enqueue();
 		wp_set_script_translations(
 			'solo-booking-frontend-script',
 			'solo-booking',

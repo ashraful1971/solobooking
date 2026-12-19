@@ -74,6 +74,20 @@ class UninstallTest extends IntegrationTestCase {
 		$this->assertSame( 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_%sb\\_%'" ) );
 	}
 
+	public function test_uninstall_removes_every_users_layout_preferences(): void {
+		$first  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$second = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		update_user_meta( $first, 'sb_layout_preferences', array( 'coastal' => false ) );
+		update_user_meta( $second, 'sb_layout_preferences', array( 'reduce_motion' => true ) );
+		update_user_meta( $first, 'unrelated_meta', 'keep' );
+
+		$this->runUninstall();
+
+		$this->assertSame( '', get_user_meta( $first, 'sb_layout_preferences', true ) );
+		$this->assertSame( '', get_user_meta( $second, 'sb_layout_preferences', true ) );
+		$this->assertSame( 'keep', get_user_meta( $first, 'unrelated_meta', true ) );
+	}
+
 	public function test_uninstall_is_harmless_when_nothing_is_installed(): void {
 		$this->runUninstall();
 		$this->runUninstall();

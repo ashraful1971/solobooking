@@ -1,7 +1,7 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import Icon from '@/components/atoms/Icon';
-import Toggle from '@/components/atoms/Toggle';
-import ConfirmDialog from '@/components/molecules/ConfirmDialog';
+import Switch from '@/components/atoms/Switch';
+import ConfirmDialog from '@/components/organisms/ConfirmDialog';
 import { formatDuration } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
 import type { BookingType } from '@/types/api';
@@ -78,10 +78,11 @@ const BookingTypeCard = ( {
 							</div>
 						) }
 					</div>
-					<Toggle
-						value={ isActive }
-						onChange={ () => onToggleActive( type ) }
-						small
+					<Switch
+						labelHidden
+						checked={ isActive }
+						onCheckedChange={ () => onToggleActive( type ) }
+						size="sm"
 						label={ sprintf(
 							/* translators: %s: service name */
 							__( 'Active: %s', 'solo-booking' ),
@@ -149,6 +150,7 @@ const BookingTypeCard = ( {
 								'solo-booking',
 							) }
 							confirmLabel={ __( 'Delete', 'solo-booking' ) }
+							tone="danger"
 							onConfirm={ () => onDelete( type.id ) }
 						>
 							<button type="button" className="sb-btn sb-btn-danger">

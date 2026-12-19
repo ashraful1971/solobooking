@@ -22,6 +22,7 @@ foreach ( $solo_booking_tables as $solo_booking_table ) {
 delete_option( 'sb_db_version' );
 delete_option( 'sb_slots_version' );
 delete_option( 'solo_booking_log_suffix' );
+delete_metadata( 'user', 0, 'sb_layout_preferences', '', true );
 
 // Slot-cache and rate-limit transients (sb_*) have no API for deletion by prefix.
 $solo_booking_transient_sql = "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s";

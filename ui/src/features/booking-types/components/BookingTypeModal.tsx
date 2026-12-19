@@ -312,7 +312,7 @@ const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
 						disabled={ save.isPending || hasInputError }
 						style={ { display: 'inline-flex', alignItems: 'center', gap: 8 } }
 					>
-						{ save.isPending && <Spinner size={ 14 } color="#fff" /> }
+						{ save.isPending && <Spinner size={ 14 } /> }
 						{ isEdit
 							? __( 'Save Changes', 'solo-booking' )
 							: __( 'Create Service', 'solo-booking' ) }

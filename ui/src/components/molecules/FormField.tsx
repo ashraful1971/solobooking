@@ -1,5 +1,6 @@
 import { Children, cloneElement, isValidElement, useId } from '@wordpress/element';
 import type { ReactElement, ReactNode } from 'react';
+import { Input, Select, Textarea } from '@/components/atoms/Input';
 
 interface FormFieldProps {
 	label: string;
@@ -9,51 +10,65 @@ interface FormFieldProps {
 	children: ReactNode;
 }
 
-const NATIVE_CONTROLS = [ 'input', 'select', 'textarea' ];
+const CONTROLS: unknown[] = [ 'input', 'select', 'textarea', Input, Select, Textarea ];
 
-const labelStyle = {
-	fontSize: 12.5,
-	fontWeight: 500,
-	color: 'var(--sb-muted)',
-	display: 'flex',
-	gap: 4,
-} as const;
+interface ControlProps {
+	id?: string;
+	'aria-describedby'?: string;
+	'aria-invalid'?: boolean;
+}
 
-// A lone native control is tied to its label by id; anything composite (chip
-// groups, pickers) gets a plain caption instead.
+// Reference: design-concepts/coast-v8 (.field, .field > span, .inline-problem).
+// A lone control is tied to its label, hint and error by id; anything composite
+// (chip groups, pickers) gets a plain caption instead.
 const FormField = ( { label, hint, required, error, children }: FormFieldProps ) => {
 	const generatedId = useId();
 	const only = Children.count( children ) === 1 ? Children.toArray( children )[ 0 ] : null;
 	const control =
-		isValidElement( only ) && NATIVE_CONTROLS.includes( String( only.type ) )
-			? ( only as ReactElement< { id?: string } > )
+		isValidElement( only ) && CONTROLS.includes( only.type )
+			? ( only as ReactElement< ControlProps > )
 			: null;
 	const controlId = control?.props.id ?? generatedId;
+	const hintId = `${ controlId }-hint`;
+	const errorId = `${ controlId }-error`;
+	const describedBy =
+		[ error && errorId, hint && hintId ].filter( Boolean ).join( ' ' ) || undefined;
 
 	const caption = (
 		<>
 			{ label }
-			{ required && <span style={ { color: 'var(--sb-red)' } }>*</span> }
+			{ required && (
+				<span aria-hidden="true" className="text-danger-fg">
+					*
+				</span>
+			) }
 		</>
 	);
+	const captionClasses = 'flex gap-1 text-small font-[530] text-ink-soft';
 
 	return (
-		<div style={ { display: 'flex', flexDirection: 'column', gap: 6 } }>
+		<div className="flex flex-col gap-[6px]">
 			{ control ? (
-				<label htmlFor={ controlId } style={ labelStyle }>
+				<label htmlFor={ controlId } className={ captionClasses }>
 					{ caption }
 				</label>
 			) : (
-				<span style={ labelStyle }>{ caption }</span>
+				<span className={ captionClasses }>{ caption }</span>
 			) }
-			{ control ? cloneElement( control, { id: controlId } ) : children }
+			{ control
+				? cloneElement( control, {
+						id: controlId,
+						'aria-describedby': describedBy,
+						'aria-invalid': error ? true : control.props[ 'aria-invalid' ],
+				  } )
+				: children }
 			{ error && (
-				<span role="alert" style={ { fontSize: 12, color: 'var(--sb-red)' } }>
+				<span id={ errorId } role="alert" className="text-meta text-danger-fg">
 					{ error }
 				</span>
 			) }
 			{ hint && (
-				<span style={ { fontSize: 11.5, color: 'var(--sb-subtle)', lineHeight: 1.5 } }>
+				<span id={ hintId } className="text-caption leading-[1.5] text-muted">
 					{ hint }
 				</span>
 			) }

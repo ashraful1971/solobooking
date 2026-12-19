@@ -77,7 +77,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 |---|---|
 | PHP | 7.4+ minimum, PSR-4 via Composer, namespace `Techimium\SoloBooking` |
 | Frontend | React (via `@wordpress/scripts`), TypeScript (Phase 9+) |
-| Styling | Tailwind v4 CSS-first config (`ui/src/input.css`) |
+| Styling | Tailwind v4 CSS-first; admin design system in `ui/src/design-system/` (tokens → `@theme inline`), visitor form `ui/src/frontend/frontend.css` |
 | Components | Shadcn/ui (new-york), Radix UI primitives |
 | State | TanStack Query (server state); UI state stays local |
 | Build | Webpack (`ui/webpack.config.js`) → outputs to `build/` at plugin root |
@@ -111,12 +111,14 @@ solo-booking/
     ├── webpack.config.js     # output.path → ../build
     ├── src/
     │   ├── index.tsx         # Admin panel entry
-    │   ├── frontend/         # Customer-facing booking form (Shadow DOM)
-    │   ├── components/ui/    # Shadcn primitives
+    │   ├── frontend/         # Customer-facing booking form (Shadow DOM, own frontend.css)
+    │   ├── design-system/    # tokens, theme, scoped reset, barrier, motion, shell, fonts, legacy bridge
+    │   ├── components/       # atoms/ molecules/ organisms/ (presentational) + ui/ (Radix layer)
+    │   ├── layout/           # AppShell, PageLayout, layout preferences, WP menu sync
     │   ├── features/         # Admin screens; each has api.ts (TanStack Query hooks)
     │   ├── lib/              # API client, queryClient, Intl formatting
     │   └── hooks/            # Shared React hooks
-    └── input.css             # Tailwind v4 CSS-first config
+    └── design-system/admin.css  # admin stylesheet entry (cascade layers)
 ```
 
 ### Key Architecture Decisions (don't undo without discussion)
@@ -124,7 +126,8 @@ solo-booking/
 - **No Repository pattern** — Services call Models directly (`Booking::query()->...`). Complex reusable queries live as static scope methods on the Model.
 - **No external DI library** — Custom `Container` in `classes/Core/Container.php`.
 - **`Application extends Container`** — app IS the container. Use the namespaced `app()` / `app(Class::class)` (`use function Techimium\SoloBooking\app;`). Never add unprefixed globals.
-- **Tailwind prefix removed** — v4 uses no prefix; Shadow DOM isolates the customer form.
+- **Tailwind prefix removed** — v4 uses no prefix. The customer form is isolated by its Shadow DOM; the admin app by CSS layers: all admin CSS is layered, utilities are scoped to `#solo-booking, #solo-booking-portal`, and one unlayered `revert-layer` barrier (`design-system/barrier.css`) keeps WP admin CSS out. Only the barrier and the body-canvas rule in `shell.css` are unlayered.
+- **Admin components** — style with token-backed classes only; no static `style={{}}` in `components/**` or `layout/**` (ESLint `react/forbid-dom-props`), a dynamic value goes in a CSS custom property behind `-- dynamic`. Logical properties only (`ms-*`, `start-*`, `margin-inline`); never set `direction`. Overlays portal into `#solo-booking-portal` (`lib/portal.ts`).
 - **`build/` at plugin root** — PHP enqueues from `SOLO_BOOKING_PLUGIN_PATH/build/`. Webpack output path set to `../build` relative to `ui/`.
 - **Text domain** — always `'solo-booking'`, never `'crowdfunding'` (legacy leftover).
 - **Migrations** — listed in `solo-booking.php` (`with_migrations`); append new ones at the end. They re-run whenever `sb_db_version` differs from `SOLO_BOOKING_VERSION`, so they must be idempotent (dbDelta). Uninstall is the standalone `uninstall.php`: anything new (tables, options, cron hooks, transients) must be removed there. Tables are InnoDB (transactions + FKs).

@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import FormField from '@/components/molecules/FormField';
-import SectionHeader from '@/components/molecules/SectionHeader';
+import SectionHeading from '@/components/molecules/SectionHeading';
 import SaveRow from '@/components/molecules/SaveRow';
 import type { SettingsPanelProps } from '../types';
 
@@ -52,10 +52,10 @@ const ProfilePanel = ( { settings, onChange, onSave, isLoading }: SettingsPanelP
 
 	return (
 		<div style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
-			<SectionHeader
-				title={ __( 'Your Profile', 'solo-booking' ) }
-				sub={ __( 'How clients see you on the booking page', 'solo-booking' ) }
-			/>
+			<SectionHeading title={ __( 'Your Profile', 'solo-booking' ) } />
+			<p className="text-body text-muted">
+				{ __( 'How clients see you on the booking page', 'solo-booking' ) }
+			</p>
 
 			<div className="sb-grid-2">
 				<FormField label={ __( 'Full Name', 'solo-booking' ) }>

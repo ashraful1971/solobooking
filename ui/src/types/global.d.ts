@@ -13,6 +13,13 @@ interface SoloBookingConfig {
   business_name?: string;
   business_email?: string;
   success_message?: string;
+  /** Admin only: the current user's layout preferences. */
+  preferences?: {
+    statistics: boolean;
+    coastal: boolean;
+    section_icons: boolean;
+    reduce_motion: boolean;
+  };
 }
 
 declare global {
@@ -21,7 +28,6 @@ declare global {
 
   interface Window {
     soloBooking: SoloBookingConfig;
-    siteShadowRoot: ShadowRoot;
   }
 }
 

@@ -29,7 +29,7 @@ const StepMark = ( { done }: { done: boolean } ) => (
 			border: done ? 'none' : '2px solid var(--sb-border)',
 		} }
 	>
-		{ done && <Icon name="check" size={ 13 } stroke="#fff" /> }
+		{ done && <Icon name="check" size={ 13 } className="text-white" /> }
 	</span>
 );
 
@@ -63,7 +63,7 @@ const SetupChecklist = ( { setup }: { setup: SetupStatus } ) => {
 					disabled={ createPage.isPending }
 					onClick={ publish }
 				>
-					{ createPage.isPending && <Spinner size={ 14 } color="#fff" /> }
+					{ createPage.isPending && <Spinner size={ 14 } /> }
 					{ __( 'Create my booking page', 'solo-booking' ) }
 				</button>
 			);

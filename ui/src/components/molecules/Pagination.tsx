@@ -1,81 +1,76 @@
+import { __, sprintf } from '@wordpress/i18n';
+import { cn } from '@/lib/utils';
+import IconButton from '@/components/atoms/IconButton';
+
+/**
+ * "11–20 of 42" when the totals are known.
+ * @param page
+ * @param perPage
+ * @param total
+ */
+export const rangeText = ( page: number, perPage: number, total: number ): string => {
+	const start = ( page - 1 ) * perPage + 1;
+	const end = Math.min( page * perPage, total );
+	/* translators: 1: first item number, 2: last item number, 3: total items. */
+	return sprintf( __( '%1$d–%2$d of %3$d', 'solo-booking' ), start, end, total );
+};
+
 interface PaginationProps {
 	page: number;
 	lastPage: number;
 	onChange: ( page: number ) => void;
+	total?: number;
+	perPage?: number;
 	bordered?: boolean;
+	className?: string;
 }
 
-// First, last and current ± 2, with '…' for any gap, so the control stays
-// compact however many pages exist.
-const pageRange = ( current: number, last: number ): Array< number | '…' > => {
-	const pages = new Set< number >( [
-		1,
-		last,
-		current - 2,
-		current - 1,
-		current,
-		current + 1,
-		current + 2,
-	] );
-	const sorted = [ ...pages ].filter( p => p >= 1 && p <= last ).sort( ( a, b ) => a - b );
-
-	const withGaps: Array< number | '…' > = [];
-	sorted.forEach( ( p, i ) => {
-		if ( i > 0 && p - sorted[ i - 1 ] > 1 ) {
-			withGaps.push( '…' );
-		}
-		withGaps.push( p );
-	} );
-	return withGaps;
-};
-
-const Pagination = ( { page, lastPage, onChange, bordered }: PaginationProps ) => {
+// Reference: design-concepts/coast-v8 (#paging, #page-count, #page-no).
+const Pagination = ( {
+	page,
+	lastPage,
+	onChange,
+	total,
+	perPage,
+	bordered,
+	className,
+}: PaginationProps ) => {
 	if ( lastPage <= 1 ) {
 		return null;
 	}
 
+	/* translators: 1: current page, 2: number of pages. */
+	const position = sprintf( __( '%1$d / %2$d', 'solo-booking' ), page, lastPage );
+
 	return (
 		<nav
-			style={ {
-				display: 'flex',
-				alignItems: 'center',
-				justifyContent: 'flex-end',
-				gap: 8,
-				padding: '12px 20px',
-				borderTop: bordered ? '1px solid var(--sb-border)' : undefined,
-			} }
-		>
-			{ pageRange( page, lastPage ).map( ( p, i ) =>
-				p === '…' ? (
-					<span
-						key={ `gap-${ i }` }
-						style={ { width: 32, textAlign: 'center', color: 'var(--sb-muted)', fontSize: 13 } }
-					>
-						…
-					</span>
-				) : (
-					<button
-						key={ p }
-						type="button"
-						aria-current={ page === p ? 'page' : undefined }
-						onClick={ () => onChange( p ) }
-						style={ {
-							width: 32,
-							height: 32,
-							borderRadius: 8,
-							border: '1px solid var(--sb-border)',
-							background: page === p ? 'var(--sb-accent)' : 'var(--sb-card)',
-							color: page === p ? '#fff' : 'var(--sb-text)',
-							fontWeight: 500,
-							fontSize: 13,
-							cursor: 'pointer',
-							fontFamily: 'inherit',
-						} }
-					>
-						{ p }
-					</button>
-				),
+			aria-label={ __( 'Pagination', 'solo-booking' ) }
+			className={ cn(
+				'flex min-h-[55px] items-center justify-between gap-3 px-[var(--sb-inset)] text-small text-quiet tabular-nums',
+				bordered && 'border-t border-line',
+				className,
 			) }
+		>
+			<span role="status">
+				{ total !== undefined && perPage ? rangeText( page, perPage, total ) : '' }
+			</span>
+			<div className="flex items-center gap-[10px]">
+				<IconButton
+					icon="chevronLeft"
+					size="xs"
+					label={ __( 'Previous page', 'solo-booking' ) }
+					disabled={ page <= 1 }
+					onClick={ () => onChange( page - 1 ) }
+				/>
+				<span aria-current="page">{ position }</span>
+				<IconButton
+					icon="chevronRight"
+					size="xs"
+					label={ __( 'Next page', 'solo-booking' ) }
+					disabled={ page >= lastPage }
+					onClick={ () => onChange( page + 1 ) }
+				/>
+			</div>
 		</nav>
 	);
 };

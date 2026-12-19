@@ -1,9 +1,9 @@
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import FormField from '@/components/molecules/FormField';
-import SideDrawer from '@/components/molecules/SideDrawer';
+import Drawer from '@/components/organisms/Drawer';
 import Spinner from '@/components/atoms/Spinner';
-import Toggle from '@/components/atoms/Toggle';
+import Switch from '@/components/atoms/Switch';
 import { useAllBookingTypes } from '@/hooks/useBookingTypes';
 import { depositCents, formatMoney } from '@/lib/money';
 import SlotPicker from './SlotPicker';
@@ -52,9 +52,13 @@ const initialValues = (): Partial< NewBookingValues > => ( {
 } );
 
 const NewBookingDrawer = ( { onClose }: Props ) => (
-	<SideDrawer title={ __( 'New Booking', 'solo-booking' ) } onClose={ onClose }>
-		{ close => <NewBookingForm onDone={ close } /> }
-	</SideDrawer>
+	<Drawer
+		open
+		onOpenChange={ open => ! open && onClose() }
+		title={ __( 'New Booking', 'solo-booking' ) }
+	>
+		<NewBookingForm onDone={ onClose } />
+	</Drawer>
 );
 
 const NewBookingForm = ( { onDone }: { onDone: () => void } ) => {
@@ -247,10 +251,11 @@ const NewBookingForm = ( { onDone }: { onDone: () => void } ) => {
 						{ __( 'Send them a confirmation with a link to manage it.', 'solo-booking' ) }
 					</div>
 				</div>
-				<Toggle
+				<Switch
+					labelHidden
 					label={ __( 'Email the client', 'solo-booking' ) }
-					value={ values.notify_customer ?? true }
-					onChange={ value => set( 'notify_customer', value ) }
+					checked={ values.notify_customer ?? true }
+					onCheckedChange={ value => set( 'notify_customer', value ) }
 				/>
 			</div>
 
@@ -267,7 +272,7 @@ const NewBookingForm = ( { onDone }: { onDone: () => void } ) => {
 					{ __( 'Cancel', 'solo-booking' ) }
 				</button>
 				<button type="submit" className="sb-btn sb-btn-primary" disabled={ create.isPending }>
-					{ create.isPending && <Spinner size={ 14 } color="#fff" /> }
+					{ create.isPending && <Spinner size={ 14 } /> }
 					{ __( 'Add booking', 'solo-booking' ) }
 				</button>
 			</div>

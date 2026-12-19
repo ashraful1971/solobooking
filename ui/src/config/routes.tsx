@@ -22,5 +22,4 @@ export const routes: AppRoute[] = [
 	{ label: __( 'Settings', 'solo-booking' ), path: '/settings', component: Settings },
 ];
 
-// Old admin-menu URL (#/options) keeps working.
-export const legacyRedirects: Record< string, string > = { '/options': '/settings' };
+export { legacyRedirects } from './paths';

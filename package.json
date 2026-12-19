@@ -6,7 +6,9 @@
         "dev": "npm --prefix ui run dev",
         "build": "npm --prefix ui run build",
         "e2e": "playwright test",
-        "e2e:setup": "bin/e2e-setup.sh"
+        "e2e:setup": "bin/e2e-setup.sh",
+        "visual:regress": "playwright test -c playwright.visual.config.ts regression.spec.ts",
+        "visual:compare": "playwright test -c playwright.visual.config.ts compare.spec.ts"
     },
     "devDependencies": {
         "@playwright/test": "^1.63.0"

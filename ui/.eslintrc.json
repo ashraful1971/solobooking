@@ -1,6 +1,8 @@
 {
   "root": true,
-  "extends": ["plugin:@wordpress/eslint-plugin/recommended"],
+  "extends": [
+    "plugin:@wordpress/eslint-plugin/recommended"
+  ],
   "parserOptions": {
     "requireConfigFile": false,
     "project": "./tsconfig.json",
@@ -20,15 +22,48 @@
   },
   "overrides": [
     {
-      "files": ["**/*.ts", "**/*.tsx"],
+      "files": [
+        "**/*.ts",
+        "**/*.tsx"
+      ],
       "parser": "@typescript-eslint/parser",
-      "plugins": ["@typescript-eslint"],
+      "plugins": [
+        "@typescript-eslint"
+      ],
       "rules": {
         "no-unused-vars": "off",
-        "@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
+        "@typescript-eslint/no-unused-vars": [
+          "warn",
+          {
+            "argsIgnorePattern": "^_"
+          }
+        ],
         "@typescript-eslint/no-explicit-any": "warn"
+      }
+    },
+    {
+      "files": [
+        "src/components/**/*.tsx",
+        "src/layout/**/*.tsx"
+      ],
+      "rules": {
+        "react/forbid-dom-props": [
+          "error",
+          {
+            "forbid": [
+              {
+                "propName": "style",
+                "message": "Use token-backed classes; pass a dynamic value as a CSS custom property behind an eslint-disable comment marked -- dynamic."
+              }
+            ]
+          }
+        ]
       }
     }
   ],
-  "ignorePatterns": ["node_modules/", "*.config.js", "*.config.ts"]
+  "ignorePatterns": [
+    "node_modules/",
+    "*.config.js",
+    "*.config.ts"
+  ]
 }

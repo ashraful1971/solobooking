@@ -1,0 +1,142 @@
+/*
+ * Maps the semantic --sb-* tokens into Tailwind v4 utilities for the admin app.
+ * `inline` keeps utilities pointing at the variables, so overriding a semantic token
+ * at runtime restyles every component that uses it.
+ */
+@theme inline {
+	--font-sans: var(--sb-font-sans);
+	--font-editorial: var(--sb-font-editorial);
+	--font-display: var(--sb-font-display);
+
+	--color-ink: var(--sb-color-text);
+	--color-ink-soft: var(--sb-color-text-soft);
+	--color-muted: var(--sb-color-text-muted);
+	--color-faint: var(--sb-color-text-faint);
+	--color-canvas: var(--sb-color-canvas);
+	--color-surface: var(--sb-color-surface);
+	--color-surface-hover: var(--sb-color-surface-hover);
+	--color-surface-selected: var(--sb-color-surface-selected);
+	--color-surface-sunken: var(--sb-color-surface-sunken);
+	--color-surface-warm: var(--sb-color-surface-warm);
+	--color-line: var(--sb-color-border);
+	--color-line-strong: var(--sb-color-border-strong);
+	--color-line-field: var(--sb-color-border-field);
+	--color-outline: var(--sb-color-outline);
+	--color-accent: var(--sb-color-accent);
+	--color-accent-strong: var(--sb-color-accent-strong);
+	--color-primary: var(--sb-color-primary);
+	--color-primary-hover: var(--sb-color-primary-hover);
+	--color-primary-from: var(--sb-color-primary-from);
+	--color-primary-border: var(--sb-color-primary-border);
+	--color-on-primary: var(--sb-color-primary-text);
+	--color-focus: var(--sb-color-focus);
+	--color-field-focus: var(--sb-color-field-focus);
+	--color-highlight: var(--sb-color-highlight);
+	--color-success-bg: var(--sb-color-success-bg);
+	--color-success-fg: var(--sb-color-success-fg);
+	--color-success-dot: var(--sb-color-success-dot);
+	--color-warning-bg: var(--sb-color-warning-bg);
+	--color-warning-fg: var(--sb-color-warning-fg);
+	--color-warning-dot: var(--sb-color-warning-dot);
+	--color-info-bg: var(--sb-color-info-bg);
+	--color-info-fg: var(--sb-color-info-fg);
+	--color-info-dot: var(--sb-color-info-dot);
+	--color-danger-bg: var(--sb-color-danger-bg);
+	--color-danger-fg: var(--sb-color-danger-fg);
+	--color-danger-dot: var(--sb-color-danger-dot);
+	--color-neutral-bg: var(--sb-color-neutral-bg);
+	--color-neutral-fg: var(--sb-color-neutral-fg);
+	--color-neutral-dot: var(--sb-color-neutral-dot);
+	--color-heading-from: var(--sb-color-heading-from);
+	--color-heading-to: var(--sb-color-heading-to);
+	--color-date-band-from: var(--sb-color-date-band-from);
+	--color-date-band-to: var(--sb-color-date-band-to);
+	--color-switch-off: var(--sb-color-switch-off);
+	--color-switch-on: var(--sb-color-switch-on);
+	--color-backdrop: var(--sb-color-backdrop);
+	--color-skeleton: var(--sb-color-skeleton);
+	--color-skeleton-warm: var(--sb-color-skeleton-warm);
+	--color-notice-info-bg: var(--sb-color-notice-info-bg);
+	--color-notice-info-fg: var(--sb-color-notice-info-fg);
+	--color-notice-warning-bg: var(--sb-color-notice-warning-bg);
+	--color-notice-warning-fg: var(--sb-color-notice-warning-fg);
+	--color-toast: var(--sb-color-toast-bg);
+	--color-toast-error: var(--sb-color-toast-error-bg);
+	--color-toast-icon: var(--sb-color-toast-icon);
+	--color-tooltip: var(--sb-color-tooltip-bg);
+	--color-quiet: var(--sb-color-text-quiet);
+	--color-selected: var(--sb-color-text-selected);
+	--color-tab-active: var(--sb-color-text-tab-active);
+	--color-code: var(--sb-color-text-code);
+	--color-placeholder: var(--sb-color-text-placeholder);
+	--color-icon: var(--sb-color-icon);
+	--color-line-overlay: var(--sb-color-border-overlay);
+	--color-line-heading: var(--sb-color-border-heading);
+	--color-line-menu: var(--sb-color-border-menu);
+	--color-line-search: var(--sb-color-border-search);
+	--color-line-copy: var(--sb-color-border-copy);
+	--color-line-tile: var(--sb-color-border-tile);
+	--color-outline-warm: var(--sb-color-outline-warm);
+	--color-surface-highlight: var(--sb-color-surface-highlight);
+	--color-skeleton-shine: var(--sb-color-skeleton-shine);
+	--color-heading-warm-border: var(--sb-color-heading-warm-border);
+	--color-heading-warm-from: var(--sb-color-heading-warm-from);
+	--color-heading-warm-to: var(--sb-color-heading-warm-to);
+	--color-heading-success-border: var(--sb-color-heading-success-border);
+	--color-heading-success-from: var(--sb-color-heading-success-from);
+	--color-heading-success-to: var(--sb-color-heading-success-to);
+	--color-art-cool: var(--sb-color-art-cool);
+	--color-art-warm: var(--sb-color-art-warm);
+
+	--text-caption: var(--sb-text-2xs);
+	--text-meta: var(--sb-text-xs);
+	--text-small: var(--sb-text-sm);
+	--text-ui: var(--sb-text-ui);
+	--text-body: var(--sb-text-body);
+	--text-copy: var(--sb-text-base);
+	--text-heading: var(--sb-text-md);
+	--text-subtitle: var(--sb-text-lg);
+	--text-stat: var(--sb-text-xl);
+	--text-title: var(--sb-text-2xl);
+	--text-editorial: var(--sb-text-editorial);
+
+	--radius-item: var(--sb-radius-xs);
+	--radius-badge: var(--sb-radius-sm);
+	--radius-field: var(--sb-radius-field);
+	--radius-control: var(--sb-radius-control);
+	--radius-tile: var(--sb-radius-tile);
+	--radius-popover: var(--sb-radius-popover);
+	--radius-dialog: var(--sb-radius-dialog);
+	--radius-panel: var(--sb-radius-panel);
+
+	--shadow-control: var(--sb-shadow-control);
+	--shadow-control-hover: var(--sb-shadow-control-hover);
+	--shadow-primary: var(--sb-shadow-primary);
+	--shadow-panel: var(--sb-shadow-panel);
+	--shadow-tile: var(--sb-shadow-tile);
+	--shadow-popover: var(--sb-shadow-popover);
+	--shadow-dialog: var(--sb-shadow-dialog);
+	--shadow-toast: var(--sb-shadow-toast);
+	--shadow-tooltip: var(--sb-shadow-tooltip);
+	--shadow-menu: var(--sb-shadow-menu);
+	--shadow-field: var(--sb-shadow-field);
+	--shadow-focus-ring: var(--sb-shadow-focus-ring);
+	--shadow-danger-ring: var(--sb-shadow-danger-ring);
+	--shadow-thumb: var(--sb-shadow-thumb);
+	--shadow-key: var(--sb-shadow-key);
+	--shadow-art: var(--sb-shadow-art);
+
+	--ease-emphasis: var(--sb-ease-emphasis);
+	--ease-spring: var(--sb-ease-spring);
+}
+
+/* V8 breakpoints: max-<name>: equals V8's `max-width: <value - 1>px`. */
+@theme {
+	--breakpoint-phone: 601px;
+	--breakpoint-wp: 783px;
+	--breakpoint-tablet: 1001px;
+	--breakpoint-laptop: 1201px;
+	--breakpoint-desktop: 1351px;
+}
+
+@custom-variant short (@media (max-height: 840px));

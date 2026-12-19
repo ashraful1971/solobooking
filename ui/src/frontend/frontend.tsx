@@ -1,6 +1,5 @@
 import { createRoot } from '@wordpress/element';
 import domReady from '@wordpress/dom-ready';
-import '../input.css';
 import './frontend.css';
 import BookingForm from './components/BookingForm';
 import ManageBooking from './components/ManageBooking';

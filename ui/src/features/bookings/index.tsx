@@ -1,17 +1,18 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import PageHeader from '@/components/molecules/PageHeader';
-import TabBar from '@/components/molecules/TabBar';
+import PageLayout from '@/layout/PageLayout';
+import DateTile from '@/components/atoms/DateTile';
+import FilterTabs from '@/components/molecules/FilterTabs';
 import Avatar from '@/components/atoms/Avatar';
-import Badge from '@/components/atoms/Badge';
+import StatusBadge from '@/components/molecules/StatusBadge';
 import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
-import { DataRow, DataTable } from '@/components/molecules/DataTable';
+import { DataRow, DataTable } from '@/components/organisms/DataTable';
 import Pagination from '@/components/molecules/Pagination';
 import { EmptyState, ErrorState } from '@/components/molecules/StateViews';
 import { useBookingTypeName } from '@/hooks/useBookingTypes';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { formatDate, formatTime } from '@/lib/format';
+import { formatDate, formatTime, siteLocale } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
 import type { Booking } from '@/types/api';
 import BookingDrawer from './components/BookingDrawer';
@@ -19,11 +20,11 @@ import NewBookingDrawer from './components/NewBookingDrawer';
 import { useBookings, useExportBookings } from './api';
 
 const getStatusTabs = () => [
-	{ key: 'all', label: __( 'All', 'solo-booking' ) },
-	{ key: 'approved', label: __( 'Confirmed', 'solo-booking' ) },
-	{ key: 'pending', label: __( 'Pending', 'solo-booking' ) },
-	{ key: 'cancelled', label: __( 'Cancelled', 'solo-booking' ) },
-	{ key: 'rejected', label: __( 'Rejected', 'solo-booking' ) },
+	{ value: 'all', label: __( 'All', 'solo-booking' ) },
+	{ value: 'approved', label: __( 'Confirmed', 'solo-booking' ) },
+	{ value: 'pending', label: __( 'Pending', 'solo-booking' ) },
+	{ value: 'cancelled', label: __( 'Cancelled', 'solo-booking' ) },
+	{ value: 'rejected', label: __( 'Rejected', 'solo-booking' ) },
 ];
 
 const TABLE_COLS =
@@ -80,9 +81,9 @@ const Bookings = () => {
 	const tabsWithCounts = getStatusTabs().map( t => ( {
 		...t,
 		count:
-			t.key === 'all'
+			t.value === 'all'
 				? Object.values( counts ).reduce( ( sum, n ) => sum + n, 0 )
-				: counts[ t.key ] ?? 0,
+				: counts[ t.value ] ?? 0,
 	} ) );
 
 	const renderRows = () => {
@@ -114,7 +115,7 @@ const Bookings = () => {
 					className="sb-cell-primary"
 					style={ { display: 'flex', alignItems: 'center', gap: 10 } }
 				>
-					<Avatar name={ b.name } size={ 30 } />
+					<Avatar name={ b.name } size="sm" />
 					<div style={ { minWidth: 0 } }>
 						<div style={ { fontWeight: 500, fontSize: 13.5, ...ellipsis } }>{ b.name }</div>
 						{ b.email && (
@@ -147,7 +148,7 @@ const Bookings = () => {
 				</div>
 
 				<div className="sb-cell-status">
-					<Badge status={ b.status } />
+					<StatusBadge status={ b.status } />
 				</div>
 
 				<div className="sb-cell-action" style={ { display: 'flex', gap: 6 } }>
@@ -177,98 +178,101 @@ const Bookings = () => {
 	};
 
 	return (
-		<div className="sb-page" style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
-			<PageHeader
-				eyebrow={ __( 'Manage', 'solo-booking' ) }
-				title={ __( 'Bookings', 'solo-booking' ) }
-				actions={
-					<>
-						<button
-							type="button"
-							className="sb-btn sb-btn-secondary"
-							disabled={ exportBookings.isPending }
-							onClick={ () => exportBookings.mutate( { status: filter, search: debouncedSearch } ) }
-						>
-							<Icon name="download" size={ 14 } /> { __( 'Export CSV', 'solo-booking' ) }
-						</button>
-						<button
-							type="button"
-							className="sb-btn sb-btn-primary"
-							onClick={ () => setIsAdding( true ) }
-						>
-							<Icon name="plus" size={ 14 } /> { __( 'New Booking', 'solo-booking' ) }
-						</button>
-						<div
-							className="sb-search-box"
-							style={ {
-								display: 'flex',
-								alignItems: 'center',
-								gap: 8,
-								background: 'var(--sb-card)',
-								border: '1px solid var(--sb-border)',
-								borderRadius: 9,
-								padding: '8px 14px',
-								boxShadow: 'var(--sb-shadow-sm)',
+		<PageLayout
+			title={ __( 'Bookings', 'solo-booking' ) }
+			actions={
+				<>
+					<button
+						type="button"
+						className="sb-btn sb-btn-secondary"
+						disabled={ exportBookings.isPending }
+						onClick={ () => exportBookings.mutate( { status: filter, search: debouncedSearch } ) }
+					>
+						<Icon name="download" size={ 14 } /> { __( 'Export CSV', 'solo-booking' ) }
+					</button>
+					<button
+						type="button"
+						className="sb-btn sb-btn-primary"
+						onClick={ () => setIsAdding( true ) }
+					>
+						<Icon name="plus" size={ 14 } /> { __( 'New Booking', 'solo-booking' ) }
+					</button>
+					<div
+						className="sb-search-box"
+						style={ {
+							display: 'flex',
+							alignItems: 'center',
+							gap: 8,
+							background: 'var(--sb-card)',
+							border: '1px solid var(--sb-border)',
+							borderRadius: 9,
+							padding: '8px 14px',
+							boxShadow: 'var(--sb-shadow-sm)',
+						} }
+					>
+						<Icon name="search" size={ 14 } className="text-muted" />
+						<input
+							type="search"
+							className="sb-search"
+							value={ search }
+							aria-label={ __( 'Search bookings', 'solo-booking' ) }
+							onChange={ e => {
+								setSearch( e.target.value );
+								setPage( 1 );
 							} }
-						>
-							<Icon name="search" size={ 14 } stroke="var(--sb-muted)" />
-							<input
-								type="search"
-								className="sb-search"
-								value={ search }
-								aria-label={ __( 'Search bookings', 'solo-booking' ) }
-								onChange={ e => {
-									setSearch( e.target.value );
-									setPage( 1 );
-								} }
-								placeholder={ __( 'Search bookings…', 'solo-booking' ) }
-								style={ {
-									border: 'none',
-									background: 'none',
-									outline: 'none',
-									fontSize: 13.5,
-									color: 'var(--sb-text)',
-									fontFamily: 'inherit',
-								} }
-							/>
-						</div>
-					</>
-				}
-			/>
+							placeholder={ __( 'Search bookings…', 'solo-booking' ) }
+							style={ {
+								border: 'none',
+								background: 'none',
+								outline: 'none',
+								fontSize: 13.5,
+								color: 'var(--sb-text)',
+								fontFamily: 'inherit',
+							} }
+						/>
+					</div>
+				</>
+			}
+			tile={ <DateTile date={ new Date() } locale={ siteLocale() } /> }
+		>
+			<div className="sb-page" style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
+				<div className="sb-tabbar-wrap">
+					<FilterTabs
+						label={ __( 'Booking status', 'solo-booking' ) }
+						items={ tabsWithCounts }
+						value={ filter }
+						onChange={ ( k: string ) => {
+							setFilter( k );
+							setPage( 1 );
+						} }
+					/>
+				</div>
 
-			<div className="sb-tabbar-wrap">
-				<TabBar
-					tabs={ tabsWithCounts }
-					active={ filter }
-					onChange={ ( k: string ) => {
-						setFilter( k );
-						setPage( 1 );
-					} }
+				<DataTable
+					columns={ [
+						__( 'Client', 'solo-booking' ),
+						__( 'Service', 'solo-booking' ),
+						__( 'Date & Time', 'solo-booking' ),
+						__( 'Amount', 'solo-booking' ),
+						__( 'Status', 'solo-booking' ),
+						'',
+					] }
+					template={ TABLE_COLS }
+					minWidth={ MIN_TABLE_WIDTH }
+					footer={
+						<Pagination bordered page={ page } lastPage={ lastPage } onChange={ setPage } />
+					}
+				>
+					{ renderRows() }
+				</DataTable>
+
+				<BookingDrawer
+					booking={ results.find( b => b.id === selected?.id ) ?? selected }
+					onClose={ () => setSelected( null ) }
 				/>
+				{ isAdding && <NewBookingDrawer onClose={ () => setIsAdding( false ) } /> }
 			</div>
-
-			<DataTable
-				columns={ [
-					__( 'Client', 'solo-booking' ),
-					__( 'Service', 'solo-booking' ),
-					__( 'Date & Time', 'solo-booking' ),
-					__( 'Amount', 'solo-booking' ),
-					__( 'Status', 'solo-booking' ),
-					'',
-				] }
-				template={ TABLE_COLS }
-				minWidth={ MIN_TABLE_WIDTH }
-				footer={ <Pagination bordered page={ page } lastPage={ lastPage } onChange={ setPage } /> }
-			>
-				{ renderRows() }
-			</DataTable>
-
-			<BookingDrawer
-				booking={ results.find( b => b.id === selected?.id ) ?? selected }
-				onClose={ () => setSelected( null ) }
-			/>
-			{ isAdding && <NewBookingDrawer onClose={ () => setIsAdding( false ) } /> }
-		</div>
+		</PageLayout>
 	);
 };
 

@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import Avatar from '@/components/atoms/Avatar';
-import Badge from '@/components/atoms/Badge';
+import StatusBadge from '@/components/molecules/StatusBadge';
 import { formatDate, formatDuration, formatTime } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
 import type { BookingSummary } from '@/types/api';
@@ -84,7 +84,7 @@ const UpcomingBookings = ( { bookings = [], onViewAll }: UpcomingBookingsProps )
 						( e.currentTarget as HTMLDivElement ).style.background = '';
 					} }
 				>
-					<Avatar name={ b.name } size={ 36 } />
+					<Avatar name={ b.name } />
 					<div style={ { flex: 1, minWidth: 0 } }>
 						<div
 							style={ {
@@ -108,7 +108,7 @@ const UpcomingBookings = ( { bookings = [], onViewAll }: UpcomingBookingsProps )
 							{ formatDate( b.start_local.substring( 0, 10 ) ) },{ ' ' }
 							{ formatTime( b.start_local.substring( 11, 19 ) ) }
 						</div>
-						<Badge status={ b.status } />
+						<StatusBadge status={ b.status } />
 					</div>
 					<div
 						style={ {

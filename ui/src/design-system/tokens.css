@@ -1,0 +1,255 @@
+/*
+ * Solo Booking design tokens — the single source of visual values for the admin app
+ * and the visitor form (Shadow DOM: :host). Reference: design-concepts/coast-v8/style.css.
+ *
+ *   --sb-palette-*  primitives: raw colours. Components never use these directly.
+ *   --sb-*          semantic tokens: what components use. Themes/designs override these.
+ *
+ * Mapped to Tailwind utilities in theme.css (`bg-surface`, `text-muted`, `rounded-panel`…).
+ */
+@layer theme {
+	:root,
+	:host {
+		/* ── Primitives ─────────────────────────────────────────── */
+		--sb-palette-ink: #202925;
+		--sb-palette-ink-soft: #45493e;
+		--sb-palette-slate: #68716d;
+		--sb-palette-slate-light: #838983;
+		--sb-palette-line: #e8e9e6;
+		--sb-palette-line-strong: #dedfdb;
+		--sb-palette-line-field: #d8ddd8;
+		--sb-palette-canvas: #f6f6f3;
+		--sb-palette-white: #fff;
+		--sb-palette-green-900: #183f37;
+		--sb-palette-green-800: #214c43;
+		--sb-palette-green-750: #255b4f;
+		--sb-palette-green-700: #176655;
+		--sb-palette-green-650: #217561;
+		--sb-palette-green-600: #276452;
+		--sb-palette-green-500: #488571;
+		--sb-palette-green-100: #e7f1eb;
+		--sb-palette-green-50: #f3f7f4;
+		--sb-palette-orange-600: #d8562d;
+		--sb-palette-coral-500: #df653c;
+		--sb-palette-coral-400: #ee8057;
+		--sb-palette-sand-100: #fcf4e7;
+		--sb-palette-mint-50: #eaf6f0;
+		--sb-palette-mint-700: #247158;
+		--sb-palette-mint-dot: #40a47e;
+		--sb-palette-amber-50: #fff2dc;
+		--sb-palette-amber-700: #955519;
+		--sb-palette-amber-dot: #e79d33;
+		--sb-palette-violet-50: #f2effb;
+		--sb-palette-violet-700: #725696;
+		--sb-palette-violet-dot: #a18acc;
+		--sb-palette-red-50: #fcf0ee;
+		--sb-palette-red-700: #a14a42;
+		--sb-palette-red-dot: #d77062;
+		--sb-palette-grey-50: #f1f2f0;
+		--sb-palette-grey-700: #5f6763;
+		--sb-palette-grey-dot: #a3aaa6;
+		--sb-palette-lilac-bg: #eeebfc;
+		--sb-palette-lilac-fg: #655094;
+		--sb-palette-aqua-bg: #dff0ee;
+		--sb-palette-aqua-fg: #255f5b;
+		--sb-palette-rose-bg: #fbe7df;
+		--sb-palette-rose-fg: #98503c;
+		--sb-palette-honey-bg: #f5eddb;
+		--sb-palette-honey-fg: #875925;
+
+		/* ── Semantic colours ───────────────────────────────────── */
+		--sb-color-text: var(--sb-palette-ink);
+		--sb-color-text-soft: var(--sb-palette-ink-soft);
+		--sb-color-text-muted: var(--sb-palette-slate);
+		--sb-color-text-faint: var(--sb-palette-slate-light);
+		--sb-color-canvas: var(--sb-palette-canvas);
+		--sb-color-surface: var(--sb-palette-white);
+		--sb-color-surface-hover: var(--sb-palette-green-50);
+		--sb-color-surface-selected: var(--sb-palette-green-100);
+		--sb-color-surface-sunken: #fafbf9;
+		--sb-color-surface-warm: var(--sb-palette-sand-100);
+		--sb-color-heading-from: #f9fbf8;
+		--sb-color-heading-to: #fdfdfb;
+		--sb-color-border: var(--sb-palette-line);
+		--sb-color-border-strong: var(--sb-palette-line-strong);
+		--sb-color-border-field: var(--sb-palette-line-field);
+		--sb-color-outline: #2a302414;
+		--sb-color-accent: var(--sb-palette-green-700);
+		--sb-color-accent-strong: var(--sb-palette-green-600);
+		--sb-color-primary: var(--sb-palette-green-900);
+		--sb-color-primary-from: var(--sb-palette-green-800);
+		--sb-color-primary-hover: var(--sb-palette-green-750);
+		--sb-color-primary-border: #193e37;
+		--sb-color-primary-text: var(--sb-palette-white);
+		--sb-color-focus: var(--sb-palette-green-650);
+		--sb-color-field-focus: var(--sb-palette-green-500);
+		--sb-color-highlight: var(--sb-palette-orange-600);
+		--sb-color-date-band-from: var(--sb-palette-coral-400);
+		--sb-color-date-band-to: var(--sb-palette-coral-500);
+		--sb-color-switch-off: #ced4d0;
+		--sb-color-switch-on: #226854;
+		--sb-color-backdrop: #19231e47;
+		--sb-color-skeleton: #ebefea;
+		--sb-color-skeleton-warm: #f0ebe1;
+
+		--sb-color-success-bg: var(--sb-palette-mint-50);
+		--sb-color-success-fg: var(--sb-palette-mint-700);
+		--sb-color-success-dot: var(--sb-palette-mint-dot);
+		--sb-color-warning-bg: var(--sb-palette-amber-50);
+		--sb-color-warning-fg: var(--sb-palette-amber-700);
+		--sb-color-warning-dot: var(--sb-palette-amber-dot);
+		--sb-color-info-bg: var(--sb-palette-violet-50);
+		--sb-color-info-fg: var(--sb-palette-violet-700);
+		--sb-color-info-dot: var(--sb-palette-violet-dot);
+		--sb-color-danger-bg: var(--sb-palette-red-50);
+		--sb-color-danger-fg: var(--sb-palette-red-700);
+		--sb-color-danger-dot: var(--sb-palette-red-dot);
+		--sb-color-neutral-bg: var(--sb-palette-grey-50);
+		--sb-color-neutral-fg: var(--sb-palette-grey-700);
+		--sb-color-neutral-dot: var(--sb-palette-grey-dot);
+
+		--sb-color-notice-info-bg: #eff6ef;
+		--sb-color-notice-info-fg: #39584c;
+		--sb-color-notice-warning-bg: #fff2e4;
+		--sb-color-notice-warning-fg: #85431d;
+		--sb-color-toast-bg: #203a34;
+		--sb-color-toast-error-bg: #894425;
+		--sb-color-toast-icon: #9ee0bf;
+		--sb-color-tooltip-bg: #1d3b32;
+
+		/* Component-level colours: one place to restyle each V8 detail. */
+		--sb-color-text-quiet: #647169;
+		--sb-color-text-selected: #175546;
+		--sb-color-text-tab-active: #194d42;
+		--sb-color-text-code: #364c42;
+		--sb-color-text-placeholder: #777e7a;
+		--sb-color-icon: #566460;
+		--sb-color-border-overlay: #eaece9;
+		--sb-color-border-heading: #e9ebe7;
+		--sb-color-border-menu: #dee6df;
+		--sb-color-border-search: #dfe3dd;
+		--sb-color-border-copy: #dce1db;
+		--sb-color-border-tile: #1d282517;
+		--sb-color-outline-warm: #62411b1f;
+		--sb-color-surface-highlight: #f4f6f4;
+		--sb-color-skeleton-shine: #f4f6f3;
+		--sb-color-heading-icon: #376458;
+		--sb-color-heading-warm-border: #f1ebe1;
+		--sb-color-heading-warm-from: #fffbf4;
+		--sb-color-heading-warm-to: #fffefb;
+		--sb-color-heading-warm-icon: #ab641f;
+		--sb-color-heading-success-border: #e3eee7;
+		--sb-color-heading-success-from: #f3faf5;
+		--sb-color-heading-success-to: #fbfdfb;
+		--sb-color-art-cool: #eff6f2;
+		--sb-color-art-warm: #fcf0df;
+
+		/* ── Typography ─────────────────────────────────────────── */
+		--sb-font-sans: 'SoloInter', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+		--sb-font-editorial: 'SoloLiterata', Literata, Georgia, serif;
+		--sb-font-display: 'SoloCardo', Cardo, Georgia, serif;
+		--sb-text-2xs: 11.5px;
+		--sb-text-xs: 12px;
+		--sb-text-sm: 12.5px;
+		--sb-text-ui: 13px;
+		--sb-text-body: 13.5px;
+		--sb-text-base: 14px;
+		--sb-text-md: 16px;
+		--sb-text-lg: 17px;
+		--sb-text-xl: 21px;
+		--sb-text-2xl: 25px;
+		--sb-text-editorial: 31px;
+		--sb-leading-base: 1.45;
+		--sb-tracking-base: -0.014em;
+		--sb-tracking-ui: -0.015em;
+		--sb-tracking-heading: -0.028em;
+		--sb-tracking-title: -0.045em;
+
+		/* ── Space and shape ────────────────────────────────────── */
+		--sb-workspace-max: 1350px;
+		--sb-workspace-margin: 44px;
+		--sb-workspace-pad-block: clamp(32px, 5vh, 60px);
+		--sb-header-gap: 29px;
+		--sb-gutter: 22px;
+		--sb-inset: 26px;
+		--sb-panel-top: 23px;
+		--sb-heading-height: 61px;
+		--sb-reach: 12px;
+		--sb-control-height: 38px;
+		--sb-radius-xs: 7px;
+		--sb-radius-sm: 8px;
+		--sb-radius-field: 9px;
+		--sb-radius-control: 10px;
+		--sb-radius-tile: 12px;
+		--sb-radius-popover: 14px;
+		--sb-radius-dialog: 16px;
+		--sb-radius-panel: 18px;
+
+		/* ── Elevation ──────────────────────────────────────────── */
+		--sb-shadow-control: 0 1px 2px #24262109, inset 0 -1px 1px #24262103;
+		--sb-shadow-control-hover: 0 2px 4px #12181113;
+		--sb-shadow-primary: 0 1px 3px #15372b20, inset 0 1px #ffffff20;
+		--sb-shadow-panel: 0 1px 2px #28261f06, 0 5px 15px #28261f04;
+		--sb-shadow-tile: 0 1px 2px #2025200d, 0 4px 8px #20252006, inset 0 -3px #22291d06;
+		--sb-shadow-popover: 0 3px 6px #10222208, 0 12px 40px #172e2521;
+		--sb-shadow-dialog: 0 10px 54px #1017143b;
+		--sb-shadow-toast: 0 5px 22px #273f3420;
+		--sb-shadow-tooltip: 0 3px 12px #11282120;
+		--sb-shadow-menu: 0 4px 9px #152b2308, 0 12px 30px #152b231a;
+		--sb-shadow-field: 0 1px 2px #00000005;
+		--sb-shadow-focus-ring: 0 0 0 3px #438b7320;
+		--sb-shadow-danger-ring: 0 0 0 3px #c2412d20;
+		--sb-shadow-thumb: 0 1px 2px #0002;
+		--sb-shadow-key: inset 0 -1px #24262110;
+		--sb-shadow-art: 0 3px 8px #373b2710, 0 0 0 1px #7549200d;
+
+		/* ── Layering ───────────────────────────────────────────── */
+		--sb-z-raised: 1;
+		--sb-z-popover: 100010;
+		--sb-z-overlay: 100000;
+		--sb-z-toast: 100020;
+
+		/* ── Motion ─────────────────────────────────────────────── */
+		--sb-duration-fast: 140ms;
+		--sb-duration-base: 160ms;
+		--sb-duration-medium: 200ms;
+		--sb-duration-slow: 240ms;
+		--sb-duration-bar: 280ms;
+		--sb-ease-out: ease-out;
+		--sb-ease-emphasis: cubic-bezier(0.22, 0.72, 0.25, 1);
+		--sb-ease-spring: cubic-bezier(0.25, 0.75, 0.35, 1.25);
+	}
+
+	/* Density follows the V8 breakpoints; components only read the tokens. */
+	@media (max-width: 1350px) {
+		:root,
+		:host {
+			--sb-workspace-margin: 25px;
+			--sb-gutter: 17px;
+			--sb-inset: 20px;
+		}
+	}
+	@media (max-height: 840px) {
+		:root,
+		:host {
+			--sb-workspace-pad-block: 19px;
+			--sb-header-gap: 17px;
+			--sb-gutter: 16px;
+			--sb-panel-top: 17px;
+			--sb-heading-height: 52px;
+		}
+	}
+	@media (max-width: 1200px) {
+		:root,
+		:host {
+			--sb-inset: 16px;
+			--sb-reach: 9px;
+		}
+	}
+	@media (max-width: 782px) {
+		:root,
+		:host {
+			--sb-workspace-margin: 14px;
+		}
+	}
+}

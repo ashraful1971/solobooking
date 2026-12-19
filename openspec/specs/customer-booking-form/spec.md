@@ -29,23 +29,15 @@ The confirmation screen SHALL show, at minimum, the service name and the booked 
 - **THEN** it displays the service name, the booked date, and the booked time
 
 ### Requirement: Shared design tokens resolve inside the customer form's Shadow DOM
-Any `--sb-*` design token referenced by styles inside the customer-facing booking form SHALL
-resolve to its intended value, not an unset/initial value, when the form is rendered inside a
-Shadow DOM.
+Any `--sb-*` design token from the shared design-system token file referenced by styles inside the
+customer-facing booking form SHALL resolve to its intended value, not an unset/initial value, when
+the form is rendered inside a Shadow DOM.
 
 #### Scenario: Token-based color renders correctly
-- **WHEN** a component inside the customer form uses a `--sb-*` token (for example, muted label
-  text color)
-- **THEN** the rendered color matches the token's intended value, consistent with how the same
-  token renders in the admin panel
-
-### Requirement: Admin panel styling is unaffected
-The admin panel, which renders in the normal light DOM rather than a Shadow DOM, SHALL continue
-to render with unchanged visual styling.
-
-#### Scenario: Admin panel visual regression check
-- **WHEN** any admin panel screen using `.sb-input` or `--sb-*` tokens is rendered
-- **THEN** its appearance is pixel-for-pixel unchanged from before this fix
+- **WHEN** a component inside the customer form uses a `--sb-*` token (for example, the muted text
+  colour)
+- **THEN** the rendered color matches the token's value in the shared token file, the same value
+  the admin app resolves for that token
 
 ### Requirement: The booking form is usable on a mobile viewport
 The booking form SHALL render as a usable, readable, full-width layout on viewport widths
@@ -204,3 +196,20 @@ The booking page lookup SHALL treat a published page that contains the block the
 #### Scenario: Setup creates a block page
 - **WHEN** the owner creates the booking page from Get started and none exists
 - **THEN** a published page is created whose content is the booking form block
+
+### Requirement: Visitor form styling is independent of the admin stylesheet
+The customer booking form SHALL be styled only by its own stylesheet and the shared design tokens;
+it SHALL NOT load the admin app stylesheet, and its appearance SHALL NOT change when the admin
+design system changes.
+
+#### Scenario: Admin stylesheet not loaded
+- **WHEN** a page with the booking form loads
+- **THEN** the admin app stylesheet is not requested and no admin-only class rule is present in the shadow root's styles
+
+#### Scenario: Appearance unchanged by the admin redesign
+- **WHEN** the booking form is captured at 1366×768 and 390×844 after the admin design-system change
+- **THEN** it matches the screenshot baseline taken before that change within 1% of pixels
+
+#### Scenario: Plugin fonts available to the form
+- **WHEN** a page with the booking form loads
+- **THEN** the plugin font stylesheet is loaded in the document so its font families are usable inside the shadow root

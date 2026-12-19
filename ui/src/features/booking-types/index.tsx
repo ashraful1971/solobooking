@@ -1,6 +1,7 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import PageHeader from '@/components/molecules/PageHeader';
+import PageLayout from '@/layout/PageLayout';
+import PageMark from '@/components/atoms/PageMark';
 import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
 import Pagination from '@/components/molecules/Pagination';
@@ -54,7 +55,7 @@ const BookingTypeCardSkeleton = () => (
 				} }
 			>
 				<Skeleton width={ 60 } height={ 30 } radius={ 8 } />
-				<Skeleton width={ 68 } height={ 30 } radius={ 8 } style={ { marginLeft: 'auto' } } />
+				<Skeleton width={ 68 } height={ 30 } radius={ 8 } className="ms-auto" />
 			</div>
 		</div>
 	</div>
@@ -125,21 +126,21 @@ const BookingTypes = () => {
 	};
 
 	return (
-		<div className="sb-page">
-			<PageHeader
-				eyebrow={ __( 'Manage', 'solo-booking' ) }
-				title={ __( 'Services', 'solo-booking' ) }
-				actions={
-					<button type="button" className="sb-btn sb-btn-primary" onClick={ openCreate }>
-						<Icon name="plus" size={ 15 } /> { __( 'New Service', 'solo-booking' ) }
-					</button>
-				}
-			/>
+		<PageLayout
+			title={ __( 'Services', 'solo-booking' ) }
+			actions={
+				<button type="button" className="sb-btn sb-btn-primary" onClick={ openCreate }>
+					<Icon name="plus" size={ 15 } /> { __( 'New Service', 'solo-booking' ) }
+				</button>
+			}
+			tile={ <PageMark name="services" /> }
+		>
+			<div className="sb-page">
+				{ renderBody() }
 
-			{ renderBody() }
-
-			{ modal && <BookingTypeModal record={ modal.type } onClose={ () => setModal( null ) } /> }
-		</div>
+				{ modal && <BookingTypeModal record={ modal.type } onClose={ () => setModal( null ) } /> }
+			</div>
+		</PageLayout>
 	);
 };
 

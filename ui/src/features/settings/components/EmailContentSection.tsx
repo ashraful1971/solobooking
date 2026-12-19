@@ -1,7 +1,7 @@
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import FormField from '@/components/molecules/FormField';
-import SectionHeader from '@/components/molecules/SectionHeader';
+import SectionHeading from '@/components/molecules/SectionHeading';
 import type { EmailDefaults } from '@/types/api';
 import type { SettingsPanelProps } from '../types';
 
@@ -29,10 +29,10 @@ const EmailContentSection = ( { settings, onChange, defaults }: EmailContentSect
 
 	return (
 		<>
-			<SectionHeader
-				title={ __( 'Email content', 'solo-booking' ) }
-				sub={ __( 'Customize the emails your clients receive', 'solo-booking' ) }
-			/>
+			<SectionHeading title={ __( 'Email content', 'solo-booking' ) } className="mt-2 border-t" />
+			<p className="text-body text-muted">
+				{ __( 'Customize the emails your clients receive', 'solo-booking' ) }
+			</p>
 
 			<FormField label={ __( 'Email type', 'solo-booking' ) }>
 				<select

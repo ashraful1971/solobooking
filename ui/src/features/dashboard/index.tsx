@@ -1,8 +1,11 @@
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { useNavigate } from 'react-router';
-import StatCard from '@/components/molecules/StatCard';
-import PageHeader from '@/components/molecules/PageHeader';
+import StatCard from './components/StatCard';
+import PageLayout from '@/layout/PageLayout';
+import { useLayoutPreferences } from '@/layout/preferences/context';
+import DateTile from '@/components/atoms/DateTile';
+import { siteLocale } from '@/lib/format';
 import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
 import UpcomingBookings from './components/UpcomingBookings';
@@ -93,7 +96,7 @@ const TodayScheduleSkeleton = () => (
 			border: '1px solid var(--sb-border)',
 		} }
 	>
-		<Skeleton width={ 120 } height={ 14 } style={ { marginBottom: 16 } } />
+		<Skeleton width={ 120 } height={ 14 } className="mb-4" />
 		{ [ 100, 90, 80 ].map( ( w, i ) => (
 			<div
 				key={ i }
@@ -132,6 +135,7 @@ const DashboardSkeleton = () => (
 const Dashboard = () => {
 	const { data, isPending, isError, error, refetch } = useDashboard();
 	const navigate = useNavigate();
+	const { preferences } = useLayoutPreferences();
 	const [ isAdding, setIsAdding ] = useState( false );
 
 	const shortcode = '[solo-booking]';
@@ -147,189 +151,193 @@ const Dashboard = () => {
 	const revenueTrend = data?.trends?.revenue ?? [];
 
 	return (
-		<div className="sb-page">
-			<PageHeader
-				title={ __( 'Dashboard', 'solo-booking' ) }
-				actions={
-					<>
-						<button type="button" className="sb-btn sb-btn-secondary" onClick={ copyLink }>
-							<Icon name="link" size={ 14 } /> { __( 'Copy Shortcode', 'solo-booking' ) }
-						</button>
-						<button
-							type="button"
-							className="sb-btn sb-btn-primary"
-							onClick={ () => setIsAdding( true ) }
-						>
-							<Icon name="plus" size={ 14 } /> { __( 'New Booking', 'solo-booking' ) }
-						</button>
-					</>
-				}
-			/>
-
-			{ isPending && <DashboardSkeleton /> }
-			{ isError && <ErrorState message={ error.message } onRetry={ refetch } /> }
-			{ data && (
+		<PageLayout
+			title={ __( 'Dashboard', 'solo-booking' ) }
+			actions={
 				<>
-					{ data.setup && ! isSetupComplete( data.setup ) && (
-						<SetupChecklist setup={ data.setup } />
-					) }
-					<div className="sb-grid-4" style={ { marginBottom: 24 } }>
-						<StatCard
-							icon="calendar"
-							label={ __( 'Total Bookings', 'solo-booking' ) }
-							value={ data.total_bookings ?? 0 }
-							sub={ __( 'All time', 'solo-booking' ) }
-							sparkData={ bookingsTrend }
-							color="var(--sb-accent)"
-						/>
-						<StatCard
-							icon="check"
-							label={ __( 'Confirmed', 'solo-booking' ) }
-							value={ data.approved_bookings ?? 0 }
-							sub={ __( 'Confirmed sessions', 'solo-booking' ) }
-							sparkData={ bookingsTrend }
-							color="var(--sb-green)"
-						/>
-						<StatCard
-							icon="clock"
-							label={ __( 'Pending', 'solo-booking' ) }
-							value={ data.pending_bookings ?? 0 }
-							sub={ __( 'Awaiting confirmation', 'solo-booking' ) }
-							sparkData={ bookingsTrend }
-							color="oklch(0.62 0.13 70)"
-						/>
-						<StatCard
-							icon="dollar"
-							label={ __( 'Revenue', 'solo-booking' ) }
-							value={ formatMoney( data.total_revenue ?? 0 ) }
-							sub={ __( 'Received in the last 7 days', 'solo-booking' ) }
-							sparkData={ revenueTrend }
-							color="var(--sb-teal)"
-						/>
-					</div>
-
-					<div className="sb-grid-sidebar">
-						<UpcomingBookings
-							bookings={ data.upcoming_bookings }
-							onViewAll={ () => navigate( '/bookings' ) }
-						/>
-
-						<div style={ { display: 'flex', flexDirection: 'column', gap: 14 } }>
-							<TodaySchedule bookings={ data.today_bookings } />
-
-							<div
-								style={ {
-									background: 'var(--sb-sidebar)',
-									borderRadius: 'var(--sb-radius)',
-									padding: '18px 20px',
-									color: '#fff',
-								} }
-							>
-								<div
-									style={ {
-										fontSize: 12,
-										color: 'rgba(255,255,255,0.5)',
-										marginBottom: 4,
-										fontWeight: 500,
-									} }
-								>
-									{ __( 'Your booking form', 'solo-booking' ) }
-								</div>
-								<div
-									style={ {
-										fontSize: 13,
-										color: 'rgba(255,255,255,0.8)',
-										marginBottom: 10,
-										lineHeight: 1.5,
-									} }
-								>
-									{ __(
-										'Add this shortcode to any page or post to show your booking form:',
-										'solo-booking',
-									) }
-								</div>
-								<code
-									style={ {
-										display: 'block',
-										fontSize: 14,
-										fontWeight: 600,
-										marginBottom: 14,
-										color: '#fff',
-										background: 'rgba(255,255,255,0.08)',
-										borderRadius: 8,
-										padding: '8px 12px',
-										fontFamily: 'monospace',
-									} }
-								>
-									{ shortcode }
-								</code>
-								<button
-									type="button"
-									onClick={ copyLink }
-									style={ {
-										width: '100%',
-										background: 'rgba(255,255,255,0.1)',
-										border: '1px solid rgba(255,255,255,0.12)',
-										borderRadius: 8,
-										padding: '8px 12px',
-										fontSize: 12,
-										fontWeight: 500,
-										color: '#fff',
-										display: 'flex',
-										alignItems: 'center',
-										justifyContent: 'center',
-										gap: 6,
-										cursor: 'pointer',
-										fontFamily: 'inherit',
-									} }
-								>
-									<Icon name="copy" size={ 13 } /> { __( 'Copy shortcode', 'solo-booking' ) }
-								</button>
+					<button type="button" className="sb-btn sb-btn-secondary" onClick={ copyLink }>
+						<Icon name="link" size={ 14 } /> { __( 'Copy Shortcode', 'solo-booking' ) }
+					</button>
+					<button
+						type="button"
+						className="sb-btn sb-btn-primary"
+						onClick={ () => setIsAdding( true ) }
+					>
+						<Icon name="plus" size={ 14 } /> { __( 'New Booking', 'solo-booking' ) }
+					</button>
+				</>
+			}
+			tile={ <DateTile date={ new Date() } locale={ siteLocale() } /> }
+			preferenceRows="dashboard"
+		>
+			<div className="sb-page">
+				{ isPending && <DashboardSkeleton /> }
+				{ isError && <ErrorState message={ error.message } onRetry={ refetch } /> }
+				{ data && (
+					<>
+						{ data.setup && ! isSetupComplete( data.setup ) && (
+							<SetupChecklist setup={ data.setup } />
+						) }
+						{ preferences.statistics && (
+							<div className="sb-grid-4" style={ { marginBottom: 24 } }>
+								<StatCard
+									icon="calendar"
+									label={ __( 'Total Bookings', 'solo-booking' ) }
+									value={ data.total_bookings ?? 0 }
+									sub={ __( 'All time', 'solo-booking' ) }
+									sparkData={ bookingsTrend }
+									color="var(--sb-accent)"
+								/>
+								<StatCard
+									icon="check"
+									label={ __( 'Confirmed', 'solo-booking' ) }
+									value={ data.approved_bookings ?? 0 }
+									sub={ __( 'Confirmed sessions', 'solo-booking' ) }
+									sparkData={ bookingsTrend }
+									color="var(--sb-green)"
+								/>
+								<StatCard
+									icon="clock"
+									label={ __( 'Pending', 'solo-booking' ) }
+									value={ data.pending_bookings ?? 0 }
+									sub={ __( 'Awaiting confirmation', 'solo-booking' ) }
+									sparkData={ bookingsTrend }
+									color="oklch(0.62 0.13 70)"
+								/>
+								<StatCard
+									icon="dollar"
+									label={ __( 'Revenue', 'solo-booking' ) }
+									value={ formatMoney( data.total_revenue ?? 0 ) }
+									sub={ __( 'Received in the last 7 days', 'solo-booking' ) }
+									sparkData={ revenueTrend }
+									color="var(--sb-teal)"
+								/>
 							</div>
+						) }
 
-							<div
-								style={ {
-									background: 'var(--sb-accent-light)',
-									borderRadius: 'var(--sb-radius)',
-									padding: '16px 18px',
-									border: '1px solid oklch(0.90 0.07 52)',
-								} }
-							>
-								<div style={ { display: 'flex', gap: 10, alignItems: 'flex-start' } }>
-									<Icon name="zap" size={ 16 } stroke="var(--sb-accent)" />
-									<div>
-										<div
-											style={ {
-												fontSize: 13,
-												fontWeight: 600,
-												color: 'var(--sb-accent-dark)',
-												marginBottom: 3,
-											} }
-										>
-											{ __( 'Tip: Add buffer time', 'solo-booking' ) }
-										</div>
-										<div
-											style={ {
-												fontSize: 12,
-												color: 'var(--sb-accent-dark)',
-												opacity: 0.8,
-												lineHeight: 1.5,
-											} }
-										>
-											{ __(
-												'Set buffer time between bookings in your Settings → Availability.',
-												'solo-booking',
-											) }
+						<div className="sb-grid-sidebar">
+							<UpcomingBookings
+								bookings={ data.upcoming_bookings }
+								onViewAll={ () => navigate( '/bookings' ) }
+							/>
+
+							<div style={ { display: 'flex', flexDirection: 'column', gap: 14 } }>
+								<TodaySchedule bookings={ data.today_bookings } />
+
+								<div
+									style={ {
+										background: 'var(--sb-sidebar)',
+										borderRadius: 'var(--sb-radius)',
+										padding: '18px 20px',
+										color: '#fff',
+									} }
+								>
+									<div
+										style={ {
+											fontSize: 12,
+											color: 'rgba(255,255,255,0.5)',
+											marginBottom: 4,
+											fontWeight: 500,
+										} }
+									>
+										{ __( 'Your booking form', 'solo-booking' ) }
+									</div>
+									<div
+										style={ {
+											fontSize: 13,
+											color: 'rgba(255,255,255,0.8)',
+											marginBottom: 10,
+											lineHeight: 1.5,
+										} }
+									>
+										{ __(
+											'Add this shortcode to any page or post to show your booking form:',
+											'solo-booking',
+										) }
+									</div>
+									<code
+										style={ {
+											display: 'block',
+											fontSize: 14,
+											fontWeight: 600,
+											marginBottom: 14,
+											color: '#fff',
+											background: 'rgba(255,255,255,0.08)',
+											borderRadius: 8,
+											padding: '8px 12px',
+											fontFamily: 'monospace',
+										} }
+									>
+										{ shortcode }
+									</code>
+									<button
+										type="button"
+										onClick={ copyLink }
+										style={ {
+											width: '100%',
+											background: 'rgba(255,255,255,0.1)',
+											border: '1px solid rgba(255,255,255,0.12)',
+											borderRadius: 8,
+											padding: '8px 12px',
+											fontSize: 12,
+											fontWeight: 500,
+											color: '#fff',
+											display: 'flex',
+											alignItems: 'center',
+											justifyContent: 'center',
+											gap: 6,
+											cursor: 'pointer',
+											fontFamily: 'inherit',
+										} }
+									>
+										<Icon name="copy" size={ 13 } /> { __( 'Copy shortcode', 'solo-booking' ) }
+									</button>
+								</div>
+
+								<div
+									style={ {
+										background: 'var(--sb-accent-light)',
+										borderRadius: 'var(--sb-radius)',
+										padding: '16px 18px',
+										border: '1px solid oklch(0.90 0.07 52)',
+									} }
+								>
+									<div style={ { display: 'flex', gap: 10, alignItems: 'flex-start' } }>
+										<Icon name="zap" size={ 16 } className="text-accent" />
+										<div>
+											<div
+												style={ {
+													fontSize: 13,
+													fontWeight: 600,
+													color: 'var(--sb-accent-dark)',
+													marginBottom: 3,
+												} }
+											>
+												{ __( 'Tip: Add buffer time', 'solo-booking' ) }
+											</div>
+											<div
+												style={ {
+													fontSize: 12,
+													color: 'var(--sb-accent-dark)',
+													opacity: 0.8,
+													lineHeight: 1.5,
+												} }
+											>
+												{ __(
+													'Set buffer time between bookings in your Settings → Availability.',
+													'solo-booking',
+												) }
+											</div>
 										</div>
 									</div>
 								</div>
 							</div>
 						</div>
-					</div>
-				</>
-			) }
-			{ isAdding && <NewBookingDrawer onClose={ () => setIsAdding( false ) } /> }
-		</div>
+					</>
+				) }
+				{ isAdding && <NewBookingDrawer onClose={ () => setIsAdding( false ) } /> }
+			</div>
+		</PageLayout>
 	);
 };
 

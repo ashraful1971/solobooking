@@ -1,9 +1,9 @@
 import { createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import SectionHeader from '@/components/molecules/SectionHeader';
+import SectionHeading from '@/components/molecules/SectionHeading';
 import FormField from '@/components/molecules/FormField';
 import SaveRow from '@/components/molecules/SaveRow';
-import Toggle from '@/components/atoms/Toggle';
+import Switch from '@/components/atoms/Switch';
 import type { SettingsPanelProps } from '../types';
 
 interface PaymentsPanelProps extends SettingsPanelProps {
@@ -45,13 +45,13 @@ const PaymentsPanel = ( {
 
 	return (
 		<div style={ { display: 'flex', flexDirection: 'column', gap: 24 } }>
-			<SectionHeader
-				title={ __( 'Payments', 'solo-booking' ) }
-				sub={ __(
+			<SectionHeading title={ __( 'Payments', 'solo-booking' ) } />
+			<p className="text-body text-muted">
+				{ __(
 					"Take card payments with Stripe, or accept cash. Each service's price and deposit are set on the service.",
 					'solo-booking',
 				) }
-			/>
+			</p>
 
 			{ paymentsBlocked && ! acceptCash && ! stripeConnected && (
 				<div
@@ -181,10 +181,11 @@ const PaymentsPanel = ( {
 						{ __( 'Let clients book now and pay you in person.', 'solo-booking' ) }
 					</div>
 				</div>
-				<Toggle
-					value={ acceptCash }
+				<Switch
+					labelHidden
+					checked={ acceptCash }
 					label={ __( 'Accept cash (pay at appointment)', 'solo-booking' ) }
-					onChange={ on => onChange( 'accept_cash', on ? '1' : '0' ) }
+					onCheckedChange={ on => onChange( 'accept_cash', on ? '1' : '0' ) }
 				/>
 			</div>
 

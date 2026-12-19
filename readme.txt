@@ -98,6 +98,14 @@ Yes. All text uses the `solo-booking` text domain.
 5. Setting up a service with price, duration and deposit.
 6. Weekly availability and time off settings.
 
+== Credits ==
+
+Solo Booking bundles these fonts, each under the SIL Open Font License 1.1 (licence texts ship in build/fonts/):
+
+* Inter by The Inter Project Authors — https://github.com/rsms/inter
+* Literata by The Literata Project Authors — https://github.com/googlefonts/literata
+* Cardo by David J. Perry — https://scholarsfonts.net/cardofnt.html
+
 == Changelog ==
 
 = 1.0.0 =

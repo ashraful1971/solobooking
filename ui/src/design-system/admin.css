@@ -1,0 +1,24 @@
+/*
+ * Admin app stylesheet — the only CSS the admin entry imports.
+ *
+ * Precedence (lowest → highest): theme → base → components → utilities → barrier.css
+ * (unlayered, so it outranks every layer wherever it is imported).
+ * See openspec/changes/v8-design-system/design.md D1.
+ */
+@layer theme, base, components, utilities;
+
+@import './barrier.css';
+@import 'tailwindcss/theme.css' layer(theme);
+@import './tokens.css';
+@import './theme.css';
+@import './reset.css';
+@import './shell.css';
+@import './motion.css';
+@import './legacy.css';
+
+/* Utilities only match inside the app root and its overlay host. */
+@layer utilities {
+	:where(#solo-booking, #solo-booking-portal) {
+		@tailwind utilities;
+	}
+}

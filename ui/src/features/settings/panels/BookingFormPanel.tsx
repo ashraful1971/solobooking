@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import FormField from '@/components/molecules/FormField';
-import SectionHeader from '@/components/molecules/SectionHeader';
+import SectionHeading from '@/components/molecules/SectionHeading';
 import SaveRow from '@/components/molecules/SaveRow';
 import type { SettingsPanelProps } from '../types';
 
@@ -26,10 +26,10 @@ const BookingFormPanel = ( { settings, onChange, onSave, isLoading }: SettingsPa
 
 	return (
 		<div style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
-			<SectionHeader
-				title={ __( 'Booking Form', 'solo-booking' ) }
-				sub={ __( 'What clients see after they book', 'solo-booking' ) }
-			/>
+			<SectionHeading title={ __( 'Booking Form', 'solo-booking' ) } />
+			<p className="text-body text-muted">
+				{ __( 'What clients see after they book', 'solo-booking' ) }
+			</p>
 
 			<FormField
 				label={ __( 'Success message', 'solo-booking' ) }

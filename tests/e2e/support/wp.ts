@@ -72,3 +72,15 @@ export function deleteServices( namePrefix: string ): void {
 		`global $wpdb; $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}sb_booking_types WHERE name LIKE %s", $wpdb->esc_like( ${ JSON.stringify( namePrefix ) } ) . '%' ) ); \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\SlotService::class )->flushCache();`,
 	] );
 }
+
+export function clearLayoutPreferences(): void {
+	run( [ 'eval', `delete_metadata( 'user', 0, 'sb_layout_preferences', '', true );` ] );
+}
+
+/** A second administrator, to prove layout preferences are per user. */
+export function ensureAdmin( login: string, password: string ): void {
+	run( [
+		'eval',
+		`if ( ! username_exists( ${ JSON.stringify( login ) } ) ) { wp_insert_user( array( 'user_login' => ${ JSON.stringify( login ) }, 'user_pass' => ${ JSON.stringify( password ) }, 'user_email' => ${ JSON.stringify( `${ login }@example.test` ) }, 'role' => 'administrator' ) ); }`,
+	] );
+}

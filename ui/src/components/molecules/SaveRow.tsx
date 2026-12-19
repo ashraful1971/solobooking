@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import Spinner from '@/components/atoms/Spinner';
+import Button from '@/components/atoms/Button';
 
 interface SaveRowProps {
 	onSave: () => void;
@@ -14,17 +14,10 @@ const SaveRow = ( {
 	disabled,
 	label = __( 'Save Changes', 'solo-booking' ),
 }: SaveRowProps ) => (
-	<div style={ { display: 'flex', justifyContent: 'flex-end', paddingTop: 8 } }>
-		<button
-			type="button"
-			onClick={ onSave }
-			disabled={ isLoading || disabled }
-			className="sb-btn sb-btn-primary"
-			style={ { display: 'inline-flex', alignItems: 'center', gap: 8 } }
-		>
-			{ isLoading && <Spinner size={ 14 } color="#fff" /> }
+	<div className="flex justify-end pt-2">
+		<Button variant="primary" onClick={ onSave } loading={ isLoading } disabled={ disabled }>
 			{ label }
-		</button>
+		</Button>
 	</div>
 );
 

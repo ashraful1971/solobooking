@@ -6,13 +6,15 @@ namespace Techimium\SoloBooking\Hooks\Actions;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Services\LayoutPreferences;
 use Techimium\SoloBooking\Hooks\BaseHook;
 use Techimium\SoloBooking\Support\BusinessProfile;
+use Techimium\SoloBooking\Support\Fonts;
+use function Techimium\SoloBooking\app;
 
 /**
- * Enqueue the admin app bundle — only on the plugin's own screens. The bundle
- * ships an unscoped Tailwind preflight, so loading it on foreign admin pages
- * would restyle them (and waste 350KB per request).
+ * Enqueue the admin app bundle — only on the plugin's own screens (no reason to
+ * pay for it, or its fonts, anywhere else in wp-admin).
  */
 class EnqueueScriptsAdmin extends BaseHook {
 
@@ -62,6 +64,7 @@ class EnqueueScriptsAdmin extends BaseHook {
 				'site_url'      => get_site_url(),
 				'currency'      => BusinessProfile::currency(),
 				'start_of_week' => (int) get_option( 'start_of_week', 0 ),
+				'preferences'   => app( LayoutPreferences::class )->forUser( get_current_user_id() ),
 			)
 		);
 	}
@@ -77,5 +80,6 @@ class EnqueueScriptsAdmin extends BaseHook {
 		);
 		wp_style_add_data( 'solo-booking-style', 'rtl', 'replace' );
 		wp_enqueue_style( 'solo-booking-style' );
+		Fonts::enqueue();
 	}
 }

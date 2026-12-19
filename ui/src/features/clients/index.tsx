@@ -1,10 +1,11 @@
 import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import PageHeader from '@/components/molecules/PageHeader';
+import PageLayout from '@/layout/PageLayout';
+import PageMark from '@/components/atoms/PageMark';
 import Avatar from '@/components/atoms/Avatar';
 import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
-import { DataRow, DataTable } from '@/components/molecules/DataTable';
+import { DataRow, DataTable } from '@/components/organisms/DataTable';
 import Pagination from '@/components/molecules/Pagination';
 import { EmptyState, ErrorState } from '@/components/molecules/StateViews';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -87,7 +88,7 @@ const Clients = () => {
 					className="sb-cell-primary"
 					style={ { display: 'flex', alignItems: 'center', gap: 10 } }
 				>
-					<Avatar name={ c.name } size={ 30 } />
+					<Avatar name={ c.name } size="sm" />
 					<div style={ { minWidth: 0 } }>
 						<div style={ { fontWeight: 500, fontSize: 13.5, ...ellipsis } }>{ c.name }</div>
 						<div style={ { fontSize: 11.5, color: 'var(--sb-muted)', ...ellipsis } }>
@@ -149,66 +150,68 @@ const Clients = () => {
 	};
 
 	return (
-		<div className="sb-page" style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
-			<PageHeader
-				eyebrow={ __( 'Manage', 'solo-booking' ) }
-				title={ __( 'Clients', 'solo-booking' ) }
-				actions={
-					<div
-						className="sb-search-box"
-						style={ {
-							display: 'flex',
-							alignItems: 'center',
-							gap: 8,
-							background: 'var(--sb-card)',
-							border: '1px solid var(--sb-border)',
-							borderRadius: 9,
-							padding: '8px 14px',
-							boxShadow: 'var(--sb-shadow-sm)',
+		<PageLayout
+			title={ __( 'Clients', 'solo-booking' ) }
+			actions={
+				<div
+					className="sb-search-box"
+					style={ {
+						display: 'flex',
+						alignItems: 'center',
+						gap: 8,
+						background: 'var(--sb-card)',
+						border: '1px solid var(--sb-border)',
+						borderRadius: 9,
+						padding: '8px 14px',
+						boxShadow: 'var(--sb-shadow-sm)',
+					} }
+				>
+					<Icon name="search" size={ 14 } className="text-muted" />
+					<input
+						type="search"
+						className="sb-search"
+						value={ search }
+						aria-label={ __( 'Search clients', 'solo-booking' ) }
+						onChange={ e => {
+							setSearch( e.target.value );
+							setPage( 1 );
 						} }
-					>
-						<Icon name="search" size={ 14 } stroke="var(--sb-muted)" />
-						<input
-							type="search"
-							className="sb-search"
-							value={ search }
-							aria-label={ __( 'Search clients', 'solo-booking' ) }
-							onChange={ e => {
-								setSearch( e.target.value );
-								setPage( 1 );
-							} }
-							placeholder={ __( 'Search clients…', 'solo-booking' ) }
-							style={ {
-								border: 'none',
-								background: 'none',
-								outline: 'none',
-								fontSize: 13.5,
-								color: 'var(--sb-text)',
-								fontFamily: 'inherit',
-							} }
-						/>
-					</div>
-				}
-			/>
+						placeholder={ __( 'Search clients…', 'solo-booking' ) }
+						style={ {
+							border: 'none',
+							background: 'none',
+							outline: 'none',
+							fontSize: 13.5,
+							color: 'var(--sb-text)',
+							fontFamily: 'inherit',
+						} }
+					/>
+				</div>
+			}
+			tile={ <PageMark name="clients" /> }
+		>
+			<div className="sb-page" style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
+				<DataTable
+					columns={ [
+						__( 'Client', 'solo-booking' ),
+						__( 'Phone', 'solo-booking' ),
+						__( 'Bookings', 'solo-booking' ),
+						__( 'Last booking', 'solo-booking' ),
+						__( 'Total paid', 'solo-booking' ),
+						'',
+					] }
+					template={ TABLE_COLS }
+					minWidth={ MIN_TABLE_WIDTH }
+					footer={
+						<Pagination bordered page={ page } lastPage={ lastPage } onChange={ setPage } />
+					}
+				>
+					{ renderRows() }
+				</DataTable>
 
-			<DataTable
-				columns={ [
-					__( 'Client', 'solo-booking' ),
-					__( 'Phone', 'solo-booking' ),
-					__( 'Bookings', 'solo-booking' ),
-					__( 'Last booking', 'solo-booking' ),
-					__( 'Total paid', 'solo-booking' ),
-					'',
-				] }
-				template={ TABLE_COLS }
-				minWidth={ MIN_TABLE_WIDTH }
-				footer={ <Pagination bordered page={ page } lastPage={ lastPage } onChange={ setPage } /> }
-			>
-				{ renderRows() }
-			</DataTable>
-
-			<ClientDrawer client={ selected } onClose={ () => setSelected( null ) } />
-		</div>
+				<ClientDrawer client={ selected } onClose={ () => setSelected( null ) } />
+			</div>
+		</PageLayout>
 	);
 };
 

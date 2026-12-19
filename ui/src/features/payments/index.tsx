@@ -1,10 +1,11 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import PageHeader from '@/components/molecules/PageHeader';
-import Badge from '@/components/atoms/Badge';
+import PageLayout from '@/layout/PageLayout';
+import PageMark from '@/components/atoms/PageMark';
+import StatusBadge from '@/components/molecules/StatusBadge';
 import Icon from '@/components/atoms/Icon';
 import Skeleton from '@/components/atoms/Skeleton';
-import { DataRow, DataTable } from '@/components/molecules/DataTable';
+import { DataRow, DataTable } from '@/components/organisms/DataTable';
 import Pagination from '@/components/molecules/Pagination';
 import { EmptyState, ErrorState } from '@/components/molecules/StateViews';
 import { formatDate } from '@/lib/format';
@@ -71,7 +72,7 @@ const Payments = () => {
 							flexShrink: 0,
 						} }
 					>
-						<Icon name="card" size={ 14 } stroke="var(--sb-teal)" />
+						<Icon name="card" size={ 14 } className="text-accent" />
 					</div>
 					<span
 						style={ {
@@ -95,7 +96,7 @@ const Payments = () => {
 					{ formatMoney( p.amount ) }
 				</div>
 				<div className="sb-cell-status">
-					<Badge status={ p.status } />
+					<StatusBadge status={ p.status } />
 				</div>
 				<div className="sb-cell-when" style={ { fontSize: 13, color: 'var(--sb-muted)' } }>
 					{ formatDate( p.created_at ) }
@@ -105,27 +106,26 @@ const Payments = () => {
 	};
 
 	return (
-		<div className="sb-page" style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
-			<PageHeader
-				eyebrow={ __( 'Transactions', 'solo-booking' ) }
-				title={ __( 'Payments', 'solo-booking' ) }
-			/>
-
-			<DataTable
-				columns={ [
-					__( 'Transaction ID', 'solo-booking' ),
-					__( 'Method', 'solo-booking' ),
-					__( 'Amount', 'solo-booking' ),
-					__( 'Status', 'solo-booking' ),
-					__( 'Date', 'solo-booking' ),
-				] }
-				template={ TABLE_COLS }
-				minWidth={ MIN_TABLE_WIDTH }
-				footer={ <Pagination bordered page={ page } lastPage={ lastPage } onChange={ setPage } /> }
-			>
-				{ renderRows() }
-			</DataTable>
-		</div>
+		<PageLayout title={ __( 'Payments', 'solo-booking' ) } tile={ <PageMark name="payments" /> }>
+			<div className="sb-page" style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
+				<DataTable
+					columns={ [
+						__( 'Transaction ID', 'solo-booking' ),
+						__( 'Method', 'solo-booking' ),
+						__( 'Amount', 'solo-booking' ),
+						__( 'Status', 'solo-booking' ),
+						__( 'Date', 'solo-booking' ),
+					] }
+					template={ TABLE_COLS }
+					minWidth={ MIN_TABLE_WIDTH }
+					footer={
+						<Pagination bordered page={ page } lastPage={ lastPage } onChange={ setPage } />
+					}
+				>
+					{ renderRows() }
+				</DataTable>
+			</div>
+		</PageLayout>
 	);
 };
 

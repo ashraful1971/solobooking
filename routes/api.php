@@ -9,6 +9,7 @@ use Techimium\SoloBooking\App\Http\Controllers\DashboardController;
 use Techimium\SoloBooking\App\Http\Controllers\ManageController;
 use Techimium\SoloBooking\App\Http\Controllers\OptionController;
 use Techimium\SoloBooking\App\Http\Controllers\PaymentController;
+use Techimium\SoloBooking\App\Http\Controllers\PreferenceController;
 use Techimium\SoloBooking\App\Http\Controllers\ScheduleExceptionController;
 use Techimium\SoloBooking\App\Http\Controllers\SetupController;
 use Techimium\SoloBooking\App\Http\Middlewares\AuthMiddleware;
@@ -49,6 +50,8 @@ Route::group(
 		Route::get('/schedule_exceptions', [ScheduleExceptionController::class, 'index']);
 		Route::post('/schedule_exceptions', [ScheduleExceptionController::class, 'store']);
 		Route::delete('/schedule_exceptions/{id}', [ScheduleExceptionController::class, 'destroy'])->where('id', '\d+');
+
+		Route::post('/preferences', [PreferenceController::class, 'update']);
 	}
 );
 

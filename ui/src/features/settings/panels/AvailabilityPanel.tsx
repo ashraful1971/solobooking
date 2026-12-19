@@ -1,7 +1,7 @@
 import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import SectionHeader from '@/components/molecules/SectionHeader';
-import TabBar from '@/components/molecules/TabBar';
+import SectionHeading from '@/components/molecules/SectionHeading';
+import FilterTabs from '@/components/molecules/FilterTabs';
 import SaveRow from '@/components/molecules/SaveRow';
 import FormField from '@/components/molecules/FormField';
 import WorkingDaysInput from '../components/WorkingDaysInput';
@@ -9,9 +9,9 @@ import ScheduleExceptions from '../components/ScheduleExceptions';
 import type { SettingsPanelProps } from '../types';
 
 const getSubTabs = () => [
-	{ key: 'weekly', label: __( 'Weekly Schedule', 'solo-booking' ) },
-	{ key: 'custom', label: __( 'Time Off', 'solo-booking' ) },
-	{ key: 'buffer', label: __( 'Buffer & Notice', 'solo-booking' ) },
+	{ value: 'weekly', label: __( 'Weekly Schedule', 'solo-booking' ) },
+	{ value: 'custom', label: __( 'Time Off', 'solo-booking' ) },
+	{ value: 'buffer', label: __( 'Buffer & Notice', 'solo-booking' ) },
 ];
 
 const BUFFER_OPTIONS = [ 0, 5, 10, 15, 30 ];
@@ -77,12 +77,17 @@ const AvailabilityPanel = ( { settings, onChange, onSave, isLoading }: SettingsP
 
 	return (
 		<div style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
-			<SectionHeader
-				title={ __( 'Availability', 'solo-booking' ) }
-				sub={ __( 'Control exactly when clients can book with you', 'solo-booking' ) }
-			/>
+			<SectionHeading title={ __( 'Availability', 'solo-booking' ) } />
+			<p className="text-body text-muted">
+				{ __( 'Control exactly when clients can book with you', 'solo-booking' ) }
+			</p>
 
-			<TabBar tabs={ getSubTabs() } active={ tab } onChange={ setTab } size="sm" />
+			<FilterTabs
+				label={ __( 'Availability sections', 'solo-booking' ) }
+				items={ getSubTabs() }
+				value={ tab }
+				onChange={ setTab }
+			/>
 
 			{ /* ── Weekly schedule ── */ }
 			{ tab === 'weekly' && (

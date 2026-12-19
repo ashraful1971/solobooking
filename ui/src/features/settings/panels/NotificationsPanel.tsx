@@ -1,9 +1,9 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import FormField from '@/components/molecules/FormField';
-import SectionHeader from '@/components/molecules/SectionHeader';
+import SectionHeading from '@/components/molecules/SectionHeading';
 import SaveRow from '@/components/molecules/SaveRow';
 import type { SettingsPanelProps } from '../types';
-import Toggle from '@/components/atoms/Toggle';
+import Switch from '@/components/atoms/Switch';
 import EmailContentSection from '../components/EmailContentSection';
 import type { EmailDefaults } from '@/types/api';
 
@@ -45,10 +45,10 @@ const NotificationsPanel = ( {
 
 	return (
 		<div style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
-			<SectionHeader
-				title={ __( 'Notifications', 'solo-booking' ) }
-				sub={ __( 'Emails sent when a booking is made', 'solo-booking' ) }
-			/>
+			<SectionHeading title={ __( 'Notifications', 'solo-booking' ) } />
+			<p className="text-body text-muted">
+				{ __( 'Emails sent when a booking is made', 'solo-booking' ) }
+			</p>
 
 			<div
 				style={ {
@@ -71,9 +71,11 @@ const NotificationsPanel = ( {
 						) }
 					</div>
 				</div>
-				<Toggle
-					value={ emailClient }
-					onChange={ v => onChange( 'notif_new_booking', String( v ) ) }
+				<Switch
+					labelHidden
+					label={ __( 'Email the client on booking', 'solo-booking' ) }
+					checked={ emailClient }
+					onCheckedChange={ v => onChange( 'notif_new_booking', String( v ) ) }
 				/>
 			</div>
 
@@ -90,10 +92,10 @@ const NotificationsPanel = ( {
 				/>
 			</FormField>
 
-			<SectionHeader
-				title={ __( 'Reminders', 'solo-booking' ) }
-				sub={ __( 'Help clients remember their appointment', 'solo-booking' ) }
-			/>
+			<SectionHeading title={ __( 'Reminders', 'solo-booking' ) } className="mt-2 border-t" />
+			<p className="text-body text-muted">
+				{ __( 'Help clients remember their appointment', 'solo-booking' ) }
+			</p>
 			<FormField
 				label={ __( 'Send a reminder email', 'solo-booking' ) }
 				hint={ __( 'Clients get one reminder before their appointment.', 'solo-booking' ) }
@@ -117,10 +119,10 @@ const NotificationsPanel = ( {
 				</select>
 			</FormField>
 
-			<SectionHeader
-				title={ __( 'Cancellations', 'solo-booking' ) }
-				sub={ __( 'Let clients cancel themselves from their confirmation email', 'solo-booking' ) }
-			/>
+			<SectionHeading title={ __( 'Cancellations', 'solo-booking' ) } className="mt-2 border-t" />
+			<p className="text-body text-muted">
+				{ __( 'Let clients cancel themselves from their confirmation email', 'solo-booking' ) }
+			</p>
 			<div
 				style={ {
 					display: 'flex',
@@ -139,10 +141,11 @@ const NotificationsPanel = ( {
 						{ __( 'You are emailed whenever a client cancels.', 'solo-booking' ) }
 					</div>
 				</div>
-				<Toggle
+				<Switch
+					labelHidden
 					label={ __( 'Allow clients to cancel', 'solo-booking' ) }
-					value={ allowCancel }
-					onChange={ v => onChange( 'allow_customer_cancel', v ? '1' : '0' ) }
+					checked={ allowCancel }
+					onCheckedChange={ v => onChange( 'allow_customer_cancel', v ? '1' : '0' ) }
 				/>
 			</div>
 			{ allowCancel && (

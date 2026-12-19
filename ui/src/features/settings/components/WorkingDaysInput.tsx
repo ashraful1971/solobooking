@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { PlusIcon, TrashIcon } from '@radix-ui/react-icons';
-import { Switch } from '@/components/ui/switch';
+import Switch from '@/components/atoms/Switch';
 import {
 	Select,
 	SelectContent,
@@ -80,8 +80,9 @@ const WorkingDaysInput = ( { value, onChange, minuteInterval = 30 }: WorkingDays
 					<div className="flex flex-col gap-2 md:flex-row md:gap-5" key={ day }>
 						<div className="flex min-h-10 shrink-0 items-center gap-2 font-medium text-gray-800 md:mt-0 md:w-32">
 							<Switch
+								labelHidden
 								checked={ slots.length > 0 }
-								aria-label={ labels[ day ] }
+								label={ labels[ day ] }
 								onCheckedChange={ on => setDay( day, on ? freshSlots() : [] ) }
 							/>
 							{ labels[ day ] }

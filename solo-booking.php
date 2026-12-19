@@ -62,6 +62,7 @@ use Techimium\SoloBooking\Hooks\Actions\SendPaymentConfirmation;
 use Techimium\SoloBooking\Hooks\Actions\SendPaymentConflictNotification;
 use Techimium\SoloBooking\Hooks\Actions\RegisterPrivacyHooks;
 use Techimium\SoloBooking\Hooks\Actions\RegisterRestApi;
+use Techimium\SoloBooking\Hooks\Filters\AddAdminBodyClass;
 use Techimium\SoloBooking\Hooks\ActivationActions\ScheduleCronJobs;
 use Techimium\SoloBooking\Hooks\ActivationActions\SeedDefaultOptions;
 use Techimium\SoloBooking\Hooks\DeactivationAction\FlushRewriteRules;
@@ -123,6 +124,7 @@ Application::getInstance()
 			RegisterAdminMenu::class,
 			RegisterRestApi::class,
 			EnqueueScriptsAdmin::class,
+			AddAdminBodyClass::class,
 			ExpirePendingBookings::class,
 			SendBookingNotification::class,
 			SendCancellationNotification::class,
