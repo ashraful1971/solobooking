@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\App\Services;
+
+defined( 'ABSPATH' ) || exit;
+
+use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\App\Models\ScheduleException;
+use Techimium\SoloBooking\Enums\ExceptionType;
+use Techimium\SoloBooking\Support\Period;
+
+/**
+ * The hours the owner works on each local day: weekly hours, replaced by custom ("open")
+ * hours for a date, minus time off. Notice, advance limits and bookings are not applied.
+ */
+class BusinessHours {
+
+	private const DAYS = array( 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' );
+
+	private TimezoneService $tz;
+
+	public function __construct( TimezoneService $tz ) {
+		$this->tz = $tz;
+	}
+
+	/** @return array<string, array<int, array{start: string, end: string}>> Local date => windows (`H:i`), empty when closed. */
+	public function windowsFor( Period $range ): array {
+		$weekly             = $this->weekly();
+		[ $open, $blocked ] = $this->exceptions( $range );
+		$result             = array();
+
+		foreach ( $range->days() as $date ) {
+			$weekday = self::DAYS[ (int) gmdate( 'w', (int) strtotime( $date . ' UTC' ) ) ];
+			$ranges  = isset( $open[ $date ] ) ? $open[ $date ] : ( $weekly[ $weekday ] ?? array() );
+			$windows = $this->subtract( $this->merge( $ranges ), $blocked[ $date ] ?? array() );
+
+			$result[ $date ] = array_map(
+				static fn ( array $window ) => array(
+					'start' => self::clock( $window[0] ),
+					'end'   => self::clock( $window[1] ),
+				),
+				$windows
+			);
+		}
+
+		return $result;
+	}
+
+	/** @return array<string, array<int, array{0:int,1:int}>> Weekday => [start, end] minutes. */
+	private function weekly(): array {
+		$stored = json_decode( (string) Option::get( 'availability' ), true );
+		$hours  = array();
+
+		foreach ( self::DAYS as $day ) {
+			$ranges = is_array( $stored ) ? ( $stored[ $day ] ?? array() ) : array(
+				array(
+					'start' => '09:00:00',
+					'end'   => '21:00:00',
+				),
+			);
+
+			foreach ( (array) $ranges as $range ) {
+				$hours[ $day ][] = array( self::minutes( (string) $range['start'] ), self::minutes( (string) $range['end'] ) );
+			}
+		}
+
+		return $hours;
+	}
+
+	/** @return array{0: array, 1: array} Open overrides and blocks per local date, as minute pairs. */
+	private function exceptions( Period $range ): array {
+		$open    = array();
+		$blocked = array();
+
+		foreach ( ScheduleException::overlapping( ...$range->bounds() )->get() as $exception ) {
+			foreach ( $this->tz->splitToLocalDays( $exception->start_utc, $exception->end_utc ) as $date => $ranges ) {
+				foreach ( $ranges as $span ) {
+					$pair = array( self::minutes( $span[0] ), self::minutes( $span[1] ) );
+
+					if ( ExceptionType::OPEN === $exception->type ) {
+						$open[ $date ][] = $pair;
+					} else {
+						$blocked[ $date ][] = $pair;
+					}
+				}
+			}
+		}
+
+		return array( $open, $blocked );
+	}
+
+	private function merge( array $ranges ): array {
+		usort( $ranges, static fn ( array $a, array $b ) => $a[0] <=> $b[0] );
+		$merged = array();
+
+		foreach ( $ranges as $range ) {
+			$last = count( $merged ) - 1;
+
+			if ( $last >= 0 && $range[0] <= $merged[ $last ][1] ) {
+				$merged[ $last ][1] = max( $merged[ $last ][1], $range[1] );
+			} else {
+				$merged[] = $range;
+			}
+		}
+
+		return $merged;
+	}
+
+	private function subtract( array $windows, array $blocks ): array {
+		foreach ( $blocks as $block ) {
+			$next = array();
+
+			foreach ( $windows as $window ) {
+				if ( $block[0] > $window[0] ) {
+					$next[] = array( $window[0], min( $window[1], $block[0] ) );
+				}
+				if ( $block[1] < $window[1] ) {
+					$next[] = array( max( $window[0], $block[1] ), $window[1] );
+				}
+			}
+
+			$windows = array_values( array_filter( $next, static fn ( array $window ) => $window[0] < $window[1] ) );
+		}
+
+		return $windows;
+	}
+
+	private static function minutes( string $time ): int {
+		[ $hours, $minutes ] = array_map( 'intval', explode( ':', $time ) );
+
+		return $hours * 60 + $minutes;
+	}
+
+	private static function clock( int $minutes ): string {
+		return sprintf( '%02d:%02d', intdiv( $minutes, 60 ), $minutes % 60 );
+	}
+}

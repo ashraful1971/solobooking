@@ -251,7 +251,7 @@ summary live (`aria-live=polite` from `PageHeader`), actions `<BookingLinkTools/
 
 **Hero** (`lib/hero.ts` `selectHero(today, upcoming, nowMs)`): candidate = first **approved**
 booking with `end > now` in `today_bookings` then `upcoming_bookings`. `start <= now < end` →
-`active`: label **"In session"**, countdown "{n} min left" (`ceil`), green. Else label "Up next",
+`active`: label **"In progress"**, countdown "{n} min left" (`ceil`), green. Else label "Up next",
 countdown today: "in {n} min" (≥ 60 → "in 2h 15m" via `formatDuration`), tomorrow: "tomorrow", later:
 "on {weekday, month day}"; `data-state` `imminent` (< 10 min) / `soon` (≤ 30) / `later`.
 None → eyebrow "All caught up", title "No upcoming sessions", no buttons. Name in editorial font,
@@ -392,10 +392,17 @@ returns with it).
 
 ## Open questions (defaults proposed)
 
-1. Hero label for a running session: concept `preview.js` says "In progress", the audit and lead
-   brief say "In session". **Default: "In session"** (lead wording; one string to change).
-2. **View breakdown**: concept opens a daily-breakdown dialog; the lead's scope note says "→
-   Payments with period". **Default: V8 dialog + "Open payments" link** (both satisfied).
+1. Hero label for a running session: **"In progress"** (resolved by the lead; matches `preview.js`,
+   `docs/redesign/CONTRACTS.md`).
+2. **View breakdown**: resolved as the V8 daily dialog plus an "Open payments" link.
+3. C6 prefill contract resolved: `NewBookingDialog` prefill carries optional `date` / `start_time`;
+   until C6 lands `seams.ts` accepts them and opens the existing `NewBookingDrawer`.
+
+## Reconciliation with docs/redesign/CONTRACTS.md (task 0)
+
+`GET /setup` (C4) is the only setup source and `/dashboard` carries none; C4's `SetupGate` wraps
+this page; the legacy checklist is no longer rendered here (C4 removes its requirement); copy-link
+tools, tile colours (C5 `tile_color`) and payment columns (C8) keep their documented stand-ins.
 
 ## Known deviations from V8
 
@@ -407,10 +414,29 @@ returns with it).
 - Selected-day agenda rows for days other than today come from `GET /dashboard/day`, not a
   client fixture.
 - Chart tooltips are pointer-only; the breakdown dialog is the keyboard/screen-reader equivalent.
-- Gap click opens New booking unprefilled (the concept limits it to the gap window; the C6
-  editor contract has no date/time prefill).
+- Gap click opens New booking; the date/start-time prefill is honoured once C6's editor lands (the stand-in drawer ignores it).
 - Copy booking link, its chevron and clipboard fallback arrive with C4's `BookingLinkTools`.
+- Buffer-aware open gaps are deliberate: the agenda shows truly bookable time ("1h 25m" where the
+  concept's fixture says "1h 30m" because a 5-minute buffer is subtracted).
+- Hero countdown, dates and totals in the compare composites differ from the concept's static
+  fixture because the plugin runs on the real server clock and seed data; copy and layout match.
+- Calendar day selection travel is a colour/background transition, not the concept's WAAPI slide.
+- The WordPress admin menu auto-folds at 820px in the plugin; the concept keeps it expanded.
+- Loading shows an announced (screen-reader) "Loading dashboard…" status instead of the concept's
+  visible note and "Show loaded page" preview control; the error state matches (alert glyph, panel,
+  display title) and header actions are hidden while loading/failed, as in V8.
+- Adjacent-month calendar days stay faint as in V8 (below 4.5:1); the axe e2e excludes the calendar
+  day buttons for that reason only.
+- "View breakdown" carries the date range in its accessible name ("View breakdown, Dec 13 – 19").
+- Money in the admin drops `.00` for whole amounts ("$150"), keeping "$12.50" (plugin-wide).
+- Layout-preferences button sits before the action buttons on every screen (C1 PageHeader).
+- Countdowns, durations and gaps come from `start_utc`/`end_utc` against the server-anchored instant, so DST days are exact; wall-clock strings are display-only.
 - Weekday header shows two characters of the locale's short weekday (not hard-coded `Mo Tu`).
 - Calendar hours are the owner's business hours; notice/advance limits are not shown.
 - Avatar tints come from the booking type id until C5's `tile_color`.
 - Top-bar variant, plugin-bar stats placement and review-only "Show loaded page" are not built.
+
+## Follow-ups for C12
+
+- `BusinessHours` and `SlotService`/`SlotGenerator` both project weekly hours + schedule exceptions (and the 09:00–21:00 default). The slot path subtracts blocks as buffered booked ranges and feeds raw availability into the generator, so folding it onto `BusinessHours` is not a clean extraction; unify them in C12.
+- Admin money assumes two minor digits for every currency (zero-decimal currencies like JPY are stored and shown ÷100) — a plugin-wide, pre-existing assumption.

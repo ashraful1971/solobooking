@@ -28,9 +28,11 @@ async function expectTappable( control: Locator ): Promise< void > {
 	expect( box?.height ).toBeGreaterThanOrEqual( MIN_TOUCH_TARGET - 1 );
 }
 
-async function openScreen( page: Page, route: string, heading: string ): Promise< void > {
+async function openScreen( page: Page, route: string, heading: string | RegExp ): Promise< void > {
 	await page.goto( ADMIN_URL + route );
-	await expect( page.getByRole( 'heading', { name: heading, exact: true } ) ).toBeVisible();
+	await expect(
+		page.getByRole( 'heading', typeof heading === 'string' ? { name: heading, exact: true } : { name: heading } )
+	).toBeVisible();
 }
 
 test.describe( 'admin on a 390px phone', () => {
@@ -40,8 +42,8 @@ test.describe( 'admin on a 390px phone', () => {
 	} );
 
 	test( 'dashboard fits', async ( { page } ) => {
-		await openScreen( page, '/dashboard', 'Dashboard' );
-		await expect( page.getByText( 'Upcoming Bookings' ) ).toBeVisible();
+		await openScreen( page, '/dashboard', /^Good (morning|afternoon|evening)/ );
+		await expect( page.getByText( /Up next|In progress/ ).first() ).toBeVisible();
 		await expectNoHorizontalOverflow( page );
 	} );
 

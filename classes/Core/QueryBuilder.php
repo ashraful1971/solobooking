@@ -259,16 +259,16 @@ class QueryBuilder {
 		return $this;
 	}
 
-	/** Rows that have at least one related row (hasMany), optionally constrained. */
+	/** Rows that have at least one related row (hasMany) or whose related row matches (belongsTo), optionally constrained. */
 	public function where_has( string $relation, ?callable $constraint = null ) {
-		[ $link, $sub ] = $this->relationSubquery( $relation, $constraint );
+		[ $link, $sub ] = $this->relationSubquery( $relation, $constraint, true );
 		$this->wheres[] = array( $link, 'EXISTS', $sub );
 
 		return $this;
 	}
 
 	public function where_doesnt_have( string $relation, ?callable $constraint = null ) {
-		[ $link, $sub ] = $this->relationSubquery( $relation, $constraint );
+		[ $link, $sub ] = $this->relationSubquery( $relation, $constraint, true );
 		$this->wheres[] = array( $link, 'NOT EXISTS', $sub );
 
 		return $this;
@@ -779,10 +779,10 @@ class QueryBuilder {
 	}
 
 	/** @return array{0: string, 1: self} Join condition and a builder for the related table. */
-	private function relationSubquery( string $name, ?callable $constraint ): array {
+	private function relationSubquery( string $name, ?callable $constraint, bool $allowBelongsTo = false ): array {
 		$relation = $this->model ? $this->model::describeRelation( $name ) : null;
 
-		if ( null === $relation || Relation::HAS_MANY !== $relation->type ) {
+		if ( null === $relation || ( Relation::HAS_MANY !== $relation->type && ! ( $allowBelongsTo && Relation::BELONGS_TO === $relation->type ) ) ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'Unknown hasMany relation "%s".', $name ) ) );
 		}
 
@@ -791,7 +791,9 @@ class QueryBuilder {
 			$constraint( $sub );
 		}
 
-		$link = $sub->table . '.' . $relation->foreignKey . ' = ' . $this->table . '.' . $relation->localKey;
+		$link = Relation::BELONGS_TO === $relation->type
+			? $sub->table . '.' . $relation->localKey . ' = ' . $this->table . '.' . $relation->foreignKey
+			: $sub->table . '.' . $relation->foreignKey . ' = ' . $this->table . '.' . $relation->localKey;
 
 		return array( $link, $sub );
 	}

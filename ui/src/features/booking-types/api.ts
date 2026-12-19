@@ -25,6 +25,7 @@ function useInvalidateTypes() {
 		Promise.all( [
 			queryClient.invalidateQueries( { queryKey: queryKeys.bookingTypes } ),
 			queryClient.invalidateQueries( { queryKey: queryKeys.bookings } ),
+			queryClient.invalidateQueries( { queryKey: queryKeys.dashboard } ),
 		] );
 }
 

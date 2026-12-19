@@ -4,8 +4,12 @@ import type { Page } from '@playwright/test';
 export interface Pair {
 	name: string;
 	route: string;
-	heading: string;
+	heading: string | RegExp;
 	concept: string;
+	/** Query string for the concept page (e.g. `?state=loading`). */
+	conceptQuery?: string;
+	/** Runs on the plugin page before it navigates (e.g. to stall or fail a request). */
+	before?: ( page: Page ) => Promise< void >;
 	/** Puts both sides into the same state (e.g. a menu or dialog open). */
 	plugin?: ( page: Page ) => Promise< void >;
 	v8?: ( page: Page ) => Promise< void >;
@@ -18,8 +22,10 @@ const openConceptPreferences = async ( page: Page ) => {
 	await page.locator( '.switcher' ).first().click();
 };
 
+const DASHBOARD_REQUEST = /solo-booking(\/|%2F)v1(\/|%2F)dashboard(\?|$)/;
+
 export const pairs: Pair[] = [
-	{ name: 'dashboard', route: '/dashboard', heading: 'Dashboard', concept: 'index.html' },
+	{ name: 'dashboard', route: '/dashboard', heading: /^Good (morning|afternoon|evening)/, concept: 'index.html' },
 	{ name: 'bookings', route: '/bookings', heading: 'Bookings', concept: 'bookings.html' },
 	{ name: 'clients', route: '/clients', heading: 'Clients', concept: 'clients.html' },
 	{ name: 'services', route: '/booking_types', heading: 'Services', concept: 'services.html' },
@@ -28,10 +34,57 @@ export const pairs: Pair[] = [
 	{
 		name: 'dashboard-preferences',
 		route: '/dashboard',
-		heading: 'Dashboard',
+		heading: /^Good (morning|afternoon|evening)/,
 		concept: 'index.html',
 		plugin: openPreferences( 'Dashboard layout' ),
 		v8: openConceptPreferences,
+	},
+	{
+		name: 'dashboard-day-preview',
+		route: '/dashboard',
+		heading: /^Good (morning|afternoon|evening)/,
+		concept: 'index.html',
+		plugin: async page => page.getByRole( 'button', { name: /Play my day|Preview my day/ } ).click(),
+		v8: async page => page.locator( '#play-day' ).click(),
+	},
+	{
+		name: 'dashboard-range-month',
+		route: '/dashboard',
+		heading: /^Good (morning|afternoon|evening)/,
+		concept: 'index.html',
+		plugin: async page => {
+			await page.getByRole( 'button', { name: /Statistics range/ } ).click();
+			await page.getByRole( 'menuitem', { name: 'This month' } ).click();
+		},
+		v8: async page => {
+			await page.locator( '#week-title' ).click();
+			await page.locator( '[data-do="period-month"]' ).click();
+		},
+	},
+	{
+		name: 'dashboard-loading',
+		route: '/dashboard',
+		heading: 'Dashboard',
+		concept: 'index.html',
+		conceptQuery: '?state=loading',
+		before: async page => {
+			await page.route( DASHBOARD_REQUEST, () => undefined );
+		},
+	},
+	{
+		name: 'dashboard-error',
+		route: '/dashboard',
+		heading: 'Dashboard',
+		concept: 'index.html',
+		conceptQuery: '?state=error',
+		before: async page => {
+			await page.route( DASHBOARD_REQUEST, route =>
+				route.fulfill( { status: 500, contentType: 'application/json', body: '{"message":"Server error"}' } )
+			);
+		},
+		plugin: async page => {
+			await page.getByText( "We couldn't load your dashboard" ).waitFor();
+		},
 	},
 	{
 		name: 'clients-preferences',

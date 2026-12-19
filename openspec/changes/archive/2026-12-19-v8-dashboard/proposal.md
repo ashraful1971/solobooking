@@ -28,7 +28,7 @@ differ from the concept (roadmap decision D1).
   `total_revenue`, `trends`, `setup` and the 10-row `upcoming_bookings` shape leave `GET /dashboard`.
 - **UI** (`ui/src/features/dashboard/`, feature-scoped): greeting header with `DateTile` and
   live summary; a header action slot for C4's `BookingLinkTools` (Copy booking link split button);
-  New booking (existing `NewBookingDrawer`, swapped for C6's shared editor later); up-next hero (countdown, "In session", no
+  New booking (existing `NewBookingDrawer`, swapped for C6's shared editor later); up-next hero (countdown, "In progress", no
   upcoming); Later-today agenda with buffer-aware open-gap rows; month calendar (week start from
   settings, booking dots, closed days, Today/prev/next, booking hours + Edit); Needs attention
   panel with the "All caught up" resolved state; statistics strip (period menu, custom dates,

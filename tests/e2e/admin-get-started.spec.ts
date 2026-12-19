@@ -1,7 +1,8 @@
 import { test, expect } from './support/fixtures';
 import { resetData } from './support/wp';
 
-test.describe( 'get started checklist', () => {
+// Parked: the checklist leaves the dashboard; C4 (v8-onboarding) replaces this spec.
+test.describe.fixme( 'get started checklist', () => {
 	test.beforeAll( () => {
 		resetData( 'fresh' );
 	} );

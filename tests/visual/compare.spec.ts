@@ -6,7 +6,7 @@ import { pairs, viewports, type Pair } from './pairs';
 
 // Review aid, never a gate: screenshots each plugin screen next to its V8 concept page and
 // writes side-by-side composites with a diff heat map to tests/visual/.output/compare/.
-// `npm run visual:compare` (VISUAL_FOLDED=1 for the folded admin menu).
+// `npm run visual:compare` (VISUAL_FOLDED=1 for the folded admin menu, VISUAL_PAIRS=dashboard,clients to limit it).
 
 const ROOT = path.resolve( __dirname, '../..' );
 const OUT = path.join( __dirname, '.output/compare' );
@@ -148,9 +148,10 @@ test( 'compare plugin screens with the V8 concept', async ( { browser } ) => {
 		} );
 		const p = await plugin.newPage();
 		await p.clock.install( { time: new Date( clock ) } );
+		await pair.before?.( p );
 		await p.goto( `/wp-admin/admin.php?page=solo-booking#${ pair.route }` );
 		await p.getByRole( 'heading', { level: 1, name: pair.heading } ).waitFor();
-		await p.waitForLoadState( 'networkidle' );
+		await p.waitForLoadState( 'networkidle', { timeout: pair.before ? 2000 : undefined } ).catch( () => undefined );
 		await pair.plugin?.( p );
 		await settle( p );
 		const pluginShot = await p.screenshot();
@@ -158,7 +159,7 @@ test( 'compare plugin screens with the V8 concept', async ( { browser } ) => {
 
 		const concept = await conceptContext( browser, viewport );
 		const c = await concept.newPage();
-		await c.goto( `${ CONCEPT_HOST }/design-concepts/coast-v8/${ pair.concept }` );
+		await c.goto( `${ CONCEPT_HOST }/design-concepts/coast-v8/${ pair.concept }${ pair.conceptQuery ?? '' }` );
 		await c.waitForLoadState( 'networkidle' );
 		await pair.v8?.( c );
 		await settle( c );
@@ -168,7 +169,8 @@ test( 'compare plugin screens with the V8 concept', async ( { browser } ) => {
 		return { pluginShot, conceptShot };
 	};
 
-	for ( const pair of pairs ) {
+	const only = ( process.env.VISUAL_PAIRS ?? '' ).split( ',' ).filter( Boolean );
+	for ( const pair of pairs.filter( item => ! only.length || only.includes( item.name ) ) ) {
 		for ( const viewport of viewports ) {
 			const label = `${ viewport.width }x${ viewport.height }${ suffix }`;
 			const { pluginShot, conceptShot } = await shoot( pair, viewport );

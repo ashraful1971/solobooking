@@ -28,6 +28,6 @@ test( 'a customer books with cash and the owner sees it confirmed with the cash 
 	await page.getByRole( 'button', { name: 'View booking' } ).click();
 	const drawer = page.getByRole( 'dialog', { name: 'Booking Details' } );
 	await expect( drawer ).toContainText( 'Deposit unpaid' );
-	await expect( drawer ).toContainText( 'Cash · $10.00' );
+	await expect( drawer ).toContainText( 'Cash · $10' );
 	await expect( drawer.getByRole( 'button', { name: 'Mark as paid' } ) ).toBeVisible();
 } );

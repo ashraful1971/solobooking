@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\Tests\Integration;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use Techimium\SoloBooking\App\Models\Booking;
+use Techimium\SoloBooking\App\Models\BookingType;
+use Techimium\SoloBooking\App\Models\Payment;
+use Techimium\SoloBooking\App\Services\DashboardService;
+use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Enums\PaymentMethod;
+use Techimium\SoloBooking\Enums\PaymentStatus;
+use function Techimium\SoloBooking\app;
+
+abstract class DashboardTestCase extends IntegrationTestCase {
+
+	protected ?BookingType $type = null;
+
+	public function set_up() {
+		parent::set_up();
+		$this->type = null;
+		$this->setOption( 'business_timezone', 'UTC' );
+	}
+
+	protected function now( string $time = '2026-12-16 14:30:00', string $zone = 'UTC' ): DateTimeImmutable {
+		return new DateTimeImmutable( $time, new DateTimeZone( $zone ) );
+	}
+
+	protected function summary( ?DateTimeImmutable $now = null ): array {
+		return app( DashboardService::class )->summary( $now ?? $this->now() );
+	}
+
+	/** A slot-holding booking at UTC wall times (business zone is UTC unless a test changes it). */
+	protected function bookingAt( string $start, string $end, array $overrides = array() ): Booking {
+		$this->type = $this->type ?? $this->createBookingType();
+
+		return Booking::create(
+			array_merge(
+				array(
+					'booking_type_id' => $this->type->id,
+					'name'            => 'Jane',
+					'phone'           => '1',
+					'email'           => 'jane@example.com',
+					'start_local'     => $start,
+					'end_local'       => $end,
+					'start_utc'       => $start,
+					'end_utc'         => $end,
+					'business_tz'     => 'UTC',
+					'amount'          => 9000,
+					'status'          => BookingStatus::APPROVED,
+				),
+				$overrides
+			)
+		);
+	}
+
+	protected function payment( string $method, string $status, int $amount = 2000 ): Payment {
+		return Payment::create(
+			array(
+				'amount' => $amount,
+				'method' => $method,
+				'status' => $status,
+			)
+		);
+	}
+}

@@ -38,9 +38,13 @@ export function formatTimeRange( start: string, end: string ): string {
 
 export function formatCurrency( cents: number, currency: string ): string {
 	try {
-		return new Intl.NumberFormat( siteLocale(), { style: 'currency', currency } ).format(
-			( Number.isFinite( cents ) ? cents : 0 ) / 100,
-		);
+		const amount = Number.isFinite( cents ) ? cents : 0;
+		// Whole amounts read "$150"; anything with minor units keeps them ("$12.50").
+		return new Intl.NumberFormat( siteLocale(), {
+			style: 'currency',
+			currency,
+			...( amount % 100 === 0 ? { minimumFractionDigits: 0 } : {} ),
+		} ).format( amount / 100 );
 	} catch {
 		return `${ currency } ${ ( cents / 100 ).toFixed( 2 ) }`;
 	}

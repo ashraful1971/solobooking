@@ -296,7 +296,8 @@ class StripeWebhookTest extends IntegrationTestCase {
 
 		$this->sendCharge( $this->charge( array( 'amount_refunded' => 500, 'refunded' => false ) ) );
 
-		$revenue = app( \Techimium\SoloBooking\App\Services\DashboardService::class )->summary()['trends']['revenue'];
+		$revenue = app( \Techimium\SoloBooking\App\Services\DashboardService::class )->statistics( 'last_7_days', null, null )['days'];
+		$revenue = array_column( $revenue, 'received' );
 		$this->assertSame( 1500, $revenue[3] );
 		$this->assertSame( 0, $revenue[6] );
 	}

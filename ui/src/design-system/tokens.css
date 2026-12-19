@@ -144,6 +144,57 @@
 		--sb-color-art-cool: #eff6f2;
 		--sb-color-art-warm: #fcf0df;
 
+		/* ── Dashboard: hero, calendar, charts, day tour ────────── */
+		--sb-color-hero-title: #242820;
+		--sb-color-hero-meta: #45493e;
+		--sb-color-hero-dot: #928776;
+		--sb-color-hero-eyebrow: #804328;
+		--sb-color-beacon: #e86739;
+		--sb-beacon-halo: 232 103 57;
+		--sb-color-live: #198760;
+		--sb-live-halo: 26 143 105;
+		--sb-color-hero-button: #fffefa;
+		--sb-color-hero-button-border: #e4dacc;
+		--sb-color-hero-ghost-hover: #fff9ee;
+		--sb-color-hero-ghost-border: #ecdfc8;
+		--sb-color-hero-ghost-text: #32493e;
+		--sb-color-today: #ba481f;
+		--sb-color-day-dot: #d87952;
+		--sb-color-day-selected: #204e44;
+		--sb-color-day-arrive: #e7f1eb;
+		--sb-color-day-off: #8e938e;
+		--sb-color-day-faint: #adb2ae;
+		--sb-color-chevron: #838983;
+		--sb-color-gap-line: #dcdfdb;
+		--sb-color-gap-text: #6b746e;
+		--sb-color-gap-hover-bg: #e9f5f0;
+		--sb-color-gap-hover-fg: #12614e;
+		--sb-color-bar: #b9d4c9;
+		--sb-color-bar-strong: #2a7765;
+		--sb-color-chart-fill: #358270;
+		--sb-color-report-foot: #f4f8f6;
+		--sb-color-glint: #ffffeb;
+		--sb-color-glint-glow: #fffac4c2;
+		--sb-color-ray-a: #4a997c;
+		--sb-color-ray-b: #ef905c;
+		--sb-color-ray-c: #eab451;
+		--sb-color-tour-sea: #c0d5cc;
+		--sb-color-tour-water: #337863;
+		--sb-color-tour-pin: #a1bdb1;
+		--sb-color-tour-stop: #5b6963;
+		--sb-color-tour-flag: #f0814c;
+		--sb-color-tour-flag-halo: #ffecdc;
+		--sb-color-tour-label-active: #fff1df;
+		--sb-color-tour-label-active-text: #a34219;
+		--sb-color-tour-label-hover: #eff5f1;
+		--sb-color-tour-label-hover-text: #215346;
+		--sb-color-tour-time: #955027;
+		--sb-color-tour-title: #252b20;
+		--sb-color-tour-copy: #495149;
+		--sb-color-tour-line: #e7ebe7;
+		--sb-color-tour-muted: #64706a;
+		--sb-color-tour-backdrop: #152b2659;
+
 		/* ── Typography ─────────────────────────────────────────── */
 		--sb-font-sans: 'SoloInter', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 		--sb-font-editorial: 'SoloLiterata', Literata, Georgia, serif;

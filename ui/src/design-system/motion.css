@@ -72,6 +72,34 @@
 			background-position: -200% 0;
 		}
 	}
+	@keyframes sb-sparkle {
+		0%,
+		100% {
+			opacity: 0;
+			transform: translateX(-35%) scaleX(0.3);
+		}
+		25% {
+			opacity: 0.5;
+			transform: translateX(0) scaleX(0.8);
+		}
+		52% {
+			opacity: 1;
+			transform: translateX(12%) scaleX(1.4);
+		}
+		80% {
+			opacity: 0.2;
+			transform: translateX(50%) scaleX(0.75);
+		}
+	}
+	@keyframes sb-sail {
+		0%,
+		100% {
+			transform: rotate(-2.5deg) translateY(1px);
+		}
+		50% {
+			transform: rotate(2.5deg) translateY(-1px);
+		}
+	}
 	@keyframes sb-spin {
 		to {
 			transform: rotate(360deg);
@@ -107,6 +135,35 @@
 		to {
 			opacity: 0;
 		}
+	}
+}
+
+/* Reference: design-concepts/coast-v8/motion.css (.glints). Positions come from <Glints>. */
+@layer components {
+	.sb-glints {
+		position: absolute;
+		top: 50%;
+		inset-inline-end: 0;
+		width: 100%;
+		min-width: 580px;
+		aspect-ratio: 3 / 1;
+		transform: translateY(-50%);
+		pointer-events: none;
+		overflow: hidden;
+	}
+	.sb-glints > i {
+		position: absolute;
+		inset-inline-start: var(--x);
+		top: var(--y);
+		width: var(--w);
+		height: 1.6px;
+		border-radius: 100%;
+		opacity: 0;
+		background: var(--sb-color-glint);
+		box-shadow: 0 0 4px 1px var(--sb-color-glint-glow);
+	}
+	.sb-glints.is-shining > i {
+		animation: sb-sparkle 1.52s ease-in-out var(--d);
 	}
 }
 

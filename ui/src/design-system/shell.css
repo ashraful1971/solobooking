@@ -102,3 +102,37 @@ body.sb-admin-screen {
 		display: none;
 	}
 }
+
+@layer components {
+	/* Reference: design-concepts/coast-v8/style.css (.next background), motion.css (.scene). */
+	.sb-coast-art {
+		background-image: url('./assets/coast.webp');
+		background-position: right center;
+		background-size: cover;
+		background-repeat: no-repeat;
+	}
+	@media (max-width: 1200px) {
+		.sb-coast-art:where(.sb-hero) {
+			background-image:
+				linear-gradient(
+					90deg,
+					var(--sb-color-surface-warm) 25%,
+					color-mix(in srgb, var(--sb-color-surface-warm) 81%, transparent) 50%,
+					transparent 76%
+				),
+				url('./assets/coast.webp');
+		}
+	}
+	@media (max-width: 1100px) {
+		.sb-coast-art:where(.sb-hero) {
+			background-image:
+				linear-gradient(
+					90deg,
+					var(--sb-color-surface-warm) 18%,
+					color-mix(in srgb, var(--sb-color-surface-warm) 81%, transparent) 35%,
+					transparent 65%
+				),
+				url('./assets/coast.webp');
+		}
+	}
+}

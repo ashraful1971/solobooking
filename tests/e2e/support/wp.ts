@@ -43,6 +43,23 @@ export function seedBooking( email: string, date: string, time: string, paid = f
 	);
 }
 
+/** A booking that starts `minutesFromNow` minutes from now (negative = already running or finished). */
+export function seedBookingAt(
+	email: string,
+	minutesFromNow: number,
+	options: { payment?: 'cash' | 'paid'; status?: string; name?: string } = {},
+) {
+	return script< { id: number } >(
+		'bookings.php',
+		'seed-at',
+		email,
+		String( minutesFromNow ),
+		options.payment ?? '-',
+		options.status ?? '-',
+		...( options.name ? [ options.name ] : [] ),
+	);
+}
+
 export function findBooking( email: string ) {
 	return script< { id: number; status: string; payment_id: number | null; start_local: string } | null >(
 		'bookings.php',

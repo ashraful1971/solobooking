@@ -79,7 +79,7 @@ cancelled or expired bookings SHALL NOT be listed. The panel SHALL open the book
 
 ### Requirement: Up next hero
 The hero SHALL show the first approved booking that has not ended, from today then upcoming, with a business-clock countdown:
-"Up next in N min" (hours shown as "2h 15m" from 60 minutes), "Up next tomorrow", "Up next on <date>", or "In session · N min left" while running.
+"Up next in N min" (hours shown as "2h 15m" from 60 minutes), "Up next tomorrow", "Up next on <date>", or "In progress · N min left" while running.
 Pending bookings SHALL NOT be the hero. With none it SHALL read "All caught up / No upcoming sessions" with no booking buttons.
 The countdown SHALL be readable without animation and SHALL NOT be announced every minute.
 
@@ -91,9 +91,9 @@ The countdown SHALL be readable without animation and SHALL NOT be announced eve
 - **WHEN** a minute passes on the business clock
 - **THEN** the countdown text updates without refetching, and the countdown element has `aria-live="off"`
 
-#### Scenario: In session
+#### Scenario: In progress
 - **WHEN** the booking has started and not ended
-- **THEN** the hero reads "In session" and "N min left"
+- **THEN** the hero reads "In progress" and "N min left"
 
 #### Scenario: Day rollover
 - **WHEN** the business-local date changes while the page is open

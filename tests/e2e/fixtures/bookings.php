@@ -2,6 +2,7 @@
 /**
  * Booking helpers for the e2e suite, run through WP-CLI. Prints one JSON document.
  *   wp eval-file bookings.php seed <email> <Y-m-d> <H:i> [paid]
+ *   wp eval-file bookings.php seed-at <email> <minutes-from-now> [cash|paid|-] [status|-] [name]
  *   wp eval-file bookings.php find <email>
  *   wp eval-file bookings.php manage-url <email>
  *   wp eval-file bookings.php purge <email-prefix>
@@ -11,6 +12,9 @@
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Payment;
+use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Enums\PaymentMethod;
+use Techimium\SoloBooking\Enums\PaymentStatus;
 use Techimium\SoloBooking\App\Services\BookingService;
 use Techimium\SoloBooking\App\Services\ManageLinks;
 use Techimium\SoloBooking\App\Services\SlotService;
@@ -39,6 +43,41 @@ switch ( $action ) {
 			)
 		);
 		$out     = array( 'id' => $booking->id, 'manage_url' => app( ManageLinks::class )->url( $booking ) );
+		break;
+
+	case 'seed-at':
+		$type    = BookingType::offered()->first();
+		$start   = new DateTimeImmutable( '@' . ( time() + (int) $args[2] * 60 ), new DateTimeZone( 'UTC' ) );
+		$end     = $start->modify( '+' . (int) $type->duration . ' minutes' );
+		$payment = null;
+		if ( in_array( $args[3] ?? '-', array( 'cash', 'paid' ), true ) ) {
+			$payment = Payment::create(
+				array(
+					'amount' => 1000,
+					'method' => 'cash' === $args[3] ? PaymentMethod::CASH : PaymentMethod::STRIPE,
+					'status' => 'cash' === $args[3] ? PaymentStatus::PENDING : PaymentStatus::COMPLETED,
+				)
+			);
+		}
+		$booking = Booking::create(
+			array(
+				'booking_type_id' => $type->id,
+				'payment_id'      => $payment ? $payment->id : null,
+				'name'            => isset( $args[5] ) ? $args[5] : 'E2E Seeded',
+				'phone'           => '5550100',
+				'email'           => $args[1],
+				'amount'          => (int) $type->price,
+				'paid_amount'     => ( $payment && 'paid' === $args[3] ) ? 1000 : 0,
+				'start_local'     => $start->format( 'Y-m-d H:i:s' ),
+				'end_local'       => $end->format( 'Y-m-d H:i:s' ),
+				'start_utc'       => $start->format( 'Y-m-d H:i:s' ),
+				'end_utc'         => $end->format( 'Y-m-d H:i:s' ),
+				'business_tz'     => 'UTC',
+				'status'          => isset( $args[4] ) && '-' !== $args[4] ? $args[4] : BookingStatus::APPROVED,
+			)
+		);
+		app( SlotService::class )->flushCache();
+		$out = array( 'id' => $booking->id );
 		break;
 
 	case 'find':

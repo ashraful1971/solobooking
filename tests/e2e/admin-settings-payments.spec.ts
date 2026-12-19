@@ -45,16 +45,12 @@ test.describe( 'accept cash setting', () => {
 		expect( findBooking( email ) ).toBeNull();
 	} );
 
-	test( 'settings warn the owner when paid services cannot be booked, and the checklist reflects it', async ( { page } ) => {
+	test( 'settings warn the owner when paid services cannot be booked', async ( { page } ) => {
 		setOption( 'accept_cash', '0' );
 
 		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings' );
 		await page.getByRole( 'button', { name: 'Payments' } ).click();
 		await expect( page.getByRole( 'alert' ).filter( { hasText: "Customers can't book your paid services online" } ) ).toBeVisible();
-
-		await page.goto( '/wp-admin/admin.php?page=solo-booking#/dashboard' );
-		await page.reload();
-		await expect( page.getByRole( 'region', { name: 'Get started' } ).getByText( 'Choose how customers pay' ) ).toBeVisible();
 
 		setOption( 'accept_cash', '1' );
 		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings' );

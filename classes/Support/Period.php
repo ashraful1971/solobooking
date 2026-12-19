@@ -17,9 +17,15 @@ use Techimium\SoloBooking\App\Services\TimezoneService;
  */
 final class Period {
 
+	public const ENDS_BEFORE_START = 'The period ends before it starts.';
+	public const TOO_LONG          = 'The period is too long.';
+	public const UNKNOWN_PRESET    = 'Unknown period preset.';
+	public const INVALID_DATE      = 'Invalid date.';
+
+
 	public const MAX_DAYS = 366;
 
-	private const PRESETS = array( 'today', 'last_7_days', 'last_30_days', 'this_month' );
+	private const PRESETS = array( 'today', 'last_7_days', 'last_30_days', 'this_month', 'last_month' );
 
 	private string $startDate;
 
@@ -39,20 +45,20 @@ final class Period {
 		$end   = self::parseDate( $endDate );
 
 		if ( $end < $start ) {
-			throw new InvalidArgumentException( 'The period ends before it starts.' );
+			throw new InvalidArgumentException( self::ENDS_BEFORE_START ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal constant, translated by DashboardService.
 		}
 
 		if ( (int) $start->diff( $end )->days + 1 > self::MAX_DAYS ) {
-			throw new InvalidArgumentException( 'The period is too long.' );
+			throw new InvalidArgumentException( self::TOO_LONG ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal constant, translated by DashboardService.
 		}
 
 		return new self( $startDate, $endDate, $tz );
 	}
 
-	/** today | last_7_days | last_30_days (all end today) | this_month (first of the month through today). */
+	/** today | last_7_days | last_30_days (all end today) | this_month (first of the month through today) | last_month (the previous calendar month). */
 	public static function preset( string $name, TimezoneService $tz, ?DateTimeImmutable $now = null ): self {
 		if ( ! in_array( $name, self::PRESETS, true ) ) {
-			throw new InvalidArgumentException( 'Unknown period preset.' );
+			throw new InvalidArgumentException( self::UNKNOWN_PRESET ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal constant, translated by DashboardService.
 		}
 
 		$now   = $now ?? new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) );
@@ -68,6 +74,10 @@ final class Period {
 				break;
 			case 'this_month':
 				$start = $today->format( 'Y-m-01' );
+				break;
+			case 'last_month':
+				$start = $today->modify( 'first day of last month' )->format( 'Y-m-d' );
+				$end   = $today->modify( 'last day of last month' )->format( 'Y-m-d' );
 				break;
 			default:
 				$start = $end;
@@ -159,7 +169,7 @@ final class Period {
 		$parsed = DateTimeImmutable::createFromFormat( '!Y-m-d', $date, new DateTimeZone( 'UTC' ) );
 
 		if ( false === $parsed || $parsed->format( 'Y-m-d' ) !== $date ) {
-			throw new InvalidArgumentException( 'Invalid date.' );
+			throw new InvalidArgumentException( self::INVALID_DATE ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal constant, translated by DashboardService.
 		}
 
 		return $parsed;

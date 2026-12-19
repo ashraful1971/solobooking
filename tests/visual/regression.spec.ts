@@ -80,7 +80,7 @@ test.describe( 'design-system chrome', () => {
 
 	test( 'page header', async ( { page } ) => {
 		await openClients( page );
-		await expect( page.locator( '.sb-workspace header' ) ).toHaveScreenshot( 'chrome-header.png' );
+		await expect( page.locator( '.sb-workspace [data-page-header]' ) ).toHaveScreenshot( 'chrome-header.png' );
 	} );
 
 	test( 'layout preferences menu', async ( { page } ) => {

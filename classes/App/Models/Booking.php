@@ -10,12 +10,18 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Techimium\SoloBooking\Core\QueryBuilder;
 use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Support\Period;
 
 /**
  * @method static QueryBuilder holdingSlot()
  * @method static QueryBuilder status( string $status )
  * @method static QueryBuilder matching( string $term )
  * @method static QueryBuilder clients( ?string $now = null )
+ * @method static QueryBuilder startingIn( Period $period )
+ * @method static QueryBuilder startingFrom( string $utc )
+ * @method static QueryBuilder createdIn( Period $period )
+ * @method static QueryBuilder notExpired()
+ * @method static QueryBuilder needsAttention( string $nowUtc )
  */
 class Booking extends Model {
 
@@ -68,6 +74,47 @@ class Booking extends Model {
 	/** Bookings that currently hold their time slot. */
 	public static function scopeHoldingSlot( QueryBuilder $query ): QueryBuilder {
 		return $query->where_in( 'status', BookingStatus::HOLDING_SLOT );
+	}
+
+	/** Bookings starting inside a business-local period. */
+	public static function scopeStartingIn( QueryBuilder $query, Period $period ): QueryBuilder {
+		return $query->where_range( 'start_utc', ...$period->bounds() );
+	}
+
+	/** Bookings starting at or after a UTC instant. */
+	public static function scopeStartingFrom( QueryBuilder $query, string $utc ): QueryBuilder {
+		return $query->where( 'start_utc', '>=', $utc );
+	}
+
+	/** Bookings created inside a business-local period. */
+	public static function scopeCreatedIn( QueryBuilder $query, Period $period ): QueryBuilder {
+		return $query->where_range( 'created_at', ...$period->bounds() );
+	}
+
+	/** Everything except abandoned card checkouts. */
+	public static function scopeNotExpired( QueryBuilder $query ): QueryBuilder {
+		return $query->where( 'status', '!=', BookingStatus::EXPIRED );
+	}
+
+	/**
+	 * What the owner may need to act on: card checkouts still in flight, and finished
+	 * appointments whose cash has not been collected.
+	 */
+	public static function scopeNeedsAttention( QueryBuilder $query, string $nowUtc ): QueryBuilder {
+		return $query->where_group(
+			static function ( QueryBuilder $group ) use ( $nowUtc ) {
+				$group->where( 'status', BookingStatus::PENDING )->or_where_group(
+					static function ( QueryBuilder $cash ) use ( $nowUtc ) {
+						$cash->where( 'status', BookingStatus::APPROVED )
+							->where( 'end_utc', '<', $nowUtc )
+							->where_has(
+								'payment',
+								static fn ( QueryBuilder $payment ) => $payment->cashPending()
+							);
+					}
+				);
+			}
+		);
 	}
 
 	/** One status tab of the admin list; '' or 'all' keeps every status. */

@@ -38,7 +38,10 @@ export function useSaveSettings() {
 		mutationFn: ( settings: Record< string, unknown > ) =>
 			api.post< ApiResponse< unknown > >( 'options', settings ),
 		onSuccess: async res => {
-			await queryClient.invalidateQueries( { queryKey: queryKeys.options } );
+			await Promise.all( [
+				queryClient.invalidateQueries( { queryKey: queryKeys.options } ),
+				queryClient.invalidateQueries( { queryKey: queryKeys.dashboard } ),
+			] );
 			toast( {
 				title: __( 'Saved', 'solo-booking' ),
 				description: res.message ?? __( 'Settings updated.', 'solo-booking' ),
@@ -60,8 +63,8 @@ function useInvalidateExceptions() {
 	const queryClient = useQueryClient();
 	return () =>
 		Promise.all(
-			[ queryKeys.scheduleExceptions, queryKeys.slots ].map( queryKey =>
-				queryClient.invalidateQueries( { queryKey } ),
+			[ queryKeys.scheduleExceptions, queryKeys.slots, queryKeys.dashboardCalendars ].map(
+				queryKey => queryClient.invalidateQueries( { queryKey } ),
 			),
 		);
 }

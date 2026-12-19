@@ -144,10 +144,10 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		$this->booking();
 		$this->payment( PaymentMethod::STRIPE, PaymentStatus::COMPLETED, 700 );
 
-		$trends = app( DashboardService::class )->summary()['trends'];
+		$days = app( DashboardService::class )->statistics( 'last_7_days', null, null )['days'];
 
-		$this->assertSame( 1, $trends['bookings'][6] );
-		$this->assertSame( 700, $trends['revenue'][6] );
+		$this->assertSame( 1, $days[6]['bookings'] );
+		$this->assertSame( 700, $days[6]['received'] );
 	}
 
 	// ── Expiry only releases unpaid card holds ───────────────────────────────
@@ -303,7 +303,7 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 			)
 		);
 
-		$this->assertSame( 1500, app( DashboardService::class )->summary()['total_revenue'] );
+		$this->assertSame( 1500, app( DashboardService::class )->statistics( 'last_7_days', null, null )['totals']['received'] );
 		$this->assertSame( PaymentStatus::COMPLETED, Payment::find( $payment->id )->status );
 	}
 }

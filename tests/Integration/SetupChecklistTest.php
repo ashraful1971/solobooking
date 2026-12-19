@@ -6,9 +6,11 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\BookingPage;
+use Techimium\SoloBooking\App\Services\SetupService;
 use Techimium\SoloBooking\Menus\BookingTypes;
 use Techimium\SoloBooking\Menus\Options;
 use Techimium\SoloBooking\Shortcodes\BookingForm;
+use function Techimium\SoloBooking\app;
 
 class SetupChecklistTest extends IntegrationTestCase {
 
@@ -18,7 +20,7 @@ class SetupChecklistTest extends IntegrationTestCase {
 	}
 
 	private function setupStatus(): array {
-		return $this->dispatch( 'GET', '/dashboard' )->get_data()['data']['setup'];
+		return app( SetupService::class )->status();
 	}
 
 	public function test_a_fresh_site_has_nothing_set_up(): void {

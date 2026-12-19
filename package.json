@@ -1,7 +1,7 @@
 {
     "name": "solo-booking",
     "private": true,
-    "description": "Convenience scripts \u2014 all source lives in ui/. Run npm install from ui/.",
+    "description": "Convenience scripts — all source lives in ui/. Run npm install from ui/.",
     "scripts": {
         "dev": "npm --prefix ui run dev",
         "build": "npm --prefix ui run build",
@@ -11,6 +11,7 @@
         "visual:compare": "playwright test -c playwright.visual.config.ts compare.spec.ts"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
         "@playwright/test": "^1.63.0"
     }
 }

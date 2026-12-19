@@ -29,6 +29,7 @@ interface SectionHeadingProps extends VariantProps< typeof headingVariants > {
 	count?: number;
 	actions?: ReactNode;
 	as?: 'h2' | 'h3';
+	id?: string;
 	className?: string;
 }
 
@@ -39,10 +40,14 @@ const SectionHeading = ( {
 	tone,
 	actions,
 	as: Tag = 'h2',
+	id,
 	className,
 }: SectionHeadingProps ) => (
 	<div className={ cn( headingVariants( { tone } ), className ) }>
-		<Tag className="flex items-center gap-[10px] text-heading font-[630] tracking-[-0.028em]">
+		<Tag
+			id={ id }
+			className="flex items-center gap-[10px] text-heading font-[630] tracking-[-0.028em]"
+		>
 			{ icon && (
 				<Icon
 					name={ icon }

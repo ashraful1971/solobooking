@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-19T15:07:45+00:00\n"
+"POT-Creation-Date: 2026-12-19T16:57:12+00:00\n"
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -305,7 +305,7 @@ msgstr ""
 msgid "Payment status"
 msgstr ""
 
-#: classes/App/Models/Booking.php:65
+#: classes/App/Models/Booking.php:71
 msgid "Booking not found."
 msgstr ""
 
@@ -576,6 +576,34 @@ msgid_plural "Bookings can only be cancelled online more than %d hours before th
 msgstr[0] ""
 msgstr[1] ""
 
+#: classes/App/Services/DashboardService.php:73
+msgid "The calendar range is too long."
+msgstr ""
+
+#: classes/App/Services/DashboardService.php:153
+msgid "Unknown statistics range."
+msgstr ""
+
+#: classes/App/Services/DashboardService.php:161
+msgid "Choose a start and an end date."
+msgstr ""
+
+#: classes/App/Services/DashboardService.php:168
+msgid "The period cannot end in the future."
+msgstr ""
+
+#: classes/App/Services/DashboardService.php:186
+msgid "The end date is before the start date."
+msgstr ""
+
+#: classes/App/Services/DashboardService.php:188
+msgid "The period is too long."
+msgstr ""
+
+#: classes/App/Services/DashboardService.php:190
+msgid "Enter valid dates."
+msgstr ""
+
 #. translators: %s: example page address on the owner's own site
 #: classes/App/Services/OptionService.php:129
 #, php-format
@@ -803,7 +831,7 @@ msgstr ""
 #: ui/src/components/molecules/StatusBadge.tsx:6
 #: ui/src/features/bookings/components/BookingDrawer.tsx:173
 #: ui/src/features/bookings/index.tsx:23
-#: ui/src/features/dashboard/index.tsx:133
+#: ui/src/features/dashboard/components/NeedsAttention/NeedsAttention.tsx:67
 msgid "Pending"
 msgstr ""
 
@@ -812,7 +840,6 @@ msgstr ""
 #: ui/src/components/molecules/StatusBadge.tsx:5
 #: ui/src/features/bookings/components/BookingDrawer.tsx:174
 #: ui/src/features/bookings/index.tsx:22
-#: ui/src/features/dashboard/index.tsx:132
 msgid "Confirmed"
 msgstr ""
 
@@ -888,7 +915,7 @@ msgstr ""
 #: classes/Menus/Dashboard.php:20
 #: classes/Menus/Dashboard.php:24
 #: ui/src/config/routes.tsx:9
-#: ui/src/features/dashboard/index.tsx:117
+#: ui/src/features/dashboard/index.tsx:113
 msgid "Dashboard"
 msgstr ""
 
@@ -965,7 +992,6 @@ msgstr ""
 #: resources/views/emails/admin_booking_notification.php:24
 #: ui/src/features/bookings/components/NewBookingDrawer.tsx:40
 #: ui/src/features/bookings/index.tsx:142
-#: ui/src/features/dashboard/index.tsx:122
 msgid "New Booking"
 msgstr ""
 
@@ -1023,7 +1049,6 @@ msgid "Copy"
 msgstr ""
 
 #: ui/src/components/molecules/CopyField.tsx:23
-#: ui/src/features/dashboard/index.tsx:111
 msgid "Copied"
 msgstr ""
 
@@ -1061,27 +1086,28 @@ msgstr ""
 msgid "Save Changes"
 msgstr ""
 
-#: ui/src/components/molecules/StateViews.tsx:23
+#: ui/src/components/molecules/StateViews.tsx:24
 msgid "Nothing matches"
 msgstr ""
 
-#: ui/src/components/molecules/StateViews.tsx:24
+#: ui/src/components/molecules/StateViews.tsx:25
 msgid "Try another search or clear the filters."
 msgstr ""
 
-#: ui/src/components/molecules/StateViews.tsx:25
+#: ui/src/components/molecules/StateViews.tsx:26
 msgid "Clear filters"
 msgstr ""
 
-#: ui/src/components/molecules/StateViews.tsx:29
+#: ui/src/components/molecules/StateViews.tsx:30
 msgid "We couldn't load this"
 msgstr ""
 
-#: ui/src/components/molecules/StateViews.tsx:31
+#: ui/src/components/molecules/StateViews.tsx:32
 msgid "Check your connection and try again."
 msgstr ""
 
-#: ui/src/components/molecules/StateViews.tsx:34
+#: ui/src/components/molecules/StateViews.tsx:35
+#: ui/src/features/dashboard/components/Statistics/StatisticsStrip.tsx:59
 msgid "Try again"
 msgstr ""
 
@@ -1116,14 +1142,14 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: ui/src/features/booking-types/api.ts:32
+#: ui/src/features/booking-types/api.ts:33
 #: ui/src/features/bookings/api.ts:96
-#: ui/src/features/settings/api.ts:32
-#: ui/src/features/settings/api.ts:55
+#: ui/src/features/settings/api.ts:35
+#: ui/src/features/settings/api.ts:58
 msgid "Saved"
 msgstr ""
 
-#: ui/src/features/booking-types/api.ts:52
+#: ui/src/features/booking-types/api.ts:53
 #: ui/src/features/bookings/api.ts:118
 msgid "Deleted"
 msgstr ""
@@ -1147,9 +1173,12 @@ msgid "%s deposit"
 msgstr ""
 
 #. translators: %d: number of bookings
+#. translators: %d: number of bookings on a day
 #: ui/src/features/booking-types/components/BookingTypeCard.tsx:71
 #: ui/src/features/clients/components/ClientDrawer.tsx:44
 #: ui/src/features/clients/index.tsx:85
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:25
+#: ui/src/features/dashboard/components/Statistics/StatisticsStrip.tsx:80
 #, js-format
 msgid "%d booking"
 msgid_plural "%d bookings"
@@ -1158,6 +1187,7 @@ msgstr[1] ""
 
 #: ui/src/features/booking-types/components/BookingTypeCard.tsx:83
 #: ui/src/features/bookings/components/BookingDrawer.tsx:55
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:93
 msgid "Edit"
 msgstr ""
 
@@ -1231,7 +1261,7 @@ msgstr ""
 #. translators: %d: minutes, e.g. "45m"
 #: ui/src/features/booking-types/components/BookingTypeModal.tsx:151
 #: ui/src/features/settings/panels/AvailabilityPanel.tsx:52
-#: ui/src/lib/format.ts:45
+#: ui/src/lib/format.ts:51
 #, js-format
 msgid "%dm"
 msgstr ""
@@ -1368,6 +1398,8 @@ msgid "Try a different filter or search."
 msgstr ""
 
 #: ui/src/features/bookings/index.tsx:120
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:130
+#: ui/src/features/dashboard/components/UpNextHero/UpNextHero.tsx:58
 msgid "View booking"
 msgstr ""
 
@@ -1476,6 +1508,157 @@ msgstr ""
 msgid "Total paid"
 msgstr ""
 
+#: ui/src/features/dashboard/components/Agenda/Agenda.tsx:16
+msgid "Loading…"
+msgstr ""
+
+#: ui/src/features/dashboard/components/Agenda/Agenda.tsx:19
+msgid "No more bookings today"
+msgstr ""
+
+#: ui/src/features/dashboard/components/Agenda/Agenda.tsx:20
+msgid "No bookings for this day"
+msgstr ""
+
+#: ui/src/features/dashboard/components/Agenda/Agenda.tsx:28
+msgid "Later today"
+msgstr ""
+
+#: ui/src/features/dashboard/components/Agenda/Agenda.tsx:40
+msgid "All bookings"
+msgstr ""
+
+#. translators: %d: duration in minutes
+#: ui/src/features/dashboard/components/Agenda/AgendaRow.tsx:20
+#, js-format
+msgid "%d min"
+msgstr ""
+
+#: ui/src/features/dashboard/components/Agenda/AgendaRow.tsx:32
+msgid "Free"
+msgstr ""
+
+#. translators: %s: length of free time, e.g. "1h 15m"
+#. translators: %s: length of free time, e.g. "1h 30m"
+#: ui/src/features/dashboard/components/Agenda/OpenGapRow.tsx:9
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:31
+#, js-format
+msgid "%s open"
+msgstr ""
+
+#. translators: 1: length of free time, 2: time window
+#: ui/src/features/dashboard/components/Agenda/OpenGapRow.tsx:12
+#, js-format
+msgid "New booking, %1$s open, %2$s"
+msgstr ""
+
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:19
+msgid "Pause"
+msgstr ""
+
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:21
+msgid "Replay"
+msgstr ""
+
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:21
+msgid "Play"
+msgstr ""
+
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:100
+msgid "Close day preview"
+msgstr ""
+
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:117
+msgid "Time available for a booking"
+msgstr ""
+
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:131
+#: ui/src/features/dashboard/index.tsx:118
+msgid "New booking"
+msgstr ""
+
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:136
+msgid "Jump to a time"
+msgstr ""
+
+#. translators: 1: current stop, 2: number of stops
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:174
+#, js-format
+msgid "%1$d of %2$d"
+msgstr ""
+
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:177
+msgid "Previous stop"
+msgstr ""
+
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:178
+msgid "day preview"
+msgstr ""
+
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:181
+msgid "Next stop"
+msgstr ""
+
+#: ui/src/features/dashboard/components/DayTour/DayTourDialog.tsx:186
+msgid "Navigate"
+msgstr ""
+
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:27
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:31
+msgid "Closed"
+msgstr ""
+
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:27
+msgid "No bookings"
+msgstr ""
+
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:33
+msgid "Midnight"
+msgstr ""
+
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:49
+#: ui/src/frontend/components/SchedulePicker.tsx:29
+msgid "Previous month"
+msgstr ""
+
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:51
+msgid "Today"
+msgstr ""
+
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:53
+#: ui/src/frontend/components/SchedulePicker.tsx:30
+msgid "Next month"
+msgstr ""
+
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:56
+msgid "Retry"
+msgstr ""
+
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:58
+msgid "Booking counts could not be loaded."
+msgstr ""
+
+#: ui/src/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:87
+msgid "Booking hours"
+msgstr ""
+
+#: ui/src/features/dashboard/components/NeedsAttention/NeedsAttention.tsx:46
+#: ui/src/features/dashboard/components/UpNextHero/UpNextHero.tsx:38
+msgid "All caught up"
+msgstr ""
+
+#: ui/src/features/dashboard/components/NeedsAttention/NeedsAttention.tsx:46
+msgid "Needs attention"
+msgstr ""
+
+#: ui/src/features/dashboard/components/NeedsAttention/NeedsAttention.tsx:53
+msgid "No bookings need your attention."
+msgstr ""
+
+#: ui/src/features/dashboard/components/NeedsAttention/NeedsAttention.tsx:66
+msgid "Payment due"
+msgstr ""
+
 #: ui/src/features/dashboard/components/SetupChecklist.tsx:35
 msgid "Your booking page is live"
 msgstr ""
@@ -1513,77 +1696,199 @@ msgstr ""
 msgid "View page"
 msgstr ""
 
-#: ui/src/features/dashboard/components/TodaySchedule.tsx:12
-msgid "Today at a glance"
+#: ui/src/features/dashboard/components/Statistics/BreakdownDialog.tsx:15
+msgid "Open payments"
 msgstr ""
 
-#: ui/src/features/dashboard/components/TodaySchedule.tsx:15
-msgid "No sessions today"
+#: ui/src/features/dashboard/components/Statistics/BreakdownDialog.tsx:23
+msgid "Day"
 msgstr ""
 
-#: ui/src/features/dashboard/components/UpcomingBookings.tsx:22
-msgid "Upcoming Bookings"
+#: ui/src/features/dashboard/components/Statistics/BreakdownDialog.tsx:26
+#: ui/src/features/dashboard/components/Statistics/StatisticsStrip.tsx:49
+msgid "New bookings"
 msgstr ""
 
-#: ui/src/features/dashboard/components/UpcomingBookings.tsx:33
-msgid "View all →"
+#: ui/src/features/dashboard/components/Statistics/BreakdownDialog.tsx:29
+msgid "Received"
 msgstr ""
 
-#: ui/src/features/dashboard/components/UpcomingBookings.tsx:43
-msgid "No upcoming bookings"
+#: ui/src/features/dashboard/components/Statistics/BreakdownDialog.tsx:51
+#: ui/src/frontend/components/BookingForm.tsx:230
+msgid "Total"
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:112
-msgid "Shortcode copied to your clipboard."
+#: ui/src/features/dashboard/components/Statistics/BreakdownDialog.tsx:62
+msgid "Bookings count when created. Payments count when received, after refunds."
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:119
-msgid "Copy Shortcode"
+#: ui/src/features/dashboard/components/Statistics/CustomDatesDialog.tsx:13
+#: ui/src/features/dashboard/lib/period.ts:18
+msgid "Custom dates"
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:131
-msgid "Total Bookings"
+#: ui/src/features/dashboard/components/Statistics/CustomDatesDialog.tsx:20
+msgid "From"
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:131
-msgid "All time"
+#: ui/src/features/dashboard/components/Statistics/CustomDatesDialog.tsx:23
+msgid "Through"
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:132
-msgid "Confirmed sessions"
+#: ui/src/features/dashboard/components/Statistics/CustomDatesDialog.tsx:24
+msgid "Choose an end date on or after the start date."
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:133
-msgid "Awaiting confirmation"
+#: ui/src/features/dashboard/components/Statistics/CustomDatesDialog.tsx:29
+msgid "Periods can cover up to a year."
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:134
-msgid "Revenue"
+#: ui/src/features/dashboard/components/Statistics/CustomDatesDialog.tsx:32
+msgid "Apply dates"
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:134
-msgid "Received in the last 7 days"
+#: ui/src/features/dashboard/components/Statistics/StatisticsStrip.tsx:32
+#: ui/src/layout/PageLayout.tsx:10
+msgid "Booking statistics"
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:155
-msgid "Your booking form"
+#: ui/src/features/dashboard/components/Statistics/StatisticsStrip.tsx:34
+msgid "Choose a reporting period"
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:163
-msgid "Add this shortcode to any page or post to show your booking form:"
+#. translators: 1: period name, 2: dates
+#: ui/src/features/dashboard/components/Statistics/StatisticsStrip.tsx:40
+#, js-format
+msgid "Statistics range, %1$s, %2$s"
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:194
-msgid "Copy shortcode"
+#: ui/src/features/dashboard/components/Statistics/StatisticsStrip.tsx:50
+msgid "Payments received"
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:213
-msgid "Tip: Add buffer time"
+#. translators: %s: dates of the period
+#: ui/src/features/dashboard/components/Statistics/StatisticsStrip.tsx:53
+#, js-format
+msgid "View breakdown, %s"
 msgstr ""
 
-#: ui/src/features/dashboard/index.tsx:221
-msgid "Set buffer time between bookings in your Settings → Availability."
+#: ui/src/features/dashboard/components/Statistics/StatisticsStrip.tsx:54
+msgid "View breakdown"
 msgstr ""
+
+#: ui/src/features/dashboard/components/Statistics/StatisticsStrip.tsx:57
+msgid "Statistics couldn't be loaded."
+msgstr ""
+
+#: ui/src/features/dashboard/components/UpNextHero/UpNextHero.tsx:33
+msgid "Next appointment"
+msgstr ""
+
+#: ui/src/features/dashboard/components/UpNextHero/UpNextHero.tsx:45
+msgid "No upcoming sessions"
+msgstr ""
+
+#: ui/src/features/dashboard/components/UpNextHero/UpNextHero.tsx:62
+msgid "Preview my day"
+msgstr ""
+
+#: ui/src/features/dashboard/components/UpNextHero/UpNextHero.tsx:63
+msgid "Play my day"
+msgstr ""
+
+#: ui/src/features/dashboard/index.tsx:76
+msgid "Dashboard loaded"
+msgstr ""
+
+#: ui/src/features/dashboard/index.tsx:122
+msgid "Loading dashboard…"
+msgstr ""
+
+#: ui/src/features/dashboard/index.tsx:126
+msgid "We couldn't load your dashboard"
+msgstr ""
+
+#: ui/src/features/dashboard/index.tsx:126
+msgid "Check your connection and try again. Your saved data is unchanged."
+msgstr ""
+
+#: ui/src/features/dashboard/lib/hero.ts:46
+msgid "In progress"
+msgstr ""
+
+#: ui/src/features/dashboard/lib/hero.ts:46
+msgid "Up next"
+msgstr ""
+
+#. translators: %d: minutes left in the running appointment
+#: ui/src/features/dashboard/lib/hero.ts:51
+#, js-format
+msgid "%d min left"
+msgid_plural "%d min left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/src/features/dashboard/lib/hero.ts:54
+msgid "tomorrow"
+msgstr ""
+
+#. translators: %s: a date such as "Thu, Dec 17"
+#: ui/src/features/dashboard/lib/hero.ts:59
+#, js-format
+msgid "on %s"
+msgstr ""
+
+#. translators: %s: time until the appointment, e.g. "25m" or "2h 15m"
+#: ui/src/features/dashboard/lib/hero.ts:67
+#, js-format
+msgid "in %s"
+msgstr ""
+
+#: ui/src/features/dashboard/lib/period.ts:14
+msgid "Last 7 days"
+msgstr ""
+
+#: ui/src/features/dashboard/lib/period.ts:15
+msgid "Last 30 days"
+msgstr ""
+
+#: ui/src/features/dashboard/lib/period.ts:16
+msgid "This month"
+msgstr ""
+
+#: ui/src/features/dashboard/lib/period.ts:17
+msgid "Last month"
+msgstr ""
+
+#. translators: 1: day such as "Tomorrow", 2: time such as "10:00 AM"
+#: ui/src/features/dashboard/lib/relativeDay.ts:23
+#, js-format
+msgid "%1$s at %2$s"
+msgstr ""
+
+#: ui/src/features/dashboard/lib/summary.ts:6
+msgid "Good morning"
+msgstr ""
+
+#: ui/src/features/dashboard/lib/summary.ts:9
+msgid "Good afternoon"
+msgstr ""
+
+#: ui/src/features/dashboard/lib/summary.ts:10
+msgid "Good evening"
+msgstr ""
+
+#: ui/src/features/dashboard/lib/summary.ts:17
+msgid "No bookings scheduled for today"
+msgstr ""
+
+#. translators: 1: number of bookings today, 2: total time, e.g. "2h 30m"
+#: ui/src/features/dashboard/lib/summary.ts:21
+#, js-format
+msgid "%1$d booking today · %2$s with clients"
+msgid_plural "%1$d bookings today · %2$s with clients"
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/src/features/dashboard/setup.ts:6
 msgid "What you offer, how long it takes and what it costs."
@@ -1637,7 +1942,7 @@ msgstr ""
 msgid "Method"
 msgstr ""
 
-#: ui/src/features/settings/api.ts:33
+#: ui/src/features/settings/api.ts:36
 msgid "Settings updated."
 msgstr ""
 
@@ -2163,10 +2468,6 @@ msgstr ""
 msgid "Anything we should know before your appointment?"
 msgstr ""
 
-#: ui/src/frontend/components/BookingForm.tsx:230
-msgid "Total"
-msgstr ""
-
 #: ui/src/frontend/components/BookingForm.tsx:234
 msgid "Due now (deposit)"
 msgstr ""
@@ -2288,14 +2589,6 @@ msgstr ""
 msgid "Nothing to pay online"
 msgstr ""
 
-#: ui/src/frontend/components/SchedulePicker.tsx:29
-msgid "Previous month"
-msgstr ""
-
-#: ui/src/frontend/components/SchedulePicker.tsx:30
-msgid "Next month"
-msgstr ""
-
 #: ui/src/frontend/components/SchedulePicker.tsx:32
 msgid "unavailable"
 msgstr ""
@@ -2384,10 +2677,6 @@ msgstr ""
 msgid "Service #%d"
 msgstr ""
 
-#: ui/src/layout/PageLayout.tsx:10
-msgid "Booking statistics"
-msgstr ""
-
 #: ui/src/layout/PageLayout.tsx:11
 msgid "Coastal background"
 msgstr ""
@@ -2408,7 +2697,7 @@ msgstr ""
 msgid "Page layout"
 msgstr ""
 
-#: ui/src/layout/preferences/context.tsx:23
+#: ui/src/layout/preferences/context.tsx:16
 msgid "Couldn't save layout preference"
 msgstr ""
 
@@ -2419,13 +2708,13 @@ msgid "Request failed (%d)"
 msgstr ""
 
 #. translators: %d: hours, e.g. "1h"
-#: ui/src/lib/format.ts:50
+#: ui/src/lib/format.ts:56
 #, js-format
 msgid "%dh"
 msgstr ""
 
 #. translators: 1: hours, 2: minutes, e.g. "1h 30m"
-#: ui/src/lib/format.ts:54
+#: ui/src/lib/format.ts:60
 #, js-format
 msgid "%1$dh %2$dm"
 msgstr ""

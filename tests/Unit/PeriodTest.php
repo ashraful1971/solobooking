@@ -89,6 +89,21 @@ final class PeriodTest extends TestCase {
 		$this->assertSame( '2026-12-01', Period::preset( 'this_month', $tz, $now )->startDate() );
 	}
 
+	public function test_last_month_is_the_whole_previous_calendar_month(): void {
+		$tz = $this->tz( 'America/New_York' );
+
+		$this->assertSame( array( '2026-11-01', '2026-11-30', 30 ), $this->month( 'last_month', $tz, '2026-12-19 15:00:00' ) );
+		$this->assertSame( array( '2026-12-01', '2026-12-31', 31 ), $this->month( 'last_month', $tz, '2027-01-02 15:00:00' ) );
+		$this->assertSame( array( '2028-02-01', '2028-02-29', 29 ), $this->month( 'last_month', $tz, '2028-03-10 15:00:00' ) );
+		$this->assertSame( array( '2026-02-01', '2026-02-28', 28 ), $this->month( 'last_month', $tz, '2026-03-01 06:00:00' ) );
+	}
+
+	private function month( string $name, TimezoneService $tz, string $now ): array {
+		$period = Period::preset( $name, $tz, $this->utc( $now ) );
+
+		return array( $period->startDate(), $period->endDate(), $period->dayCount() );
+	}
+
 	public function test_today_is_business_local(): void {
 		$period = Period::preset( 'today', $this->tz( 'Asia/Kathmandu' ), $this->utc( '2026-12-19 23:30:00' ) );
 

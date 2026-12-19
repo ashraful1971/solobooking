@@ -6,9 +6,13 @@ const ADMIN = '/wp-admin/admin.php?page=solo-booking#';
 const PLUGIN_STYLES = 'link[id^="solo-booking-"][rel="stylesheet"]';
 const SECOND_ADMIN = { login: 'e2e-admin-two', password: 'e2e-admin-two-pass' };
 
-async function openScreen( page: Page, route: string, heading: string ): Promise< void > {
+const DASHBOARD_HEADING = /^Good (morning|afternoon|evening)/;
+
+async function openScreen( page: Page, route: string, heading: string | RegExp ): Promise< void > {
 	await page.goto( ADMIN + route );
-	await expect( page.getByRole( 'heading', { level: 1, name: heading, exact: true } ) ).toBeVisible();
+	await expect(
+		page.getByRole( 'heading', typeof heading === 'string' ? { level: 1, name: heading, exact: true } : { level: 1, name: heading } )
+	).toBeVisible();
 }
 
 const css = ( locator: Locator, property: string ) =>
@@ -54,7 +58,7 @@ test.describe( 'admin design system', () => {
 
 		test( 'the 390px menu toggle opens the WP menu', async ( { page } ) => {
 			await page.setViewportSize( { width: 390, height: 844 } );
-			await openScreen( page, '/dashboard', 'Dashboard' );
+			await openScreen( page, '/dashboard', DASHBOARD_HEADING );
 			await expect( page.locator( '#adminmenu' ) ).toBeHidden();
 			await page.locator( '#wp-admin-bar-menu-toggle a' ).click();
 			await expect( page.locator( '#adminmenu' ) ).toBeVisible();
@@ -62,7 +66,7 @@ test.describe( 'admin design system', () => {
 	} );
 
 	test( 'in-app navigation keeps the WP submenu highlight and title in step', async ( { page } ) => {
-		await openScreen( page, '/dashboard', 'Dashboard' );
+		await openScreen( page, '/dashboard', DASHBOARD_HEADING );
 		const submenu = page.locator( '#toplevel_page_solo-booking .wp-submenu' );
 
 		await submenu.getByRole( 'link', { name: 'Clients', exact: true } ).click();
@@ -121,7 +125,7 @@ test.describe( 'admin design system', () => {
 		} );
 
 		test( 'plugin styles do not change WordPress chrome or notices', async ( { page } ) => {
-			await openScreen( page, '/dashboard', 'Dashboard' );
+			await openScreen( page, '/dashboard', DASHBOARD_HEADING );
 			await page.evaluate( () => {
 				const notice = document.createElement( 'div' );
 				notice.id = 'sb-probe-notice';
@@ -166,7 +170,7 @@ test.describe( 'admin design system', () => {
 			await expect( page.locator( PLUGIN_STYLES ) ).toHaveCount( 0 );
 			await expect( page.locator( 'body' ) ).not.toHaveClass( /sb-admin-screen/ );
 
-			await openScreen( page, '/dashboard', 'Dashboard' );
+			await openScreen( page, '/dashboard', DASHBOARD_HEADING );
 			await expect( page.locator( 'body' ) ).toHaveClass( /sb-admin-screen/ );
 		} );
 	} );
@@ -178,7 +182,7 @@ test.describe( 'admin design system', () => {
 				external.push( request.url() );
 			}
 		} );
-		await openScreen( page, '/dashboard', 'Dashboard' );
+		await openScreen( page, '/dashboard', DASHBOARD_HEADING );
 		const root = page.locator( '#solo-booking' );
 		expect( await css( root, 'font-family' ) ).toMatch( /^"?SoloInter"?,/ );
 		expect( await css( root, 'font-size' ) ).toBe( '14px' );
@@ -194,7 +198,7 @@ test.describe( 'admin design system', () => {
 
 	test.describe( 'layout preferences', () => {
 		test( 'dashboard and other screens offer their own rows', async ( { page } ) => {
-			await openScreen( page, '/dashboard', 'Dashboard' );
+			await openScreen( page, '/dashboard', DASHBOARD_HEADING );
 			await page.getByRole( 'button', { name: 'Dashboard layout' } ).click();
 			const dashboardRows = page.getByRole( 'dialog', { name: 'Dashboard layout' } ).getByRole( 'switch' );
 			await expect( dashboardRows ).toHaveCount( 4 );
@@ -209,7 +213,7 @@ test.describe( 'admin design system', () => {
 		} );
 
 		test( 'changes apply at once, persist per user and survive a reload', async ( { page, browser } ) => {
-			await openScreen( page, '/dashboard', 'Dashboard' );
+			await openScreen( page, '/dashboard', DASHBOARD_HEADING );
 			const backdrop = page.locator( '.sb-coastal-backdrop' );
 			await expect( backdrop ).toHaveClass( /is-visible/ );
 
@@ -219,7 +223,7 @@ test.describe( 'admin design system', () => {
 			await savedPreference( page, () => page.getByRole( 'switch', { name: 'Section icons' } ).click() );
 			await expect( page.locator( '#solo-booking' ) ).toHaveAttribute( 'data-sb-icons', 'off' );
 			await savedPreference( page, () => page.getByRole( 'switch', { name: 'Booking statistics' } ).click() );
-			await expect( page.getByText( 'Total Bookings' ) ).toBeHidden();
+			await expect( page.getByRole( 'region', { name: 'Booking statistics' } ) ).toHaveCount( 0 );
 
 			await page.reload();
 			await expect( page.locator( '.sb-coastal-backdrop' ) ).not.toHaveClass( /is-visible/ );
@@ -239,14 +243,14 @@ test.describe( 'admin design system', () => {
 			await otherPage.locator( '#user_pass' ).fill( SECOND_ADMIN.password );
 			await otherPage.locator( '#wp-submit' ).click();
 			await expect( otherPage.locator( '#wpadminbar' ) ).toBeVisible();
-			await openScreen( otherPage, '/dashboard', 'Dashboard' );
+			await openScreen( otherPage, '/dashboard', DASHBOARD_HEADING );
 			await expect( otherPage.locator( '.sb-coastal-backdrop' ) ).toHaveClass( /is-visible/ );
 			await other.close();
 		} );
 
 		test( 'a failed save reverts and says so', async ( { page } ) => {
 			await page.route( '**/solo-booking/v1/preferences**', route => route.fulfill( { status: 500, body: '{}' } ) );
-			await openScreen( page, '/dashboard', 'Dashboard' );
+			await openScreen( page, '/dashboard', DASHBOARD_HEADING );
 			await page.getByRole( 'button', { name: 'Dashboard layout' } ).click();
 			const coastal = page.getByRole( 'switch', { name: 'Coastal background' } );
 			await coastal.click();
@@ -265,7 +269,7 @@ test.describe( 'admin design system', () => {
 				}
 				return route.continue();
 			} );
-			await openScreen( page, '/dashboard', 'Dashboard' );
+			await openScreen( page, '/dashboard', DASHBOARD_HEADING );
 			await page.getByRole( 'button', { name: 'Dashboard layout' } ).click();
 			await page.getByRole( 'switch', { name: 'Coastal background' } ).click();
 			await page.getByRole( 'switch', { name: 'Section icons' } ).click();
@@ -299,7 +303,7 @@ test.describe( 'admin design system', () => {
 
 		test( 'the menu stays inside a 390px viewport', async ( { page } ) => {
 			await page.setViewportSize( { width: 390, height: 844 } );
-			await openScreen( page, '/dashboard', 'Dashboard' );
+			await openScreen( page, '/dashboard', DASHBOARD_HEADING );
 			await page.getByRole( 'button', { name: 'Dashboard layout' } ).click();
 			const menu = await box( page.getByRole( 'dialog', { name: 'Dashboard layout' } ) );
 			expect( menu.x ).toBeGreaterThanOrEqual( 0 );

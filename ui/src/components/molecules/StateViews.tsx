@@ -2,14 +2,20 @@ import type { ReactNode } from 'react';
 import { __ } from '@wordpress/i18n';
 import Icon, { type IconName } from '@/components/atoms/Icon';
 import Button from '@/components/atoms/Button';
+import { cn } from '@/lib/utils';
 
 // Reference: design-concepts/coast-v8 (.empty, .quiet-art .coast-mark, retry-load.png, .loading-note).
-const QuietArt = ( { icon }: { icon: IconName } ) => (
+const QuietArt = ( { icon, warm }: { icon: IconName; warm?: boolean } ) => (
 	<div
 		aria-hidden="true"
 		className="relative mx-auto grid h-[85px] w-[135px] place-items-center before:absolute before:h-[67px] before:w-[115px] before:rotate-12 before:rounded-[22px] before:bg-art-cool after:absolute after:h-[67px] after:w-[115px] after:-rotate-[13deg] after:rounded-[22px] after:bg-art-warm"
 	>
-		<span className="relative z-[1] grid size-[60px] place-items-center rounded-[17px] bg-surface text-accent shadow-art">
+		<span
+			className={ cn(
+				'relative z-[1] grid size-[60px] place-items-center rounded-[17px] bg-surface shadow-art',
+				warm ? 'text-warning-fg' : 'text-accent',
+			) }
+		>
 			<Icon name={ icon } size={ 22 } />
 		</span>
 	</div>
@@ -18,14 +24,14 @@ const QuietArt = ( { icon }: { icon: IconName } ) => (
 const Centered = ( { children, alert }: { children: ReactNode; alert?: boolean } ) => (
 	<div
 		role={ alert ? 'alert' : undefined }
-		className="flex flex-col items-center gap-3 px-6 py-[34px] text-center"
+		className="flex flex-col items-center gap-3 px-6 py-[58px] text-center"
 	>
 		{ children }
 	</div>
 );
 
 const Title = ( { children }: { children: ReactNode } ) => (
-	<h2 className="mt-2 text-subtitle font-[640] tracking-[-0.03em]">{ children }</h2>
+	<h2 className="mt-3 font-display text-[23px] font-[560] tracking-[-0.03em]">{ children }</h2>
 );
 
 const Description = ( { children }: { children: ReactNode } ) => (
@@ -58,14 +64,15 @@ export const NoResults = ( { onClear }: { onClear: () => void } ) => (
 );
 
 interface ErrorStateProps {
+	title?: string;
 	message?: string;
 	onRetry: () => void;
 }
 
-export const ErrorState = ( { message, onRetry }: ErrorStateProps ) => (
+export const ErrorState = ( { title, message, onRetry }: ErrorStateProps ) => (
 	<Centered alert>
-		<QuietArt icon="retry" />
-		<Title>{ __( "We couldn't load this", 'solo-booking' ) }</Title>
+		<QuietArt icon="alert" warm />
+		<Title>{ title ?? __( "We couldn't load this", 'solo-booking' ) }</Title>
 		<Description>
 			{ message || __( 'Check your connection and try again.', 'solo-booking' ) }
 		</Description>

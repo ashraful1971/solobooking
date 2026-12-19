@@ -7,10 +7,13 @@ namespace Techimium\SoloBooking\App\Services;
 defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
+use DateTimeZone;
+use InvalidArgumentException;
+use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Booking;
+use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Enums\PaymentStatus;
+use Techimium\SoloBooking\Support\BusinessProfile;
 use Techimium\SoloBooking\Support\Period;
 use Techimium\SoloBooking\Support\Series;
 
@@ -20,99 +23,236 @@ use Techimium\SoloBooking\Support\Series;
  */
 class DashboardService {
 
+	public const UPCOMING_LIMIT = 10;
+
+	public const ATTENTION_LIMIT = 5;
+
+	public const DAY_LIMIT = 200;
+
+	public const CALENDAR_MAX_DAYS = 42;
+
+	private const RANGES = array( 'last_7_days', 'last_30_days', 'this_month', 'last_month' );
+
 	private TimezoneService $tz;
 
-	private SetupService $setup;
+	private SlotService $slots;
 
-	public function __construct( TimezoneService $tz, SetupService $setup ) {
+	private BusinessHours $hours;
+
+	public function __construct( TimezoneService $tz, SlotService $slots, BusinessHours $hours ) {
 		$this->tz    = $tz;
-		$this->setup = $setup;
+		$this->slots = $slots;
+		$this->hours = $hours;
 	}
 
-	public function summary(): array {
-		$today  = new DateTimeImmutable( 'now', $this->tz->getBusinessTimezone() );
-		$counts = Booking::countsByStatus();
-		$trends = $this->trends( Period::preset( 'last_7_days', $this->tz ) );
+	public function summary( ?DateTimeImmutable $now = null ): array {
+		$now       = $now ?? new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) );
+		$utcNow    = $now->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+		$today     = Period::preset( 'today', $this->tz, $now );
+		$attention = Booking::query()->needsAttention( $utcNow );
 
 		return array(
-			'total_bookings'    => array_sum( $counts ),
-			'approved_bookings' => $counts[ BookingStatus::APPROVED ] ?? 0,
-			'pending_bookings'  => $counts[ BookingStatus::PENDING ] ?? 0,
-			'total_revenue'     => array_sum( $trends['revenue'] ),
-			'upcoming_bookings' => $this->upcomingBookings(),
-			'today_bookings'    => $this->todayBookings( $today->format( 'Y-m-d' ) ),
-			'trends'            => $trends,
-			'setup'             => $this->setup->status(),
+			'now'               => $now->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d\TH:i:s\Z' ),
+			'business_tz'       => $this->tz->getBusinessTimezone()->getName(),
+			'today'             => $today->startDate(),
+			'owner'             => $this->owner(),
+			'today_bookings'    => $this->present( Booking::holdingSlot()->startingIn( $today )->order_by( 'start_utc', 'ASC' )->get() ),
+			'upcoming_bookings' => $this->present( Booking::holdingSlot()->startingFrom( $today->endUtc() )->order_by( 'start_utc', 'ASC' )->limit( self::UPCOMING_LIMIT )->get() ),
+			'attention'         => array(
+				'total' => ( clone $attention )->count(),
+				'items' => $this->presentAttention( $attention->order_by( 'start_utc', 'ASC' )->limit( self::ATTENTION_LIMIT )->get() ),
+			),
 		);
 	}
 
-	private function upcomingBookings(): array {
-		$bookings = Booking::holdingSlot()
-			->with( 'bookingType' )
-			->where( 'start_utc', '>=', gmdate( 'Y-m-d H:i:s' ) )
-			->order_by( 'start_utc', 'ASC' )
-			->limit( 10 )
-			->get();
+	/** @throws ValidationException */
+	public function calendar( string $from, string $to ): array {
+		$period = $this->period( $from, $to );
 
-		return array_map( array( $this, 'present' ), $bookings );
-	}
+		if ( $period->dayCount() > self::CALENDAR_MAX_DAYS ) {
+			throw new ValidationException( esc_html__( 'The calendar range is too long.', 'solo-booking' ) );
+		}
 
-	private function todayBookings( string $todayLocal ): array {
-		$bookings = Booking::holdingSlot()
-			->with( 'bookingType' )
-			->where_date( 'start_local', $todayLocal )
-			->order_by( 'start_utc', 'ASC' )
-			->get();
+		$rows   = Booking::holdingSlot()->startingIn( $period )->select( array( 'start_utc' ) )->get();
+		$counts = Series::byDay( $period, $rows, static fn ( Booking $booking ) => $booking->start_utc );
+		$hours  = $this->hours->windowsFor( $period );
+		$days   = array();
 
-		return array_map( array( $this, 'present' ), $bookings );
-	}
-
-	private function present( Booking $booking ): array {
-		$type = $booking->bookingType;
+		foreach ( $period->days() as $date ) {
+			$days[ $date ] = array(
+				'bookings' => $counts[ $date ],
+				'hours'    => $hours[ $date ],
+			);
+		}
 
 		return array(
-			'id'          => $booking->id,
-			'name'        => $booking->name,
-			'amount'      => $booking->amount,
-			'start_local' => $booking->start_local,
-			'end_local'   => $booking->end_local,
-			'status'      => $booking->status,
-			'service'     => $type ? $type->name : null,
-			'duration'    => $type ? $type->duration : null,
+			'from' => $from,
+			'to'   => $to,
+			'days' => $days,
+		);
+	}
+
+	/** @throws ValidationException */
+	public function day( string $date ): array {
+		$period = $this->period( $date, $date );
+
+		return array(
+			'date'     => $date,
+			'bookings' => $this->present( Booking::holdingSlot()->startingIn( $period )->order_by( 'start_utc', 'ASC' )->limit( self::DAY_LIMIT )->get() ),
 		);
 	}
 
 	/**
-	 * Per business-local day for the period, oldest first, zero-filled: bookings created,
-	 * and money kept (completed payments less partial refunds, in cents) — a payment
-	 * counts on the day it was completed.
+	 * New bookings (by creation day, abandoned checkouts excluded) and money kept (completed
+	 * payments less partial refunds, in cents, by completion day) for a business-local period.
+	 *
+	 * @throws ValidationException
 	 */
-	private function trends( Period $period ): array {
-		$bookings = Booking::query()
-			->select( array( 'created_at' ) )
-			->where_range( 'created_at', ...$period->bounds() )
-			->get();
+	public function statistics( ?string $range, ?string $from, ?string $to, ?DateTimeImmutable $now = null ): array {
+		$period = $this->statisticsPeriod( $range, $from, $to, $now );
 
-		$payments = Payment::query()
-			->select( array( 'amount', 'data', 'updated_at' ) )
-			->where( 'status', PaymentStatus::COMPLETED )
-			->where( 'updated_at', '>=', $period->startUtc() )
-			->get();
+		$bookings = Booking::query()->notExpired()->createdIn( $period )->select( array( 'created_at' ) )->get();
+		$payments = Payment::query()->receivedIn( $period )->get();
 
-		$completedAt = static function ( Payment $payment ): string {
-			$data = is_array( $payment->data ) ? $payment->data : array();
+		$created  = Series::byDay( $period, $bookings, static fn ( Booking $booking ) => $booking->created_at );
+		$received = Series::byDay( $period, $payments, static fn ( Payment $payment ) => $payment->completedAt(), static fn ( Payment $payment ) => $payment->keptAmount() );
 
-			return (string) ( $data['paid_at'] ?? $payment->updated_at );
-		};
-		$kept        = static function ( Payment $payment ): int {
-			$data = is_array( $payment->data ) ? $payment->data : array();
-
-			return $payment->amount - (int) ( $data['amount_refunded'] ?? 0 );
-		};
+		$days = array();
+		foreach ( $period->days() as $date ) {
+			$days[] = array(
+				'date'     => $date,
+				'bookings' => $created[ $date ],
+				'received' => $received[ $date ],
+			);
+		}
 
 		return array(
-			'bookings' => array_values( Series::byDay( $period, $bookings, static fn ( $b ) => $b->created_at ) ),
-			'revenue'  => array_values( Series::byDay( $period, $payments, $completedAt, $kept ) ),
+			'period' => array(
+				'range' => $this->rangeName( $range, $from, $to ),
+				'start' => $period->startDate(),
+				'end'   => $period->endDate(),
+				'days'  => $period->dayCount(),
+			),
+			'days'   => $days,
+			'totals' => array(
+				'bookings' => array_sum( $created ),
+				'received' => array_sum( $received ),
+			),
+		);
+	}
+
+	private function rangeName( ?string $range, ?string $from, ?string $to ): string {
+		return ( null === $range || '' === $range ) && $from && $to ? 'custom' : ( $range ?: 'last_7_days' );
+	}
+
+	/** @throws ValidationException */
+	private function statisticsPeriod( ?string $range, ?string $from, ?string $to, ?DateTimeImmutable $now ): Period {
+		$name = $this->rangeName( $range, $from, $to );
+
+		if ( 'custom' !== $name && ! in_array( $name, self::RANGES, true ) ) {
+			throw new ValidationException( esc_html__( 'Unknown statistics range.', 'solo-booking' ) );
+		}
+
+		if ( 'custom' !== $name ) {
+			return Period::preset( $name, $this->tz, $now );
+		}
+
+		if ( ! $from || ! $to ) {
+			throw new ValidationException( esc_html__( 'Choose a start and an end date.', 'solo-booking' ) );
+		}
+
+		$period = $this->period( $from, $to );
+		$today  = Period::preset( 'today', $this->tz, $now )->startDate();
+
+		if ( $period->endDate() > $today ) {
+			throw new ValidationException( esc_html__( 'The period cannot end in the future.', 'solo-booking' ) );
+		}
+
+		return $period;
+	}
+
+	/** @throws ValidationException */
+	private function period( string $from, string $to ): Period {
+		try {
+			return Period::between( $from, $to, $this->tz );
+		} catch ( InvalidArgumentException $e ) {
+			throw new ValidationException( esc_html( $this->periodMessage( $e ) ) );
+		}
+	}
+
+	private function periodMessage( InvalidArgumentException $e ): string {
+		switch ( $e->getMessage() ) {
+			case Period::ENDS_BEFORE_START:
+				return __( 'The end date is before the start date.', 'solo-booking' );
+			case Period::TOO_LONG:
+				return __( 'The period is too long.', 'solo-booking' );
+			default:
+				return __( 'Enter valid dates.', 'solo-booking' );
+		}
+	}
+
+	private function owner(): array {
+		$name = (string) Option::get( 'name' );
+
+		return array(
+			'name'          => '' !== trim( $name ) ? $name : (string) wp_get_current_user()->display_name,
+			'business_name' => BusinessProfile::name(),
+		);
+	}
+
+	/**
+	 * @param Booking[] $bookings
+	 * @return array[]
+	 */
+	private function present( array $bookings ): array {
+		Booking::loadRelations( $bookings, array( 'bookingType', 'payment' ) );
+
+		return array_map( array( $this, 'presentOne' ), $bookings );
+	}
+
+	/**
+	 * @param Booking[] $bookings
+	 * @return array[]
+	 */
+	private function presentAttention( array $bookings ): array {
+		return array_map(
+			static function ( array $item, Booking $booking ): array {
+				$item['reason'] = 'pending' === $booking->status ? 'pending' : 'cash_due';
+
+				return $item;
+			},
+			$this->present( $bookings ),
+			$bookings
+		);
+	}
+
+	private function presentOne( Booking $booking ): array {
+		$type    = $booking->bookingType;
+		$payment = $booking->payment;
+
+		return array(
+			'id'              => $booking->id,
+			'booking_type_id' => $booking->booking_type_id,
+			'name'            => $booking->name,
+			'email'           => $booking->email,
+			'phone'           => $booking->phone,
+			'description'     => $booking->description,
+			'status'          => $booking->status,
+			'amount'          => $booking->amount,
+			'paid_amount'     => $booking->paid_amount,
+			'start_local'     => $booking->start_local,
+			'end_local'       => $booking->end_local,
+			'start_utc'       => $booking->start_utc,
+			'end_utc'         => $booking->end_utc,
+			'service'         => $type ? $type->name : null,
+			'duration'        => $type ? $type->duration : null,
+			'buffer_minutes'  => $type ? $this->slots->bufferMinutes( $type ) : $this->slots->defaultBufferMinutes(),
+			'payment'         => $payment ? array(
+				'id'     => $payment->id,
+				'method' => $payment->method,
+				'status' => $payment->status,
+				'amount' => $payment->amount,
+			) : null,
 		);
 	}
 }

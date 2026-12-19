@@ -28,6 +28,9 @@ Route::group(
 	array( 'middleware' => AuthMiddleware::class ),
 	function () {
 		Route::get('/dashboard', [DashboardController::class, 'index']);
+		Route::get('/dashboard/calendar', [DashboardController::class, 'calendar']);
+		Route::get('/dashboard/day', [DashboardController::class, 'day']);
+		Route::get('/dashboard/statistics', [DashboardController::class, 'statistics']);
 
 		Route::resource('booking_types', BookingTypeController::class);
 		Route::get('/bookings/export', [BookingController::class, 'export']);
