@@ -8,6 +8,9 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\Core\QueryBuilder;
 
+/**
+ * @method static QueryBuilder offered()
+ */
 class BookingType extends Model {
 
 	protected static $table_name = 'sb_booking_types';
@@ -28,8 +31,8 @@ class BookingType extends Model {
 	}
 
 	/** Types still offered to customers (archived ones have active = 0). */
-	public static function offered(): QueryBuilder {
-		return static::query()->where( 'active', 1 );
+	public static function scopeOffered( QueryBuilder $query ): QueryBuilder {
+		return $query->where( 'active', 1 );
 	}
 
 	protected function bookings(): Relation {

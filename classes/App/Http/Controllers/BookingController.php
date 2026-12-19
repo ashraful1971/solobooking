@@ -44,7 +44,14 @@ class BookingController {
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => array_merge( Booking::filtered( (string) ( $request->status ?? '' ), (string) ( $request->search ?? '' ) )->with( 'payment' )->paginate( $page ), array( 'counts' => Booking::countsByStatus() ) ),
+				'data'    => array_merge(
+					Booking::query()
+						->status( (string) ( $request->status ?? '' ) )
+						->matching( (string) ( $request->search ?? '' ) )
+						->with( 'payment' )
+						->paginate( $page ),
+					array( 'counts' => Booking::countsByStatus() )
+				),
 			),
 			Response::OK
 		);

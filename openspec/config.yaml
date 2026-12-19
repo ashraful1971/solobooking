@@ -14,7 +14,7 @@ context: |
 
 rules:
   proposal:
-    - Sections: Why, What Changes, Non-goals, Impact (PHP, UI, tests, migrations/uninstall).
+    - "Sections - Why, What Changes, Non-goals, Impact (PHP, UI, tests, migrations/uninstall)."
     - Name the V8 reference files/PNGs the change implements.
   design:
     - Record decisions with the rejected alternative and why.
@@ -26,4 +26,4 @@ rules:
   tasks:
     - Group by layer (backend, UI, tests, verification).
     - Each task is small and checkable; tests are their own tasks.
-    - Last group is always verification: full suites, visual comparison at 1920x972/1366x768/1024/820/390, code review, validate --strict.
+    - "Last group is always verification - full suites, visual comparison at 1920x972/1366x768/1024/820/390, code review, validate --strict."

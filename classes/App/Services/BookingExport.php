@@ -14,38 +14,55 @@ use Techimium\SoloBooking\Support\Money;
 
 class BookingExport {
 
+	private const CHUNK = 500;
+
 	/** @return array{filename: string, csv: string} */
 	public function csv( string $status, string $search ): array {
 		$currency = BusinessProfile::currency();
-		$bookings = Booking::filtered( $status, $search )->with( array( 'payment', 'bookingType' ) )->order_by( 'id', 'ASC' )->get();
+		$rows     = array();
 
-		$rows = array();
-		foreach ( $bookings as $booking ) {
-			$payment = $booking->payment;
-			$rows[]  = array(
-				$booking->id,
-				$booking->bookingType ? $booking->bookingType->name : '',
-				$booking->name,
-				$booking->email,
-				$booking->phone,
-				substr( $booking->start_local, 0, 10 ),
-				substr( $booking->start_local, 11, 5 ),
-				substr( $booking->end_local, 11, 5 ),
-				$booking->business_tz,
-				BookingStatus::label( $booking->status ),
-				$currency,
-				Money::toDecimal( (int) $booking->amount ),
-				Money::toDecimal( (int) $booking->paid_amount ),
-				$payment ? $payment->method : '',
-				$payment ? $payment->status : '',
-				$booking->description,
-				$booking->created_at,
+		Booking::query()
+			->status( $status )
+			->matching( $search )
+			->with( array( 'payment', 'bookingType' ) )
+			->order_by( 'id', 'ASC' )
+			->chunk(
+				self::CHUNK,
+				function ( array $bookings ) use ( &$rows, $currency ) {
+					foreach ( $bookings as $booking ) {
+						$rows[] = $this->row( $booking, $currency );
+					}
+				}
 			);
-		}
 
 		return array(
 			'filename' => 'solo-booking-bookings-' . gmdate( 'Y-m-d' ) . '.csv',
 			'csv'      => Csv::build( $this->header(), $rows ),
+		);
+	}
+
+	/** @return array<int,int|string|null> */
+	private function row( Booking $booking, string $currency ): array {
+		$payment = $booking->payment;
+
+		return array(
+			$booking->id,
+			$booking->bookingType ? $booking->bookingType->name : '',
+			$booking->name,
+			$booking->email,
+			$booking->phone,
+			substr( $booking->start_local, 0, 10 ),
+			substr( $booking->start_local, 11, 5 ),
+			substr( $booking->end_local, 11, 5 ),
+			$booking->business_tz,
+			BookingStatus::label( $booking->status ),
+			$currency,
+			Money::toDecimal( (int) $booking->amount ),
+			Money::toDecimal( (int) $booking->paid_amount ),
+			$payment ? $payment->method : '',
+			$payment ? $payment->status : '',
+			$booking->description,
+			$booking->created_at,
 		);
 	}
 

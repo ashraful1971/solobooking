@@ -30,6 +30,9 @@ abstract class Model implements JsonSerializable {
 	/** Whether created_at / updated_at are written by the model, in UTC, instead of the database's session timezone. */
 	protected static $timestamps = false;
 
+	/** @var array<string,string> Sort key a client may request => column. */
+	protected static $sortable = array();
+
 	/** @var string[] Columns that never leave the server in JSON. */
 	protected static $hidden = array();
 
@@ -46,6 +49,20 @@ abstract class Model implements JsonSerializable {
 		return QueryBuilder::query()
 			->table( static::$table_name )
 			->model( static::class );
+	}
+
+	/** `Model::scopeName( $query, ... )` is callable as `Model::name( ... )`. */
+	public static function __callStatic( string $name, array $arguments ) {
+		return static::query()->$name( ...$arguments );
+	}
+
+	/** @return array<string,string> */
+	public static function sortable(): array {
+		return static::$sortable;
+	}
+
+	public static function describeRelation( string $name ): ?Relation {
+		return ( new static() )->relation( $name );
 	}
 
 	public static function tableName(): string {

@@ -7,19 +7,18 @@ namespace Techimium\SoloBooking\App\Services;
 defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\Enums\BookingStatus;
 use Techimium\SoloBooking\Enums\PaymentStatus;
+use Techimium\SoloBooking\Support\Period;
+use Techimium\SoloBooking\Support\Series;
 
 /**
  * Figures for the admin dashboard. Timestamps in the tables (created_at,
  * updated_at, *_utc) are UTC; "days" are business-local days.
  */
 class DashboardService {
-
-	private const TREND_DAYS = 7;
 
 	private TimezoneService $tz;
 
@@ -33,7 +32,7 @@ class DashboardService {
 	public function summary(): array {
 		$today  = new DateTimeImmutable( 'now', $this->tz->getBusinessTimezone() );
 		$counts = Booking::countsByStatus();
-		$trends = $this->trends( $today );
+		$trends = $this->trends( Period::preset( 'last_7_days', $this->tz ) );
 
 		return array(
 			'total_bookings'    => array_sum( $counts ),
@@ -84,52 +83,36 @@ class DashboardService {
 	}
 
 	/**
-	 * Per business-local day for the last seven days, oldest first, zero-filled:
-	 * bookings created, and money kept (completed payments less partial refunds, in
-	 * cents) — a payment counts on the day it was completed.
+	 * Per business-local day for the period, oldest first, zero-filled: bookings created,
+	 * and money kept (completed payments less partial refunds, in cents) — a payment
+	 * counts on the day it was completed.
 	 */
-	private function trends( DateTimeImmutable $today ): array {
-		$days = array();
-		for ( $i = self::TREND_DAYS - 1; $i >= 0; $i-- ) {
-			$days[] = $today->modify( "-{$i} day" )->format( 'Y-m-d' );
-		}
-
-		$windowStart = ( new DateTimeImmutable( $days[0] . ' 00:00:00', $this->tz->getBusinessTimezone() ) )
-			->setTimezone( new DateTimeZone( 'UTC' ) )
-			->format( 'Y-m-d H:i:s' );
-
-		$bookings = array_fill_keys( $days, 0 );
-		$revenue  = array_fill_keys( $days, 0 );
-
-		foreach ( Booking::query()->select( array( 'created_at' ) )->where( 'created_at', '>=', $windowStart )->get() as $booking ) {
-			$bookings[ $this->localDay( $booking->created_at ) ] += 1;
-		}
+	private function trends( Period $period ): array {
+		$bookings = Booking::query()
+			->select( array( 'created_at' ) )
+			->where_range( 'created_at', ...$period->bounds() )
+			->get();
 
 		$payments = Payment::query()
 			->select( array( 'amount', 'data', 'updated_at' ) )
 			->where( 'status', PaymentStatus::COMPLETED )
-			->where( 'updated_at', '>=', $windowStart )
+			->where( 'updated_at', '>=', $period->startUtc() )
 			->get();
 
-		foreach ( $payments as $payment ) {
-			$data      = is_array( $payment->data ) ? $payment->data : array();
-			$refunded  = (int) ( $data['amount_refunded'] ?? 0 );
-			$completed = (string) ( $data['paid_at'] ?? $payment->updated_at );
+		$completedAt = static function ( Payment $payment ): string {
+			$data = is_array( $payment->data ) ? $payment->data : array();
 
-			if ( $completed >= $windowStart ) {
-				$revenue[ $this->localDay( $completed ) ] += $payment->amount - $refunded;
-			}
-		}
+			return (string) ( $data['paid_at'] ?? $payment->updated_at );
+		};
+		$kept        = static function ( Payment $payment ): int {
+			$data = is_array( $payment->data ) ? $payment->data : array();
+
+			return $payment->amount - (int) ( $data['amount_refunded'] ?? 0 );
+		};
 
 		return array(
-			'bookings' => array_values( $bookings ),
-			'revenue'  => array_values( $revenue ),
+			'bookings' => array_values( Series::byDay( $period, $bookings, static fn ( $b ) => $b->created_at ) ),
+			'revenue'  => array_values( Series::byDay( $period, $payments, $completedAt, $kept ) ),
 		);
-	}
-
-	private function localDay( string $utcTimestamp ): string {
-		return ( new DateTimeImmutable( $utcTimestamp, new DateTimeZone( 'UTC' ) ) )
-			->setTimezone( $this->tz->getBusinessTimezone() )
-			->format( 'Y-m-d' );
 	}
 }

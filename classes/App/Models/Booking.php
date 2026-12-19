@@ -11,6 +11,12 @@ use DateTimeZone;
 use Techimium\SoloBooking\Core\QueryBuilder;
 use Techimium\SoloBooking\Enums\BookingStatus;
 
+/**
+ * @method static QueryBuilder holdingSlot()
+ * @method static QueryBuilder status( string $status )
+ * @method static QueryBuilder matching( string $term )
+ * @method static QueryBuilder clients( ?string $now = null )
+ */
 class Booking extends Model {
 
 	protected static $table_name = 'sb_bookings';
@@ -39,6 +45,14 @@ class Booking extends Model {
 
 	protected static $hidden = array( 'manage_seed' );
 
+	protected static $sortable = array(
+		'date'    => 'start_utc',
+		'client'  => 'name',
+		'status'  => 'status',
+		'amount'  => 'amount',
+		'created' => 'created_at',
+	);
+
 	protected static $casts = array(
 		'id'              => 'int',
 		'booking_type_id' => 'int',
@@ -52,8 +66,60 @@ class Booking extends Model {
 	}
 
 	/** Bookings that currently hold their time slot. */
-	public static function holdingSlot(): QueryBuilder {
-		return static::query()->where_in( 'status', BookingStatus::HOLDING_SLOT );
+	public static function scopeHoldingSlot( QueryBuilder $query ): QueryBuilder {
+		return $query->where_in( 'status', BookingStatus::HOLDING_SLOT );
+	}
+
+	/** One status tab of the admin list; '' or 'all' keeps every status. */
+	public static function scopeStatus( QueryBuilder $query, string $status ): QueryBuilder {
+		return $query->when( '' !== $status && 'all' !== $status, static fn ( $q ) => $q->where( 'status', $status ) );
+	}
+
+	/** Bookings whose customer name, email, phone or booking type's name contains $term; a blank term keeps all. */
+	public static function scopeMatching( QueryBuilder $query, string $term ): QueryBuilder {
+		$term = trim( $term );
+
+		if ( '' === $term ) {
+			return $query;
+		}
+
+		$like    = QueryBuilder::like( $term );
+		$typeIds = array_map( 'intval', BookingType::query()->where( 'name', 'LIKE', $like )->pluck( 'id' ) );
+
+		return $query->where_group(
+			static function ( QueryBuilder $group ) use ( $like, $typeIds ) {
+				$group->or_where( 'name', 'LIKE', $like )
+					->or_where( 'email', 'LIKE', $like )
+					->or_where( 'phone', 'LIKE', $like )
+					->or_where( 'booking_type_id', 'IN', $typeIds );
+			}
+		);
+	}
+
+	/**
+	 * Non-expired bookings grouped by case-insensitive email: `bookings_count`, `total_paid`,
+	 * `confirmed_count`, `last_booking` / `next_booking` (slot-holding bookings only), the newest
+	 * booking's id as `latest_id` and `activity_utc`. Filter with having(), page with paginate().
+	 */
+	public static function scopeClients( QueryBuilder $query, ?string $now = null ): QueryBuilder {
+		$now     = $now ?? gmdate( 'Y-m-d H:i:s' );
+		$holding = BookingStatus::HOLDING_SLOT;
+		$in      = implode( ',', array_fill( 0, count( $holding ), '%s' ) );
+
+		return $query
+			->where( 'status', '!=', BookingStatus::EXPIRED )
+			->select_raw( 'LOWER(email) AS client_key, MAX(id) AS latest_id, COUNT(*) AS bookings_count' )
+			->select_raw( 'SUM(paid_amount) AS total_paid, MAX(start_utc) AS activity_utc' )
+			->select_raw(
+				"MAX(CASE WHEN start_utc < %s AND status IN ({$in}) THEN start_local END) AS last_booking",
+				array_merge( array( $now ), $holding )
+			)
+			->select_raw(
+				"MIN(CASE WHEN start_utc >= %s AND status IN ({$in}) THEN start_local END) AS next_booking",
+				array_merge( array( $now ), $holding )
+			)
+			->select_raw( 'SUM(status = %s) AS confirmed_count', array( BookingStatus::APPROVED ) )
+			->group_by( 'client_key' );
 	}
 
 	/**
@@ -62,67 +128,61 @@ class Booking extends Model {
 	 * @return int[]
 	 */
 	public static function search( string $term ): array {
-		$like    = QueryBuilder::like( $term );
-		$typeIds = BookingType::query()->where( 'name', 'LIKE', $like )->pluck( 'id' );
-
-		return array_map(
-			'intval',
-			static::query()
-				->where( 'name', 'LIKE', $like )
-				->or_where( 'email', 'LIKE', $like )
-				->or_where( 'phone', 'LIKE', $like )
-				->or_where( 'booking_type_id', 'IN', array_map( 'intval', $typeIds ) )
-				->pluck( 'id' )
-		);
+		return array_map( 'intval', static::query()->matching( $term )->pluck( 'id' ) );
 	}
 
 	/**
 	 * One page of clients: bookings grouped by case-insensitive email, most recent
 	 * booking first. Name and phone come from the client's latest booking; a client is
-	 * listed when any of their bookings matches $search. Expired (abandoned checkout) bookings are ignored. Last and next booking only
-	 * consider bookings that hold their slot.
+	 * listed when any of their bookings matches $search.
 	 *
 	 * @return array{results: array[], total: int}
 	 */
 	public static function clientAggregates( string $search, int $page, int $perPage ): array {
-		$table   = static::tableName();
-		$holding = BookingStatus::HOLDING_SLOT;
-		$now     = gmdate( 'Y-m-d H:i:s' );
-		$like    = QueryBuilder::like( $search );
-		$having  = '' === $search ? '' : ' HAVING SUM(name LIKE %s OR email LIKE %s OR phone LIKE %s) > 0';
-		$filter  = '' === $search ? array() : array( $like, $like, $like );
+		$like  = QueryBuilder::like( $search );
+		$query = static::query()
+			->clients()
+			->when(
+				'' !== $search,
+				static fn ( $q ) => $q
+					->select_raw(
+						'SUM(name LIKE %s OR email LIKE %s OR phone LIKE %s) AS matches',
+						array( $like, $like, $like )
+					)
+					->having( 'matches', '>', 0 )
+			)
+			->order_by( 'activity_utc', 'DESC' )
+			->order_by( 'latest_id', 'DESC' );
 
-		$groups = "SELECT LOWER(email) AS client_key, MAX(id) AS latest_id, COUNT(*) AS bookings_count,
-				SUM(paid_amount) AS total_paid, MAX(start_utc) AS activity_utc,
-				MAX(CASE WHEN start_utc < %s AND status IN (%s, %s) THEN start_local END) AS last_booking,
-				MIN(CASE WHEN start_utc >= %s AND status IN (%s, %s) THEN start_local END) AS next_booking
-			FROM {$table} WHERE status != %s GROUP BY LOWER(email){$having}";
-		$bound  = array_merge( array( $now ), $holding, array( $now ), $holding, array( BookingStatus::EXPIRED ), $filter );
+		$groups    = $query->paginate( $page, $perPage );
+		$latest    = array();
+		$latestIds = array_map( static fn ( $group ) => (int) $group->latest_id, $groups['results'] );
+		foreach ( static::query()->where_in( 'id', $latestIds )->get() as $booking ) {
+			$latest[ $booking->id ] = $booking;
+		}
 
-		$rows  = QueryBuilder::raw(
-			"SELECT g.client_key, g.bookings_count, g.total_paid, g.last_booking, g.next_booking, l.name, l.phone, l.email
-			FROM ({$groups}) g JOIN {$table} l ON l.id = g.latest_id
-			ORDER BY g.activity_utc DESC, g.latest_id DESC LIMIT %d OFFSET %d",
-			array_merge( $bound, array( $perPage, ( max( 1, $page ) - 1 ) * $perPage ) )
-		);
-		$total = QueryBuilder::raw( "SELECT COUNT(*) AS total FROM ({$groups}) g", $bound );
+		$results = array();
+		foreach ( $groups['results'] as $group ) {
+			$booking = $latest[ (int) $group->latest_id ] ?? null;
+
+			if ( null === $booking ) {
+				continue;
+			}
+
+			$results[] = array(
+				'name'           => $booking->name,
+				'phone'          => $booking->phone,
+				'email'          => $booking->email,
+				'bookings_count' => (int) $group->bookings_count,
+				'total_paid'     => (int) $group->total_paid,
+				'last_booking'   => $group->last_booking,
+				'next_booking'   => $group->next_booking,
+			);
+		}
 
 		return array(
-			'results' => array_map(
-				static function ( $row ) {
-					return array(
-						'name'           => $row->name,
-						'phone'          => $row->phone,
-						'email'          => $row->email,
-						'bookings_count' => (int) $row->bookings_count,
-						'total_paid'     => (int) $row->total_paid,
-						'last_booking'   => $row->last_booking,
-						'next_booking'   => $row->next_booking,
-					);
-				},
-				(array) $rows
-			),
-			'total'   => (int) $total[0]->total,
+			'results' => $results,
+			'total'   => $groups['total'],
 		);
 	}
 
@@ -133,22 +193,6 @@ class Booking extends Model {
 			->where( 'status', '!=', BookingStatus::EXPIRED )
 			->order_by( 'start_utc', 'DESC' )
 			->get();
-	}
-
-	/** Bookings matching the admin list's status tab ('' or 'all' for every status) and search term. */
-	public static function filtered( string $status, string $search ): QueryBuilder {
-		$query  = static::query();
-		$search = trim( $search );
-
-		if ( '' !== $status && 'all' !== $status ) {
-			$query = $query->where( 'status', $status );
-		}
-
-		if ( '' !== $search ) {
-			$query = $query->where_in( 'id', static::search( $search ) );
-		}
-
-		return $query;
 	}
 
 	/** @return array<string,int> Booking count per status, across the full dataset. */
