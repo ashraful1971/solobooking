@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" class="wp-toolbar">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Coast 8 · Solo Booking Payments</title>
+  <link rel="stylesheet" href="../../wp-includes/css/dashicons.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/common.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/admin-menu.min.css" />
+  <link rel="stylesheet" href="../../wp-includes/css/admin-bar.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/colors/modern/colors.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="motion.css" />
+  <link rel="stylesheet" href="services.css" />
+  <link rel="stylesheet" href="bookings.css" />
+  <link rel="stylesheet" href="clients.css" />
+  <link rel="stylesheet" href="payments.css" />
+  <link rel="stylesheet" href="admin.css" />
+<body data-page="Payments" class="wp-admin wp-core-ui admin-bar admin-color-modern js">
+    <div id="wpadminbar">
+      <div id="wp-toolbar" class="quicklinks">
+        <ul class="ab-top-menu" id="wp-admin-bar-root-default"></ul>
+        <ul class="ab-top-secondary ab-top-menu">
+          <li>
+            <div class="ab-item ab-empty-item">
+              Howdy, admin <img class="adminpic" src="../../wp-includes/images/blank.gif" alt="" />
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div id="adminmenumain">
+      <div id="adminmenuback"></div>
+      <div id="adminmenuwrap"><ul id="adminmenu"></ul></div>
+    </div>
+    <main id="coast">
+      <div id="brandbar" hidden>
+        <div class="bar-inner">
+          <div class="brand">
+            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="12.5" r="9.5" fill="#ef8156" />
+              <path
+                d="M2 19 Q7 16 14 19 T30 18 M4 24 Q9 21 15 24 T28 23"
+                fill="none"
+                stroke="#21574b"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+            </svg>
+            Solo Booking
+          </div>
+          <span class="crumb">Payments</span>
+          <div id="bar-tools"></div>
+        </div>
+      </div>
+      <div class="workspace">
+        <header>
+          <div class="paper service-mark" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect
+                x="2"
+                y="9"
+                width="27"
+                height="18"
+                rx="3.3"
+                transform="rotate(-12 2 9)"
+                fill="#ef8055"
+                stroke="#d56943"
+                stroke-width="1.3"
+              />
+              <rect
+                x="6"
+                y="12"
+                width="27"
+                height="18"
+                rx="3.3"
+                fill="#e6f3ee"
+                stroke="#26594e"
+                stroke-width="1.8"
+              />
+              <path d="M6 17h27" stroke="#26594e" stroke-width="3" />
+              <path d="M11 25h6" stroke="#26594e" stroke-width="2" stroke-linecap="round" />
+              <circle cx="27" cy="24" r="2" fill="#ee8057" />
+            </svg>
+          </div>
+          <div>
+            <h1>Payments</h1>
+            <p id="summary" aria-live="polite"></p>
+          </div>
+          <div id="header-tools">
+            <div class="actions" id="tools">
+              <div class="preferences">
+                <button
+                  class="switcher"
+                  data-do="settings"
+                  aria-label="Page layout"
+                  title="Page layout"
+                  aria-expanded="false"
+                  aria-controls="settings"
+                >
+                  <i data-icon="sliders"></i>
+                </button>
+                <div id="settings" hidden>
+                  <h2>Page layout</h2>
+                  <label>Plugin top bar<input type="checkbox" id="use-bar" /></label>
+                  <label hidden
+                    >Booking statistics<input type="checkbox" checked id="use-stats"
+                  /></label>
+                  <label>Coastal background<input type="checkbox" checked id="use-art" /></label>
+                  <label hidden>Section icons<input type="checkbox" checked id="use-icons" /></label>
+                  <label>Reduce motion<input type="checkbox" id="reduce-motion" /></label>
+                </div>
+              </div>
+
+              <button
+                id="period-choice"
+                data-do="period"
+                aria-expanded="false"
+                aria-controls="period-menu"
+              >
+                <i data-icon="calendar"></i><span>Last 30 days</span><i data-icon="down"></i>
+              </button>
+              <button class="primary" data-do="export"><i data-icon="download"></i>Export CSV</button>
+            </div>
+          </div>
+        </header>
+        <div class="columns itinerary ledger">
+          <section class="panel manifest" aria-label="Payments list">
+            <div class="line section-heading">
+              <div class="filters" role="group" aria-label="Payment status">
+                <button data-status="all">All</button>
+                <button data-status="completed">Paid</button>
+                <button data-status="pending">
+                  Pending <span class="counter" id="pending-count"></span>
+                </button>
+                <button data-status="refunded">Refunded</button>
+                <button data-status="rejected">Failed</button>
+              </div>
+              <label class="search"
+                ><i data-icon="search"></i
+                ><input
+                  type="search"
+                  id="query"
+                  aria-label="Search by client, service, method or reference"
+                  placeholder="Search payments"
+              /></label>
+            </div>
+            <div id="applied" hidden></div>
+            <div class="labels client-grid payment-grid" role="group" aria-label="Sort payments">
+              <button data-sort="client">Client</button>
+              <button data-sort="date">Date</button>
+              <button data-sort="method">Method</button>
+              <button data-sort="status">Status</button>
+              <button data-sort="amount">Amount</button>
+            </div>
+            <div id="payments"></div>
+            <div class="empty" id="no-payments" hidden>
+              <h2></h2>
+              <p></p>
+              <button data-do="reset">Clear filters</button>
+            </div>
+            <footer class="line" id="paging">
+              <span id="page-count" role="status"></span>
+              <div class="actions">
+                <button class="icon" aria-label="Previous page" data-do="back">
+                  <i data-icon="left"></i>
+                </button>
+                <span id="page-no"></span>
+                <button class="icon" aria-label="Next page" data-do="more">
+                  <i data-icon="right"></i>
+                </button>
+              </div>
+            </footer>
+          </section>
+          <div class="stack insights">
+            <aside class="panel collection" aria-label="Payments received">
+              <div class="panorama">
+                <h2>Payments received</h2>
+                <strong id="received-total"></strong>
+                <p id="received-count"></p>
+              </div>
+              <div class="activity-body">
+                <div class="line chart-heading">
+                  <h3>Activity</h3>
+                  <span id="chart-hint"></span>
+                </div>
+                <div id="receipt-chart" role="group" aria-label="Filter by payment date"></div>
+                <div class="axis" id="receipt-axis" aria-hidden="true"></div>
+                <div id="methods" role="group" aria-label="Filter received payments by method"></div>
+              </div>
+            </aside>
+            <aside class="panel outstanding" aria-label="Pending cash payments">
+              <div class="line section-heading">
+                <h2><i data-icon="hourglass"></i>Cash to collect</h2>
+                <strong id="cash-total"></strong>
+              </div>
+              <div id="cash-list"></div>
+            </aside>
+          </div>
+        </div>
+        <div id="period-menu" hidden role="group" aria-label="Choose date range"></div>
+        <dialog id="modal" aria-labelledby="modal-title"></dialog>
+        <div id="toast" role="status"></div>
+        <div id="detail-tip" aria-hidden="true" hidden></div>
+      </div>
+    </main>
+    <script src="preview-context.js"></script><script src="shell.js"></script>
+    <script src="preferences.js"></script>
+    <script src="catalog.js"></script>
+    <script src="schedule.js"></script>
+    <script src="booking-editor.js"></script>
+    <script src="payments.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

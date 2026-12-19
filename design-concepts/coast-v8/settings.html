@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" class="wp-toolbar">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Coast 8 · Solo Booking Settings</title>
+  <link rel="stylesheet" href="../../wp-includes/css/dashicons.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/common.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/admin-menu.min.css" />
+  <link rel="stylesheet" href="../../wp-includes/css/admin-bar.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/colors/modern/colors.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="motion.css" />
+  <link rel="stylesheet" href="services.css" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="admin.css" />
+<body data-page="Settings" class="wp-admin wp-core-ui admin-bar admin-color-modern js">
+    <div id="wpadminbar">
+      <div id="wp-toolbar" class="quicklinks">
+        <ul class="ab-top-menu" id="wp-admin-bar-root-default"></ul>
+        <ul class="ab-top-secondary ab-top-menu">
+          <li>
+            <div class="ab-item ab-empty-item">
+              Howdy, admin <img class="adminpic" src="../../wp-includes/images/blank.gif" alt="" />
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div id="adminmenumain">
+      <div id="adminmenuback"></div>
+      <div id="adminmenuwrap"><ul id="adminmenu"></ul></div>
+    </div>
+    <main id="coast">
+      <div id="brandbar" hidden>
+        <div class="bar-inner">
+          <div class="brand">
+            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="12.5" r="9.5" fill="#ef8156" />
+              <path
+                d="M2 19 Q7 16 14 19 T30 18 M4 24 Q9 21 15 24 T28 23"
+                fill="none"
+                stroke="#21574b"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+            </svg>
+            Solo Booking
+          </div>
+          <span class="crumb">Settings</span>
+          <div id="bar-tools"></div>
+        </div>
+      </div>
+      <div class="workspace">
+        <header>
+          <div class="paper service-mark" aria-hidden="true">
+            <svg
+              width="34"
+              height="34"
+              viewBox="0 0 36 36"
+              fill="none"
+              stroke="#245a4f"
+              stroke-width="2.1"
+              stroke-linecap="round"
+            >
+              <path d="M4 9h28M4 18h28M4 27h28" />
+              <circle cx="12" cy="9" r="3.8" fill="#ffe1c5" stroke="#db7544" />
+              <circle cx="25" cy="18" r="3.8" fill="#d9f0e6" />
+              <circle cx="15" cy="27" r="3.8" fill="#d9f0e6" />
+            </svg>
+          </div>
+          <div>
+            <h1>Settings</h1>
+            <p id="summary">Manage your business and booking preferences.</p>
+          </div>
+          <div id="header-tools">
+            <div class="actions" id="tools">
+              <div class="preferences">
+                <button
+                  class="switcher"
+                  data-do="settings"
+                  aria-label="Page layout"
+                  title="Page layout"
+                  aria-expanded="false"
+                  aria-controls="settings"
+                >
+                  <i data-icon="sliders"></i>
+                </button>
+                <div id="settings" hidden>
+                  <h2>Page layout</h2>
+                  <label>Plugin top bar<input type="checkbox" id="use-bar" /></label>
+                  <label hidden
+                    >Booking statistics<input type="checkbox" checked id="use-stats"
+                  /></label>
+                  <label>Coastal background<input type="checkbox" checked id="use-art" /></label>
+                  <label hidden>Section icons<input type="checkbox" checked id="use-icons" /></label>
+                  <label>Reduce motion<input type="checkbox" id="reduce-motion" /></label>
+                </div>
+              </div>
+
+              <button type="button" data-do="preview">
+                <i data-icon="eye"></i><span>Client preview</span>
+              </button>
+            </div>
+          </div>
+        </header>
+        <div class="columns setup">
+          <nav aria-label="Settings sections" id="directory" class="panel">
+            <div class="find">
+              <label class="search"
+                ><i data-icon="search"></i
+                ><input
+                  type="search"
+                  id="find"
+                  placeholder="Search settings"
+                  aria-label="Search settings"
+                  aria-controls="sections"
+                  autocomplete="off"
+                  aria-keyshortcuts="/"
+                /><kbd>/</kbd></label
+              >
+              <button id="expand" aria-expanded="false" aria-controls="sections">
+                <span></span><i data-icon="down"></i>
+              </button>
+            </div>
+            <span id="result-count" role="status" class="screen-reader-text"></span>
+            <div id="sections"></div>
+          </nav>
+          <form class="panel" id="editor" novalidate autocomplete="off">
+            <div id="pane"></div>
+            <footer class="line" id="save-line">
+              <span id="saved" role="status"></span>
+              <div class="actions">
+                <button type="button" data-do="discard" hidden>Discard</button>
+                <button class="primary" type="submit" id="save">
+                  <i data-icon="check"></i>Save changes
+                </button>
+              </div>
+            </footer>
+          </form>
+        </div>
+        <dialog id="modal" aria-labelledby="modal-title"></dialog>
+        <div id="toast" role="status"></div>
+      </div>
+    </main>
+    <script src="preview-context.js"></script><script src="shell.js"></script>
+    <script src="preferences.js"></script>
+    <script src="catalog.js"></script>
+    <script src="schedule.js"></script>
+    <script src="settings.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

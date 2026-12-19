@@ -1,0 +1,226 @@
+#coast .studio {
+  grid-template-columns: minmax(0, 1fr) clamp(342px, 31%, 405px);
+}
+#coast .previews,
+#coast .walkthrough,
+#coast .destinations {
+  padding: 0;
+  min-width: 0;
+}
+#coast .previews {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.previews .filters {
+  background: linear-gradient(105deg, #f9fbf8, #fdfdfb);
+  padding-inline: var(--inset);
+  min-height: 66px;
+  border-bottom: 1px solid var(--faint);
+}
+#gallery {
+  padding-inline: var(--inset);
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  flex: auto;
+}
+.preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 78px;
+  padding-block: 13px;
+}
+#coast .preview-row h2,
+#coast .destinations h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font:
+    615 15px/1.3 Inter,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.preview-row svg,
+.destinations h2 svg {
+  color: #396a5d;
+  width: 18px;
+  height: 18px;
+}
+.preview-row > div {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.preview-row + .preview-row,
+.scene-link + .scene-link {
+  border-top: 1px solid #ebeeea;
+}
+#coast .studio a {
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+#coast .scene-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 33px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  font-size: 12.5px;
+  font-weight: 530;
+  color: #48564e;
+  border: 1px solid #e0e5df;
+  background: white;
+  box-shadow: 0 1px 2px #1d282506;
+  text-align: center;
+}
+#coast .scene-btn[data-scene='default'] {
+  background: #edf6f1;
+  color: var(--green);
+  border-color: #d8e9df;
+}
+#coast .scene-btn:hover {
+  background: #f4f8f5;
+  color: #17483e;
+  border-color: #9ebfae;
+}
+.studio-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fafbf9;
+  color: #69746e;
+  min-height: 59px;
+  padding: 15px var(--inset);
+  border-top: 1px solid var(--faint);
+  font-size: 12.5px;
+}
+#coast .walkthrough .launch-art {
+  padding: 22px var(--inset);
+  min-height: 164px;
+  background-image: linear-gradient(90deg, #fdf3e3 10%, #fdf3e3d9 40%, transparent 89%),
+    url(assets/coast.png);
+}
+#coast .walkthrough .launch-art h2 {
+  font-size: 24px;
+  margin-block: 6px 16px;
+}
+#coast .walkthrough button {
+  height: 35px;
+  font-size: 13px;
+}
+#steps,
+#page-scenes {
+  padding: 5px var(--inset) 9px;
+}
+#coast .scene-link {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 525;
+  color: #32443b;
+}
+#coast .scene-link:hover {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.scene-link svg {
+  color: #85948b;
+}
+#coast .destinations h2 {
+  padding: 18px var(--inset);
+  background: #f9fbf8;
+  border-bottom: 1px solid var(--faint);
+  font-size: 16px;
+}
+@media (max-height: 840px) {
+  #coast .studio .filters {
+    min-height: 57px;
+  }
+  #coast .scene-link {
+    min-height: 41px;
+  }
+  #coast .walkthrough .launch-art {
+    min-height: 140px;
+    padding-block: 15px;
+  }
+  .studio-footer {
+    min-height: 50px;
+  }
+}
+@media (max-width: 1280px) {
+  #coast .studio {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  #coast .scene-btn {
+    padding: 6px 9px;
+  }
+  .preview-row > div {
+    gap: 5px;
+  }
+}
+@media (max-width: 1180px) {
+  .preview-row {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 9px;
+  }
+  .preview-row > div {
+    justify-content: start;
+  }
+}
+@media (max-width: 1000px) {
+  #coast .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio .stack {
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+@media (max-width: 760px) {
+  #coast .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #coast .previews .filters {
+    gap: 16px;
+    overflow: auto;
+    min-height: 50px;
+    padding-inline: 14px;
+  }
+  #coast .previews .filters button {
+    font-size: 12px;
+    flex: none;
+  }
+  .studio .stack {
+    grid-template-columns: 1fr;
+    grid-row: 2;
+  }
+  #gallery {
+    grid-template-rows: none;
+  }
+  #coast .studio .previews {
+    grid-row: 1;
+  }
+  #coast .scene-btn {
+    min-height: 37px;
+  }
+  .studio .preview-row {
+    padding-block: 16px;
+  }
+}

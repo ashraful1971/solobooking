@@ -18,6 +18,8 @@
 
 # Internal planning specs — dev-only, never part of a release
 /openspec
+/design-concepts
+/docs
 
 # Dev tooling & config (composer.json ships — Plugin Check expects it when
 # vendor/ is present; the lock file stays dev-only)
