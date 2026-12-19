@@ -99,7 +99,7 @@ optional plugin top bar variant.
 | D1 | "Pending", Needs attention, Confirm booking | Keep server semantics: `pending` = card checkout in flight (expires after 30 min); cash bookings are `approved` with a pending payment. No manual-approval feature and no new confirm endpoint. **Needs attention** = pending (in-flight) bookings + past appointments whose cash is still uncollected. The only owner action is the existing **Mark as paid** (`POST bookings/{id}/mark_paid`). Upcoming cash appears under Payments → **Cash to collect**. The Bookings **Pending** tab filters `status=pending`. |
 | D2 | Layout preferences persistence | Per-user user meta, delivered in the localized admin config, saved via a small admin REST endpoint. |
 | D3 | Fonts | Inter (UI), Literata Medium (admin editorial headings, from TT5, OFL), Cardo (visitor display type). All bundled with licences and registered in document scope under unique family names. |
-| D4 | `timezone_mode`, `buffer_before` | Kept. They are real server features: `buffer_before` lives in Booking rules next to the default buffer, and `timezone_mode` in Booking form. |
+| D4 | `timezone_mode`, `buffer_before` | `timezone_mode` is kept, in Booking form. *Revised:* `buffer_before` is stored but never enforced by the slot engine (found while authoring C9), so it gets no UI. Enforcing it would be a separate change to concurrency-critical code and is deferred. |
 | D5 | Plugin top bar variant | Not built. |
 | D6 | Dialogs vs drawers | Follow V8 per screen. Shared organisms provide both. |
 | D7 | Page sizes | `per_page` request param on every list. UI defaults follow V8 (grouped agenda shows a day-bounded page). The server caps it at 100. |
