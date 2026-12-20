@@ -1,25 +1,13 @@
 /*
- * Stand-ins for pieces other V8 changes own. Each export keeps the name and shape the owning
- * change will provide, so replacing one is a one-line import change:
- *   SetupGate, BookingLinkTools, useOwnerState → C4 (onboarding); useBookingEditor → C6 (booking editor).
+ * Stand-in for the piece another V8 change owns. It keeps the name and shape the owning change
+ * will provide, so replacing it is a one-line import change: useBookingEditor → C6 (booking editor).
  * See docs/redesign/CONTRACTS.md.
  */
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import BookingDrawer from '@/features/bookings/components/BookingDrawer';
 import NewBookingDrawer from '@/features/bookings/components/NewBookingDrawer';
 import type { Booking } from '@/types/api';
 import type { DashboardBooking } from './types';
-
-export const SetupGate = ( { children }: { children: ReactNode } ) => <>{ children }</>;
-
-export const BookingLinkTools = () => null;
-
-export const useOwnerState = () => ( {
-	status: 'ready' as const,
-	kind: 'established' as const,
-	firstRun: false,
-	header: null,
-} );
 
 export interface BookingPrefill {
 	name?: string;

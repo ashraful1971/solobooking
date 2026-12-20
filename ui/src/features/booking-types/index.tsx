@@ -1,4 +1,5 @@
-import { useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
+import { useSetupReturn } from '@/shared/setup';
 import { __ } from '@wordpress/i18n';
 import PageLayout from '@/layout/PageLayout';
 import PageMark from '@/components/atoms/PageMark';
@@ -69,9 +70,18 @@ const BookingTypes = () => {
 	const { data, isPending, isError, error, refetch } = useBookingTypes( page );
 	const deleteType = useDeleteBookingType();
 	const toggleType = useToggleBookingType();
+	const setupReturn = useSetupReturn();
+	const autoOpened = useRef( false );
 
 	const openCreate = () => setModal( { type: null } );
 	const results = data?.results ?? [];
+	// Guided setup with no services at all: go straight to the editor.
+	useEffect( () => {
+		if ( setupReturn.step === 'service' && data?.total === 0 && ! autoOpened.current ) {
+			autoOpened.current = true;
+			openCreate();
+		}
+	}, [ setupReturn.step, data?.total ] ); // eslint-disable-line react-hooks/exhaustive-deps
 	const lastPage = data?.total && data?.limit ? Math.ceil( data.total / data.limit ) : 1;
 
 	const renderBody = () => {
@@ -114,7 +124,12 @@ const BookingTypes = () => {
 							colorIndex={ i }
 							onEdit={ t => setModal( { type: t } ) }
 							onDelete={ id => deleteType.mutate( id ) }
-							onToggleActive={ t => toggleType.mutate( t ) }
+							onToggleActive={ t =>
+								toggleType.mutate( t, {
+									// Only switching a service on can complete the step.
+									onSuccess: () => ! t.active && void setupReturn.onSaved(),
+								} )
+							}
 						/>
 					) ) }
 				</div>
@@ -136,9 +151,16 @@ const BookingTypes = () => {
 			tile={ <PageMark name="services" /> }
 		>
 			<div className="sb-page">
+				{ setupReturn.bar }
 				{ renderBody() }
 
-				{ modal && <BookingTypeModal record={ modal.type } onClose={ () => setModal( null ) } /> }
+				{ modal && (
+					<BookingTypeModal
+						record={ modal.type }
+						onClose={ () => setModal( null ) }
+						onSaved={ () => void setupReturn.onSaved() }
+					/>
+				) }
 			</div>
 		</PageLayout>
 	);

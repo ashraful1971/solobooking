@@ -28,6 +28,28 @@ export function resetData( mode: 'fixture' | 'fresh' = 'fixture' ): void {
 	run( [ 'eval-file', path.join( fixtures, 'reset.php' ), mode ] );
 }
 
+export type SetupState =
+	| 'start'
+	| 'blocked'
+	| 'ready'
+	| 'empty'
+	| 'quiet'
+	| 'incomplete-bookings'
+	| 'existing-page';
+
+/** Puts the site in one onboarding state (see fixtures/setup-state.php). */
+export function setupState( state: SetupState ): void {
+	run( [ 'eval-file', path.join( fixtures, 'setup-state.php' ), state ] );
+}
+
+/** Trashes the recorded booking page, as an owner would from the Pages screen. */
+export function trashBookingPage(): void {
+	run( [
+		'eval',
+		"wp_trash_post( (int) \\Techimium\\SoloBooking\\App\\Models\\Option::get( \\Techimium\\SoloBooking\\App\\Services\\BookingPage::OPTION ) );",
+	] );
+}
+
 export function clearRateLimits(): void {
 	script( 'bookings.php', 'clear-limits' );
 }

@@ -11,7 +11,6 @@ use DateTimeZone;
 use InvalidArgumentException;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\Support\BusinessProfile;
 use Techimium\SoloBooking\Support\Period;
@@ -192,10 +191,8 @@ class DashboardService {
 	}
 
 	private function owner(): array {
-		$name = (string) Option::get( 'name' );
-
 		return array(
-			'name'          => '' !== trim( $name ) ? $name : (string) wp_get_current_user()->display_name,
+			'name'          => BusinessProfile::ownerName(),
 			'business_name' => BusinessProfile::name(),
 		);
 	}

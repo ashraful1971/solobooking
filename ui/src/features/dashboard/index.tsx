@@ -27,7 +27,8 @@ import { monthGrid, monthOf, shiftMonth } from './lib/calendarGrid';
 import { laterToday } from './lib/openGaps';
 import { daySummary, firstName, greetingFor } from './lib/summary';
 import { noonOf } from './lib/time';
-import { BookingLinkTools, SetupGate, useBookingEditor, useOwnerState } from './seams';
+import { BookingLinkTools, SetupGate, SetupWarning } from '@/shared/setup';
+import { useBookingEditor } from './seams';
 import './dashboard.css';
 
 const DashboardScreen = () => {
@@ -37,7 +38,6 @@ const DashboardScreen = () => {
 	const summary = useDashboard();
 	const data = summary.data;
 	const clock = useDashboardClock( data, summary.dataUpdatedAt );
-	const owner = useOwnerState();
 
 	// Past local midnight the loaded "today" is yesterday: show a wait until the refetch lands.
 	const rolledOver = Boolean( data && clock && clock.date !== data.today );
@@ -140,7 +140,6 @@ const DashboardScreen = () => {
 			actions={
 				data && (
 					<>
-						{ owner.header }
 						<BookingLinkTools />
 						<Button variant="primary" icon="plus" onClick={ () => editor.openNew() }>
 							{ __( 'New booking', 'solo-booking' ) }
@@ -170,6 +169,7 @@ const DashboardScreen = () => {
 				) }
 				{ live && clock && grid && (
 					<>
+						<SetupWarning />
 						<div className="grid grid-cols-[minmax(0,1fr)_clamp(348px,30%,400px)] items-start gap-[var(--sb-gutter)] max-laptop:grid-cols-[minmax(0,1fr)_310px] max-tablet:grid-cols-1">
 							<div className="grid min-w-0 gap-[var(--sb-gutter)]">
 								<UpNextHero
@@ -244,10 +244,14 @@ const DashboardScreen = () => {
 	);
 };
 
-const Dashboard = () => (
-	<SetupGate>
-		<DashboardScreen />
-	</SetupGate>
-);
+const Dashboard = () => {
+	// Starts the summary request alongside /setup instead of after the gate opens (same cache entry).
+	useDashboard();
+	return (
+		<SetupGate>
+			<DashboardScreen />
+		</SetupGate>
+	);
+};
 
 export default Dashboard;

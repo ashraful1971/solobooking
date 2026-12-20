@@ -46,6 +46,11 @@
 			transform: scaleY(0.3);
 		}
 	}
+	@keyframes sb-fill-x {
+		from {
+			transform: scaleX(0);
+		}
+	}
 	@keyframes sb-ink-check {
 		from {
 			stroke-dashoffset: 24;

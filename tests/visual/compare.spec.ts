@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { test, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import { pairs, viewports, type Pair } from './pairs';
+import { onboardingPairs, pairs, viewports, type Pair } from './pairs';
 
 // Review aid, never a gate: screenshots each plugin screen next to its V8 concept page and
 // writes side-by-side composites with a diff heat map to tests/visual/.output/compare/.
@@ -35,6 +35,15 @@ function seed(): Seed {
 		{ encoding: 'utf8' }
 	);
 	return JSON.parse( ( output.match( /@@(.*)@@/s ) ?? [] )[ 1 ] ?? '{}' ) as Seed;
+}
+
+function applySetup( state: string ): void {
+	const cli = ( process.env.E2E_WP_CLI ?? 'wp --allow-root' ).trim().split( /\s+/ );
+	execFileSync(
+		cli[ 0 ],
+		[ ...cli.slice( 1 ), `--path=${ WP_PATH }`, 'eval-file', path.join( ROOT, 'tests/e2e/fixtures/setup-state.php' ), state ],
+		{ encoding: 'utf8' }
+	);
 }
 
 /** Serves the concept as if it sat in the WP root, so its ../../wp-admin links resolve. */
@@ -139,6 +148,9 @@ test( 'compare plugin screens with the V8 concept', async ( { browser } ) => {
 	const scratch = await browser.newPage();
 
 	const shoot = async ( pair: Pair, viewport: { width: number; height: number } ) => {
+		if ( pair.setup ) {
+			applySetup( pair.setup );
+		}
 		const plugin = await browser.newContext( {
 			viewport,
 			deviceScaleFactor: 1,
@@ -170,7 +182,7 @@ test( 'compare plugin screens with the V8 concept', async ( { browser } ) => {
 	};
 
 	const only = ( process.env.VISUAL_PAIRS ?? '' ).split( ',' ).filter( Boolean );
-	for ( const pair of pairs.filter( item => ! only.length || only.includes( item.name ) ) ) {
+	for ( const pair of [ ...pairs, ...onboardingPairs ].filter( item => ! only.length || only.includes( item.name ) ) ) {
 		for ( const viewport of viewports ) {
 			const label = `${ viewport.width }x${ viewport.height }${ suffix }`;
 			const { pluginShot, conceptShot } = await shoot( pair, viewport );

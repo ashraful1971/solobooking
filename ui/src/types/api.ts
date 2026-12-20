@@ -85,15 +85,6 @@ export interface BookingSummary {
 	amount?: number;
 }
 
-export interface SetupStatus {
-	has_service: boolean;
-	has_availability: boolean;
-	has_booking_page: boolean;
-	booking_page_url: string | null;
-	payments_ready: boolean;
-	payments_blocked: boolean;
-}
-
 export interface DashboardData {
 	total_bookings: number;
 	approved_bookings: number;
@@ -102,7 +93,6 @@ export interface DashboardData {
 	upcoming_bookings: BookingSummary[];
 	today_bookings?: BookingSummary[];
 	trends?: { bookings: number[]; revenue: number[] };
-	setup?: SetupStatus;
 }
 
 export interface ScheduleException {

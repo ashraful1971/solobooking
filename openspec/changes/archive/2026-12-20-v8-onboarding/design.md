@@ -296,7 +296,7 @@ D5; 1000 and 782 use `max-tablet:` / `max-wp:`; height uses `short:`.
 
 ## Motion
 
-- Progress segments: the segment that becomes filled plays `sb-grow-bar` (scaleX 0→1, origin
+- Progress segments: the segment that becomes filled plays `sb-fill-x` (scaleX 0→1, origin
   inline-start, 460ms ease-out) — V8 `coastStep`.
 - Hero skeleton: `sb-shimmer` (V8 `coastBreathe`). Dialog enter/exit and button transitions come
   from C1 (`Dialog`, `Button`).
@@ -374,3 +374,8 @@ the bundled admin app and ships together with the new UI. Rollback = revert the 
 - Publish dialog cannot be dismissed while the request is in flight.
 - Touch targets ≥ 40px at ≤782px (V8: 35–38px), per existing `admin-responsive` rule.
 - WP footer/admin notices remain (C1 shell).
+- Segment fill uses a new `sb-fill-x` keyframe (V8's `sb-grow-bar` scales Y).
+- First-run header date tile uses the browser date (no business clock before dashboard data exists); first-run header menu is "Page layout" (`preferenceRows="page"`).
+- Tablet/phone: `PageHeader` only forces the tools row full-width when `actions` exist, so the layout menu sits beside the title as in V8.
+- Reconciled with `docs/redesign/CONTRACTS.md`: `GET /setup` is the only setup source, `/dashboard` has no `setup`, query key `setup`; `embed.ts` created here for C11 to reuse.
+- Visual diff vs V8 (share of differing pixels, data/date text differs by design): start 3.2% @1920, 5.4% @1366, 6.6% @1024, 22% @820, 16% @390; quiet 5–11% desktop. Remaining mobile/tablet diff is mostly V8 sample name/date and WP chrome offsets. Composites: `tests/visual/.output/compare/onboarding-*.png`.

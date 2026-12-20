@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { LinkRow, useBookingPageDialogs } from '@/shared/setup';
 import FormField from '@/components/molecules/FormField';
 import SectionHeading from '@/components/molecules/SectionHeading';
 import SaveRow from '@/components/molecules/SaveRow';
@@ -22,6 +23,7 @@ function redirectUrlError( value: string ): string | undefined {
 }
 
 const BookingFormPanel = ( { settings, onChange, onSave, isLoading }: SettingsPanelProps ) => {
+	const dialogs = useBookingPageDialogs();
 	const redirectError = redirectUrlError( settings.redirect_url ?? '' );
 
 	return (
@@ -30,6 +32,16 @@ const BookingFormPanel = ( { settings, onChange, onSave, isLoading }: SettingsPa
 			<p className="text-body text-muted">
 				{ __( 'What clients see after they book', 'solo-booking' ) }
 			</p>
+
+			<LinkRow
+				icon="link"
+				title={ __( 'Booking page', 'solo-booking' ) }
+				description={ __(
+					'See your page, copy its link or add the form to another page.',
+					'solo-booking',
+				) }
+				onClick={ () => dialogs.open( 'manage' ) }
+			/>
 
 			<FormField
 				label={ __( 'Success message', 'solo-booking' ) }

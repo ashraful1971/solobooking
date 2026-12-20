@@ -27,7 +27,11 @@ const PageHeader = ( { title, tile, summary, actions, tools }: PageHeaderProps )
 			</p>
 		</div>
 		{ ( actions || tools ) && (
-			<div className="ms-auto flex flex-wrap items-center gap-[10px] max-tablet:ms-0 max-tablet:w-full">
+			<div
+				className={ `ms-auto flex flex-wrap items-center gap-[10px] max-tablet:ms-0${
+					actions ? ' max-tablet:w-full' : ''
+				}` }
+			>
 				{ tools }
 				{ actions }
 			</div>

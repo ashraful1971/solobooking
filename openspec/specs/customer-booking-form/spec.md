@@ -187,15 +187,19 @@ The plugin SHALL register a dynamic block `solo-booking/booking-form` whose fron
 - **THEN** the editor shows a labelled placeholder card for the booking form and no network calls to the public booking API are made
 
 ### Requirement: Booking page detection includes the block
-The booking page lookup SHALL treat a published page that contains the block the same as one that contains the shortcode, and the setup action SHALL create a new booking page using the block.
+The booking page lookup SHALL treat a published page that contains the block the same as one that contains the shortcode, and the publish action (`POST /setup/booking_page`) SHALL reuse such a page or create a new booking page using the block, reporting which happened with `created`.
 
 #### Scenario: Existing block page is found
 - **WHEN** no booking page is recorded and a published page contains the block
 - **THEN** that page is recorded and returned as the booking page
 
 #### Scenario: Setup creates a block page
-- **WHEN** the owner creates the booking page from Get started and none exists
-- **THEN** a published page is created whose content is the booking form block
+- **WHEN** the owner confirms publishing the booking page and none exists
+- **THEN** a published page is created whose content is the booking form block and the response has `created: true`
+
+#### Scenario: Publish reuses a page
+- **WHEN** the owner confirms publishing and a published page already holds the block or shortcode
+- **THEN** no page is created and the response has `created: false`
 
 ### Requirement: Visitor form styling is independent of the admin stylesheet
 The customer booking form SHALL be styled only by its own stylesheet and the shared design tokens;

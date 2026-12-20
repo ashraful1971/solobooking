@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Services;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\Core\DB;
 use WP_Post;
 
 /**
@@ -58,32 +59,56 @@ class BookingPage {
 		}
 	}
 
-	/** @return array{url: string, edit_url: string} */
-	public function ensure(): array {
-		$page = $this->current();
-
+	/** @return array{id: int, title: string, url: string, edit_url: ?string}|null */
+	public function summary( ?WP_Post $page ): ?array {
 		if ( null === $page ) {
-			$id = wp_insert_post(
-				array(
-					'post_type'    => 'page',
-					'post_status'  => 'publish',
-					'post_title'   => __( 'Book an appointment', 'solo-booking' ),
-					'post_content' => '<!-- wp:' . self::BLOCK . ' /-->',
-				),
-				true
-			);
-
-			if ( is_wp_error( $id ) ) {
-				throw new \Exception( esc_html( $id->get_error_message() ), 500 );
-			}
-
-			$this->record( (int) $id );
-			$page = get_post( (int) $id );
+			return null;
 		}
 
+		$edit = current_user_can( 'edit_post', $page->ID ) ? get_edit_post_link( $page->ID, 'raw' ) : null;
+
 		return array(
+			'id'       => (int) $page->ID,
+			'title'    => html_entity_decode( get_the_title( $page ), ENT_QUOTES, 'UTF-8' ),
 			'url'      => (string) get_permalink( $page ),
-			'edit_url' => (string) get_edit_post_link( $page->ID, 'raw' ),
+			'edit_url' => $edit ? (string) $edit : null,
+		);
+	}
+
+	/**
+	 * Reuse the booking page or publish one; `created` says which. Serialised so two tabs make one page.
+	 *
+	 * @return array{created: bool, id: int, title: string, url: string, edit_url: ?string}
+	 */
+	public function ensure(): array {
+		return DB::withLock(
+			'booking_page',
+			5,
+			function () {
+				$page    = $this->current();
+				$created = null === $page;
+
+				if ( $created ) {
+					$id = wp_insert_post(
+						array(
+							'post_type'    => 'page',
+							'post_status'  => 'publish',
+							'post_title'   => __( 'Book an appointment', 'solo-booking' ),
+							'post_content' => '<!-- wp:' . self::BLOCK . ' /-->',
+						),
+						true
+					);
+
+					if ( is_wp_error( $id ) ) {
+						throw new \Exception( esc_html( $id->get_error_message() ), 500 );
+					}
+
+					$this->record( (int) $id );
+					$page = get_post( (int) $id );
+				}
+
+				return array( 'created' => $created ) + $this->summary( $page );
+			}
 		);
 	}
 

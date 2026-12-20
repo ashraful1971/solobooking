@@ -26,6 +26,7 @@ function useInvalidateTypes() {
 			queryClient.invalidateQueries( { queryKey: queryKeys.bookingTypes } ),
 			queryClient.invalidateQueries( { queryKey: queryKeys.bookings } ),
 			queryClient.invalidateQueries( { queryKey: queryKeys.dashboard } ),
+			queryClient.invalidateQueries( { queryKey: queryKeys.setup } ),
 		] );
 }
 

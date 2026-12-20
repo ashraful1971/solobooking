@@ -18,3 +18,5 @@ file, this file wins: reconcile the change before implementing it (task 0 of eac
 | Business hours | C3 `v8-dashboard` | C9 | `BusinessHours` service (weekly hours, custom hours replace, time off subtracted) is the one place effective hours are computed. C9's 7-day preview reuses it. |
 | Dashboard labels | C3 | — | The running session reads "In progress", as in the concept's preview.js. View breakdown opens the V8 daily dialog plus an "Open payments" link (`/payments?range=…`) that C8 reads. |
 | Period presets | C3 adds `last_month` | C8 | C8 reuses C3's preset and does not add it again. |
+
+**Convention:** feature-sized cross-screen modules live in `ui/src/shared/<module>` and must not import from `ui/src/features`.

@@ -12,6 +12,8 @@ import { useSaveBookingType } from '../api';
 interface BookingTypeModalProps {
 	record: BookingType | null;
 	onClose: () => void;
+	/** Called after a successful save (guided setup returns to the dashboard from here). */
+	onSaved?: () => void;
 }
 
 const DURATION_OPTIONS = [ 15, 30, 45, 60, 90, 120, 180, 240, 480 ];
@@ -47,7 +49,7 @@ const choiceStyle = ( selected: boolean ) =>
 		fontFamily: 'inherit',
 	} ) as const;
 
-const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
+const BookingTypeModal = ( { record, onClose, onSaved }: BookingTypeModalProps ) => {
 	const isEdit = Boolean( record?.id );
 	const [ inputs, setInputs ] = useState< Partial< BookingType > >( () => withDefaults( record ) );
 	// Money lives in `inputs` as integer cents; these hold the raw decimal text the
@@ -69,7 +71,12 @@ const BookingTypeModal = ( { record, onClose }: BookingTypeModalProps ) => {
 
 	const handleSubmit = () => {
 		if ( ! hasInputError ) {
-			save.mutate( inputs, { onSuccess: close } );
+			save.mutate( inputs, {
+				onSuccess: () => {
+					close();
+					onSaved?.();
+				},
+			} );
 		}
 	};
 

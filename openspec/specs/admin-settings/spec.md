@@ -38,11 +38,15 @@ User-facing text SHALL call booking types "Services"; code, routes and tables ke
 
 ### Requirement: Owner is warned when paid services cannot take payment
 When neither cash nor card is available while an active service requires payment, Settings ->
-Payments SHALL show a warning and the Get started checklist SHALL include a required payments step.
+Payments SHALL show a warning and the setup status SHALL report `payments_blocked`, which adds the required "Choose a payment method" step to the setup hero (and the narrow warning when bookings exist).
 
 #### Scenario: Cash switched off without Stripe
 - **WHEN** cash is off, Stripe is not connected and a paid service is active
-- **THEN** the dashboard `setup.payments_blocked` and options `payments_blocked` flags are true and the warning is shown
+- **THEN** `GET /setup` `payments_blocked` and options `payments_blocked` flags are true and the warning is shown
+
+#### Scenario: Payments step is conditional
+- **WHEN** `payments_blocked` is false
+- **THEN** the setup hero lists no payments step and only shows the cash/card status footer
 
 ### Requirement: Admin calendars and availability follow the site week start
 Admin calendars and the Availability weekly rows SHALL start on the WordPress `start_of_week` day.

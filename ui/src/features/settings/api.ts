@@ -41,6 +41,7 @@ export function useSaveSettings() {
 			await Promise.all( [
 				queryClient.invalidateQueries( { queryKey: queryKeys.options } ),
 				queryClient.invalidateQueries( { queryKey: queryKeys.dashboard } ),
+				queryClient.invalidateQueries( { queryKey: queryKeys.setup } ),
 			] );
 			toast( {
 				title: __( 'Saved', 'solo-booking' ),

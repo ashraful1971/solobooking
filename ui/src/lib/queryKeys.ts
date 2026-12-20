@@ -13,4 +13,5 @@ export const queryKeys = {
 	options: [ 'options' ] as const,
 	scheduleExceptions: [ 'schedule-exceptions' ] as const,
 	slots: [ 'slots' ] as const,
+	setup: [ 'setup' ] as const,
 };

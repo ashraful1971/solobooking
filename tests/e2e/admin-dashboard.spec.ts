@@ -114,6 +114,7 @@ test.describe( 'dashboard', () => {
 const lateInDay = () => new Date().getUTCHours() >= 20;
 const LATE = 'needs the rest of the UTC day to stay on today';
 
+// Seeding and page load take seconds and the page rounds to whole minutes, so countdowns are asserted +/- 1 minute.
 test.describe( 'dashboard today', () => {
 	test.skip( lateInDay(), LATE );
 
@@ -123,9 +124,9 @@ test.describe( 'dashboard today', () => {
 		await page.goto( DASHBOARD );
 		const hero = page.getByRole( 'region', { name: 'Next appointment' } );
 
-		await expect( hero ).toContainText( /Up next\s*in (39|40)m/ );
+		await expect( hero ).toContainText( /Up next\s*in (39|40|41)m/ );
 		await page.clock.fastForward( '10:00' );
-		await expect( hero ).toContainText( /in (29|30)m/ );
+		await expect( hero ).toContainText( /in (29|30|31)m/ );
 		await page.clock.fastForward( '31:00' );
 		await expect( hero ).toContainText( 'In progress' );
 		await expect( hero ).toContainText( /\d+ min left/ );
@@ -139,7 +140,7 @@ test.describe( 'dashboard today', () => {
 		const hero = page.getByRole( 'region', { name: 'Next appointment' } );
 		const agenda = page.getByRole( 'region', { name: 'Later today' } );
 
-		await expect( hero ).toContainText( /In progress.*(19|20) min left/s );
+		await expect( hero ).toContainText( /In progress.*(19|20|21) min left/s );
 		await expect( agenda.getByText( 'E2E Seeded' ) ).toHaveCount( 2 );
 		await expect( agenda.getByRole( 'button', { name: /New booking, .* open/ } ) ).toHaveCount( 1 );
 
@@ -220,6 +221,16 @@ test.describe( 'dashboard with reduced motion', () => {
 } );
 
 test.describe( 'dashboard clock and layout', () => {
+	// A site with no bookings shows first-run onboarding, so the regular dashboard needs one.
+	test.beforeAll( () => resetData( 'fixture' ) );
+	test.beforeEach( () => {
+		seedBooking( uniqueEmail( 'dash-layout' ), dayAhead( 1 ).iso, '10:00' );
+	} );
+
+	test.afterAll( () => {
+		resetData( 'fixture' );
+	} );
+
 	test( 'crossing midnight refetches the dashboard', async ( { page } ) => {
 		let requests = 0;
 		await page.route( '**/solo-booking/v1/dashboard', route => {

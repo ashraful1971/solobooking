@@ -106,6 +106,7 @@ function useInvalidateBookings() {
 				queryKeys.dashboard,
 				queryKeys.payments,
 				queryKeys.slots,
+				queryKeys.setup,
 			].map( queryKey => queryClient.invalidateQueries( { queryKey } ) ),
 		);
 }

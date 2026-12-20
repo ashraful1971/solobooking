@@ -24,16 +24,20 @@ class SetupChecklistTest extends IntegrationTestCase {
 	}
 
 	public function test_a_fresh_site_has_nothing_set_up(): void {
+		$status = $this->setupStatus();
+
 		$this->assertSame(
+			array( false, false, false, false, false, false, true, null ),
 			array(
-				'has_service'      => false,
-				'has_availability' => false,
-				'has_booking_page' => false,
-				'booking_page_url' => null,
-				'payments_ready'   => false,
-				'payments_blocked' => false,
-			),
-			$this->setupStatus()
+				$status['has_service'],
+				$status['has_availability'],
+				$status['has_booking_page'],
+				$status['has_bookings'],
+				$status['payments_ready'],
+				$status['payments_blocked'],
+				$status['accepts_cash'],
+				$status['booking_page'],
+			)
 		);
 	}
 
@@ -66,7 +70,11 @@ class SetupChecklistTest extends IntegrationTestCase {
 		$page   = get_post( (int) Option::get( 'booking_page_id' ) );
 
 		$this->assertSame( 200, $first->get_status() );
-		$this->assertSame( $data, $second->get_data()['data'] );
+		$again = $second->get_data()['data'];
+		$this->assertTrue( $data['created'] );
+		$this->assertFalse( $again['created'] );
+		unset( $data['created'], $again['created'] );
+		$this->assertSame( $data, $again );
 		$this->assertSame( 'Book an appointment', $page->post_title );
 		$this->assertSame( 'publish', $page->post_status );
 		$this->assertSame( '<!-- wp:solo-booking/booking-form /-->', $page->post_content );
@@ -76,7 +84,7 @@ class SetupChecklistTest extends IntegrationTestCase {
 
 		$setup = $this->setupStatus();
 		$this->assertTrue( $setup['has_booking_page'] );
-		$this->assertSame( $data['url'], $setup['booking_page_url'] );
+		$this->assertSame( $data['url'], $setup['booking_page']['url'] );
 	}
 
 	public function test_an_existing_page_with_the_shortcode_is_reused(): void {

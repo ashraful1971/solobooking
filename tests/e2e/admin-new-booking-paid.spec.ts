@@ -2,6 +2,7 @@ import { test, expect } from './support/fixtures';
 import { dayAhead, monthsFromNow } from './support/dates';
 import { SERVICE_NAME } from './support/booking-form';
 import { uniqueEmail, uniqueName } from './support/run-id';
+import { resetData, seedBooking } from './support/wp';
 
 const DASHBOARD_URL = '/wp-admin/admin.php?page=solo-booking#/dashboard';
 const BOOKINGS_URL = '/wp-admin/admin.php?page=solo-booking#/bookings';
@@ -20,6 +21,9 @@ test( 'the owner adds an unpaid booking, marks it paid and the dashboard revenue
 	const email = uniqueEmail( 'owner' );
 	const name = uniqueName( 'Walk-in' );
 	const day = dayAhead( 4 );
+	// With no bookings the dashboard shows first-run onboarding instead of revenue.
+	resetData( 'fixture' );
+	seedBooking( uniqueEmail( 'seed' ), dayAhead( 2 ).iso, '10:00' );
 	const before = await revenueCents( page );
 
 	await page.goto( BOOKINGS_URL );
@@ -42,6 +46,7 @@ test( 'the owner adds an unpaid booking, marks it paid and the dashboard revenue
 
 	await page.getByLabel( 'Search bookings' ).fill( name );
 	await expect( page.getByText( name ) ).toBeVisible();
+	await expect( page.getByRole( 'button', { name: 'View booking' } ) ).toHaveCount( 1 );
 	await page.getByRole( 'button', { name: 'View booking' } ).click();
 
 	const details = page.getByRole( 'dialog', { name: 'Booking Details' } );
@@ -52,6 +57,7 @@ test( 'the owner adds an unpaid booking, marks it paid and the dashboard revenue
 
 	await page.reload();
 	await page.getByLabel( 'Search bookings' ).fill( name );
+	await expect( page.getByRole( 'button', { name: 'View booking' } ) ).toHaveCount( 1 );
 	await page.getByRole( 'button', { name: 'View booking' } ).click();
 	await expect( page.getByRole( 'dialog', { name: 'Booking Details' } ).getByText( 'Deposit paid', { exact: true } ) ).toBeVisible();
 

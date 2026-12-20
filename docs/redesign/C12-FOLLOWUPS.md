@@ -1,0 +1,11 @@
+# Follow-ups collected for C12 (release QA)
+
+- Delete `ui/src/design-system/legacy.css` and the old `--sb-*` alias tokens once no screen uses them. Grep for `.sb-btn` / `.sb-input`.
+- Subset the bundled fonts (≈520 KB today).
+- Remove `ui/src/components/ui/popover.tsx` and `useAnimatedClose` if they are unused after C5.
+- Drop query-builder methods that still have no caller after C5–C8 (C2 review).
+- Single source for effective hours: `SlotService`/`SlotGenerator` vs `BusinessHours` (C3 note; the slot path treats blocks as buffered ranges).
+- Zero-decimal currencies (JPY…): money is assumed to have 2 minor digits plugin-wide (pre-existing).
+- At ≤782px the page header sits ~14–20 px lower than V8 (shell chrome, C1).
+- Container queries vs viewport breakpoints for the folded WP menu (C1).
+- Bump the plugin version so migrations re-run on existing installs, and regenerate the POT.

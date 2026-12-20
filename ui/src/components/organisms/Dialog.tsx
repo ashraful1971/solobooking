@@ -34,6 +34,7 @@ interface DialogProps extends VariantProps< typeof dialogVariants > {
 	children?: ReactNode;
 	role?: 'dialog' | 'alertdialog';
 	className?: string;
+	onCloseAutoFocus?: ( event: Event ) => void;
 }
 
 const Dialog = ( {
@@ -47,6 +48,7 @@ const Dialog = ( {
 	children,
 	role = 'dialog',
 	className,
+	onCloseAutoFocus,
 }: DialogProps ) => (
 	<DialogPrimitive.Root open={ open } onOpenChange={ onOpenChange }>
 		{ trigger && <DialogPrimitive.Trigger asChild>{ trigger }</DialogPrimitive.Trigger> }
@@ -54,6 +56,7 @@ const Dialog = ( {
 			<DialogPrimitive.Overlay className={ overlayClasses } />
 			<DialogPrimitive.Content
 				role={ role }
+				onCloseAutoFocus={ onCloseAutoFocus }
 				className={ cn( dialogVariants( { size } ), className ) }
 				{ ...( description ? {} : { 'aria-describedby': undefined } ) }
 			>

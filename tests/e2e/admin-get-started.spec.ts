@@ -1,36 +1,72 @@
 import { test, expect } from './support/fixtures';
-import { resetData } from './support/wp';
+import { resetData, setupState } from './support/wp';
 
-// Parked: the checklist leaves the dashboard; C4 (v8-onboarding) replaces this spec.
-test.describe.fixme( 'get started checklist', () => {
+const DASHBOARD = '/wp-admin/admin.php?page=solo-booking#/dashboard';
+
+test.describe( 'get started journey', () => {
 	test.beforeAll( () => {
-		resetData( 'fresh' );
+		setupState( 'start' );
 	} );
 
 	test.afterAll( () => {
 		resetData( 'fixture' );
 	} );
 
-	test( 'shows on a fresh install and one click creates a working booking page', async ( { page, customer } ) => {
-		await page.goto( '/wp-admin/admin.php?page=solo-booking#/dashboard' );
+	test( 'a new owner is guided from an empty site to a published booking page', async ( { page, customer } ) => {
+		await page.goto( DASHBOARD );
 
-		const checklist = page.getByRole( 'region', { name: 'Get started' } );
-		await expect( checklist ).toBeVisible();
-		await expect( checklist ).toContainText( '0 / 3' );
-		await expect( checklist.getByText( 'Add a service' ) ).toBeVisible();
-		await expect( checklist.getByText( 'Set your hours' ) ).toBeVisible();
+		const hero = page.getByRole( 'region', { name: /open your calendar/ } );
+		await expect( hero ).toContainText( '0 of 3 steps complete' );
+		await expect( page.getByRole( 'heading', { level: 1 } ) ).toContainText( 'Welcome' );
 
-		await checklist.getByRole( 'button', { name: 'Create my booking page' } ).click();
-		await expect( page.getByText( 'Your booking page is live' ).first() ).toBeVisible();
-		await expect( checklist ).toContainText( '1 / 3' );
+		// Step 1: the Services editor opens straight away and returns here after a save.
+		await hero.getByRole( 'button', { name: 'Add service' } ).click();
+		await expect( page.getByRole( 'link', { name: 'Back to setup' } ) ).toBeVisible();
+		const editor = page.getByRole( 'dialog', { name: 'New Service' } );
+		await editor.getByLabel( 'Service Name' ).fill( 'Strategy session' );
+		await editor.getByLabel( 'Price (USD)' ).fill( '25' );
+		await editor.getByRole( 'button', { name: 'Create Service' } ).click();
 
-		const href = await checklist.getByRole( 'link', { name: 'View page' } ).getAttribute( 'href' );
-		expect( href ).toBeTruthy();
+		await expect( hero ).toContainText( '1 of 3 steps complete' );
+		await expect( page.getByText( 'Setup updated' ).first() ).toBeVisible();
 
-		await customer.goto( href as string );
-		await expect( customer.getByText( 'No services are available for booking right now.' ) ).toBeVisible();
+		// Step 2: hours. Saving with every day off keeps the owner on Settings.
+		await hero.getByRole( 'button', { name: 'Set hours' } ).click();
+		await expect( page.getByText( 'Save your regular working hours to continue.' ) ).toBeVisible();
+		await page.getByRole( 'button', { name: 'Save Changes' } ).click();
+		await expect( page.getByText( 'Turn on at least one day to complete this step.' ) ).toBeVisible();
+
+		await page.getByRole( 'switch', { name: 'Monday' } ).click();
+		await page.getByRole( 'button', { name: 'Save Changes' } ).click();
+		await expect( hero ).toContainText( '2 of 3 steps complete' );
+
+		// Step 3: publishing needs an explicit confirmation.
+		let published = 0;
+		page.on( 'request', request => {
+			if ( request.method() === 'POST' && request.url().includes( 'setup/booking_page' ) ) {
+				published++;
+			}
+		} );
+		await hero.getByRole( 'button', { name: 'Review page' } ).click();
+		const dialog = page.getByRole( 'dialog', { name: 'Create your booking page?' } );
+		await expect( dialog ).toContainText( 'adds a published page to your WordPress site' );
+		expect( published ).toBe( 0 );
+		await dialog.getByRole( 'button', { name: 'Create page' } ).click();
+
+		const created = page.getByRole( 'dialog', { name: 'Booking page created' } );
+		await expect( created ).toBeVisible();
+		const link = await created.getByLabel( 'Booking link' ).inputValue();
+		expect( published ).toBe( 1 );
+		await created.getByRole( 'button', { name: 'Done' } ).click();
+
+		// Complete with no bookings yet: the first-booking view shares the link.
+		await expect( page.getByRole( 'heading', { name: 'Ready for your first booking' } ) ).toBeVisible();
+		await expect( page.getByLabel( 'Booking link' ) ).toHaveValue( link );
+
+		await customer.goto( link );
+		await expect( customer.locator( 'select[data-sb-field="booking_type_id"]' ) ).toBeVisible();
 
 		await page.reload();
-		await expect( page.getByRole( 'region', { name: 'Get started' } ) ).toContainText( '1 / 3' );
+		await expect( page.getByRole( 'heading', { name: 'Ready for your first booking' } ) ).toBeVisible();
 	} );
 } );

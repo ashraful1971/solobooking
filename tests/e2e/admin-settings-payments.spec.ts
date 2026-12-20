@@ -52,6 +52,10 @@ test.describe( 'accept cash setting', () => {
 		await page.getByRole( 'button', { name: 'Payments' } ).click();
 		await expect( page.getByRole( 'alert' ).filter( { hasText: "Customers can't book your paid services online" } ) ).toBeVisible();
 
+		await page.goto( '/wp-admin/admin.php?page=solo-booking#/dashboard' );
+		await page.reload();
+		await expect( page.getByText( 'Choose a payment method' ).first() ).toBeVisible();
+
 		setOption( 'accept_cash', '1' );
 		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings' );
 		await page.reload();

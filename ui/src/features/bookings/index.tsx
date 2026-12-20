@@ -1,4 +1,5 @@
-import { useState } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
+import { useSearchParams } from 'react-router';
 import { __ } from '@wordpress/i18n';
 import PageLayout from '@/layout/PageLayout';
 import DateTile from '@/components/atoms/DateTile';
@@ -64,6 +65,15 @@ const Bookings = () => {
 	const [ page, setPage ] = useState( 1 );
 	const [ selected, setSelected ] = useState< Booking | null >( null );
 	const [ isAdding, setIsAdding ] = useState( false );
+	const [ params, setParams ] = useSearchParams();
+
+	// "Add a booking" from the first-booking view lands here with ?new=1.
+	useEffect( () => {
+		if ( params.get( 'new' ) === '1' ) {
+			setIsAdding( true );
+			setParams( {}, { replace: true } );
+		}
+	}, [] ); // eslint-disable-line react-hooks/exhaustive-deps
 	const bookingTypeName = useBookingTypeName();
 	const debouncedSearch = useDebouncedValue( search, SEARCH_DEBOUNCE_MS );
 	const { data, isPending, isError, error, refetch } = useBookings( {

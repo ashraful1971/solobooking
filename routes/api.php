@@ -37,6 +37,7 @@ Route::group(
 		Route::resource('bookings', BookingController::class);
 		Route::post('/bookings/{id}/mark_paid', [BookingController::class, 'mark_paid'])->where('id', '\d+');
 		Route::get('/admin/slots', [BookingController::class, 'admin_slots']);
+		Route::get('/setup', [SetupController::class, 'show']);
 		Route::post('/setup/booking_page', [SetupController::class, 'bookingPage']);
 		Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel'])->where('id', '\d+');
 

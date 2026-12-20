@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import type { SetupState } from '../e2e/support/wp';
 
 /** A plugin screen and the Coast V8 concept page it implements. */
 export interface Pair {
@@ -8,6 +9,8 @@ export interface Pair {
 	concept: string;
 	/** Query string for the concept page (e.g. `?state=loading`). */
 	conceptQuery?: string;
+	/** Onboarding state the site is put in first. Pairs with one run after every other pair (the V8 seed does not survive them). */
+	setup?: SetupState;
 	/** Runs on the plugin page before it navigates (e.g. to stall or fail a request). */
 	before?: ( page: Page ) => Promise< void >;
 	/** Puts both sides into the same state (e.g. a menu or dialog open). */
@@ -101,6 +104,56 @@ export const pairs: Pair[] = [
 		concept: 'bookings.html',
 		plugin: async page => page.getByRole( 'button', { name: 'New Booking' } ).click(),
 		v8: async page => page.locator( '[data-do="new"]' ).first().click(),
+	},
+];
+
+const WELCOME = /^(Welcome|Good (morning|afternoon|evening))/;
+
+export const onboardingPairs: Pair[] = [
+	...( [ 'start', 'blocked', 'ready', 'empty', 'quiet' ] as const ).map( state => ( {
+		name: `onboarding-${ state }`,
+		route: '/dashboard',
+		heading: WELCOME,
+		concept: 'index.html',
+		conceptQuery: `?demo=${ state }`,
+		setup: state,
+	} ) ),
+	{
+		name: 'onboarding-publish-confirm',
+		route: '/dashboard',
+		heading: WELCOME,
+		concept: 'index.html',
+		conceptQuery: '?demo=ready',
+		setup: 'ready',
+		plugin: async page => page.getByRole( 'region' ).getByRole( 'button', { name: 'Review page' } ).click(),
+		v8: async page => page.locator( '[data-admin="publish"]' ).first().click(),
+	},
+	{
+		name: 'onboarding-created',
+		route: '/dashboard',
+		heading: WELCOME,
+		concept: 'index.html',
+		conceptQuery: '?demo=ready',
+		setup: 'ready',
+		plugin: async page => {
+			await page.getByRole( 'region' ).getByRole( 'button', { name: 'Review page' } ).click();
+			await page.getByRole( 'button', { name: 'Create page' } ).click();
+			await page.getByRole( 'dialog', { name: /Booking page (created|found)/ } ).waitFor();
+		},
+		v8: async page => {
+			await page.locator( '[data-admin="publish"]' ).first().click();
+			await page.locator( '[data-admin="confirm-page"]' ).click();
+		},
+	},
+	{
+		name: 'onboarding-page-manager',
+		route: '/dashboard',
+		heading: WELCOME,
+		concept: 'index.html',
+		conceptQuery: '?demo=quiet',
+		setup: 'quiet',
+		plugin: async page => page.getByRole( 'button', { name: 'Booking page options' } ).click(),
+		v8: async page => page.locator( '[data-admin="page"]' ).first().click(),
 	},
 ];
 

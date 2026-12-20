@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 const paths = {
 	alert: 'M11 4a1.2 1.2 0 0 1 2 0l9 15q1 2-1 2H3q-2 0-1-2ZM12 9v5m0 3v.3',
 	arrowDown: 'M12 5v14M5 12l7 7 7-7',
+	arrowLeft: 'M20 12H4m6-6-6 6 6 6',
 	arrowRight: 'M4 12h16m-6-6 6 6-6 6',
 	arrowUp: 'M12 19V5M5 12l7-7 7 7',
 	bell: 'M5 10a7 7 0 1 1 14 0c0 5 3 5 2 7H3c-1-2 2-2 2-7Zm5 10q2 3 4 0',
@@ -16,6 +17,7 @@ const paths = {
 	chevronLeft: 'm15 6-6 6 6 6',
 	chevronRight: 'm9 6 6 6-6 6',
 	clock: 'M12 7v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',
+	code: 'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
 	copy: 'M9 8h10q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2V10q0-2 1-2ZM4 16q-1 0-1-2V5q0-2 2-2h9q2 0 2 2',
 	dollar: 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
 	download: 'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
@@ -42,6 +44,7 @@ const paths = {
 	plus: 'M12 4v16M4 12h16',
 	retry: 'M4 11a8 8 0 1 1 1 5M4 4v7h7',
 	search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15.5 15.5 21 21',
+	sparkle: 'M10 4c0 5 3 8 8 8-5 0-8 3-8 8 0-5-3-8-8-8 5 0 8-3 8-8ZM19 2v6M16 5h6',
 	settings:
 		'M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42',
 	sliders:
@@ -59,6 +62,7 @@ export type IconName = keyof typeof paths;
 
 // Directional glyphs point the other way in right-to-left layouts.
 const MIRRORED: ReadonlySet< IconName > = new Set( [
+	'arrowLeft',
 	'arrowRight',
 	'chevronLeft',
 	'chevronRight',

@@ -23,15 +23,6 @@ requested business-local period (default `last_7_days`), in integer minor units,
 - **WHEN** a user without `manage_options` requests `GET /dashboard/statistics`
 - **THEN** the response is 403
 
-### Requirement: Get started checklist
-Until a service, working hours and a booking page exist, the Dashboard SHALL show a "Get started"
-card with those steps plus optional Stripe. Each step links to its screen; publishing the page is one
-click (`setup/booking_page`) and refreshes the checklist. The card disappears when the three required steps are done.
-
-#### Scenario: One-click page
-- **WHEN** the owner clicks Create my booking page
-- **THEN** the step turns done and a View page link appears
-
 ### Requirement: Timestamps are UTC
 `created_at` and `updated_at` of bookings and payments SHALL be written in UTC regardless of the database session timezone, so expiry, reminders and trends are correct.
 

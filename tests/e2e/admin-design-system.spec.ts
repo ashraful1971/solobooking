@@ -1,6 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import { test, expect } from './support/fixtures';
-import { clearLayoutPreferences, ensureAdmin } from './support/wp';
+import { dayAhead } from './support/dates';
+import { uniqueEmail } from './support/run-id';
+import { clearLayoutPreferences, ensureAdmin, resetData, seedBooking } from './support/wp';
 
 const ADMIN = '/wp-admin/admin.php?page=solo-booking#';
 const PLUGIN_STYLES = 'link[id^="solo-booking-"][rel="stylesheet"]';
@@ -33,8 +35,17 @@ async function savedPreference( page: Page, action: () => Promise< void > ): Pro
 }
 
 test.describe( 'admin design system', () => {
-	test.beforeEach( () => clearLayoutPreferences() );
-	test.afterAll( () => clearLayoutPreferences() );
+	// A site with no bookings shows first-run onboarding, so the regular dashboard needs one.
+	test.beforeAll( () => resetData( 'fixture' ) );
+	// The suite purges bookings after every test, so each one seeds its own.
+	test.beforeEach( () => {
+		clearLayoutPreferences();
+		seedBooking( uniqueEmail( 'design' ), dayAhead( 1 ).iso, '10:00' );
+	} );
+	test.afterAll( () => {
+		clearLayoutPreferences();
+		resetData( 'fixture' );
+	} );
 
 	test.describe( 'native shell', () => {
 		test( 'keeps the WP admin bar and menu, folds with the menu, and has no scrollbar on a short page', async ( {

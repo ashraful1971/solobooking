@@ -13,6 +13,7 @@ import BookingFormPanel from './panels/BookingFormPanel';
 import Icon from '@/components/atoms/Icon';
 import type { IconName } from '@/components/atoms/Icon';
 import type { Settings as SettingsMap } from '@/types/api';
+import { useSetupReturn } from '@/shared/setup';
 import { useSaveSettings, useSettings } from './api';
 
 type TabKey = 'profile' | 'availability' | 'payments' | 'notifications' | 'booking-form';
@@ -75,6 +76,7 @@ const Settings = () => {
 	} );
 	const { data, isPending, isError, error, refetch } = useSettings();
 	const save = useSaveSettings();
+	const setupReturn = useSetupReturn();
 	const [ draft, setDraft ] = useState< SettingsMap >( {} );
 
 	const mergedSettings: SettingsMap = { ...data?.settings, ...draft };
@@ -82,7 +84,13 @@ const Settings = () => {
 	const panelProps = {
 		settings: mergedSettings,
 		onChange: ( key: string, value: string ) => setDraft( prev => ( { ...prev, [ key ]: value } ) ),
-		onSave: () => save.mutate( mergedSettings, { onSuccess: () => setDraft( {} ) } ),
+		onSave: () =>
+			save.mutate( mergedSettings, {
+				onSuccess: () => {
+					setDraft( {} );
+					void setupReturn.onSaved();
+				},
+			} ),
 		isLoading: save.isPending,
 	};
 
@@ -116,6 +124,7 @@ const Settings = () => {
 	return (
 		<PageLayout title={ __( 'Settings', 'solo-booking' ) } tile={ <PageMark name="settings" /> }>
 			<div className="sb-page">
+				{ setupReturn.bar }
 				<div className="sb-grid-settings">
 					{ /* Left nav */ }
 					<div className="sb-settings-nav">

@@ -7,19 +7,22 @@ import { legacyRedirects, routes } from './config/routes';
 import { queryClient } from './lib/queryClient';
 import { PORTAL_ID } from './lib/portal';
 import AppShell from './layout/AppShell';
+import { BookingPageDialogsProvider } from './shared/setup';
 
 const App = () => (
 	<AppShell>
-		<Routes>
-			<Route index element={ <Navigate to="/dashboard" replace /> } />
-			{ routes.map( route => (
-				<Route key={ route.path } path={ route.path } element={ <route.component /> } />
-			) ) }
-			{ Object.entries( legacyRedirects ).map( ( [ from, to ] ) => (
-				<Route key={ from } path={ from } element={ <Navigate to={ to } replace /> } />
-			) ) }
-			<Route path="*" element={ <Navigate to="/dashboard" replace /> } />
-		</Routes>
+		<BookingPageDialogsProvider>
+			<Routes>
+				<Route index element={ <Navigate to="/dashboard" replace /> } />
+				{ routes.map( route => (
+					<Route key={ route.path } path={ route.path } element={ <route.component /> } />
+				) ) }
+				{ Object.entries( legacyRedirects ).map( ( [ from, to ] ) => (
+					<Route key={ from } path={ from } element={ <Navigate to={ to } replace /> } />
+				) ) }
+				<Route path="*" element={ <Navigate to="/dashboard" replace /> } />
+			</Routes>
+		</BookingPageDialogsProvider>
 	</AppShell>
 );
 

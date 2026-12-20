@@ -17,6 +17,13 @@ final class BusinessProfile {
 		return (string) ( Option::get( 'business_name' ) ?: get_bloginfo( 'name' ) );
 	}
 
+	/** The owner's name: the saved profile name, else the signed-in user's display name. */
+	public static function ownerName(): string {
+		$name = trim( (string) Option::get( 'name' ) );
+
+		return '' !== $name ? $name : (string) wp_get_current_user()->display_name;
+	}
+
 	/** Where customers reach the owner: the reply-to address, else the owner's email. */
 	public static function email(): string {
 		return (string) ( Option::get( 'reply_to_email' ) ?: Option::get( 'admin_email' ) ?: get_option( 'admin_email' ) );

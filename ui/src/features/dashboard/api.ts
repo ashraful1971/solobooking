@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import type { ApiResponse } from '@/types/api';
@@ -48,14 +48,3 @@ export const useDashboardStatistics = ( { range, from, to }: StatisticsQuery, en
 		placeholderData: keepPreviousData,
 		enabled,
 	} );
-
-// Kept for the legacy SetupChecklist until C4's onboarding replaces it.
-export function useCreateBookingPage() {
-	const queryClient = useQueryClient();
-	return useMutation( {
-		mutationFn: async () =>
-			( await api.post< ApiResponse< { url: string; edit_url: string } > >( 'setup/booking_page' ) )
-				.data,
-		onSuccess: () => queryClient.invalidateQueries( { queryKey: queryKeys.dashboard } ),
-	} );
-}

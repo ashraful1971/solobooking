@@ -312,7 +312,7 @@ The setup views SHALL follow V8: a two-column grid above 1000px (side column `cl
 - **THEN** each step button sits under its text, the document has no horizontal scrollbar and controls are at least 40px tall
 
 ### Requirement: Motion
-Progress segments SHALL animate with `sb-grow-bar` and loading skeletons with `sb-shimmer`, and both SHALL be static under `prefers-reduced-motion: reduce` and `data-sb-motion="reduce"`.
+Progress segments SHALL animate with `sb-fill-x` and loading skeletons with `sb-shimmer`, and both SHALL be static under `prefers-reduced-motion: reduce` and `data-sb-motion="reduce"`.
 
 #### Scenario: Reduced motion
 - **WHEN** the OS requests reduced motion

@@ -109,15 +109,6 @@ shape, for admins only. Users with `manage_options` SHALL bypass public rate lim
 - **WHEN** an admin loads many months in a minute
 - **THEN** no request is answered 429
 
-### Requirement: Setup status
-`GET /dashboard` SHALL include `setup` with `has_service`, `has_availability`, `has_booking_page`,
-`booking_page_url` and `payments_ready`. `POST /setup/booking_page` SHALL create, or return, one
-published page titled "Book an appointment" containing the shortcode.
-
-#### Scenario: Repeated page creation
-- **WHEN** the endpoint is called twice
-- **THEN** one page exists and both calls return its URLs
-
 ### Requirement: Owners can add a booking
 A New Booking drawer (Dashboard and Bookings) SHALL collect service, date and slot (from `admin/slots`),
 client name, email, phone, optional notes, paid or not paid (only when a payment is due) and whether to

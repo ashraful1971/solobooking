@@ -1,4 +1,4 @@
-import { useRef, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import Button from '@/components/atoms/Button';
 
@@ -7,6 +7,8 @@ interface CopyFieldProps {
 	label: string;
 	copyLabel?: string;
 	onCopied?: () => void;
+	/** Select the text on mount (the copy failed elsewhere; the owner copies by hand). */
+	selectOnMount?: boolean;
 }
 
 // Reference: design-concepts/coast-v8/admin.css (.copy-band).
@@ -15,14 +17,28 @@ const CopyField = ( {
 	label,
 	copyLabel = __( 'Copy', 'solo-booking' ),
 	onCopied,
+	selectOnMount,
 }: CopyFieldProps ) => {
 	const input = useRef< HTMLInputElement >( null );
+	const reset = useRef( 0 );
 	const [ state, setState ] = useState< 'idle' | 'copied' | 'failed' >( 'idle' );
+
+	useEffect( () => {
+		if ( selectOnMount ) {
+			input.current?.focus();
+			input.current?.select();
+			setState( 'failed' );
+		}
+	}, [ selectOnMount ] );
+
+	useEffect( () => () => window.clearTimeout( reset.current ), [] );
 
 	const copy = async () => {
 		try {
 			await navigator.clipboard.writeText( value );
 			setState( 'copied' );
+			window.clearTimeout( reset.current );
+			reset.current = window.setTimeout( () => setState( 'idle' ), 1800 );
 			onCopied?.();
 		} catch {
 			input.current?.select();
@@ -52,7 +68,7 @@ const CopyField = ( {
 			</div>
 			{ state === 'failed' && (
 				<p role="status" className="mt-1 text-meta text-muted">
-					{ __( 'Press Ctrl+C or ⌘C to copy the selected link.', 'solo-booking' ) }
+					{ __( 'Text selected. Use your device’s Copy command.', 'solo-booking' ) }
 				</p>
 			) }
 		</div>
