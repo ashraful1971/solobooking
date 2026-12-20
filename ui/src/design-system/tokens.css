@@ -56,6 +56,14 @@
 		--sb-palette-rose-fg: #98503c;
 		--sb-palette-honey-bg: #f5eddb;
 		--sb-palette-honey-fg: #875925;
+		--sb-palette-peach-bg: #ffe4d3;
+		--sb-palette-peach-fg: #ac5026;
+		--sb-palette-blue-bg: #e7eef7;
+		--sb-palette-blue-fg: #516e91;
+		--sb-palette-mint-bg: #e4f2dd;
+		--sb-palette-mint-fg: #3a6a42;
+		--sb-palette-orchid-bg: #f6e4f1;
+		--sb-palette-orchid-fg: #884c75;
 
 		/* ── Semantic colours ───────────────────────────────────── */
 		--sb-color-text: var(--sb-palette-ink);
@@ -143,6 +151,24 @@
 		--sb-color-heading-success-to: #fbfdfb;
 		--sb-color-art-cool: #eff6f2;
 		--sb-color-art-warm: #fcf0df;
+
+		/* ── Services: list rows, details panel, editor ─────────── */
+		--sb-color-row-hover: #f7f8f5;
+		--sb-color-row-selected: #f0f7f3;
+		--sb-color-row-selected-border: #c8dfd5;
+		--sb-color-row-divider: #eff0ec;
+		--sb-color-more-hover: #182a2210;
+		--sb-color-text-detail: #606963;
+		--sb-color-text-meta: #48534e;
+		--sb-color-text-dimmed: #69726d;
+		--sb-color-meter-session: #408471;
+		--sb-color-meter-buffer-a: #e59165;
+		--sb-color-meter-buffer-b: #f6b995;
+		--sb-color-legend: #59645e;
+		--sb-color-estimate-bg: #eef6f1;
+		--sb-color-estimate-fg: #265a4c;
+		--sb-color-banner-badge: #fffcf5ed;
+		--sb-color-deposit-note: var(--sb-palette-green-700);
 
 		/* ── Dashboard: hero, calendar, charts, day tour ────────── */
 		--sb-color-hero-title: #242820;

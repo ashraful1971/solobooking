@@ -8,4 +8,5 @@
 - Zero-decimal currencies (JPY…): money is assumed to have 2 minor digits plugin-wide (pre-existing).
 - At ≤782px the page header sits ~14–20 px lower than V8 (shell chrome, C1).
 - Container queries vs viewport breakpoints for the folded WP menu (C1).
-- Bump the plugin version so migrations re-run on existing installs, and regenerate the POT.
+- Bump `SOLO_BOOKING_VERSION` (and the header version) so the C5 `AddServiceTileColor` migration runs on existing 1.0.0 sites, and regenerate the POT.
+- Manual reduced-motion + pseudo-locale (long translation) pass across all V8 screens (deferred from C5 task 5.5).

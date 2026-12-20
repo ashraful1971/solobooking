@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
+use Techimium\SoloBooking\App\Models\Option;
 
 class BookingTypeService {
 
@@ -18,7 +19,7 @@ class BookingTypeService {
 	}
 
 	public function create( array $data ): BookingType {
-		$type = BookingType::create( $data );
+		$type = BookingType::create( $data )->assignTileColor();
 		$this->slotService->flushCache();
 
 		return $type;
@@ -50,5 +51,16 @@ class BookingTypeService {
 		$this->slotService->flushCache();
 
 		return $archived;
+	}
+
+	/** Whole-catalogue totals and the settings the Services screen needs next to the list. */
+	public function listContext(): array {
+		return array(
+			'counts'  => BookingType::counts(),
+			'context' => array(
+				'default_buffer' => $this->slotService->defaultBufferMinutes(),
+				'owner_name'     => (string) Option::get( 'name' ),
+			),
+		);
 	}
 }

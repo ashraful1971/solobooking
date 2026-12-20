@@ -92,7 +92,8 @@ test.describe( 'design-system chrome', () => {
 	test( 'confirm dialog', async ( { page } ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await page.goto( '/wp-admin/admin.php?page=solo-booking#/booking_types' );
-		await page.getByRole( 'button', { name: /delete/i } ).first().click();
+		await page.getByRole( 'button', { name: /More actions for/ } ).first().click();
+		await page.getByRole( 'menuitem', { name: 'Delete service' } ).click();
 		await expect( page.getByRole( 'alertdialog' ) ).toHaveScreenshot( 'chrome-confirm-dialog.png' );
 	} );
 

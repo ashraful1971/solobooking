@@ -40,5 +40,6 @@ fi
 
 wp plugin activate solo-booking
 wp rewrite structure '/%postname%/' --hard
+wp option delete sb_db_version >/dev/null 2>&1 || true
 wp eval-file "$plugin_root/tests/e2e/fixtures/reset.php" "${E2E_RESET_MODE:-fixture}"
 wp cache flush >/dev/null

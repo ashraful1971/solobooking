@@ -27,7 +27,13 @@ export function parseMoneyInput( text: string ): { cents?: number; error?: strin
 	if ( trimmed === '' ) {
 		return { cents: undefined };
 	}
-	const amount = /^-?\d*\.?\d+$/.test( trimmed ) ? Number( trimmed ) : NaN;
+	if ( /^-\d*\.?\d+$/.test( trimmed ) ) {
+		return { error: __( 'Enter an amount of 0 or more.', 'solo-booking' ) };
+	}
+	if ( /^\d*\.\d{3,}$/.test( trimmed ) ) {
+		return { error: __( 'Use at most two decimal places.', 'solo-booking' ) };
+	}
+	const amount = /^\d*\.?\d+$/.test( trimmed ) ? Number( trimmed ) : NaN;
 	if ( ! Number.isFinite( amount ) ) {
 		return { error: __( 'Enter a valid amount, like 49.99.', 'solo-booking' ) };
 	}
@@ -67,4 +73,18 @@ export function depositCents(
 		return Math.max( 0, Math.min( depositValue || 0, priceCents ) );
 	}
 	return 0;
+}
+
+/**
+ * What is still owed at the appointment once the deposit is paid; 0 for a free service.
+ * @param priceCents
+ * @param depositType
+ * @param depositValue
+ */
+export function remainingCents(
+	priceCents: number,
+	depositType: string | undefined,
+	depositValue: number,
+): number {
+	return Math.max( 0, priceCents ) - depositCents( priceCents, depositType, depositValue );
 }

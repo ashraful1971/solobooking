@@ -35,6 +35,7 @@ interface DialogProps extends VariantProps< typeof dialogVariants > {
 	role?: 'dialog' | 'alertdialog';
 	className?: string;
 	onCloseAutoFocus?: ( event: Event ) => void;
+	onOpenAutoFocus?: ( event: Event ) => void;
 }
 
 const Dialog = ( {
@@ -49,6 +50,7 @@ const Dialog = ( {
 	role = 'dialog',
 	className,
 	onCloseAutoFocus,
+	onOpenAutoFocus,
 }: DialogProps ) => (
 	<DialogPrimitive.Root open={ open } onOpenChange={ onOpenChange }>
 		{ trigger && <DialogPrimitive.Trigger asChild>{ trigger }</DialogPrimitive.Trigger> }
@@ -57,6 +59,7 @@ const Dialog = ( {
 			<DialogPrimitive.Content
 				role={ role }
 				onCloseAutoFocus={ onCloseAutoFocus }
+				onOpenAutoFocus={ onOpenAutoFocus }
 				className={ cn( dialogVariants( { size } ), className ) }
 				{ ...( description ? {} : { 'aria-describedby': undefined } ) }
 			>

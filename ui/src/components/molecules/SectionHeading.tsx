@@ -23,6 +23,13 @@ const headingVariants = cva(
 	},
 );
 
+/**
+ * The heading band without a title, for panels whose heading holds tabs or tools.
+ * @param tone
+ */
+export const sectionHeadingClasses = ( tone?: VariantProps< typeof headingVariants >[ 'tone' ] ) =>
+	headingVariants( { tone } );
+
 interface SectionHeadingProps extends VariantProps< typeof headingVariants > {
 	title: string;
 	icon?: IconName;

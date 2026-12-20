@@ -21,7 +21,7 @@ interface MenuProps {
 // Reference: design-concepts/coast-v8/style.css (#ranges, #period-menu, .more). Arrow keys,
 // typeahead, Escape and focus return come from Radix.
 const Menu = ( { trigger, items, label, align = 'start' }: MenuProps ) => (
-	<DropdownMenu.Root>
+	<DropdownMenu.Root modal={ false }>
 		<DropdownMenu.Trigger asChild>{ trigger }</DropdownMenu.Trigger>
 		<DropdownMenu.Portal container={ portalContainer() }>
 			<DropdownMenu.Content

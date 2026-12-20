@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Http\Requests\BookingTypeListRequest;
 use Techimium\SoloBooking\App\Http\Requests\BookingTypeRequest;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Services\BookingTypeService;
@@ -31,12 +32,19 @@ class BookingTypeController {
 	}
 
 	public function index( Request $request ): Response {
-		$page = (int) ( $request->page ?? 1 );
+		$list = ( new BookingTypeListRequest() )->validate( $request->all() );
+
+		$page = BookingType::query()
+			->status( $list['status'] )
+			->matching( $list['search'] )
+			->with_count( 'bookings' )
+			->sort_by( $list['sort'], $list['direction'] )
+			->paginate( $list['page'], $list['per_page'] );
 
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => BookingType::query()->paginate( $page ),
+				'data'    => array_merge( $page, $this->bookingTypes->listContext() ),
 			),
 			Response::OK
 		);
@@ -87,7 +95,7 @@ class BookingTypeController {
 				'message' => $archived
 					? __( 'Service archived — it has existing bookings.', 'solo-booking' )
 					: __( 'Service has been deleted', 'solo-booking' ),
-				'data'    => array(),
+				'data'    => array( 'archived' => $archived ),
 			),
 			Response::OK
 		);

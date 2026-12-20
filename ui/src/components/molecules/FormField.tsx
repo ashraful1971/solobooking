@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Input, Select, Textarea } from '@/components/atoms/Input';
 
 interface FormFieldProps {
-	label: string;
+	label: ReactNode;
 	hint?: string;
 	required?: boolean;
 	error?: string;

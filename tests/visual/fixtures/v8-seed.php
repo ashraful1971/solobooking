@@ -72,8 +72,10 @@ $catalog = array(
 	4 => array( 'Portfolio review', 'Get specific feedback on your best work and how to present it to potential clients.', 45, 9000, 10, '', 0, 1 ),
 	5 => array( 'Brand workshop', 'Define your audience and map out the voice, colors and visual direction of your brand.', 90, 24000, 30, DepositType::PERCENT, 50, 0 ),
 );
-$types = array();
-foreach ( $catalog as $key => list( $name, $description, $duration, $price, $buffer, $depositType, $depositAmount, $active ) ) {
+// V8 lists newest first, so the catalogue is created last-to-first; tile colours follow the concept.
+$tile_colors = array( 1 => 'peach', 2 => 'lilac', 3 => 'aqua', 4 => 'honey', 5 => 'blue' );
+$types       = array();
+foreach ( array_reverse( $catalog, true ) as $key => list( $name, $description, $duration, $price, $buffer, $depositType, $depositAmount, $active ) ) {
 	$types[ $key ] = BookingType::create(
 		array(
 			'name'           => $name,
@@ -84,9 +86,11 @@ foreach ( $catalog as $key => list( $name, $description, $duration, $price, $buf
 			'deposit_type'   => $depositType,
 			'deposit_amount' => $depositAmount,
 			'active'         => $active,
+			'tile_color'     => $tile_colors[ $key ],
 		)
 	);
 }
+ksort( $types );
 
 // [ concept day, start minute, service, name, status, payment ] from schedule.js.
 $schedule = array(

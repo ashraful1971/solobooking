@@ -12,7 +12,14 @@ interface ConfirmDialogProps {
 	confirmLabel?: string;
 	tone?: 'default' | 'danger';
 	onConfirm: () => void;
-	children: ReactElement;
+	/** Opens the dialog; omit it to control the dialog with `open`. */
+	children?: ReactElement;
+	/** Controlled mode: the dialog stays open until the owner closes it, so a failure can be shown. */
+	open?: boolean;
+	onOpenChange?: ( open: boolean ) => void;
+	busy?: boolean;
+	error?: string;
+	onCloseAutoFocus?: ( event: Event ) => void;
 }
 
 // Reference: design-concepts/coast-v8 (confirm dialogs, save-failed.png). Outside clicks
@@ -24,26 +31,45 @@ const ConfirmDialog = ( {
 	tone = 'default',
 	onConfirm,
 	children,
+	open,
+	onOpenChange,
+	busy,
+	error,
+	onCloseAutoFocus,
 }: ConfirmDialogProps ) => (
-	<AlertDialog.Root>
-		<AlertDialog.Trigger asChild>{ children }</AlertDialog.Trigger>
+	<AlertDialog.Root open={ open } onOpenChange={ onOpenChange }>
+		{ children && <AlertDialog.Trigger asChild>{ children }</AlertDialog.Trigger> }
 		<AlertDialog.Portal container={ portalContainer() }>
 			<AlertDialog.Overlay className={ overlayClasses } />
-			<AlertDialog.Content className="fixed start-1/2 top-1/2 z-[var(--sb-z-overlay)] w-[94%] max-w-[410px] -translate-x-1/2 -translate-y-1/2 rounded-dialog border border-line-overlay bg-surface p-6 text-ink shadow-dialog animate-[sb-dialog-in_var(--sb-duration-medium)_var(--sb-ease-emphasis)] focus:outline-none rtl:translate-x-1/2">
+			<AlertDialog.Content
+				onCloseAutoFocus={ onCloseAutoFocus }
+				className="fixed start-1/2 top-1/2 z-[var(--sb-z-overlay)] w-[94%] max-w-[410px] -translate-x-1/2 -translate-y-1/2 rounded-dialog border border-line-overlay bg-surface p-6 text-ink shadow-dialog animate-[sb-dialog-in_var(--sb-duration-medium)_var(--sb-ease-emphasis)] focus:outline-none rtl:translate-x-1/2"
+			>
 				<AlertDialog.Title className="text-subtitle font-[640] tracking-[-0.03em]">
 					{ title }
 				</AlertDialog.Title>
 				<AlertDialog.Description className="mt-[5px] text-body leading-[1.5] text-muted">
 					{ description }
 				</AlertDialog.Description>
+				{ error && (
+					<p role="alert" className="mt-3 text-ui text-danger-fg">
+						{ error }
+					</p>
+				) }
 				<div className="mt-6 flex flex-wrap justify-end gap-[10px]">
 					<AlertDialog.Cancel asChild>
-						<Button>{ __( 'Cancel', 'solo-booking' ) }</Button>
+						<Button disabled={ busy }>{ __( 'Cancel', 'solo-booking' ) }</Button>
 					</AlertDialog.Cancel>
 					<AlertDialog.Action asChild>
 						<Button
 							variant="primary"
-							onClick={ onConfirm }
+							loading={ busy }
+							onClick={ event => {
+								if ( open !== undefined ) {
+									event.preventDefault();
+								}
+								onConfirm();
+							} }
 							className={ cn(
 								tone === 'danger' &&
 									'border-danger-fg from-danger-fg to-danger-fg enabled:hover:bg-danger-fg enabled:hover:brightness-110',

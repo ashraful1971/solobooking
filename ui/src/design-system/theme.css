@@ -113,6 +113,22 @@
 	--color-chart-fill: var(--sb-color-chart-fill);
 	--color-report-foot: var(--sb-color-report-foot);
 
+	--color-row-hover: var(--sb-color-row-hover);
+	--color-row-selected: var(--sb-color-row-selected);
+	--color-row-selected-line: var(--sb-color-row-selected-border);
+	--color-row-divider: var(--sb-color-row-divider);
+	--color-more-hover: var(--sb-color-more-hover);
+	--color-detail: var(--sb-color-text-detail);
+	--color-row-text: var(--sb-color-text-meta);
+	--color-dimmed: var(--sb-color-text-dimmed);
+	--color-meter-session: var(--sb-color-meter-session);
+	--color-meter-buffer-a: var(--sb-color-meter-buffer-a);
+	--color-meter-buffer-b: var(--sb-color-meter-buffer-b);
+	--color-legend: var(--sb-color-legend);
+	--color-estimate-bg: var(--sb-color-estimate-bg);
+	--color-estimate-fg: var(--sb-color-estimate-fg);
+	--color-banner-badge: var(--sb-color-banner-badge);
+
 	--text-caption: var(--sb-text-2xs);
 	--text-meta: var(--sb-text-xs);
 	--text-small: var(--sb-text-sm);

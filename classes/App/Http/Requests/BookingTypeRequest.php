@@ -32,7 +32,7 @@ class BookingTypeRequest extends FormRequest {
 
 	public function rules(): array {
 		return array(
-			'name'           => array( 'required' ),
+			'name'           => array( 'required', 'max:255' ),
 			'description'    => array( 'nullable', 'max:2000' ),
 			'duration'       => array( 'required', 'integer', 'min:1' ),
 			'price'          => array( 'nullable', 'integer', 'min:0', 'max:' . self::MAX_CENTS ),

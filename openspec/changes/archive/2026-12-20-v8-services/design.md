@@ -377,3 +377,19 @@ uninstall.
   the server message is used for the archived outcome and for errors.
 - `tests/visual` seed renders colours exactly as V8 only because the five fixture services have
   distinct initials and ids 1–5.
+- 820px: the compared plugin screen auto-folds the WordPress menu (WP behaviour) and wraps header
+  actions as on every other V8 screen, so full-page diff is high (≈30% expanded, ≈16% folded); the
+  Services content itself matches.
+- Seed creates the catalogue last-to-first so V8's newest-first order matches, and sets V8's tile
+  colours explicitly.
+- Dialog fields have V8 placeholders; the estimate omits the deposit part when there is none.
+
+## Reconciliation with C4 and implementation notes
+
+- `CoastalBanner` atom dropped: the details banner reuses `.sb-coast-art` + `bg-surface-warm`.
+- No `useToggleBookingType`: the switch/menu reuse `useSaveBookingType` with `recordToPayload`.
+- C4 hooks preserved: `useSetupReturn().bar`, auto-open of the editor when `?step=service` and the
+  catalogue is empty, `onSaved()` after every save and after a toggle only when switching ON.
+- `Dialog` gained `onOpenAutoFocus`; `ConfirmDialog` gained controlled mode, `busy` and `error`.
+- The column-absent guard for `tile_color` was dropped; C12 bumps the version so migrations re-run.
+- A negative price is left to the server (422 shown in the dialog).

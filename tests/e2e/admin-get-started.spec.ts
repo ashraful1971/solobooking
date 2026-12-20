@@ -22,10 +22,10 @@ test.describe( 'get started journey', () => {
 		// Step 1: the Services editor opens straight away and returns here after a save.
 		await hero.getByRole( 'button', { name: 'Add service' } ).click();
 		await expect( page.getByRole( 'link', { name: 'Back to setup' } ) ).toBeVisible();
-		const editor = page.getByRole( 'dialog', { name: 'New Service' } );
-		await editor.getByLabel( 'Service Name' ).fill( 'Strategy session' );
+		const editor = page.getByRole( 'dialog', { name: 'New service' } );
+		await editor.getByLabel( 'Service name' ).fill( 'Strategy session' );
 		await editor.getByLabel( 'Price (USD)' ).fill( '25' );
-		await editor.getByRole( 'button', { name: 'Create Service' } ).click();
+		await editor.getByRole( 'button', { name: 'Create service' } ).click();
 
 		await expect( hero ).toContainText( '1 of 3 steps complete' );
 		await expect( page.getByText( 'Setup updated' ).first() ).toBeVisible();

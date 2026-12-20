@@ -98,6 +98,30 @@ export const pairs: Pair[] = [
 		v8: openConceptPreferences,
 	},
 	{
+		name: 'services-new-dialog',
+		route: '/booking_types',
+		heading: 'Services',
+		concept: 'services.html',
+		plugin: async page => page.getByRole( 'button', { name: 'New service' } ).first().click(),
+		v8: async page => page.locator( '[data-do="create"]' ).click(),
+	},
+	{
+		name: 'services-edit-dialog',
+		route: '/booking_types',
+		heading: 'Services',
+		concept: 'services.html',
+		plugin: async page => page.getByRole( 'button', { name: 'Edit service' } ).click(),
+		v8: async page => page.locator( '[data-do="edit"]' ).click(),
+	},
+	{
+		name: 'services-client-preview',
+		route: '/booking_types',
+		heading: 'Services',
+		concept: 'services.html',
+		plugin: async page => page.getByRole( 'button', { name: 'Client preview' } ).click(),
+		v8: async page => page.locator( '[data-do="preview"]' ).click(),
+	},
+	{
 		name: 'new-booking-dialog',
 		route: '/bookings',
 		heading: 'Bookings',
@@ -156,6 +180,33 @@ export const onboardingPairs: Pair[] = [
 		v8: async page => page.locator( '[data-admin="page"]' ).first().click(),
 	},
 ];
+
+export const emptyServicesPair: Pair = {
+	name: 'services-empty',
+	route: '/booking_types',
+	heading: 'Services',
+	concept: 'services.html',
+	conceptQuery: '?demo=blank',
+	before: async page => {
+		await page.route( /solo-booking(\/|%2F)v1(\/|%2F)booking_types(\?|$)/, route =>
+			route.fulfill( {
+				status: 200,
+				contentType: 'application/json',
+				body: JSON.stringify( {
+					success: true,
+					data: {
+						results: [],
+						total: 0,
+						page: 1,
+						limit: 10,
+						counts: { all: 0, active: 0, hidden: 0 },
+						context: { default_buffer: 0, owner_name: '' },
+					},
+				} ),
+			} )
+		);
+	},
+};
 
 export const viewports = [
 	{ width: 1920, height: 972 },

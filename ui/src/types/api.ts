@@ -10,7 +10,15 @@ export interface BookingType {
 	deposit_type?: DepositType | null;
 	deposit_amount?: number | null;
 	active?: boolean;
+	tile_color?: string | null;
 	bookings_count?: number;
+}
+
+export type ServiceStatus = 'all' | 'active' | 'hidden';
+
+export interface BookingTypeList extends PaginatedResponse< BookingType > {
+	counts: Record< ServiceStatus, number >;
+	context: { default_buffer: number; owner_name: string };
 }
 
 export type BookingStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | 'expired';

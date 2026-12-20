@@ -78,10 +78,10 @@ test.describe( 'admin on a 390px phone', () => {
 	test( 'services list and modal fit', async ( { page } ) => {
 		await openScreen( page, '/booking_types', 'Services' );
 		await expectNoHorizontalOverflow( page );
-		await page.getByRole( 'button', { name: 'New Service' } ).click();
-		const modal = page.getByRole( 'dialog', { name: 'New Service' } );
+		await page.getByRole( 'button', { name: 'New service' } ).click();
+		const modal = page.getByRole( 'dialog', { name: 'New service' } );
 		await expect( modal ).toBeVisible();
-		await expect( modal.getByRole( 'button', { name: 'Create Service' } ) ).toBeInViewport();
+		await expect( modal.getByRole( 'button', { name: 'Create service' } ) ).toBeInViewport();
 		await expectNoHorizontalOverflow( page );
 	} );
 
