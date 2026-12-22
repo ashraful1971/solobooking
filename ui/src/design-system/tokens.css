@@ -202,6 +202,24 @@
 		/* ── Bookings: agenda rows, week timeline, filters ──────── */
 		--sb-color-visit-hover: #f1f7f3;
 		--sb-color-visit-divider: #f0f1ed;
+		/* Clients (design-concepts/coast-v8/clients.css). */
+		--sb-color-sort-label: #68716d;
+		--sb-color-on-day: #1b6651;
+		--sb-color-on-day-time: #487160;
+		--sb-color-no-date: #979d99;
+		--sb-color-contact: #47554e;
+		--sb-color-contact-hover: #165846;
+		--sb-color-contact-icon: #578073;
+		--sb-color-contact-copy: #77817b;
+		--sb-color-profile-visit-hover: #f5f8f5;
+		--sb-color-profile-chevron: #84918b;
+		--sb-color-timeline-dot: #aebeb6;
+		--sb-color-timeline-line: #e1e7e2;
+		--sb-color-timeline-booked: #358266;
+		--sb-color-timeline-booked-ring: #e0f1e8;
+		--sb-color-timeline-pending: #e99539;
+		--sb-color-timeline-pending-ring: #ffedd9;
+		--sb-color-rebook: #214f43;
 		--sb-color-date-rule: #e8ece8;
 		--sb-color-filter-on-bg: #e6f1eb;
 		--sb-color-filter-on-border: #b3cfc0;
@@ -305,6 +323,7 @@
 		--sb-shadow-thumb: 0 1px 2px #0002;
 		--sb-shadow-key: inset 0 -1px #24262110;
 		--sb-shadow-art: 0 3px 8px #373b2710, 0 0 0 1px #7549200d;
+		--sb-shadow-avatar: 0 2px 4px #193d3010;
 
 		/* ── Layering ───────────────────────────────────────────── */
 		--sb-z-raised: 1;

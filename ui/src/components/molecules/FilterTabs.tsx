@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import Tooltip from './Tooltip';
 
 export interface FilterTabItem< T extends string = string > {
 	value: T;
@@ -7,6 +8,8 @@ export interface FilterTabItem< T extends string = string > {
 	count?: number;
 	/** A badge after the label (e.g. a CountBadge); its text is part of the tab's name. */
 	badge?: ReactNode;
+	/** A tooltip on hover and keyboard focus (e.g. what "Returning" means). */
+	hint?: string;
 }
 
 interface FilterTabsProps< T extends string > {
@@ -32,7 +35,7 @@ const FilterTabs = < T extends string >( {
 	>
 		{ items.map( item => {
 			const active = item.value === value;
-			return (
+			const button = (
 				<button
 					key={ item.value }
 					type="button"
@@ -52,6 +55,13 @@ const FilterTabs = < T extends string >( {
 					) }
 					{ item.badge }
 				</button>
+			);
+			return item.hint ? (
+				<Tooltip key={ item.value } content={ item.hint }>
+					{ button }
+				</Tooltip>
+			) : (
+				button
 			);
 		} ) }
 	</div>

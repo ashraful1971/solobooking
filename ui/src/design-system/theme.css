@@ -128,6 +128,16 @@
 	--color-estimate-bg: var(--sb-color-estimate-bg);
 	--color-estimate-fg: var(--sb-color-estimate-fg);
 	--color-banner-badge: var(--sb-color-banner-badge);
+	--color-sort-label: var(--sb-color-sort-label);
+	--color-on-day: var(--sb-color-on-day);
+	--color-on-day-time: var(--sb-color-on-day-time);
+	--color-no-date: var(--sb-color-no-date);
+	--color-contact: var(--sb-color-contact);
+	--color-contact-hover: var(--sb-color-contact-hover);
+	--color-contact-icon: var(--sb-color-contact-icon);
+	--color-contact-copy: var(--sb-color-contact-copy);
+	--color-profile-chevron: var(--sb-color-profile-chevron);
+	--color-rebook: var(--sb-color-rebook);
 
 	--text-caption: var(--sb-text-2xs);
 	--text-meta: var(--sb-text-xs);
@@ -166,6 +176,7 @@
 	--shadow-thumb: var(--sb-shadow-thumb);
 	--shadow-key: var(--sb-shadow-key);
 	--shadow-art: var(--sb-shadow-art);
+	--shadow-avatar: var(--sb-shadow-avatar);
 
 	--ease-emphasis: var(--sb-ease-emphasis);
 	--ease-spring: var(--sb-ease-spring);

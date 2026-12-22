@@ -150,6 +150,15 @@ class QueryBuilder {
 		return $this->addCondition( $this->wheres, 'DATE(' . $column . ')', $operator, $value, func_num_args(), false );
 	}
 
+	/** `LOWER(column) = LOWER(%s)`: a case-insensitive match under any collation. */
+	public function where_lower( string $column, string $value ) {
+		$this->assertIdentifier( $column );
+
+		$this->wheres[] = array( $column, 'LOWER', $value );
+
+		return $this;
+	}
+
 	public function where_in( string $column, array $value ) {
 		return $this->where( $column, 'IN', $value );
 	}
@@ -685,6 +694,12 @@ class QueryBuilder {
 			$this->bindings  = array_merge( $this->bindings, $value->bindings );
 
 			return $sql;
+		}
+
+		if ( 'LOWER' === $operator ) {
+			$this->bindings[] = $value;
+
+			return 'LOWER(' . $column . ') = LOWER(%s)';
 		}
 
 		if ( 'EXISTS' === $operator || 'NOT EXISTS' === $operator ) {

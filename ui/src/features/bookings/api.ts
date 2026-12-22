@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { toast } from '@/components/ui/use-toast';
 import { api } from '@/lib/api';
+import { downloadCsv } from '@/lib/download';
 import { queryKeys } from '@/lib/queryKeys';
 import type { ApiResponse, BookingView, BookingsPage, WeekSchedule } from '@/types/api';
 
@@ -74,15 +75,6 @@ export function useWeekSchedule( from: string, to: string ) {
 			).data,
 		placeholderData: keepPreviousData,
 	} );
-}
-
-function downloadCsv( filename: string, csv: string ) {
-	const url = URL.createObjectURL( new Blob( [ csv ], { type: 'text/csv;charset=utf-8' } ) );
-	const link = document.createElement( 'a' );
-	link.href = url;
-	link.download = filename;
-	link.click();
-	setTimeout( () => URL.revokeObjectURL( url ), 0 );
 }
 
 export function useExportBookings() {

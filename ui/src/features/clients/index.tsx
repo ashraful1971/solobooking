@@ -1,216 +1,293 @@
-import { useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import PageLayout from '@/layout/PageLayout';
+import Button from '@/components/atoms/Button';
 import PageMark from '@/components/atoms/PageMark';
-import Avatar from '@/components/atoms/Avatar';
-import Icon from '@/components/atoms/Icon';
-import Skeleton from '@/components/atoms/Skeleton';
-import { DataRow, DataTable } from '@/components/organisms/DataTable';
-import Pagination from '@/components/molecules/Pagination';
-import { EmptyState, ErrorState } from '@/components/molecules/StateViews';
+import Panel from '@/components/atoms/Panel';
+import { EmptyState } from '@/components/molecules/StateViews';
+import { toast } from '@/components/ui/use-toast';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { formatDate } from '@/lib/format';
-import { formatMoney } from '@/lib/money';
-import type { Client } from '@/types/api';
-import ClientDrawer from './components/ClientDrawer';
-import { useClients } from './api';
+import PageLayout from '@/layout/PageLayout';
+import { ApiError } from '@/lib/api';
+import { businessToday } from '@/lib/dates';
+import { useReducedMotion } from '@/lib/motion';
+import { BookingDialog, NewBookingDialog, type BookingPrefill } from '@/shared/booking-editor';
+import type { Booking, ClientFilter, ClientProfileBooking, ClientSort } from '@/types/api';
+import { useClientProfile, useClients, useExportClients } from './api';
+import ClientDirectory from './components/ClientDirectory';
+import ClientHistoryDialog from './components/ClientHistoryDialog';
+import ClientProfile from './components/ClientProfile';
+import { clampedPage, DEFAULT_QUERY } from './lib/params';
+import { resolveSelection, sameClient } from './lib/selection';
+import { nextSortState } from './lib/sort';
+import './clients.css';
 
-const TABLE_COLS =
-	'minmax(0, 2fr) minmax(0, 1.2fr) minmax(56px, 0.6fr) minmax(112px, 1.2fr) minmax(88px, 0.9fr) 80px';
-const MIN_TABLE_WIDTH = 640;
 const SEARCH_DEBOUNCE_MS = 300;
 
-const ellipsis = {
-	overflow: 'hidden',
-	textOverflow: 'ellipsis',
-	whiteSpace: 'nowrap',
-} as const;
-
-const ClientRowSkeleton = () => (
-	<DataRow>
-		<div className="sb-cell-primary" style={ { display: 'flex', alignItems: 'center', gap: 10 } }>
-			<Skeleton width={ 30 } height={ 30 } radius={ 15 } />
-			<div style={ { display: 'flex', flexDirection: 'column', gap: 5 } }>
-				<Skeleton width={ 100 } height={ 12 } />
-				<Skeleton width={ 72 } height={ 10 } />
-			</div>
-		</div>
-		<Skeleton className="sb-cell-full" width={ 90 } height={ 12 } />
-		<Skeleton className="sb-cell-status" width={ 24 } height={ 12 } />
-		<div className="sb-cell-when" style={ { display: 'flex', flexDirection: 'column', gap: 5 } }>
-			<Skeleton width={ 72 } height={ 12 } />
-			<Skeleton width={ 72 } height={ 10 } />
-		</div>
-		<Skeleton className="sb-cell-aside" width={ 40 } height={ 13 } />
-		<Skeleton className="sb-cell-action" width={ 32 } height={ 28 } radius={ 6 } />
-	</DataRow>
-);
-
-const dateOrDash = ( value: string | null ) =>
-	value ? formatDate( value.substring( 0, 10 ) ) : '—';
-
+// Reference: design-concepts/coast-v8/clients.html, clients.js, clients.css.
 const Clients = () => {
+	const [ filter, setFilter ] = useState< ClientFilter >( DEFAULT_QUERY.filter );
+	const [ order, setOrder ] = useState( {
+		sort: DEFAULT_QUERY.sort,
+		direction: DEFAULT_QUERY.direction,
+	} );
 	const [ search, setSearch ] = useState( '' );
 	const [ page, setPage ] = useState( 1 );
-	const [ selected, setSelected ] = useState< Client | null >( null );
-	const debouncedSearch = useDebouncedValue( search, SEARCH_DEBOUNCE_MS );
-	const { data, isPending, isError, error, refetch } = useClients( {
-		page,
-		search: debouncedSearch,
-	} );
+	const [ chosen, setChosen ] = useState< string | null >( null );
+	const [ historyOpen, setHistoryOpen ] = useState( false );
+	const [ viewing, setViewing ] = useState< Booking | null >( null );
+	const [ creating, setCreating ] = useState< BookingPrefill | null >( null );
+	const opener = useRef< HTMLElement | null >( null );
+	const viewAll = useRef< HTMLButtonElement >( null );
+	const handingOff = useRef( false );
+	const reducedMotion = useReducedMotion();
 
+	const typed = search.trim();
+	const debounced = useDebouncedValue( typed, SEARCH_DEBOUNCE_MS );
+	const list = useClients( { search: debounced, filter, ...order, page } );
+	const exporter = useExportClients();
+	const data = list.data;
 	const results = data?.results ?? [];
-	const lastPage = data?.total && data?.limit ? Math.ceil( data.total / data.limit ) : 1;
+	const today = data?.meta.today ?? businessToday( soloBooking.business_tz );
+	const selectedEmail = resolveSelection( results, chosen );
+	const profile = useClientProfile( selectedEmail );
+	const row = results.find( client => sameClient( client.email, selectedEmail ) );
 
-	const renderRows = () => {
-		if ( isPending ) {
-			return [ 0, 1, 2, 3, 4, 5 ].map( i => <ClientRowSkeleton key={ i } /> );
+	// A refetch that emptied the current page steps back to the last page with rows.
+	const stepBack =
+		data && ! list.isPlaceholderData && clampedPage( page, results.length, data.total );
+	useEffect( () => {
+		if ( stepBack ) {
+			setPage( stepBack );
 		}
-		if ( isError ) {
-			return <ErrorState message={ error.message } onRetry={ refetch } />;
+	}, [ stepBack ] );
+
+	// The selected client no longer exists: fall back to the first row of a fresh list.
+	const missing = profile.error instanceof ApiError && profile.error.status === 404;
+	const { refetch: refetchList } = list;
+	useEffect( () => {
+		if ( missing ) {
+			setChosen( null );
+			void refetchList();
 		}
-		if ( results.length === 0 ) {
-			return (
-				<EmptyState
-					icon="users"
-					title={ __( 'No clients found', 'solo-booking' ) }
-					description={
-						debouncedSearch
-							? __( 'Try a different search.', 'solo-booking' )
-							: __( 'Clients appear here after their first booking.', 'solo-booking' )
-					}
-				/>
+	}, [ missing, refetchList ] );
+
+	const restart = () => {
+		setPage( 1 );
+		setChosen( null );
+	};
+
+	const rememberOpener = () => {
+		// eslint-disable-next-line @wordpress/no-global-active-element -- the opener must be read before the dialog takes focus
+		opener.current = document.activeElement as HTMLElement | null;
+	};
+
+	const restoreFocus = ( event: Event ) => {
+		event.preventDefault();
+		const target = opener.current?.isConnected
+			? opener.current
+			: document.querySelector< HTMLElement >( '.sb-cl-row[aria-pressed="true"]' );
+		( target ?? document.querySelector< HTMLElement >( '#solo-booking h1' ) )?.focus();
+	};
+
+	const select = ( email: string ) => {
+		setChosen( email );
+		if ( window.matchMedia( '(max-width: 1000px)' ).matches ) {
+			window.requestAnimationFrame(
+				() =>
+					document.getElementById( 'client-profile' )?.scrollIntoView( {
+						block: 'nearest',
+						behavior: reducedMotion ? 'auto' : 'smooth',
+					} ),
 			);
 		}
-		return results.map( c => (
-			<DataRow key={ c.email.toLowerCase() } onClick={ () => setSelected( c ) }>
-				<div
-					className="sb-cell-primary"
-					style={ { display: 'flex', alignItems: 'center', gap: 10 } }
-				>
-					<Avatar name={ c.name } size="sm" />
-					<div style={ { minWidth: 0 } }>
-						<div style={ { fontWeight: 500, fontSize: 13.5, ...ellipsis } }>{ c.name }</div>
-						<div style={ { fontSize: 11.5, color: 'var(--sb-muted)', ...ellipsis } }>
-							{ c.email }
-						</div>
-					</div>
-				</div>
-
-				<div className="sb-cell-full" style={ { fontSize: 13, paddingRight: 16, ...ellipsis } }>
-					{ c.phone || '—' }
-				</div>
-
-				<div className="sb-cell-status" style={ { fontSize: 13, fontWeight: 500 } }>
-					<span className="sb-count-short">{ c.bookings_count }</span>
-					<span className="sb-count-long">
-						{ sprintf(
-							/* translators: %d: number of bookings */
-							_n( '%d booking', '%d bookings', c.bookings_count, 'solo-booking' ),
-							c.bookings_count,
-						) }
-					</span>
-				</div>
-
-				<div className="sb-cell-when">
-					<div style={ { fontSize: 13, fontWeight: 500 } }>{ dateOrDash( c.last_booking ) }</div>
-					<div style={ { fontSize: 12, color: 'var(--sb-muted)' } }>
-						{ __( 'Next:', 'solo-booking' ) } { dateOrDash( c.next_booking ) }
-					</div>
-				</div>
-
-				<div className="sb-cell-aside" style={ { fontWeight: 600, fontSize: 13.5 } }>
-					{ formatMoney( c.total_paid ) }
-				</div>
-
-				<div className="sb-cell-action" style={ { display: 'flex', gap: 6 } }>
-					<button
-						type="button"
-						className="sb-icon-btn"
-						aria-label={ __( 'View client', 'solo-booking' ) }
-						onClick={ e => {
-							e.stopPropagation();
-							setSelected( c );
-						} }
-						style={ {
-							background: 'none',
-							border: '1px solid var(--sb-border)',
-							borderRadius: 6,
-							padding: '5px 8px',
-							color: 'var(--sb-muted)',
-							cursor: 'pointer',
-							display: 'flex',
-						} }
-					>
-						<Icon name="eye" size={ 13 } />
-					</button>
-				</div>
-			</DataRow>
-		) );
 	};
+
+	const openNew = ( prefill: BookingPrefill = {} ) => {
+		rememberOpener();
+		setCreating( prefill );
+	};
+
+	const openVisit = ( booking: ClientProfileBooking ) => {
+		if ( historyOpen ) {
+			// The history dialog closes first; the booking dialog returns focus to View all.
+			handingOff.current = true;
+			opener.current = viewAll.current;
+			setHistoryOpen( false );
+		} else {
+			rememberOpener();
+		}
+		setViewing( booking );
+	};
+
+	const bookAgain = () => {
+		const client = profile.data?.client;
+		if ( ! client ) {
+			return;
+		}
+		openNew( {
+			name: client.name,
+			email: client.email,
+			phone: client.phone ?? undefined,
+			booking_type_id: client.rebook_booking_type_id ?? undefined,
+		} );
+	};
+
+	const created = ( booking: Booking ) => {
+		setFilter( 'all' );
+		setSearch( '' );
+		setPage( 1 );
+		setChosen( booking.email ?? null );
+	};
+
+	const reset = () => {
+		setFilter( 'all' );
+		setSearch( '' );
+		restart();
+	};
+
+	const summary = data
+		? [
+				sprintf(
+					/* translators: %d: number of clients */
+					_n( '%d client', '%d clients', data.meta.clients, 'solo-booking' ),
+					data.meta.clients,
+				),
+				sprintf(
+					/* translators: %d: number of returning clients */
+					__( '%d returning', 'solo-booking' ),
+					data.meta.returning,
+				),
+		  ].join( ' · ' )
+		: undefined;
+	const searchPending = typed !== debounced;
+	const showProfile = data !== undefined && data.total > 0 && selectedEmail !== null;
+	// Reference: design-concepts/coast-v8/admin.js (firstScreen, Clients).
+	const clear = data?.meta.clients === 0;
 
 	return (
 		<PageLayout
 			title={ __( 'Clients', 'solo-booking' ) }
-			actions={
-				<div
-					className="sb-search-box"
-					style={ {
-						display: 'flex',
-						alignItems: 'center',
-						gap: 8,
-						background: 'var(--sb-card)',
-						border: '1px solid var(--sb-border)',
-						borderRadius: 9,
-						padding: '8px 14px',
-						boxShadow: 'var(--sb-shadow-sm)',
-					} }
-				>
-					<Icon name="search" size={ 14 } className="text-muted" />
-					<input
-						type="search"
-						className="sb-search"
-						value={ search }
-						aria-label={ __( 'Search clients', 'solo-booking' ) }
-						onChange={ e => {
-							setSearch( e.target.value );
-							setPage( 1 );
-						} }
-						placeholder={ __( 'Search clients…', 'solo-booking' ) }
-						style={ {
-							border: 'none',
-							background: 'none',
-							outline: 'none',
-							fontSize: 13.5,
-							color: 'var(--sb-text)',
-							fontFamily: 'inherit',
-						} }
-					/>
-				</div>
-			}
 			tile={ <PageMark name="clients" /> }
+			summary={ summary }
+			preferenceRows="page"
+			actions={
+				clear ? undefined : (
+					<>
+						<Button
+							icon="download"
+							disabled={ ! data || ( data.total === 0 && ! searchPending ) }
+							loading={ exporter.isPending }
+							onClick={ () => exporter.mutate( { search: typed, filter, ...order } ) }
+						>
+							{ __( 'Export CSV', 'solo-booking' ) }
+						</Button>
+						<Button variant="primary" icon="plus" onClick={ () => openNew() }>
+							{ __( 'New booking', 'solo-booking' ) }
+						</Button>
+					</>
+				)
+			}
 		>
-			<div className="sb-page" style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
-				<DataTable
-					columns={ [
-						__( 'Client', 'solo-booking' ),
-						__( 'Phone', 'solo-booking' ),
-						__( 'Bookings', 'solo-booking' ),
-						__( 'Last booking', 'solo-booking' ),
-						__( 'Total paid', 'solo-booking' ),
-						'',
-					] }
-					template={ TABLE_COLS }
-					minWidth={ MIN_TABLE_WIDTH }
-					footer={
-						<Pagination bordered page={ page } lastPage={ lastPage } onChange={ setPage } />
-					}
-				>
-					{ renderRows() }
-				</DataTable>
-
-				<ClientDrawer client={ selected } onClose={ () => setSelected( null ) } />
-			</div>
+			{ clear ? (
+				<Panel aria-label={ __( 'Client directory', 'solo-booking' ) }>
+					<EmptyState
+						icon="people"
+						title={ __( 'Your first client starts here', 'solo-booking' ) }
+						description={ __(
+							'Each booking adds the client’s contact details and appointment history automatically.',
+							'solo-booking',
+						) }
+						action={
+							<Button variant="primary" icon="plus" onClick={ () => openNew() }>
+								{ __( 'New booking', 'solo-booking' ) }
+							</Button>
+						}
+					/>
+				</Panel>
+			) : (
+				<div className="sb-clients">
+					<ClientDirectory
+						data={ data }
+						failed={ list.isError }
+						filter={ filter }
+						search={ search }
+						sort={ order.sort }
+						direction={ order.direction }
+						page={ page }
+						today={ today }
+						selectedEmail={ showProfile ? selectedEmail : null }
+						onFilter={ value => {
+							setFilter( value );
+							restart();
+						} }
+						onSearch={ value => {
+							setSearch( value );
+							restart();
+						} }
+						onSort={ ( key: ClientSort ) => {
+							setOrder( current => nextSortState( current, key ) );
+							restart();
+						} }
+						onPage={ value => {
+							setPage( value );
+							setChosen( null );
+						} }
+						onSelect={ select }
+						onRetry={ () => void list.refetch() }
+						onReset={ reset }
+					/>
+					{ showProfile && (
+						<ClientProfile
+							row={ row }
+							profile={ profile.data }
+							failed={ profile.isError && ! missing }
+							today={ today }
+							viewAllRef={ viewAll }
+							onRetry={ () => void profile.refetch() }
+							onBookAgain={ bookAgain }
+							onHistory={ () => setHistoryOpen( true ) }
+							onOpenVisit={ openVisit }
+							onCopied={ field =>
+								toast( {
+									title:
+										field === 'email'
+											? __( 'Email copied', 'solo-booking' )
+											: __( 'Phone number copied', 'solo-booking' ),
+								} )
+							}
+						/>
+					) }
+				</div>
+			) }
+			{ profile.data && (
+				<ClientHistoryDialog
+					open={ historyOpen }
+					profile={ profile.data }
+					onOpenChange={ setHistoryOpen }
+					onOpenVisit={ openVisit }
+					onCloseAutoFocus={ event => {
+						event.preventDefault();
+						if ( handingOff.current ) {
+							handingOff.current = false;
+							return;
+						}
+						viewAll.current?.focus();
+					} }
+				/>
+			) }
+			<BookingDialog
+				bookingId={ viewing?.id ?? null }
+				booking={ viewing ?? undefined }
+				onClose={ () => setViewing( null ) }
+				onCloseAutoFocus={ restoreFocus }
+			/>
+			<NewBookingDialog
+				open={ creating !== null }
+				prefill={ creating ?? undefined }
+				onClose={ () => setCreating( null ) }
+				onCreated={ created }
+				onCloseAutoFocus={ restoreFocus }
+			/>
 		</PageLayout>
 	);
 };

@@ -5,7 +5,7 @@ const cli = ( process.env.E2E_WP_CLI ?? 'wp --allow-root' ).trim().split( /\s+/ 
 const wpPath = process.env.E2E_WP_PATH ?? '';
 const fixtures = path.resolve( __dirname, '../fixtures' );
 
-function run( args: string[] ): string {
+export function run( args: string[] ): string {
 	if ( ! wpPath ) {
 		throw new Error( 'Set E2E_WP_PATH to the WordPress root used by the suite.' );
 	}
@@ -79,6 +79,30 @@ export function seedBookingAt(
 		options.payment ?? '-',
 		options.status ?? '-',
 		...( options.name ? [ options.name ] : [] ),
+	);
+}
+
+export interface ClientBookingOptions {
+	name?: string;
+	phone?: string;
+	status?: 'approved' | 'pending' | 'cancelled' | 'rejected' | 'expired';
+	/** Service name; the first offered service when omitted. */
+	service?: string;
+	/** Price in cents (the service's price when omitted). */
+	price?: number;
+	/** Cents received. */
+	paid?: number;
+	notes?: string;
+}
+
+/** A booking written straight to the table (any status, past or future), for the Clients screen. */
+export function seedClientBooking( email: string, minutesFromNow: number, options: ClientBookingOptions = {} ) {
+	return script< { id: number; booking_type_id: number } >(
+		'bookings.php',
+		'seed-client',
+		email,
+		String( minutesFromNow ),
+		JSON.stringify( options ),
 	);
 }
 

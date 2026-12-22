@@ -180,11 +180,11 @@ Every column heading SHALL be a button that sorts the whole result on the server
 - **THEN** only the first and none of the others has `upcoming: true`
 
 ### Requirement: Book again
-The profile SHALL offer **Book again**, which opens the shared new-booking drawer with the client's name, email and phone filled in and the service pre-selected when the client's rebook service is still active (otherwise the first active service). It SHALL leave date and time empty and SHALL NOT copy notes from any earlier booking. The header **New booking** SHALL open the same drawer empty. After a booking is created the new booking's client SHALL be selected with the filter and search cleared.
+The profile SHALL offer **Book again**, opening the shared new-booking dialog with the client's contact details and their rebook service if still active (else the first active service), no time chosen and no notes copied. The header **New booking** SHALL open it empty. A created booking's client SHALL then be selected with filter and search cleared.
 
 #### Scenario: Prefill
 - **WHEN** the owner chooses Book again for Jordan, whose last service "Strategy session" is active and whose earlier booking had notes "Prefers mornings"
-- **THEN** the drawer shows Jordan's name, email and phone, "Strategy session" selected, no date or time chosen and an empty notes field
+- **THEN** the drawer shows Jordan's name, email and phone, "Strategy session" selected, no time chosen and an empty notes field
 
 #### Scenario: Service no longer active
 - **WHEN** the client's last service has been hidden
@@ -249,7 +249,7 @@ The Export CSV action SHALL download every client matching the current search, f
 - **THEN** an error toast "Couldn't export clients" is announced, no file is downloaded and the button is usable again
 
 ### Requirement: Clients screen states
-The Clients screen SHALL show a skeleton while loading, a retryable error when the list fails to load, "No clients yet" with a New booking action when no client exists, and "No matching clients" with a Clear filters action when search or filters match nothing. Column headings, pager and export SHALL be hidden or disabled when there is nothing to show, and the profile panel SHALL be hidden (the directory spanning the full width).
+The Clients screen SHALL show a skeleton while loading, a retryable error when the list fails to load, the V8 first-run state "Your first client starts here" with a New booking action (and no Export CSV) when no client exists, and "No matching clients" with a Clear filters action when search or filters match nothing. Column headings, pager and export SHALL be hidden or disabled when there is nothing to show, and the profile panel SHALL be hidden (the directory spanning the full width).
 
 #### Scenario: Loading
 - **WHEN** the list request is pending
@@ -259,9 +259,9 @@ The Clients screen SHALL show a skeleton while loading, a retryable error when t
 - **WHEN** the list request fails
 - **THEN** an error with a Retry button replaces the rows, Retry refetches, and the header and filters remain usable
 
-#### Scenario: No clients yet
+#### Scenario: First client
 - **WHEN** no booking exists
-- **THEN** "No clients yet" and "Clients appear here after their first booking." are shown with a New booking button that opens the empty drawer, and the summary reads "0 clients · 0 returning"
+- **THEN** "Your first client starts here" and "Each booking adds the client’s contact details and appointment history automatically." are shown with a New booking button that opens the empty drawer, and the summary reads "0 clients · 0 returning"
 
 #### Scenario: No matching clients
 - **WHEN** the search matches nothing

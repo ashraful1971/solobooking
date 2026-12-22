@@ -103,9 +103,42 @@ export interface Client {
 	phone: string | null;
 	email: string;
 	bookings_count: number;
+	/** Cents received (not prices). */
 	total_paid: number;
+	/** At least two confirmed bookings. */
+	returning: boolean;
+	/** Business-local `Y-m-d H:i:s` of the last / next slot-holding booking. */
 	last_booking: string | null;
 	next_booking: string | null;
+}
+
+export type ClientFilter = 'all' | 'returning' | 'unbooked';
+export type ClientSort = 'name' | 'count' | 'last' | 'next' | 'paid';
+export type SortDirection = 'asc' | 'desc';
+
+export interface ClientListMeta {
+	clients: number;
+	returning: number;
+	/** Business-local `Y-m-d`. */
+	today: string;
+}
+
+export interface ClientsPage extends PaginatedResponse< Client > {
+	count: number;
+	current_page: number;
+	meta: ClientListMeta;
+}
+
+export interface ClientProfileBooking extends Booking {
+	service_name: string;
+	upcoming: boolean;
+}
+
+export interface ClientProfile {
+	client: Client & { first_booking: string; rebook_booking_type_id: number | null };
+	bookings: ClientProfileBooking[];
+	truncated: boolean;
+	today: string;
 }
 
 export interface Payment {

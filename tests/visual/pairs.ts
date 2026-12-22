@@ -26,6 +26,7 @@ const openConceptPreferences = async ( page: Page ) => {
 };
 
 const DASHBOARD_REQUEST = /solo-booking(\/|%2F)v1(\/|%2F)dashboard(\?|$)/;
+const CLIENTS_REQUEST = /solo-booking(\/|%2F)v1(\/|%2F)clients(\?|&|$)/;
 
 export const pairs: Pair[] = [
 	{ name: 'dashboard', route: '/dashboard', heading: /^Good (morning|afternoon|evening)/, concept: 'index.html' },
@@ -96,6 +97,65 @@ export const pairs: Pair[] = [
 		concept: 'clients.html',
 		plugin: openPreferences( 'Page layout' ),
 		v8: openConceptPreferences,
+	},
+	{
+		name: 'clients-history',
+		route: '/clients',
+		heading: 'Clients',
+		concept: 'clients.html',
+		plugin: async page => {
+			await page.getByRole( 'button', { name: 'View all' } ).click();
+			await page.getByRole( 'dialog', { name: 'Booking history' } ).waitFor();
+		},
+		v8: async page => page.locator( '[data-do="history"]' ).click(),
+	},
+	{
+		name: 'clients-rebooking',
+		route: '/clients',
+		heading: 'Clients',
+		concept: 'clients.html',
+		plugin: async page => {
+			await page.locator( '.sb-cl-recent' ).waitFor();
+			await page.getByRole( 'button', { name: 'Book again' } ).click();
+			await page.getByRole( 'dialog', { name: 'New booking' } ).getByLabel( 'Client name' ).waitFor();
+		},
+		v8: async page => page.locator( '[data-do="rebook"]' ).click(),
+	},
+	{
+		name: 'clients-no-match',
+		route: '/clients',
+		heading: 'Clients',
+		concept: 'clients.html',
+		plugin: async page => {
+			await page.getByRole( 'searchbox', { name: 'Search by name, email or phone' } ).fill( 'zzzz' );
+			await page.getByText( 'No matching clients' ).waitFor();
+		},
+		v8: async page => page.locator( '#query' ).fill( 'zzzz' ),
+	},
+	{
+		name: 'clients-loading',
+		route: '/clients',
+		heading: 'Clients',
+		concept: 'clients.html',
+		conceptQuery: '?state=loading',
+		before: async page => {
+			await page.route( CLIENTS_REQUEST, () => undefined );
+		},
+	},
+	{
+		name: 'clients-error',
+		route: '/clients',
+		heading: 'Clients',
+		concept: 'clients.html',
+		conceptQuery: '?state=error',
+		before: async page => {
+			await page.route( CLIENTS_REQUEST, route =>
+				route.fulfill( { status: 500, contentType: 'application/json', body: '{"message":"Server error"}' } )
+			);
+		},
+		plugin: async page => {
+			await page.getByText( "Couldn't load clients" ).waitFor();
+		},
 	},
 	{
 		name: 'services-new-dialog',
@@ -295,6 +355,34 @@ export const emptyServicesPair: Pair = {
 						limit: 10,
 						counts: { all: 0, active: 0, hidden: 0 },
 						context: { default_buffer: 0, owner_name: '' },
+					},
+				} ),
+			} )
+		);
+	},
+};
+
+export const emptyClientsPair: Pair = {
+	name: 'clients-empty',
+	route: '/clients',
+	heading: 'Clients',
+	concept: 'clients.html',
+	conceptQuery: '?demo=blank',
+	before: async page => {
+		await page.route( CLIENTS_REQUEST, route =>
+			route.fulfill( {
+				status: 200,
+				contentType: 'application/json',
+				body: JSON.stringify( {
+					success: true,
+					data: {
+						results: [],
+						total: 0,
+						limit: 7,
+						count: 0,
+						current_page: 1,
+						has_more: false,
+						meta: { clients: 0, returning: 0, today: new Date().toISOString().slice( 0, 10 ) },
 					},
 				} ),
 			} )

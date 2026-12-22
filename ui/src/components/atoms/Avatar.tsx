@@ -20,6 +20,8 @@ const avatarVariants = cva(
 				md: 'size-[37px] text-[12.5px]',
 				sm: 'size-[30px] text-[11px]',
 				lg: 'size-[52px] text-[17px]',
+				// The profile portrait (clients.css #portrait .av).
+				xl: 'size-16 border-4 border-surface text-[21px] font-[600] shadow-avatar short:size-[57px] short:text-[19px]',
 			},
 		},
 		defaultVariants: { size: 'md' },
@@ -52,7 +54,7 @@ interface AvatarProps {
 	name: string;
 	tone?: AvatarTone;
 	seed?: string;
-	size?: 'sm' | 'md' | 'lg';
+	size?: 'sm' | 'md' | 'lg' | 'xl';
 	className?: string;
 }
 

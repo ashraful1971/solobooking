@@ -18,6 +18,10 @@ use Techimium\SoloBooking\Support\Period;
  * @method static QueryBuilder status( string $status )
  * @method static QueryBuilder matching( string $term )
  * @method static QueryBuilder clients( ?string $now = null )
+ * @method static QueryBuilder returning()
+ * @method static QueryBuilder withoutNextBooking()
+ * @method static QueryBuilder clientMatching( string $term )
+ * @method static QueryBuilder clientDirectory( string $search, string $filter, string $sort, string $direction, ?string $now = null )
  * @method static QueryBuilder startingIn( Period $period )
  * @method static QueryBuilder startingFrom( string $utc )
  * @method static QueryBuilder createdIn( Period $period )
@@ -54,6 +58,15 @@ class Booking extends Model {
 	);
 
 	protected static $hidden = array( 'manage_seed' );
+
+	/** Client directory sort keys → aggregate aliases of scopeClients(). */
+	public const CLIENT_SORTABLE = array(
+		'name'  => 'client_name',
+		'count' => 'bookings_count',
+		'last'  => 'last_booking',
+		'next'  => 'next_booking',
+		'paid'  => 'total_paid',
+	);
 
 	protected static $sortable = array(
 		'date'    => 'start_utc',
@@ -242,28 +255,108 @@ class Booking extends Model {
 
 	/**
 	 * Non-expired bookings grouped by case-insensitive email: `bookings_count`, `total_paid`,
-	 * `confirmed_count`, `last_booking` / `next_booking` (slot-holding bookings only), the newest
-	 * booking's id as `latest_id` and `activity_utc`. Filter with having(), page with paginate().
+	 * `confirmed_count`, `last_booking` / `next_booking` (slot-holding bookings only),
+	 * `first_booking`, the newest booking's id as `latest_id` and name as `client_name`, and
+	 * `activity_utc`. Filter with having(), page with paginate().
 	 */
 	public static function scopeClients( QueryBuilder $query, ?string $now = null ): QueryBuilder {
-		$now     = $now ?? gmdate( 'Y-m-d H:i:s' );
-		$holding = BookingStatus::HOLDING_SLOT;
-		$in      = implode( ',', array_fill( 0, count( $holding ), '%s' ) );
+		$now = $now ?? gmdate( 'Y-m-d H:i:s' );
+
+		[ $last, $lastBindings ] = self::slotDate( 'last', $now );
+		[ $next, $nextBindings ] = self::slotDate( 'next', $now );
 
 		return $query
 			->where( 'status', '!=', BookingStatus::EXPIRED )
 			->select_raw( 'LOWER(email) AS client_key, MAX(id) AS latest_id, COUNT(*) AS bookings_count' )
-			->select_raw( 'SUM(paid_amount) AS total_paid, MAX(start_utc) AS activity_utc' )
-			->select_raw(
-				"MAX(CASE WHEN start_utc < %s AND status IN ({$in}) THEN start_local END) AS last_booking",
-				array_merge( array( $now ), $holding )
-			)
-			->select_raw(
-				"MIN(CASE WHEN start_utc >= %s AND status IN ({$in}) THEN start_local END) AS next_booking",
-				array_merge( array( $now ), $holding )
-			)
+			->select_raw( 'SUM(paid_amount) AS total_paid, MAX(start_utc) AS activity_utc, MIN(start_local) AS first_booking' )
+			// The newest record's name: ids are zero-padded so MAX() picks the highest id.
+			->select_raw( "SUBSTRING(MAX(CONCAT(LPAD(id, 12, '0'), name)), 13) AS client_name" )
+			->select_raw( "{$last} AS last_booking", $lastBindings )
+			->select_raw( "{$next} AS next_booking", $nextBindings )
 			->select_raw( 'SUM(status = %s) AS confirmed_count', array( BookingStatus::APPROVED ) )
 			->group_by( 'client_key' );
+	}
+
+	/**
+	 * A client's last (before $now) or next (from $now) slot-holding start, as an aggregate.
+	 *
+	 * @return array{0: string, 1: array} SQL and its bindings.
+	 */
+	private static function slotDate( string $which, string $now ): array {
+		$holding = BookingStatus::HOLDING_SLOT;
+		$in      = implode( ',', array_fill( 0, count( $holding ), '%s' ) );
+		$sql     = 'last' === $which
+			? "MAX(CASE WHEN start_utc < %s AND status IN ({$in}) THEN start_local END)"
+			: "MIN(CASE WHEN start_utc >= %s AND status IN ({$in}) THEN start_local END)";
+
+		return array( $sql, array_merge( array( $now ), $holding ) );
+	}
+
+	/** Clients with at least two confirmed bookings. Use after clients(). */
+	public static function scopeReturning( QueryBuilder $query ): QueryBuilder {
+		return $query->having( 'confirmed_count', '>=', 2 );
+	}
+
+	/** Clients with no upcoming slot-holding booking. Use after clients(). */
+	public static function scopeWithoutNextBooking( QueryBuilder $query ): QueryBuilder {
+		return $query->having( 'next_booking', null );
+	}
+
+	/**
+	 * Clients with a booking whose name, email or phone contains $term; a term without letters
+	 * also matches the phone's digits ("5550101" finds "(555) 010-1"). Use after clients().
+	 */
+	public static function scopeClientMatching( QueryBuilder $query, string $term ): QueryBuilder {
+		$term = trim( $term );
+
+		if ( '' === $term ) {
+			return $query;
+		}
+
+		$like     = QueryBuilder::like( $term );
+		$digits   = (string) preg_replace( '/\D+/', '', $term );
+		$bindings = array( $like, $like, $like );
+		$phone    = '';
+
+		if ( '' !== $digits && ! preg_match( '/\p{L}/u', $term ) ) {
+			$phone      = " OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '(', ''), ')', ''), '+', ''), '.', '') LIKE %s";
+			$bindings[] = '%' . $digits . '%';
+		}
+
+		return $query
+			->select_raw( "SUM(name LIKE %s OR email LIKE %s OR phone LIKE %s{$phone}) AS matches", $bindings )
+			->having( 'matches', '>', 0 );
+	}
+
+	/**
+	 * The Clients directory: clients( $now ) searched, filtered (all|returning|unbooked) and
+	 * sorted (CLIENT_SORTABLE keys; default nearest next booking first). Clients without a
+	 * last/next booking are last in both directions; ties go by name, then newest record.
+	 */
+	public static function scopeClientDirectory( QueryBuilder $query, string $search, string $filter, string $sort, string $direction, ?string $now = null ): QueryBuilder {
+		$now = $now ?? gmdate( 'Y-m-d H:i:s' );
+		$query->clients( $now )->clientMatching( $search );
+
+		if ( 'returning' === $filter ) {
+			$query->returning();
+		} elseif ( 'unbooked' === $filter ) {
+			$query->withoutNextBooking();
+		}
+
+		$sort      = isset( self::CLIENT_SORTABLE[ $sort ] ) ? $sort : 'next';
+		$direction = 'desc' === strtolower( $direction ) ? 'desc' : 'asc';
+
+		if ( 'last' === $sort || 'next' === $sort ) {
+			// MySQL cannot order by an expression over an aggregate alias, so the NULL flag is its own column.
+			[ $date, $bindings ] = self::slotDate( $sort, $now );
+			$query->select_raw( "{$date} IS NULL AS sort_missing", $bindings )
+				->order_by( 'sort_missing', 'ASC' )
+				->order_by( self::CLIENT_SORTABLE[ $sort ], strtoupper( $direction ) );
+		} else {
+			$query->sort_by( $sort, $direction, self::CLIENT_SORTABLE );
+		}
+
+		return $query->order_by( 'client_name', 'ASC' )->order_by( 'latest_id', 'DESC' );
 	}
 
 	/**
@@ -273,70 +366,6 @@ class Booking extends Model {
 	 */
 	public static function search( string $term ): array {
 		return array_map( 'intval', static::query()->matching( $term )->pluck( 'id' ) );
-	}
-
-	/**
-	 * One page of clients: bookings grouped by case-insensitive email, most recent
-	 * booking first. Name and phone come from the client's latest booking; a client is
-	 * listed when any of their bookings matches $search.
-	 *
-	 * @return array{results: array[], total: int}
-	 */
-	public static function clientAggregates( string $search, int $page, int $perPage ): array {
-		$like  = QueryBuilder::like( $search );
-		$query = static::query()
-			->clients()
-			->when(
-				'' !== $search,
-				static fn ( $q ) => $q
-					->select_raw(
-						'SUM(name LIKE %s OR email LIKE %s OR phone LIKE %s) AS matches',
-						array( $like, $like, $like )
-					)
-					->having( 'matches', '>', 0 )
-			)
-			->order_by( 'activity_utc', 'DESC' )
-			->order_by( 'latest_id', 'DESC' );
-
-		$groups    = $query->paginate( $page, $perPage );
-		$latest    = array();
-		$latestIds = array_map( static fn ( $group ) => (int) $group->latest_id, $groups['results'] );
-		foreach ( static::query()->where_in( 'id', $latestIds )->get() as $booking ) {
-			$latest[ $booking->id ] = $booking;
-		}
-
-		$results = array();
-		foreach ( $groups['results'] as $group ) {
-			$booking = $latest[ (int) $group->latest_id ] ?? null;
-
-			if ( null === $booking ) {
-				continue;
-			}
-
-			$results[] = array(
-				'name'           => $booking->name,
-				'phone'          => $booking->phone,
-				'email'          => $booking->email,
-				'bookings_count' => (int) $group->bookings_count,
-				'total_paid'     => (int) $group->total_paid,
-				'last_booking'   => $group->last_booking,
-				'next_booking'   => $group->next_booking,
-			);
-		}
-
-		return array(
-			'results' => $results,
-			'total'   => $groups['total'],
-		);
-	}
-
-	/** @return static[] Every booking of a client (email matched case-insensitively), newest first. */
-	public static function forClient( string $email ): array {
-		return static::query()
-			->where( 'email', $email )
-			->where( 'status', '!=', BookingStatus::EXPIRED )
-			->order_by( 'start_utc', 'DESC' )
-			->get();
 	}
 
 	/**

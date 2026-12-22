@@ -35,6 +35,10 @@ class QueryBuilderTest extends IntegrationTestCase {
 		$this->assertSame( '', $GLOBALS['wpdb']->last_error );
 	}
 
+	public function test_where_lower_compares_both_sides_lowercased(): void {
+		$this->assertSame( "SELECT * FROM sb_options WHERE LOWER(name) = LOWER('A_b');", $this->sql( $this->builder()->where_lower( 'name', 'A_b' ) ) );
+	}
+
 	public function test_null_comparisons_become_is_null(): void {
 		$this->assertSame( 'SELECT * FROM sb_options WHERE value IS NULL;', $this->sql( $this->builder()->where( 'value', null ) ) );
 		$this->assertSame( 'SELECT * FROM sb_options WHERE value IS NULL;', $this->sql( $this->builder()->where( 'value', '=', null ) ) );

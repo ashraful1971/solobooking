@@ -6,6 +6,9 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Http\Requests\ClientListRequest;
+use Techimium\SoloBooking\App\Http\Requests\ClientProfileRequest;
+use Techimium\SoloBooking\App\Services\ClientExport;
 use Techimium\SoloBooking\App\Services\ClientService;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
@@ -14,25 +17,32 @@ class ClientController {
 
 	private ClientService $clients;
 
-	public function __construct( ClientService $clients ) {
-		$this->clients = $clients;
+	private ClientExport $clientExport;
+
+	public function __construct( ClientService $clients, ClientExport $clientExport ) {
+		$this->clients      = $clients;
+		$this->clientExport = $clientExport;
 	}
 
 	public function index( Request $request ): Response {
-		return Response::create()->json(
-			array(
-				'success' => true,
-				'data'    => $this->clients->list( (int) ( $request->page ?? 1 ), trim( (string) ( $request->search ?? '' ) ) ),
-			),
-			Response::OK
-		);
+		return $this->ok( $this->clients->list( ( new ClientListRequest() )->validate( $request->all() ) ) );
 	}
 
-	public function bookings( Request $request ): Response {
+	public function export( Request $request ): Response {
+		return $this->ok( $this->clientExport->csv( ( new ClientListRequest() )->validate( $request->all() ) ) );
+	}
+
+	public function profile( Request $request ): Response {
+		$valid = ( new ClientProfileRequest() )->validate( $request->all() );
+
+		return $this->ok( $this->clients->profile( (string) $valid['email'] ) );
+	}
+
+	private function ok( array $data ): Response {
 		return Response::create()->json(
 			array(
 				'success' => true,
-				'data'    => $this->clients->bookings( trim( (string) ( $request->email ?? '' ) ) ),
+				'data'    => $data,
 			),
 			Response::OK
 		);

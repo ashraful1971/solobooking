@@ -332,13 +332,14 @@ test.describe( 'admin design system', () => {
 
 		test( 'follows the operating system', async ( { page } ) => {
 			await page.emulateMedia( { reducedMotion: 'reduce' } );
-			await openScreen( page, '/clients', 'Clients' );
+			// Settings still renders the animated legacy .sb-page wrapper (Clients no longer does).
+			await openScreen( page, '/settings', 'Settings' );
 			await page.getByRole( 'button', { name: 'Page layout' } ).click();
 			await expectStill( page );
 		} );
 
 		test( 'follows the owner preference', async ( { page } ) => {
-			await openScreen( page, '/clients', 'Clients' );
+			await openScreen( page, '/settings', 'Settings' );
 			await page.getByRole( 'button', { name: 'Page layout' } ).click();
 			await savedPreference( page, () => page.getByRole( 'switch', { name: 'Reduce motion' } ).click() );
 			await expect( page.locator( '#solo-booking' ) ).toHaveAttribute( 'data-sb-motion', 'reduce' );

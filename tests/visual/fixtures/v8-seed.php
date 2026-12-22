@@ -154,6 +154,60 @@ foreach ( $schedule as $i => list( $day, $minute, $typeKey, $name, $status, $pay
 	);
 }
 
+// schedule.js earlierVisits(): returning clients' past bookings, paid in full ([ client, concept day, service ]).
+$earlier = array(
+	array( 1, 7, 1 ),
+	array( 3, 8, 3 ),
+	array( 4, 4, 4 ),
+	array( 6, 3, 1 ),
+	array( 8, 2, 3 ),
+	array( 1, -4, 3 ),
+	array( 7, -5, 2 ),
+	array( 3, -6, 1 ),
+	array( 4, -12, 1 ),
+	array( 1, -13, 2 ),
+	array( 11, -18, 1 ),
+	array( 15, -19, 3 ),
+	array( 6, -26, 2 ),
+	array( 3, -27, 2 ),
+);
+foreach ( $earlier as $i => list( $client, $day, $typeKey ) ) {
+	$type   = $types[ $typeKey ];
+	$name   = $schedule[ $client - 1 ][3];
+	$minute = array( 600, 810, 720 )[ $i % 3 ];
+	$start  = $today->modify( ( $day - 16 ) . ' days' )->setTime( intdiv( $minute, 60 ), $minute % 60 );
+	$end    = $start->modify( '+' . (int) $type->duration . ' minutes' );
+
+	$paymentId = null;
+	if ( (int) $type->price > 0 ) {
+		$paymentId = Payment::create(
+			array(
+				'amount' => (int) $type->price,
+				'method' => $i % 2 ? PaymentMethod::CASH : PaymentMethod::STRIPE,
+				'status' => PaymentStatus::COMPLETED,
+			)
+		)->id;
+	}
+
+	Booking::create(
+		array(
+			'booking_type_id' => $type->id,
+			'payment_id'      => $paymentId,
+			'name'            => $name,
+			'email'           => strtolower( str_replace( ' ', '.', $name ) ) . '@example.com',
+			'phone'           => '+1 202 555 01' . str_pad( (string) ( $client - 1 ), 2, '0', STR_PAD_LEFT ),
+			'amount'          => (int) $type->price,
+			'paid_amount'     => (int) $type->price,
+			'start_local'     => $start->format( 'Y-m-d H:i:s' ),
+			'end_local'       => $end->format( 'Y-m-d H:i:s' ),
+			'start_utc'       => $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+			'end_utc'         => $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+			'business_tz'     => $timezone,
+			'status'          => BookingStatus::APPROVED,
+		)
+	);
+}
+
 Option::written();
 app( SlotService::class )->flushCache();
 

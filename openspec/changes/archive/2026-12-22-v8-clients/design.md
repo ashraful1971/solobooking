@@ -130,7 +130,7 @@ the API even though the builder ignores unknown sort keys. Response `data`:
 }
 ```
 `total` is the number of clients matching search+filter (counted before `LIMIT`); `meta.clients` /
-`meta.returning` ignore search and filter (header summary, "No clients yet" vs "No matching
+`meta.returning` ignore search and filter (header summary, first-run state vs "No matching
 clients"). A page past the end returns `results: []` with the real `total`.
 
 **`GET /solo-booking/v1/clients/export`** — params `search, filter, sort, direction` (same rules).
@@ -265,7 +265,8 @@ still swaps to a check (state change, not motion); scroll-into-view uses `behavi
 - Search input `aria-label` "Search by name, email or phone", placeholder "Search clients".
 - Sort buttons in `role="group"` "Sort clients"; each `aria-label` "Sort by Client" /
   "Sort by Client, currently ascending|descending"; indicator `↑ ↓` is `aria-hidden`.
-- Rows are buttons: `aria-pressed`, `aria-controls="client-profile"`; accessible name = name, email.
+- Rows are buttons: `aria-pressed`, `aria-controls="client-profile"`; accessible name comes from the
+  visible content (name, email or phone, count, dates, paid), so `label-content-name-mismatch` holds.
 - Live regions: header summary (`aria-live=polite`), pager count (`role=status`), profile name
   (`aria-live=polite`), toasts (`role=status`, errors assertive per C1).
 - Dialogs (history, copy fallback): C1 `Dialog` — focus trap, Esc, focus returns to the trigger
@@ -290,7 +291,7 @@ All strings via `@wordpress/i18n` (`solo-booking`). Plurals with `_n`: "%d clien
 "Selected client", "Book again", "Client since %s", "First booking on %s", "Copy email",
 "Copy phone number", "Email copied", "Phone number copied", "Select and copy", "Bookings (%d)",
 "View all", "Booking history", "%s paid", "Free", "Confirmed" (status labels from `StatusBadge`),
-"No clients yet", "Clients appear here after their first booking.", "No matching clients",
+"Your first client starts here", "Each booking adds the client’s contact details and appointment history automatically.", "No matching clients",
 "Try another name, email address or phone number.", "Clear filters", "Couldn't load clients",
 "Couldn't load this client", "Retry", "Couldn't export clients", "Showing the latest %d bookings.",
 "Today", "Tomorrow". Server: CSV header labels via `__()`; picked up by `bin/make-pot.sh`.
@@ -316,6 +317,38 @@ All strings via `@wordpress/i18n` (`solo-booking`). Plurals with `_n`: "%d clien
 No schema/option change. Deploy order: PHP and UI ship together (the UI no longer calls
 `clients/bookings`). Rollback = revert the change.
 
+## Reconciliation (implementation)
+
+- C6 delivered `BookingDialog({ bookingId, booking?, onClose, onCloseAutoFocus? })` and
+  `NewBookingDialog({ open, prefill?, onClose, onCreated?, onCloseAutoFocus? })` (dialogs, not drawers)
+  from `@/shared/booking-editor`; the screen uses them as is (`onCreated` / `onCloseAutoFocus` already present).
+- `Booking::clientAggregates()` / `forClient()` were removed as planned (1.4); the list, profile and export
+  all go through `scopeClients` + `scopeClientDirectory`.
+- Focus: the history dialog's close explicitly focuses **View all** (no Radix Trigger, so Radix's default
+  restore is unreliable); opening an appointment from the history marks a hand-off so the booking
+  dialog's close returns to **View all**.
+- C1 inventory amendments (`Avatar` `xl`, `CopyField` `row`) are documented here (D8) rather than in the
+  archived C1 folder, which this change does not touch.
+
+## Verification notes
+
+- **Performance gate (5.4)**, MariaDB 10.11, 20 000 bookings / 5 000 clients, `ClientService::list`
+  (paginate + both meta counts): all 327 ms, returning 325 ms, unbooked 316 ms, sort paid 326 ms,
+  sort name page 50 409 ms, digits search 433 ms, name search 422 ms; export of 5 000 clients 1.23 s.
+  `EXPLAIN`: `type ALL` (possible `idx_status`), `Using where; Using temporary; Using filesort` — the
+  expected full scan of `GROUP BY LOWER(email)`. Under the gate, so no `email_key` migration.
+- **Refunds (5.5)**: `total_paid` = `SUM(paid_amount)`, which is **gross of refunds**: a Stripe refund
+  does not lower `paid_amount`. Per roadmap decision D11, C8 owns refund accounting
+  (`payments.refunded_amount`, `Payment::received()` / `netAmount()`); the lead nets `total_paid` after
+  merging C8. Not changed in this change.
+- **Export at scale**: `chunk(500)` re-ran the grouped query with OFFSET per chunk (7.7 s for 16 000
+  distinct clients, review finding). `ClientExport` now reads the grouped rows once with an unpaged
+  `get()` and loads the newest records in `where_in` batches of 500. Worst case, 16 000 bookings with
+  16 000 distinct clients: export 0.50–0.58 s (gate 5 s). The list at that size takes 0.55–1.2 s
+  (paginate count + page + two `meta` counts, each a full grouped scan), over the 500 ms gate that was
+  set for 5 000 clients. Follow-up if solo businesses ever get there: one grouped pass for both `meta`
+  counts, or the `email_key` column + index.
+
 ## Known deviations from V8
 
 - Profile/directory data comes from REST, so selecting a freshly booked client does not jump to its
@@ -327,3 +360,8 @@ No schema/option change. Deploy order: PHP and UI ship together (the UI no longe
 - Phone numbers starting with `+` carry the shared CSV apostrophe in the export.
 - History is capped at 500 bookings per client (V8 has no cap).
 - No layout preference rows beyond C1's "Page layout"; the plugin top bar is not built.
+- Empty directory uses V8's first-run copy ("Your first client starts here", admin.js `firstScreen`);
+  the spec was updated to match.
+- Book again: the date starts at the shared dialog's default day (V8 does the same); only the time is unchosen.
+- Visual compare: remaining differences are seed data only (concept dates/slots differ from the seeded
+  ones); layout, type, spacing and colours match at 1920, 1366, 1024, 820 and 390.

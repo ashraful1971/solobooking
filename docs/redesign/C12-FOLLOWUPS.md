@@ -11,3 +11,4 @@
 - Bump `SOLO_BOOKING_VERSION` (and the header version) so the C5 `AddServiceTileColor` migration runs on existing 1.0.0 sites, and regenerate the POT.
 - Manual reduced-motion + pseudo-locale (long translation) pass across all V8 screens (deferred from C5 task 5.5).
 - Bookings (C6 task 6.5) manual checks: 200% browser zoom, an RTL locale, long German labels, and a business timezone that differs from the browser's timezone (agenda dates, week panel, slot picker).
+- Clients list: 0.55–1.2 s at 16k distinct clients (4 grouped scans per request); consider caching meta counts or an email_key column if large sites appear (C7 design.md).

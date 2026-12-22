@@ -44,7 +44,8 @@ Route::group(
 		Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel'])->where('id', '\d+');
 
 		Route::get('/clients', [ClientController::class, 'index']);
-		Route::get('/clients/bookings', [ClientController::class, 'bookings']);
+		Route::get('/clients/export', [ClientController::class, 'export']);
+		Route::get('/clients/profile', [ClientController::class, 'profile']);
 
 		Route::get('/options', [OptionController::class, 'index']);
 		Route::post('/options', [OptionController::class, 'store']);

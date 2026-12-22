@@ -3,6 +3,7 @@
  * Booking helpers for the e2e suite, run through WP-CLI. Prints one JSON document.
  *   wp eval-file bookings.php seed <email> <Y-m-d> <H:i> [paid]
  *   wp eval-file bookings.php seed-at <email> <minutes-from-now> [cash|paid|-] [status|-] [name]
+ *   wp eval-file bookings.php seed-client <email> <minutes-from-now> <json options: name, phone, status, service, price, paid, notes>
  *   wp eval-file bookings.php find <email>
  *   wp eval-file bookings.php manage-url <email>
  *   wp eval-file bookings.php purge <email-prefix>
@@ -78,6 +79,43 @@ switch ( $action ) {
 		);
 		app( SlotService::class )->flushCache();
 		$out = array( 'id' => $booking->id );
+		break;
+
+	case 'seed-client':
+		$options = json_decode( $args[3] ?? '{}', true ) ?: array();
+		$type    = isset( $options['service'] )
+			? BookingType::query()->where( 'name', $options['service'] )->first()
+			: BookingType::offered()->first();
+		$start   = new DateTimeImmutable( '@' . ( time() + (int) $args[2] * 60 ), new DateTimeZone( 'UTC' ) );
+		$end     = $start->modify( '+' . (int) $type->duration . ' minutes' );
+		$paid    = (int) ( $options['paid'] ?? 0 );
+		$payment = $paid > 0 ? Payment::create(
+			array(
+				'amount' => $paid,
+				'method' => PaymentMethod::STRIPE,
+				'status' => PaymentStatus::COMPLETED,
+			)
+		) : null;
+		$booking = Booking::create(
+			array(
+				'booking_type_id' => $type->id,
+				'payment_id'      => $payment ? $payment->id : null,
+				'name'            => $options['name'] ?? 'E2E Seeded',
+				'phone'           => array_key_exists( 'phone', $options ) ? $options['phone'] : '5550100',
+				'email'           => $args[1],
+				'description'     => $options['notes'] ?? '',
+				'amount'          => (int) ( $options['price'] ?? $type->price ),
+				'paid_amount'     => $paid,
+				'start_local'     => $start->format( 'Y-m-d H:i:s' ),
+				'end_local'       => $end->format( 'Y-m-d H:i:s' ),
+				'start_utc'       => $start->format( 'Y-m-d H:i:s' ),
+				'end_utc'         => $end->format( 'Y-m-d H:i:s' ),
+				'business_tz'     => 'UTC',
+				'status'          => $options['status'] ?? BookingStatus::APPROVED,
+			)
+		);
+		app( SlotService::class )->flushCache();
+		$out = array( 'id' => $booking->id, 'booking_type_id' => $type->id );
 		break;
 
 	case 'find':

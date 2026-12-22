@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { test, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import { emptyBookingsPair, emptyServicesPair, onboardingPairs, pairs, viewports, type Pair } from './pairs';
+import { emptyBookingsPair, emptyClientsPair, emptyServicesPair, onboardingPairs, pairs, viewports, type Pair } from './pairs';
 
 // Review aid, never a gate: screenshots each plugin screen next to its V8 concept page and
 // writes side-by-side composites with a diff heat map to tests/visual/.output/compare/.
@@ -182,7 +182,7 @@ test( 'compare plugin screens with the V8 concept', async ( { browser } ) => {
 	};
 
 	const only = ( process.env.VISUAL_PAIRS ?? '' ).split( ',' ).filter( Boolean );
-	for ( const pair of [ ...pairs, emptyServicesPair, emptyBookingsPair, ...onboardingPairs ].filter( item => ! only.length || only.includes( item.name ) ) ) {
+	for ( const pair of [ ...pairs, emptyServicesPair, emptyBookingsPair, emptyClientsPair, ...onboardingPairs ].filter( item => ! only.length || only.includes( item.name ) ) ) {
 		for ( const viewport of viewports ) {
 			const label = `${ viewport.width }x${ viewport.height }${ suffix }`;
 			const { pluginShot, conceptShot } = await shoot( pair, viewport );
