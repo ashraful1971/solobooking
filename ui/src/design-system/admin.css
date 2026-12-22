@@ -14,7 +14,6 @@
 @import './reset.css';
 @import './shell.css';
 @import './motion.css';
-@import './legacy.css';
 
 /* Utilities only match inside the app root and its overlay host. */
 @layer utilities {

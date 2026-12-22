@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { setCurrency } from '@/lib/money';
 import { queryKeys } from '@/lib/queryKeys';
 import type { ApiResponse, ScheduleException } from '@/types/api';
 import type { Draft, DraftAction, PendingException } from './lib/draft';
@@ -64,7 +65,7 @@ export const useSaveDraft = () => {
 		saveOptions: async payload => {
 			await api.post( 'options', payload );
 			if ( payload.currency ) {
-				window.soloBooking.currency = payload.currency;
+				setCurrency( String( payload.currency ) );
 			}
 			await Promise.all( [
 				queryClient.refetchQueries( { queryKey: queryKeys.options } ),

@@ -10,6 +10,7 @@ const EXCEPTIONS_REQUEST = /solo-booking(\/|%2F)v1(\/|%2F)schedule_exceptions/;
 const LABEL_PREFIX = 'e2e settings';
 const RESTORED = [
 	'business_name',
+	'currency',
 	'availability',
 	'form_design',
 	'reminder_hours',
@@ -50,6 +51,30 @@ test.describe( 'settings', () => {
 			setOption( key, original[ key ] );
 		}
 		deleteScheduleExceptions( LABEL_PREFIX );
+	} );
+
+	test( 'a saved currency shows on prices at once and an unsupported one is refused', async ( { page } ) => {
+		setOption( 'currency', 'USD' );
+		await open( page, '/payments' );
+		await page.getByLabel( 'Currency' ).selectOption( 'EUR' );
+		await save( page ).click();
+		await saved( page );
+		expect( getOption( 'currency' ) ).toBe( 'EUR' );
+
+		await page.evaluate( () => {
+			window.location.hash = '#/booking_types';
+		} );
+		await expect( page.getByRole( 'heading', { level: 1, name: 'Services' } ) ).toBeVisible();
+		await expect( page.locator( '#solo-booking' ).getByText( /€\s?\d/ ).first() ).toBeVisible();
+		await expect( page.locator( '#solo-booking' ).getByText( /\$\s?\d/ ) ).toHaveCount( 0 );
+
+		const response = await page.request.post( '/index.php?rest_route=/solo-booking/v1/options', {
+			headers: { 'X-WP-Nonce': await page.evaluate( () => window.soloBooking.nonce ) },
+			data: { currency: 'JPY' },
+		} );
+		expect( response.status() ).toBe( 422 );
+		expect( ( await response.json() ).errors.currency ).toBeTruthy();
+		expect( getOption( 'currency' ) ).toBe( 'EUR' );
 	} );
 
 	test( 'old links land on the right section and each section has its own address', async ( { page } ) => {

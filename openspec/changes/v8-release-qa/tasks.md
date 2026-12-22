@@ -1,9 +1,9 @@
 ## 0. Preconditions
 
 - [x] 0.1 C10 `v8-visitor-forms` is merged into `feat/coast-v8` and archived, side branches/worktrees are gone → verify: `openspec list` shows only `v8-release-qa`
-- [ ] 0.2 Baseline run on the merged branch (`composer lint`, `composer test`, `composer test:integration`, UI typecheck/build/lint/Jest, `npm run e2e`, `npm run visual:regress`) → verify: all green; any pre-existing failure written down before changing code
+- [x] 0.2 Baseline run on the merged branch (`composer lint`, `composer test`, `composer test:integration`, UI typecheck/build/lint/Jest, `npm run e2e`, `npm run visual:regress`) → verify: all green; any pre-existing failure written down before changing code
 - [x] 0.3 Record baseline sizes of `build/*.js`, `build/*.css`, `build/fonts/*.woff2` here and in a zip built from `feat/redesign` → verify: numbers noted for 6.5
-- [ ] 0.4 Re-check the facts in design D4, D6, D7 and D11 against the merged code and adjust this change if they moved → verify: `openspec validate v8-release-qa --strict`
+- [x] 0.4 Re-check the facts in design D4, D6, D7 and D11 against the merged code and adjust this change if they moved → verify: `openspec validate v8-release-qa --strict`
 
 ## 1. Backend
 
@@ -28,11 +28,11 @@
 
 ## 4. UI
 
-- [ ] 4.1 Move the still-matched `.sb-page` / `.sb-table*` rules out of `legacy.css` (or delete `DataTable` if unused), delete the file, its import and the `--sb-*` aliases, fix stale comments → verify: `grep -rn "legacy\|sb-btn\|sb-input" ui/src` empty; no `var()` of a removed alias; `visual:regress` unchanged
-- [ ] 4.2 Delete unused `popover.tsx`, `calendar.tsx`, `useAnimatedClose.ts` and unimported dependencies (D6) → verify: typecheck, build, lint, Jest green; `npm ls` clean
-- [ ] 4.3 `bin/subset-fonts.sh`, subset fonts, check Reserved Font Name lines, note the change in the readme credits → verify: total ≤ 330 KB; glyph scenario screenshot reviewed; script excluded from the zip
-- [ ] 4.4 `setCurrency()` in `lib/money.ts` (D14), used by settings save; show the server's `currency` error → verify: Jest; `grep -rn "soloBooking\.[a-zA-Z_]* = " ui/src` empty outside tests; e2e: prices change after save without reload
-- [ ] 4.5 Fix the toast markup (D15) and remove the axe exclusion → verify: `admin-clients.spec.ts` green, toast still announced and closable by keyboard
+- [x] 4.1 Move the still-matched `.sb-page` / `.sb-table*` rules out of `legacy.css` (or delete `DataTable` if unused), delete the file, its import and the `--sb-*` aliases, fix stale comments → verify: `grep -rn "legacy\|sb-btn\|sb-input" ui/src` empty; no `var()` of a removed alias; `visual:regress` unchanged
+- [x] 4.2 Delete unused `popover.tsx`, `calendar.tsx`, `useAnimatedClose.ts` and unimported dependencies (D6) → verify: typecheck, build, lint, Jest green; `npm ls` clean
+- [x] 4.3 `bin/subset-fonts.sh`, subset fonts, check Reserved Font Name lines, note the change in the readme credits → verify: total ≤ 330 KB; glyph scenario screenshot reviewed; script excluded from the zip
+- [x] 4.4 `setCurrency()` in `lib/money.ts` (D14), used by settings save; show the server's `currency` error → verify: Jest; `grep -rn "soloBooking\.[a-zA-Z_]* = " ui/src` empty outside tests; e2e: prices change after save without reload
+- [x] 4.5 Fix the toast markup (D15) and remove the axe exclusion → verify: `admin-clients.spec.ts` green, toast still announced and closable by keyboard
 - [ ] 4.6 Phone header offset (D9) → verify: 5.1 header assertion
 - [ ] 4.7 Re-check the services selected-panel live region and onboarding long step titles (notes left for C12) → verify: no axe violation, titles wrap in 5.1; any change listed
 

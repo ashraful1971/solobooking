@@ -9,7 +9,7 @@ import FormField from '@/components/molecules/FormField';
 import Notice from '@/components/molecules/Notice';
 import Dialog from '@/components/organisms/Dialog';
 import { formatDuration } from '@/lib/format';
-import { formatMoney } from '@/lib/money';
+import { currentCurrency, formatMoney } from '@/lib/money';
 import type { BookingType } from '@/types/api';
 import { useSaveBookingType } from '../api';
 import {
@@ -162,7 +162,7 @@ const ServiceEditorDialog = ( {
 						label={ sprintf(
 							/* translators: %s: currency code */
 							__( 'Price (%s)', 'solo-booking' ),
-							window.soloBooking?.currency || 'USD',
+							currentCurrency(),
 						) }
 						error={ priceTouched ? errors.price : undefined }
 					>
@@ -210,7 +210,7 @@ const ServiceEditorDialog = ( {
 								: sprintf(
 										/* translators: %s: currency code */
 										__( 'Deposit (%s)', 'solo-booking' ),
-										window.soloBooking?.currency || 'USD',
+										currentCurrency(),
 								  )
 						}
 						error={ depositError }

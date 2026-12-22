@@ -1,6 +1,12 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { describe, expect, it } from '@jest/globals';
-import { MAX_MONEY_CENTS, parseMoneyInput, remainingCents } from './money';
+import {
+	MAX_MONEY_CENTS,
+	currentCurrency,
+	parseMoneyInput,
+	remainingCents,
+	setCurrency,
+} from './money';
 
 describe( 'parseMoneyInput', () => {
 	it( 'treats blank input as no value', () => {
@@ -39,5 +45,17 @@ describe( 'remainingCents', () => {
 
 	it( 'never goes below zero', () => {
 		expect( remainingCents( 1000, 'fixed', 5000 ) ).toBe( 0 );
+	} );
+} );
+
+describe( 'currency', () => {
+	it( 'starts from the localized config and follows a saved change without touching it', () => {
+		( window as unknown as { soloBooking: { currency: string } } ).soloBooking = {
+			currency: 'GBP',
+		};
+		expect( currentCurrency() ).toBe( 'GBP' );
+		setCurrency( 'eur' );
+		expect( currentCurrency() ).toBe( 'EUR' );
+		expect( window.soloBooking.currency ).toBe( 'GBP' );
 	} );
 } );

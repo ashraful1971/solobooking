@@ -6,6 +6,17 @@
 import { __ } from '@wordpress/i18n';
 import { formatCurrency } from './format';
 
+let currency = '';
+
+/** The admin's currency: the localized config until a settings save changes it. */
+export function currentCurrency(): string {
+	return currency || window.soloBooking?.currency || 'USD';
+}
+
+export function setCurrency( code: string ): void {
+	currency = code.toUpperCase();
+}
+
 // Mirrors BookingTypeRequest::MAX_CENTS.
 export const MAX_MONEY_CENTS = 100000000;
 
@@ -47,7 +58,7 @@ export function formatMoney( cents: number, symbol?: string ): string {
 	if ( symbol !== undefined ) {
 		return `${ symbol }${ centsToDecimal( cents ) }`;
 	}
-	return formatCurrency( cents, window.soloBooking?.currency || 'USD' );
+	return formatCurrency( cents, currentCurrency() );
 }
 
 /**

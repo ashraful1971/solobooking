@@ -11,14 +11,15 @@ const ToastViewport = React.forwardRef<
 	React.ElementRef< typeof ToastPrimitives.Viewport >,
 	React.ComponentPropsWithoutRef< typeof ToastPrimitives.Viewport >
 >( ( { className, ...props }, ref ) => (
-	<ToastPrimitives.Viewport
-		ref={ ref }
-		className={ cn(
-			'fixed start-1/2 bottom-[25px] z-[var(--sb-z-toast)] flex w-max max-w-[92vw] -translate-x-1/2 flex-col gap-2 outline-none rtl:translate-x-1/2',
-			className,
-		) }
-		{ ...props }
-	/>
+	// A <div> rather than Radix's <ol>: its toasts are role="status", not list items (axe `list`).
+	<ToastPrimitives.Viewport ref={ ref } asChild { ...props }>
+		<div
+			className={ cn(
+				'fixed start-1/2 bottom-[25px] z-[var(--sb-z-toast)] flex w-max max-w-[92vw] -translate-x-1/2 flex-col gap-2 outline-none rtl:translate-x-1/2',
+				className,
+			) }
+		/>
+	</ToastPrimitives.Viewport>
 ) );
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
@@ -40,13 +41,15 @@ const Toast = React.forwardRef<
 	React.ElementRef< typeof ToastPrimitives.Root >,
 	React.ComponentPropsWithoutRef< typeof ToastPrimitives.Root > &
 		VariantProps< typeof toastVariants >
->( ( { className, variant, ...props }, ref ) => (
+>( ( { className, variant, children, ...props }, ref ) => (
 	<ToastPrimitives.Root
 		ref={ ref }
 		type={ variant === 'destructive' ? 'foreground' : 'background' }
-		className={ cn( toastVariants( { variant } ), className ) }
+		asChild
 		{ ...props }
-	/>
+	>
+		<div className={ cn( toastVariants( { variant } ), className ) }>{ children }</div>
+	</ToastPrimitives.Root>
 ) );
 Toast.displayName = ToastPrimitives.Root.displayName;
 

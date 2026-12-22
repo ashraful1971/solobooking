@@ -29,6 +29,8 @@ for ( const design of [ 'coast', 'bloom', 'tempo' ] as Design[] ) {
 
 		const slots = bookingForm( phone ).locator( '.hours > .slots button.time' );
 		await expect( slots.first() ).toBeVisible();
+		// Entrance animations scale the slots for a moment; measure the settled layout.
+		await phone.evaluate( () => Promise.all( document.getAnimations().map( animation => animation.finished.catch( () => undefined ) ) ) );
 		for ( const box of await slots.evaluateAll( nodes => nodes.map( node => node.getBoundingClientRect().height ) ) ) {
 			expect( box ).toBeGreaterThanOrEqual( 44 );
 		}

@@ -129,7 +129,7 @@ test.describe( 'design-system chrome', () => {
 		await openClients( page );
 		await page.getByRole( 'button', { name: 'Page layout' } ).click();
 		await page.getByRole( 'switch', { name: 'Coastal background' } ).click();
-		const toast = page.locator( '#solo-booking li' ).filter( { hasText: "Couldn't save layout preference" } );
+		const toast = page.locator( '#solo-booking [role="status"]' ).filter( { hasText: "Couldn't save layout preference" } );
 		await expect( toast ).toHaveScreenshot( 'chrome-toast-error.png' );
 	} );
 

@@ -29,18 +29,6 @@
 			transform: translateY(1.5%) scale(0.98);
 		}
 	}
-	@keyframes sb-drawer-in {
-		from {
-			opacity: 0;
-			transform: translateX(32px);
-		}
-	}
-	@keyframes sb-drawer-in-rtl {
-		from {
-			opacity: 0;
-			transform: translateX(-32px);
-		}
-	}
 	@keyframes sb-grow-bar {
 		from {
 			transform: scaleY(0.3);
@@ -111,29 +99,11 @@
 		}
 	}
 
-	/* Kept for screens not yet redesigned (legacy.css); removed with it in C12. */
+	/* Page entrance of Services and Settings (.sb-page). */
 	@keyframes sb-page-in {
 		from {
 			opacity: 0;
 			transform: translateY(12px);
-		}
-	}
-	@keyframes sb-tab-in {
-		from {
-			opacity: 0;
-			transform: translateY(4px);
-		}
-	}
-	@keyframes sb-scale-in {
-		from {
-			opacity: 0;
-			transform: scale(0.96) translateY(8px);
-		}
-	}
-	@keyframes sb-scale-out {
-		to {
-			opacity: 0;
-			transform: scale(0.96) translateY(8px);
 		}
 	}
 	@keyframes sb-fade-out {
@@ -145,6 +115,10 @@
 
 /* Reference: design-concepts/coast-v8/motion.css (.glints). Positions come from <Glints>. */
 @layer components {
+	.sb-page {
+		animation: sb-page-in 0.28s var(--sb-ease-emphasis) backwards;
+	}
+
 	.sb-glints {
 		position: absolute;
 		top: 50%;

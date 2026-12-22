@@ -16,7 +16,7 @@ const currencies = () => [
 	{ value: 'INR', label: __( 'INR — Indian rupee', 'solo-booking' ) },
 ];
 
-const PaymentsSection = ( { values, set, snapshot }: SectionProps ) => (
+const PaymentsSection = ( { values, set, snapshot, errors }: SectionProps ) => (
 	<>
 		<Grouping>
 			<GroupTitle icon="card">{ __( 'Payment methods', 'solo-booking' ) }</GroupTitle>
@@ -46,6 +46,7 @@ const PaymentsSection = ( { values, set, snapshot }: SectionProps ) => (
 				value={ values.currency }
 				options={ withValue( currencies(), values.currency ) }
 				onChange={ value => set( 'currency', value ) }
+				error={ errors.currency }
 			/>
 			<p className="text-body text-ink-soft">
 				{ createInterpolateElement(

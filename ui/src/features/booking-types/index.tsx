@@ -158,7 +158,7 @@ const BookingTypes = () => {
 					aimFocus( [
 						`#service-switch-${ service.id }`,
 						`[aria-label="${ CSS.escape(
-							__( 'Filter services', 'solo-booking' )
+							__( 'Filter services', 'solo-booking' ),
 						) }"] [aria-pressed="true"]`,
 					] );
 					if ( turningOn ) {

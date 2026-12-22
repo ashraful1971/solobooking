@@ -35,8 +35,6 @@ async function axe( page: Page ): Promise< string[] > {
 	const results = await new AxeBuilder( { page } )
 		.include( '#solo-booking' )
 		.include( '#solo-booking-portal' )
-		// The shared Radix toast list (li role=status) is a C1 issue, scanned out until it is fixed there.
-		.exclude( '[aria-label^="Notifications"]' )
 		.analyze();
 	return results.violations.map( v => `${ v.id }: ${ v.nodes.map( n => n.target.join( ' ' ) ).join( ', ' ) }` );
 }
