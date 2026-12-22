@@ -217,16 +217,6 @@ class QueryLayerTest extends IntegrationTestCase {
 		$this->assertCount( 10, array_unique( $seen ) );
 	}
 
-	public function test_order_by_nulls_last(): void {
-		$type = $this->createBookingType();
-		$a    = $this->booking( $type, array( 'reminder_sent_at' => null ) );
-		$b    = $this->booking( $type, array( 'reminder_sent_at' => '2026-01-02 00:00:00' ) );
-		$c    = $this->booking( $type, array( 'reminder_sent_at' => '2026-01-01 00:00:00' ) );
-
-		$this->assertSame( array( $c->id, $b->id, $a->id ), $this->ids( Booking::query()->order_by_nulls_last( 'reminder_sent_at' )->get() ) );
-		$this->assertSame( array( $b->id, $c->id, $a->id ), $this->ids( Booking::query()->order_by_nulls_last( 'reminder_sent_at', 'DESC' )->get() ) );
-	}
-
 	/* ----- pagination, chunks ----- */
 
 	public function test_paginate_total_is_the_full_filtered_match(): void {
@@ -449,17 +439,6 @@ class QueryLayerTest extends IntegrationTestCase {
 	}
 
 	/* ----- aggregates ----- */
-
-	public function test_sum_by_returns_integer_totals_per_group(): void {
-		foreach ( array( array( 'stripe', 1000 ), array( 'stripe', 500 ), array( 'cash', 300 ) ) as $i => [ $method, $amount ] ) {
-			Payment::create( array( 'amount' => $amount, 'method' => $method, 'transaction_id' => "tx{$i}", 'status' => 'completed' ) );
-		}
-
-		$sums = Payment::query()->sumBy( 'method', 'amount' );
-		ksort( $sums );
-		$this->assertSame( array( 'cash' => 300, 'stripe' => 1500 ), $sums );
-		$this->assertSame( array( 'stripe' => 1500 ), Payment::query()->where( 'method', 'stripe' )->sumBy( 'method', 'amount' ) );
-	}
 
 	public function test_having_filters_groups_and_null_means_is_null(): void {
 		$type = $this->createBookingType();

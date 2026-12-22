@@ -311,4 +311,46 @@ class SettingsApiTest extends IntegrationTestCase {
 		}
 		$this->assertSame( 200, $this->dispatch( 'POST', '/options', array( 'min_notice' => 4 ) )->get_status() );
 	}
+
+	public function test_a_zero_decimal_currency_rejects_the_whole_request(): void {
+		$this->setOption( 'currency', 'USD' );
+
+		$response = $this->dispatch(
+			'POST',
+			'/options',
+			array(
+				'bio'      => 'Changed bio',
+				'currency' => 'JPY',
+			)
+		);
+
+		$this->assertSame( 422, $response->get_status() );
+		$this->assertSame( 'Choose one of the supported currencies.', $response->get_data()['errors']['currency'] );
+		$this->assertNull( Option::get( 'bio' ) );
+		$this->assertSame( 'USD', Option::get( 'currency' ) );
+	}
+
+	public function test_a_supported_currency_is_stored_upper_case(): void {
+		$this->assertSame( 200, $this->dispatch( 'POST', '/options', array( 'currency' => 'eur' ) )->get_status() );
+		$this->assertSame( 'EUR', Option::get( 'currency' ) );
+		$this->assertSame( 422, $this->dispatch( 'POST', '/options', array( 'currency' => array( 'EUR' ) ) )->get_status() );
+	}
+
+	public function test_an_unchanged_legacy_currency_does_not_block_other_settings(): void {
+		$this->setOption( 'currency', 'JPY' );
+
+		$response = $this->dispatch(
+			'POST',
+			'/options',
+			array(
+				'bio'      => 'Kept',
+				'currency' => 'JPY',
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'Kept', Option::get( 'bio' ) );
+		$this->assertSame( 'JPY', Option::get( 'currency' ) );
+		$this->assertSame( 422, $this->dispatch( 'POST', '/options', array( 'currency' => 'KRW' ) )->get_status() );
+	}
 }

@@ -7,13 +7,11 @@ namespace Techimium\SoloBooking\App\Services;
 defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use Techimium\SoloBooking\App\Exceptions\SlotUnavailableException;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Option;
-use Techimium\SoloBooking\App\Models\ScheduleException;
-use Techimium\SoloBooking\Enums\ExceptionType;
+use Techimium\SoloBooking\Support\Period;
 
 /**
  * Owns availability/slot generation: building the configured SlotGenerator,
@@ -26,8 +24,11 @@ class SlotService {
 
 	private TimezoneService $tz;
 
-	public function __construct( TimezoneService $tz ) {
-		$this->tz = $tz;
+	private BusinessHours $hours;
+
+	public function __construct( TimezoneService $tz, BusinessHours $hours ) {
+		$this->tz    = $tz;
+		$this->hours = $hours;
 	}
 
 	/** A month of offered slots; $excludeBookingId (admin edits) frees that booking's own time. */
@@ -165,19 +166,34 @@ class SlotService {
 	}
 
 	private function buildGenerator( object $bookingType, int $month, int $year, array $booked ): SlotGenerator {
-		$availability = json_decode( Option::get( 'availability' ) ?? '', true ) ?? $this->defaultAvailability();
+		$first   = sprintf( '%04d-%02d-01', $year, $month );
+		$period  = Period::between( $first, gmdate( 'Y-m-t', (int) strtotime( $first . ' UTC' ) ), $this->tz );
+		$sources = $this->hours->sources( $period );
 
-		[$customAvailability, $blockBusy] = $this->loadExceptions( $month, $year );
+		$customAvailability = array();
+		foreach ( $sources['open'] as $date => $spans ) {
+			$customAvailability[] = array(
+				'date'   => $date,
+				'status' => true,
+				'slots'  => array_map(
+					static fn ( array $span ) => array(
+						'start' => $span[0],
+						'end'   => $span[1],
+					),
+					$spans
+				),
+			);
+		}
 
-		// Blocks (time-off / busy) are always subtracted, alongside any bookings.
-		foreach ( $blockBusy as $date => $ranges ) {
-			foreach ( $ranges as $range ) {
-				$booked[ $date ][] = $range;
+		// Time off is busy time, like bookings: the slot grid stays anchored to the hours' start.
+		foreach ( $sources['blocked'] as $date => $spans ) {
+			foreach ( $spans as $span ) {
+				$booked[ $date ][] = $span;
 			}
 		}
 
 		return new SlotGenerator(
-			$availability,
+			$sources['weekly'],
 			$customAvailability,
 			(int) $bookingType->duration,
 			$this->bufferMinutes( $bookingType ),
@@ -187,61 +203,6 @@ class SlotService {
 			$this->tz,
 			(int) ( Option::get( 'min_notice' ) ?? 1 ),
 			(int) ( Option::get( 'max_advance' ) ?? 30 )
-		);
-	}
-
-	/**
-	 * Load schedule exceptions for the month and project them onto the local grid:
-	 * 'open' rows become custom-hours overrides, 'block' rows become busy ranges.
-	 *
-	 * @return array{0: array, 1: array} [customAvailability, blockBusyByDate]
-	 */
-	private function loadExceptions( int $month, int $year ): array {
-		$tz         = $this->tz->getBusinessTimezone();
-		$utc        = new DateTimeZone( 'UTC' );
-		$monthStart = new DateTimeImmutable( sprintf( '%04d-%02d-01 00:00:00', $year, $month ), $tz );
-		$rangeStart = $monthStart->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-		$rangeEnd   = $monthStart->modify( '+1 month' )->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
-
-		$openByDate = array();
-		$blocks     = array();
-
-		foreach ( ScheduleException::overlapping( $rangeStart, $rangeEnd )->get() as $ex ) {
-			foreach ( $this->tz->splitToLocalDays( $ex->start_utc, $ex->end_utc ) as $date => $ranges ) {
-				foreach ( $ranges as $range ) {
-					if ( $ex->type === ExceptionType::OPEN ) {
-						$openByDate[ $date ][] = array(
-							'start' => $range[0],
-							'end'   => $range[1],
-						);
-					} else {
-						$blocks[ $date ][] = $range;
-					}
-				}
-			}
-		}
-
-		$customAvailability = array();
-		foreach ( $openByDate as $date => $slots ) {
-			$customAvailability[] = array(
-				'date'   => $date,
-				'status' => true,
-				'slots'  => $slots,
-			);
-		}
-
-		return array( $customAvailability, $blocks );
-	}
-
-	private function defaultAvailability(): array {
-		return array_fill_keys(
-			array( 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' ),
-			array(
-				array(
-					'start' => '09:00:00',
-					'end'   => '21:00:00',
-				),
-			)
 		);
 	}
 }

@@ -10,6 +10,7 @@ use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Enums\FormDesign;
 use Techimium\SoloBooking\Support\EmailTemplates;
+use Techimium\SoloBooking\Support\Money;
 use Techimium\SoloBooking\Support\StripeKeys;
 use Techimium\SoloBooking\Support\WallClock;
 
@@ -126,6 +127,10 @@ class OptionService {
 			$errors['form_design'] = __( 'Choose one of the available form designs.', 'solo-booking' );
 		}
 
+		if ( array_key_exists( 'currency', $input ) && ! $this->isAllowedCurrency( $input['currency'] ) ) {
+			$errors['currency'] = __( 'Choose one of the supported currencies.', 'solo-booking' );
+		}
+
 		$modes = array( 'business', 'customer' );
 		if ( array_key_exists( 'timezone_mode', $input ) && ! in_array( $input['timezone_mode'], $modes, true ) ) {
 			$errors['timezone_mode'] = __( 'Choose how times are shown to clients.', 'solo-booking' );
@@ -171,6 +176,22 @@ class OptionService {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the field map is JSON for the REST client, never HTML.
 			throw new ValidationException( esc_html( (string) reset( $errors ) ), $errors );
 		}
+	}
+
+	/**
+	 * Amounts have two minor digits everywhere, so only those currencies can be chosen. A value
+	 * already stored before this check is kept when it is sent back unchanged.
+	 *
+	 * @param mixed $value
+	 */
+	private function isAllowedCurrency( $value ): bool {
+		if ( ! is_string( $value ) ) {
+			return false;
+		}
+
+		$code = strtoupper( trim( $value ) );
+
+		return isset( Money::SYMBOLS[ $code ] ) || strtoupper( (string) Option::get( 'currency' ) ) === $code;
 	}
 
 	/** @param mixed $value */
@@ -257,6 +278,10 @@ class OptionService {
 
 		if ( 'form_design' === $key ) {
 			return (string) FormDesign::sanitize( $value );
+		}
+
+		if ( 'currency' === $key ) {
+			return strtoupper( sanitize_text_field( (string) $value ) );
 		}
 
 		if ( in_array( $key, self::URLS, true ) ) {

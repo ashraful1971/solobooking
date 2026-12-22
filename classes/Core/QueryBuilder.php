@@ -238,14 +238,6 @@ class QueryBuilder {
 		return $this;
 	}
 
-	/** Order by $column with NULL values after the others. */
-	public function order_by_nulls_last( string $column, string $order = 'ASC' ) {
-		$this->assertIdentifier( $column );
-		$this->orderBys[] = array( $column . ' IS NULL', 'ASC' );
-
-		return $this->order_by( $column, $order );
-	}
-
 	/** Add a raw aggregate expression to the select list; values go in $bindings (%s / %d). */
 	public function select_raw( string $expression, array $bindings = array() ) {
 		$this->selectRaw[] = array( $expression, $bindings );
@@ -384,23 +376,6 @@ class QueryBuilder {
 		}
 
 		return $counts;
-	}
-
-	/** @return array<string,int> Sum of $column per distinct value of $groupColumn (integer minor units for money). */
-	public function sumBy( string $groupColumn, string $column ): array {
-		$this->assertIdentifier( $groupColumn );
-		$this->assertIdentifier( $column );
-
-		$query = ( clone $this )->plain()
-			->select( array( $groupColumn . ' AS value', 'SUM(' . $column . ') AS total' ) )
-			->group_by( $groupColumn );
-		$rows  = (array) $this->fetch( 'get_results', $query->to_sql() );
-		$sums  = array();
-		foreach ( $rows as $row ) {
-			$sums[ $row->value ] = (int) $row->total;
-		}
-
-		return $sums;
 	}
 
 	/**

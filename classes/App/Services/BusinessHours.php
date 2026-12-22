@@ -28,7 +28,14 @@ class BusinessHours {
 
 	/** @return array<string, array<int, array{start: string, end: string}>> Local date => windows (`H:i`), empty when closed. */
 	public function windowsFor( Period $range ): array {
-		return $this->project( $range, $this->weekly(), array(), array() );
+		$sources = $this->sources( $range );
+		$weekly  = array();
+
+		foreach ( $sources['weekly'] as $day => $ranges ) {
+			$weekly[ $day ] = array_map( static fn ( array $hours ) => array( self::minutes( $hours['start'] ), self::minutes( $hours['end'] ) ), $ranges );
+		}
+
+		return $this->project( $range, $weekly, $sources, array() );
 	}
 
 	/**
@@ -41,12 +48,45 @@ class BusinessHours {
 	 * @return array<string, array<int, array{start: string, end: string}>>
 	 */
 	public function preview( Period $range, array $weekly, array $staged, array $skip ): array {
-		return $this->project( $range, $weekly, $staged, $skip );
+		return $this->project( $range, $weekly, $this->sources( $range, $skip ), $staged );
 	}
 
-	private function project( Period $range, array $weekly, array $staged, array $skip ): array {
-		[ $open, $blocked ] = $this->exceptions( $range, $skip );
-		$result             = array();
+	/**
+	 * The stored inputs of effective hours, unmerged, as `H:i:s` strings: weekly hours per
+	 * weekday (the default week when none are saved), and custom hours ("open") and time off
+	 * ("blocked") per local date. The booking form's slots and the projections above both read it.
+	 *
+	 * @param int[] $skip Saved exception ids to leave out.
+	 * @return array{weekly: array<string, array<int, array{start: string, end: string}>>, open: array<string, array<int, array{0: string, 1: string}>>, blocked: array<string, array<int, array{0: string, 1: string}>>}
+	 */
+	public function sources( Period $range, array $skip = array() ): array {
+		$sources = array(
+			'weekly'  => $this->weekly(),
+			'open'    => array(),
+			'blocked' => array(),
+		);
+
+		foreach ( ScheduleException::overlapping( ...$range->bounds() )->get() as $exception ) {
+			if ( in_array( (int) $exception->id, $skip, true ) ) {
+				continue;
+			}
+
+			$kind = ExceptionType::OPEN === $exception->type ? 'open' : 'blocked';
+
+			foreach ( $this->tz->splitToLocalDays( $exception->start_utc, $exception->end_utc ) as $date => $spans ) {
+				foreach ( $spans as $span ) {
+					$sources[ $kind ][ $date ][] = $span;
+				}
+			}
+		}
+
+		return $sources;
+	}
+
+	private function project( Period $range, array $weekly, array $sources, array $staged ): array {
+		$open    = self::toMinutes( $sources['open'] );
+		$blocked = self::toMinutes( $sources['blocked'] );
+		$result  = array();
 
 		foreach ( $staged as $entry ) {
 			if ( ExceptionType::OPEN === $entry['type'] ) {
@@ -73,7 +113,7 @@ class BusinessHours {
 		return $result;
 	}
 
-	/** @return array<string, array<int, array{0:int,1:int}>> Weekday => [start, end] minutes. */
+	/** @return array<string, array<int, array{start: string, end: string}>> */
 	private function weekly(): array {
 		$stored = json_decode( (string) Option::get( 'availability' ), true );
 		$hours  = array();
@@ -87,37 +127,23 @@ class BusinessHours {
 			);
 
 			foreach ( (array) $ranges as $range ) {
-				$hours[ $day ][] = array( self::minutes( (string) $range['start'] ), self::minutes( (string) $range['end'] ) );
+				$hours[ $day ][] = array(
+					'start' => (string) $range['start'],
+					'end'   => (string) $range['end'],
+				);
 			}
 		}
 
 		return $hours;
 	}
 
-	/** @return array{0: array, 1: array} Open overrides and blocks per local date, as minute pairs. */
-	private function exceptions( Period $range, array $skip ): array {
-		$open    = array();
-		$blocked = array();
-
-		foreach ( ScheduleException::overlapping( ...$range->bounds() )->get() as $exception ) {
-			if ( in_array( (int) $exception->id, $skip, true ) ) {
-				continue;
-			}
-
-			foreach ( $this->tz->splitToLocalDays( $exception->start_utc, $exception->end_utc ) as $date => $ranges ) {
-				foreach ( $ranges as $span ) {
-					$pair = array( self::minutes( $span[0] ), self::minutes( $span[1] ) );
-
-					if ( ExceptionType::OPEN === $exception->type ) {
-						$open[ $date ][] = $pair;
-					} else {
-						$blocked[ $date ][] = $pair;
-					}
-				}
-			}
+	/** Per-date `H:i:s` pairs as minute pairs. */
+	private static function toMinutes( array $byDate ): array {
+		foreach ( $byDate as $date => $spans ) {
+			$byDate[ $date ] = array_map( static fn ( array $span ) => array( self::minutes( $span[0] ), self::minutes( $span[1] ) ), $spans );
 		}
 
-		return array( $open, $blocked );
+		return $byDate;
 	}
 
 	private function merge( array $ranges ): array {

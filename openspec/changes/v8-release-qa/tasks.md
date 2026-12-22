@@ -1,16 +1,16 @@
 ## 0. Preconditions
 
-- [ ] 0.1 C10 `v8-visitor-forms` is merged into `feat/coast-v8` and archived, side branches/worktrees are gone → verify: `openspec list` shows only `v8-release-qa`
+- [x] 0.1 C10 `v8-visitor-forms` is merged into `feat/coast-v8` and archived, side branches/worktrees are gone → verify: `openspec list` shows only `v8-release-qa`
 - [ ] 0.2 Baseline run on the merged branch (`composer lint`, `composer test`, `composer test:integration`, UI typecheck/build/lint/Jest, `npm run e2e`, `npm run visual:regress`) → verify: all green; any pre-existing failure written down before changing code
-- [ ] 0.3 Record baseline sizes of `build/*.js`, `build/*.css`, `build/fonts/*.woff2` here and in a zip built from `feat/redesign` → verify: numbers noted for 6.5
+- [x] 0.3 Record baseline sizes of `build/*.js`, `build/*.css`, `build/fonts/*.woff2` here and in a zip built from `feat/redesign` → verify: numbers noted for 6.5
 - [ ] 0.4 Re-check the facts in design D4, D6, D7 and D11 against the merged code and adjust this change if they moved → verify: `openspec validate v8-release-qa --strict`
 
 ## 1. Backend
 
-- [ ] 1.1 Characterisation test for offered slots (design D7 case list), written and green **before** 1.2 → verify: test passes on unchanged code
-- [ ] 1.2 `BusinessHours::sources( Period )`; `SlotService` uses it; delete `loadExceptions` and `defaultAvailability` → verify: 1.1, `BusinessHoursTest`, slot, buffer and cache tests unchanged and green
-- [ ] 1.3 `OptionService::validate` currency whitelist from `Money::SYMBOLS`, upper-case on save, unchanged stored value allowed → verify: 3.2
-- [ ] 1.4 Remove `QueryBuilder::order_by_nulls_last` and `sumBy` and their tests, after `grep -rnE "order_by_nulls_last|sumBy" classes routes` shows only definitions → verify: PHP suites green
+- [x] 1.1 Characterisation test for offered slots (design D7 case list), written and green **before** 1.2 → verify: test passes on unchanged code
+- [x] 1.2 `BusinessHours::sources( Period )`; `SlotService` uses it; delete `loadExceptions` and `defaultAvailability` → verify: 1.1, `BusinessHoursTest`, slot, buffer and cache tests unchanged and green
+- [x] 1.3 `OptionService::validate` currency whitelist from `Money::SYMBOLS`, upper-case on save, unchanged stored value allowed → verify: 3.2
+- [x] 1.4 Remove `QueryBuilder::order_by_nulls_last` and `sumBy` and their tests, after `grep -rnE "order_by_nulls_last|sumBy" classes routes` shows only definitions → verify: PHP suites green
 
 ## 2. Release metadata and i18n
 
