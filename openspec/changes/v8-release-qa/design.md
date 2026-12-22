@@ -178,6 +178,13 @@ refunds (1.0.0 has no refund-aware screens to double count). Verify in the rehea
 - D16: the seed's DST-free `Etc/GMT±N` zone is swapped for a city with the same fixed offset while
   capturing, so the listing shows e.g. "Pago Pago (GMT-11)".
 
+- 7.6 review: no separate reviewer agent was available in this session, so the review of
+  `git diff feat/redesign...HEAD` was a self-review focused on the listed areas: every new REST route
+  sits behind `AuthMiddleware` (`manage_options` + REST nonce), public routes are unchanged, Stripe
+  secrets are redacted on read and never echoed, raw SQL fragments interpolate only code-built
+  placeholders or whitelisted sort keys, booking writes stay inside `withSlotGuard`. No finding;
+  an independent review before release is still recommended.
+
 ## Deferred (with reason)
 
 - Clients list speed at very large sites and a bookings `EXPLAIN` pass (D12): fine at realistic sizes;

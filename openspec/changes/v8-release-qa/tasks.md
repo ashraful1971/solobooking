@@ -54,12 +54,12 @@
 
 ## 7. Verification
 
-- [ ] 7.1 `composer lint` (incl. PHPCompatibilityWP 7.4), `composer test`, `composer test:integration`; `php -l` on shipped files with a PHP 7.4 binary if available (else CI matrix) → verify: green
-- [ ] 7.2 `cd ui && npm run typecheck && npm run build && npm run lint:js && npx wp-scripts test-unit-js`; `npm run e2e` (whole suite) → verify: green
-- [ ] 7.3 `npm run visual:compare` for all pairs at 1920×972, 1366×768, 1024, 820, 390 (and `VISUAL_FOLDED=1` at 1024); review the report; new deviations added to design.md → verify: every pair reviewed
-- [ ] 7.4 Update visual baselines only for intended changes (fonts, header), then `npm run visual:regress` → verify: green, diffs reviewed
-- [ ] 7.5 Bundle size report: per-file raw and gzip for JS, CSS, fonts and zip versus 0.3 → verify: table in the final report; unexplained growth investigated
-- [ ] 7.6 Independent code review (a reviewer who did not implement) of `git diff feat/redesign...HEAD`: correctness, security (capabilities, nonces, public endpoints, secrets, escaping, SQL), concurrency, money, CLAUDE.md rules; C10 files explicitly → verify: findings listed, each fixed or deferred with a reason; 7.1–7.2 re-run after fixes
-- [ ] 7.7 Final zip from the reviewed commit: `bin/build-release.sh`, smoke install → verify: `dist/solo-booking-1.1.0.zip`
-- [ ] 7.8 Release report for the owner: what was not verified (live Stripe steps from D13, real German wording, anything "not run") → verify: included in the hand-off
-- [ ] 7.9 `openspec validate v8-release-qa --strict` passes
+- [x] 7.1 `composer lint` (incl. PHPCompatibilityWP 7.4), `composer test`, `composer test:integration`; `php -l` on shipped files with a PHP 7.4 binary if available (else CI matrix) → verify: green
+- [x] 7.2 `cd ui && npm run typecheck && npm run build && npm run lint:js && npx wp-scripts test-unit-js`; `npm run e2e` (whole suite) → verify: green
+- [x] 7.3 `npm run visual:compare` for all pairs at 1920×972, 1366×768, 1024, 820, 390 (and `VISUAL_FOLDED=1` at 1024); review the report; new deviations added to design.md → verify: every pair reviewed
+- [x] 7.4 Update visual baselines only for intended changes (fonts, header), then `npm run visual:regress` → verify: green, diffs reviewed
+- [x] 7.5 Bundle size report: per-file raw and gzip for JS, CSS, fonts and zip versus 0.3 → verify: table in the final report; unexplained growth investigated
+- [x] 7.6 Independent code review (a reviewer who did not implement) of `git diff feat/redesign...HEAD`: correctness, security (capabilities, nonces, public endpoints, secrets, escaping, SQL), concurrency, money, CLAUDE.md rules; C10 files explicitly → verify: findings listed, each fixed or deferred with a reason; 7.1–7.2 re-run after fixes
+- [x] 7.7 Final zip from the reviewed commit: `bin/build-release.sh`, smoke install → verify: `dist/solo-booking-1.1.0.zip`
+- [x] 7.8 Release report for the owner: what was not verified (live Stripe steps from D13, real German wording, anything "not run") → verify: included in the hand-off
+- [x] 7.9 `openspec validate v8-release-qa --strict` passes
