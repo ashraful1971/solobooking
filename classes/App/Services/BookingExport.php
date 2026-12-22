@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Support\BookingFilters;
 use Techimium\SoloBooking\Support\BusinessProfile;
 use Techimium\SoloBooking\Support\Csv;
 use Techimium\SoloBooking\Support\Money;
@@ -16,16 +17,14 @@ class BookingExport {
 
 	private const CHUNK = 500;
 
-	/** @return array{filename: string, csv: string} */
-	public function csv( string $status, string $search ): array {
+	/** @return array{filename: string, csv: string, count: int} Rows in the agenda list's order. */
+	public function csv( BookingFilters $filters ): array {
 		$currency = BusinessProfile::currency();
 		$rows     = array();
 
 		Booking::query()
-			->status( $status )
-			->matching( $search )
+			->filtered( $filters )
 			->with( array( 'payment', 'bookingType' ) )
-			->order_by( 'id', 'ASC' )
 			->chunk(
 				self::CHUNK,
 				function ( array $bookings ) use ( &$rows, $currency ) {
@@ -38,6 +37,7 @@ class BookingExport {
 		return array(
 			'filename' => 'solo-booking-bookings-' . gmdate( 'Y-m-d' ) . '.csv',
 			'csv'      => Csv::build( $this->header(), $rows ),
+			'count'    => count( $rows ),
 		);
 	}
 

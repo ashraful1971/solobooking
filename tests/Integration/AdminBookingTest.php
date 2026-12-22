@@ -106,4 +106,124 @@ class AdminBookingTest extends IntegrationTestCase {
 		$this->expectExceptionCode( 409 );
 		$this->service()->cancel( $booking->id );
 	}
+
+	private function adminPayload( BookingType $type, string $startTime, array $overrides = array() ): array {
+		return $this->payload( $type, $startTime, $overrides );
+	}
+
+	public function test_responses_embed_the_service_and_null_once_it_is_deleted(): void {
+		$this->actAsAdmin();
+		$type = $this->createBookingType();
+
+		$created = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) );
+		$this->assertSame( 201, $created->get_status() );
+		$id = $created->get_data()['data']['id'];
+		$this->assertSame( 'Consultation', $created->get_data()['data']['booking_type']['name'] );
+
+		$updated = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $type, '11:00:00-12:00:00' ) );
+		$this->assertSame( 'Consultation', $updated->get_data()['data']['booking_type']['name'] );
+
+		$paid = $this->dispatch( 'POST', "/bookings/{$id}/mark_paid" );
+		$this->assertSame( 'Consultation', $paid->get_data()['data']['booking_type']['name'] );
+
+		$this->assertSame( 'Consultation', $this->dispatch( 'GET', "/bookings/{$id}" )->get_data()['data']['booking_type']['name'] );
+		$this->assertSame( 'Consultation', $this->dispatch( 'GET', '/bookings' )->get_data()['data']['results'][0]['booking_type']['name'] );
+
+		global $wpdb;
+		$wpdb->query( 'SET FOREIGN_KEY_CHECKS = 0' );
+		$wpdb->delete( $wpdb->prefix . 'sb_booking_types', array( 'id' => $type->id ) );
+		$wpdb->query( 'SET FOREIGN_KEY_CHECKS = 1' );
+
+		$this->assertNull( $this->dispatch( 'GET', "/bookings/{$id}" )->get_data()['data']['booking_type'] );
+	}
+
+	public function test_a_taken_slot_carries_the_slot_unavailable_code(): void {
+		$this->actAsAdmin();
+		$type = $this->createBookingType();
+		$this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) );
+
+		$conflict = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) );
+
+		$this->assertSame( 409, $conflict->get_status() );
+		$this->assertSame( 'slot_unavailable', $conflict->get_data()['code'] );
+		$this->assertSame( 'This time slot is already booked.', $conflict->get_data()['message'] );
+	}
+
+	public function test_a_time_no_longer_offered_is_422_with_the_code_for_admin_and_public(): void {
+		$this->actAsAdmin();
+		$type = $this->createBookingType();
+		$this->setOption( 'availability', wp_json_encode( array( 'monday' => array() ) ) );
+
+		$admin = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) );
+		$this->assertSame( 422, $admin->get_status() );
+		$this->assertSame( 'slot_unavailable', $admin->get_data()['code'] );
+
+		$public = $this->dispatch( 'POST', '/bookings/book', $this->publicPayload( $type, '10:00:00-11:00:00', array( 'payment_method' => 'cash' ) ), $this->publicNonce() );
+		$this->assertSame( 422, $public->get_status() );
+		$this->assertSame( 'The selected time is no longer available.', $public->get_data()['message'] );
+	}
+
+	public function test_the_service_is_locked_after_a_completed_payment(): void {
+		$this->actAsAdmin();
+		$type  = $this->createBookingType();
+		$other = $this->createBookingType( array( 'name' => 'Other', 'price' => 9000 ) );
+		$id    = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00', array( 'payment_status' => 'paid' ) ) )->get_data()['data']['id'];
+
+		$locked = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $other, '10:00:00-11:00:00' ) );
+		$this->assertSame( 422, $locked->get_status() );
+		$this->assertSame( "The service can't be changed after a payment was received.", $locked->get_data()['message'] );
+		$this->assertSame( 5000, Booking::find( $id )->amount );
+		$this->assertSame( 2000, Booking::find( $id )->paid_amount );
+
+		$same = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $type, '12:00:00-13:00:00', array( 'name' => 'Renamed' ) ) );
+		$this->assertSame( 200, $same->get_status() );
+
+		$unpaid = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '15:00:00-16:00:00' ) )->get_data()['data']['id'];
+		$moved  = $this->dispatch( 'PUT', "/bookings/{$unpaid}", $this->adminPayload( $other, '15:00:00-16:00:00' ) );
+		$this->assertSame( 200, $moved->get_status() );
+		$this->assertSame( 9000, Booking::find( $unpaid )->amount );
+	}
+
+	public function test_a_reschedule_to_a_time_the_business_does_not_offer_is_refused(): void {
+		$this->actAsAdmin();
+		$type = $this->createBookingType();
+		$id   = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) )->get_data()['data']['id'];
+
+		$late = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $type, '21:00:00-22:00:00' ) );
+
+		$this->assertSame( 409, $late->get_status() );
+		$this->assertSame( 'slot_unavailable', $late->get_data()['code'] );
+		$this->assertSame( $this->futureDate() . ' 10:00:00', Booking::find( $id )->start_local );
+
+		$same = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $type, '10:00:00-11:00:00', array( 'name' => 'Kept' ) ) );
+		$this->assertSame( 200, $same->get_status() );
+	}
+
+	public function test_a_reschedule_onto_another_booking_is_a_slot_conflict(): void {
+		$this->actAsAdmin();
+		$type = $this->createBookingType();
+		$this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) );
+		$id = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '13:00:00-14:00:00' ) )->get_data()['data']['id'];
+
+		$conflict = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $type, '10:00:00-11:00:00' ) );
+
+		$this->assertSame( 409, $conflict->get_status() );
+		$this->assertSame( 'slot_unavailable', $conflict->get_data()['code'] );
+		$this->assertSame( $this->futureDate() . ' 13:00:00', Booking::find( $id )->start_local );
+	}
+
+	public function test_a_service_change_reprices_a_pending_deposit(): void {
+		$this->actAsAdmin();
+		$type  = $this->createBookingType();
+		$other = $this->createBookingType( array( 'name' => 'Other', 'price' => 9000, 'deposit_type' => 'fixed', 'deposit_amount' => 3500 ) );
+		$id    = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) )->get_data()['data']['id'];
+		$this->assertSame( 2000, Booking::find( $id )->payment->amount );
+
+		$moved = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $other, '10:00:00-11:00:00' ) );
+
+		$this->assertSame( 200, $moved->get_status() );
+		$this->assertSame( 9000, Booking::find( $id )->amount );
+		$this->assertSame( 3500, Booking::find( $id )->payment->amount );
+		$this->assertSame( 3500, $moved->get_data()['data']['payment']['amount'] );
+	}
 }

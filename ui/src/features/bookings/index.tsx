@@ -1,287 +1,261 @@
-import { useEffect, useState } from '@wordpress/element';
-import { useSearchParams } from 'react-router';
 import { __ } from '@wordpress/i18n';
-import PageLayout from '@/layout/PageLayout';
+import Button from '@/components/atoms/Button';
 import DateTile from '@/components/atoms/DateTile';
-import FilterTabs from '@/components/molecules/FilterTabs';
-import Avatar from '@/components/atoms/Avatar';
-import StatusBadge from '@/components/molecules/StatusBadge';
-import Icon from '@/components/atoms/Icon';
+import Panel from '@/components/atoms/Panel';
 import Skeleton from '@/components/atoms/Skeleton';
-import { DataRow, DataTable } from '@/components/organisms/DataTable';
 import Pagination from '@/components/molecules/Pagination';
-import { EmptyState, ErrorState } from '@/components/molecules/StateViews';
-import { useBookingTypeName } from '@/hooks/useBookingTypes';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { formatDate, formatTime, siteLocale } from '@/lib/format';
-import { formatMoney } from '@/lib/money';
-import type { Booking } from '@/types/api';
-import BookingDrawer from './components/BookingDrawer';
-import NewBookingDrawer from './components/NewBookingDrawer';
-import { useBookings, useExportBookings } from './api';
+import { ErrorState, LoadingState } from '@/components/molecules/StateViews';
+import PageLayout from '@/layout/PageLayout';
+import { wallDate } from '@/lib/dates';
+import { siteLocale } from '@/lib/format';
+import { BookingDialog, NewBookingDialog } from '@/shared/booking-editor';
+import { PER_PAGE } from './api';
+import AgendaEmpty from './components/AgendaEmpty';
+import AgendaList from './components/AgendaList';
+import AgendaToolbar from './components/AgendaToolbar';
+import AppliedFilters from './components/AppliedFilters';
+import CalendarClear from './components/CalendarClear';
+import FilterBox from './components/FilterBox';
+import WeekPanel from './components/WeekPanel';
+import { agendaEmptyKind } from './lib/emptyState';
+import { headerSummary, pageSummary } from './lib/pageSummary';
+import { weekOf } from './lib/timeline';
+import { useBookingsScreen } from './useBookingsScreen';
+import './bookings.css';
 
-const getStatusTabs = () => [
-	{ value: 'all', label: __( 'All', 'solo-booking' ) },
-	{ value: 'approved', label: __( 'Confirmed', 'solo-booking' ) },
-	{ value: 'pending', label: __( 'Pending', 'solo-booking' ) },
-	{ value: 'cancelled', label: __( 'Cancelled', 'solo-booking' ) },
-	{ value: 'rejected', label: __( 'Rejected', 'solo-booking' ) },
-];
-
-const TABLE_COLS =
-	'minmax(0, 2fr) minmax(0, 1.5fr) minmax(112px, 1.2fr) minmax(64px, 0.8fr) minmax(88px, 0.9fr) 80px';
-const MIN_TABLE_WIDTH = 640;
-const SEARCH_DEBOUNCE_MS = 300;
-
-const ellipsis = {
-	overflow: 'hidden',
-	textOverflow: 'ellipsis',
-	whiteSpace: 'nowrap',
-} as const;
-
-const BookingRowSkeleton = () => (
-	<DataRow>
-		<div className="sb-cell-primary" style={ { display: 'flex', alignItems: 'center', gap: 10 } }>
-			<Skeleton width={ 30 } height={ 30 } radius={ 15 } />
-			<div style={ { display: 'flex', flexDirection: 'column', gap: 5 } }>
-				<Skeleton width={ 100 } height={ 12 } />
-				<Skeleton width={ 72 } height={ 10 } />
-			</div>
+const RowSkeleton = () => (
+	<div className="flex h-[var(--visit-height)] items-center gap-[14px] border-t border-row-divider first:border-0">
+		<Skeleton width={ 60 } height={ 12 } />
+		<Skeleton width={ 37 } height={ 37 } radius="50%" />
+		<div className="grid flex-1 gap-2">
+			<Skeleton width="45%" height={ 12 } />
+			<Skeleton width="30%" height={ 10 } />
 		</div>
-		<Skeleton className="sb-cell-full" width={ 90 } height={ 12 } />
-		<div className="sb-cell-when" style={ { display: 'flex', flexDirection: 'column', gap: 5 } }>
-			<Skeleton width={ 72 } height={ 12 } />
-			<Skeleton width={ 52 } height={ 10 } />
-		</div>
-		<Skeleton className="sb-cell-aside" width={ 40 } height={ 13 } />
-		<Skeleton className="sb-cell-status" width={ 64 } height={ 22 } radius={ 99 } />
-		<Skeleton className="sb-cell-action" width={ 32 } height={ 28 } radius={ 6 } />
-	</DataRow>
+		<Skeleton width={ 76 } height={ 24 } radius={ 99 } />
+	</div>
 );
 
+// Reference: design-concepts/coast-v8/bookings.html, bookings.js, bookings.css.
 const Bookings = () => {
-	const [ filter, setFilter ] = useState( 'all' );
-	const [ search, setSearch ] = useState( '' );
-	const [ page, setPage ] = useState( 1 );
-	const [ selected, setSelected ] = useState< Booking | null >( null );
-	const [ isAdding, setIsAdding ] = useState( false );
-	const [ params, setParams ] = useSearchParams();
+	const {
+		today,
+		startOfWeek,
+		state,
+		dispatch,
+		moveWeek,
+		filtersOpen,
+		setFiltersOpen,
+		viewing,
+		closeBooking,
+		creating,
+		closeNew,
+		highlightId,
+		setHighlightId,
+		retrying,
+		agenda,
+		pageDialogs,
+		services,
+		exporter,
+		filters,
+		exportFilters,
+		searchPending,
+		list,
+		data,
+		results,
+		openBooking,
+		openNew,
+		changed,
+		selectDay,
+		retry,
+		restoreFocus,
+		calendarClear,
+		applied,
+		dayWindows,
+	} = useBookingsScreen();
 
-	// "Add a booking" from the first-booking view lands here with ?new=1.
-	useEffect( () => {
-		if ( params.get( 'new' ) === '1' ) {
-			setIsAdding( true );
-			setParams( {}, { replace: true } );
-		}
-	}, [] ); // eslint-disable-line react-hooks/exhaustive-deps
-	const bookingTypeName = useBookingTypeName();
-	const debouncedSearch = useDebouncedValue( search, SEARCH_DEBOUNCE_MS );
-	const { data, isPending, isError, error, refetch } = useBookings( {
-		page,
-		status: filter,
-		search: debouncedSearch,
-	} );
-
-	const exportBookings = useExportBookings();
-
-	const results = data?.results ?? [];
-	const lastPage = data?.total && data?.limit ? Math.ceil( data.total / data.limit ) : 1;
-	const counts = data?.counts ?? {};
-
-	const tabsWithCounts = getStatusTabs().map( t => ( {
-		...t,
-		count:
-			t.value === 'all'
-				? Object.values( counts ).reduce( ( sum, n ) => sum + n, 0 )
-				: counts[ t.value ] ?? 0,
-	} ) );
-
-	const renderRows = () => {
-		if ( isPending ) {
-			return [ 0, 1, 2, 3, 4, 5 ].map( i => <BookingRowSkeleton key={ i } /> );
-		}
-		if ( isError ) {
-			return <ErrorState message={ error.message } onRetry={ refetch } />;
-		}
-		if ( results.length === 0 ) {
+	const agendaBody = () => {
+		if ( results.length > 0 ) {
 			return (
-				<EmptyState
-					icon="calendar"
-					title={ __( 'No bookings found', 'solo-booking' ) }
-					description={
-						filter === 'all' && ! debouncedSearch
-							? __(
-									'New bookings will show up here as clients book with you. You can also add one yourself.',
-									'solo-booking',
-							  )
-							: __( 'Try a different filter or search.', 'solo-booking' )
-					}
+				<AgendaList
+					bookings={ results }
+					today={ today }
+					busy={ list.isFetching }
+					highlightId={ highlightId }
+					onOpen={ openBooking }
+					onHighlight={ setHighlightId }
 				/>
 			);
 		}
-		return results.map( b => (
-			<DataRow key={ b.id } onClick={ () => setSelected( b ) }>
-				<div
-					className="sb-cell-primary"
-					style={ { display: 'flex', alignItems: 'center', gap: 10 } }
+		if ( list.isFetching ) {
+			return (
+				<div aria-busy="true" className="pt-2">
+					{ Array.from( { length: 3 }, ( _, i ) => (
+						<RowSkeleton key={ i } />
+					) ) }
+				</div>
+			);
+		}
+		return (
+			<AgendaEmpty
+				kind={ agendaEmptyKind( {
+					...filters,
+					search: state.search.trim(),
+					today,
+					pendingTotal: data?.summary.pending ?? 0,
+					dateOpen: dayWindows === undefined || dayWindows.length > 0,
+				} ) }
+				date={ state.date }
+				onReset={ () => {
+					dispatch( { type: 'reset' } );
+					setFiltersOpen( false );
+				} }
+				onNew={ () => openNew( state.date ? { date: state.date } : {} ) }
+			/>
+		);
+	};
+
+	const body = () => {
+		if ( ! data ) {
+			if ( list.isError ) {
+				return (
+					<Panel>
+						<ErrorState
+							title={ __( "We couldn't load bookings", 'solo-booking' ) }
+							message={ __(
+								'Check your connection and try again. Your saved data is unchanged.',
+								'solo-booking',
+							) }
+							onRetry={ retry }
+						/>
+					</Panel>
+				);
+			}
+			return (
+				<LoadingState label={ __( 'Loading bookings…', 'solo-booking' ) }>
+					<Panel aria-busy="true">
+						{ Array.from( { length: 6 }, ( _, i ) => (
+							<RowSkeleton key={ i } />
+						) ) }
+					</Panel>
+				</LoadingState>
+			);
+		}
+		if ( calendarClear ) {
+			return (
+				<CalendarClear
+					onNew={ () => openNew() }
+					onBookingPage={ () => pageDialogs.open( 'manage' ) }
+				/>
+			);
+		}
+		const lastPage = Math.max( 1, Math.ceil( data.total / PER_PAGE ) );
+		return (
+			<div className="sb-bookings">
+				<Panel
+					padded={ false }
+					aria-label={ __( 'Bookings list', 'solo-booking' ) }
+					className="px-[var(--sb-inset)]"
 				>
-					<Avatar name={ b.name } size="sm" />
-					<div style={ { minWidth: 0 } }>
-						<div style={ { fontWeight: 500, fontSize: 13.5, ...ellipsis } }>{ b.name }</div>
-						{ b.email && (
-							<div style={ { fontSize: 11.5, color: 'var(--sb-muted)', ...ellipsis } }>
-								{ b.email }
-							</div>
-						) }
-					</div>
-				</div>
-
-				<div
-					className="sb-cell-full"
-					title={ bookingTypeName( b ) }
-					style={ { fontSize: 13, color: 'var(--sb-text)', paddingRight: 16, ...ellipsis } }
-				>
-					{ bookingTypeName( b ) }
-				</div>
-
-				<div className="sb-cell-when">
-					<div style={ { fontSize: 13, fontWeight: 500 } }>
-						{ formatDate( b.start_local.substring( 0, 10 ) ) }
-					</div>
-					<div style={ { fontSize: 12, color: 'var(--sb-muted)' } }>
-						{ formatTime( b.start_local.substring( 11, 19 ) ) }
-					</div>
-				</div>
-
-				<div className="sb-cell-aside" style={ { fontWeight: 600, fontSize: 13.5 } }>
-					{ formatMoney( b.amount ) }
-				</div>
-
-				<div className="sb-cell-status">
-					<StatusBadge status={ b.status } />
-				</div>
-
-				<div className="sb-cell-action" style={ { display: 'flex', gap: 6 } }>
-					<button
-						type="button"
-						className="sb-icon-btn"
-						aria-label={ __( 'View booking', 'solo-booking' ) }
-						onClick={ e => {
-							e.stopPropagation();
-							setSelected( b );
-						} }
-						style={ {
-							background: 'none',
-							border: '1px solid var(--sb-border)',
-							borderRadius: 6,
-							padding: '5px 8px',
-							color: 'var(--sb-muted)',
-							cursor: 'pointer',
-							display: 'flex',
-						} }
-					>
-						<Icon name="edit" size={ 13 } />
-					</button>
-				</div>
-			</DataRow>
-		) );
+					<h2 ref={ agenda } id="sb-agenda-heading" tabIndex={ -1 } className="sr-only">
+						{ __( 'Bookings list', 'solo-booking' ) }
+					</h2>
+					<AgendaToolbar
+						view={ state.view }
+						pending={ data.summary.pending }
+						search={ state.search }
+						filtersOpen={ filtersOpen }
+						filtered={ applied.length > 0 }
+						onView={ view => dispatch( { type: 'tab', view } ) }
+						onSearch={ value => dispatch( { type: 'search', search: value } ) }
+						onToggleFilters={ () => setFiltersOpen( open => ! open ) }
+					/>
+					{ filtersOpen ? (
+						<FilterBox
+							services={ services.data ?? [] }
+							serviceId={ state.serviceId }
+							status={ state.status }
+							date={ state.date }
+							onService={ id => dispatch( { type: 'service', serviceId: id } ) }
+							onStatus={ status => dispatch( { type: 'status', status } ) }
+							onDate={ date => dispatch( { type: 'date', date } ) }
+							onReset={ () => dispatch( { type: 'reset' } ) }
+						/>
+					) : (
+						<AppliedFilters
+							filters={ applied }
+							onRemove={ key => dispatch( { type: 'remove', key } ) }
+							afterRemove={ () =>
+								document.querySelector< HTMLElement >( '[aria-controls="sb-filter-box"]' )?.focus()
+							}
+						/>
+					) }
+					{ agendaBody() }
+					{ data.total > 0 && (
+						<Pagination
+							page={ state.page }
+							lastPage={ lastPage }
+							onChange={ page => dispatch( { type: 'page', page } ) }
+							summary={ pageSummary( state.page, PER_PAGE, data.total, results.length ) }
+							bordered
+							className="sb-bk-footer px-0"
+						/>
+					) }
+				</Panel>
+				<WeekPanel
+					week={ state.week }
+					thisWeek={ weekOf( today, startOfWeek ) }
+					today={ today }
+					selectedDate={ state.date }
+					highlightId={ highlightId }
+					onSelectDay={ selectDay }
+					onStep={ moveWeek }
+					onToday={ () => selectDay( today ) }
+					onJump={ date => dispatch( { type: 'date', date } ) }
+					onHighlight={ setHighlightId }
+				/>
+			</div>
+		);
 	};
 
 	return (
 		<PageLayout
 			title={ __( 'Bookings', 'solo-booking' ) }
+			tile={ <DateTile date={ wallDate( today ) } locale={ siteLocale() } /> }
+			summary={ data ? headerSummary( data.summary ) : undefined }
+			preferenceRows="page"
 			actions={
-				<>
-					<button
-						type="button"
-						className="sb-btn sb-btn-secondary"
-						disabled={ exportBookings.isPending }
-						onClick={ () => exportBookings.mutate( { status: filter, search: debouncedSearch } ) }
-					>
-						<Icon name="download" size={ 14 } /> { __( 'Export CSV', 'solo-booking' ) }
-					</button>
-					<button
-						type="button"
-						className="sb-btn sb-btn-primary"
-						onClick={ () => setIsAdding( true ) }
-					>
-						<Icon name="plus" size={ 14 } /> { __( 'New Booking', 'solo-booking' ) }
-					</button>
-					<div
-						className="sb-search-box"
-						style={ {
-							display: 'flex',
-							alignItems: 'center',
-							gap: 8,
-							background: 'var(--sb-card)',
-							border: '1px solid var(--sb-border)',
-							borderRadius: 9,
-							padding: '8px 14px',
-							boxShadow: 'var(--sb-shadow-sm)',
-						} }
-					>
-						<Icon name="search" size={ 14 } className="text-muted" />
-						<input
-							type="search"
-							className="sb-search"
-							value={ search }
-							aria-label={ __( 'Search bookings', 'solo-booking' ) }
-							onChange={ e => {
-								setSearch( e.target.value );
-								setPage( 1 );
-							} }
-							placeholder={ __( 'Search bookings…', 'solo-booking' ) }
-							style={ {
-								border: 'none',
-								background: 'none',
-								outline: 'none',
-								fontSize: 13.5,
-								color: 'var(--sb-text)',
-								fontFamily: 'inherit',
-							} }
-						/>
-					</div>
-				</>
+				data && ! calendarClear ? (
+					<>
+						<Button
+							icon="download"
+							disabled={ data.total === 0 && ! searchPending }
+							loading={ exporter.isPending }
+							onClick={ () => exporter.mutate( exportFilters ) }
+						>
+							{ __( 'Export CSV', 'solo-booking' ) }
+						</Button>
+						<Button variant="primary" icon="plus" onClick={ () => openNew() }>
+							{ __( 'New booking', 'solo-booking' ) }
+						</Button>
+					</>
+				) : undefined
 			}
-			tile={ <DateTile date={ new Date() } locale={ siteLocale() } /> }
 		>
-			<div className="sb-page" style={ { display: 'flex', flexDirection: 'column', gap: 22 } }>
-				<div className="sb-tabbar-wrap">
-					<FilterTabs
-						label={ __( 'Booking status', 'solo-booking' ) }
-						items={ tabsWithCounts }
-						value={ filter }
-						onChange={ ( k: string ) => {
-							setFilter( k );
-							setPage( 1 );
-						} }
-					/>
-				</div>
-
-				<DataTable
-					columns={ [
-						__( 'Client', 'solo-booking' ),
-						__( 'Service', 'solo-booking' ),
-						__( 'Date & Time', 'solo-booking' ),
-						__( 'Amount', 'solo-booking' ),
-						__( 'Status', 'solo-booking' ),
-						'',
-					] }
-					template={ TABLE_COLS }
-					minWidth={ MIN_TABLE_WIDTH }
-					footer={
-						<Pagination bordered page={ page } lastPage={ lastPage } onChange={ setPage } />
-					}
-				>
-					{ renderRows() }
-				</DataTable>
-
-				<BookingDrawer
-					booking={ results.find( b => b.id === selected?.id ) ?? selected }
-					onClose={ () => setSelected( null ) }
-				/>
-				{ isAdding && <NewBookingDrawer onClose={ () => setIsAdding( false ) } /> }
-			</div>
+			<div aria-busy={ retrying }>{ body() }</div>
+			<BookingDialog
+				bookingId={ viewing?.id ?? null }
+				booking={ viewing ?? undefined }
+				onClose={ closeBooking }
+				onChanged={ changed }
+				onCloseAutoFocus={ restoreFocus }
+			/>
+			<NewBookingDialog
+				open={ creating !== null }
+				prefill={ creating ?? undefined }
+				onClose={ closeNew }
+				onCreated={ booking => changed( { kind: 'created', booking } ) }
+				onCloseAutoFocus={ restoreFocus }
+			/>
 		</PageLayout>
 	);
 };

@@ -30,7 +30,7 @@ export function useAllBookingTypes() {
 export function useBookingTypeName() {
 	const { data: types = [] } = useAllBookingTypes();
 	return ( booking: Pick< Booking, 'booking_type' | 'booking_type_id' > ): string =>
-		booking.booking_type ??
+		booking.booking_type?.name ??
 		types.find( type => type.id === booking.booking_type_id )?.name ??
 		sprintf(
 			/* translators: %d: service id, shown when the service's name can't be resolved */

@@ -22,6 +22,8 @@ interface PaginationProps {
 	total?: number;
 	perPage?: number;
 	bordered?: boolean;
+	/** Replaces the "11–20 of 42" text (e.g. "1–6 of 10 bookings"); the bar then shows even on one page. */
+	summary?: string;
 	className?: string;
 }
 
@@ -33,9 +35,10 @@ const Pagination = ( {
 	total,
 	perPage,
 	bordered,
+	summary,
 	className,
 }: PaginationProps ) => {
-	if ( lastPage <= 1 ) {
+	if ( lastPage <= 1 && summary === undefined ) {
 		return null;
 	}
 
@@ -52,9 +55,9 @@ const Pagination = ( {
 			) }
 		>
 			<span role="status">
-				{ total !== undefined && perPage ? rangeText( page, perPage, total ) : '' }
+				{ summary ?? ( total !== undefined && perPage ? rangeText( page, perPage, total ) : '' ) }
 			</span>
-			<div className="flex items-center gap-[10px]">
+			<div className={ cn( 'flex items-center gap-[10px]', lastPage <= 1 && 'hidden' ) }>
 				<IconButton
 					icon="chevronLeft"
 					size="xs"

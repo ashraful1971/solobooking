@@ -168,19 +168,4 @@ class ModelTest extends IntegrationTestCase {
 		$this->assertSame( array( $byName->id ), Booking::search( '100%' ) );
 		$this->assertSame( array(), Booking::search( 'zzz' ) );
 	}
-
-	public function test_counts_by_status(): void {
-		$type = $this->createBookingType();
-		$this->booking( $type );
-		$this->booking( $type );
-		$this->booking( $type, array( 'status' => BookingStatus::APPROVED ) );
-
-		$this->assertSame(
-			array(
-				BookingStatus::PENDING  => 2,
-				BookingStatus::APPROVED => 1,
-			),
-			Booking::countsByStatus()
-		);
-	}
 }

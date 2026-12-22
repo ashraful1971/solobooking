@@ -38,7 +38,7 @@ test.describe( 'dashboard', () => {
 		const view = page.getByRole( 'button', { name: 'View booking' } );
 
 		await view.click();
-		await expect( page.getByRole( 'dialog', { name: 'Booking Details' } ) ).toBeVisible();
+		await expect( page.getByRole( 'dialog', { name: 'Booking details' } ) ).toBeVisible();
 		await page.keyboard.press( 'Escape' );
 
 		await expect( page.getByRole( 'dialog' ) ).toHaveCount( 0 );
@@ -145,7 +145,7 @@ test.describe( 'dashboard today', () => {
 		await expect( agenda.getByRole( 'button', { name: /New booking, .* open/ } ) ).toHaveCount( 1 );
 
 		await agenda.getByRole( 'button', { name: /E2E Seeded/ } ).first().click();
-		await expect( page.getByRole( 'dialog', { name: 'Booking Details' } ) ).toBeVisible();
+		await expect( page.getByRole( 'dialog', { name: 'Booking details' } ) ).toBeVisible();
 	} );
 
 	test( 'a finished booking with cash owing needs attention until it is marked paid', async ( { page } ) => {
@@ -155,10 +155,12 @@ test.describe( 'dashboard today', () => {
 
 		await expect( panel ).toContainText( 'Payment due' );
 		await panel.getByRole( 'button', { name: /E2E Seeded/ } ).click();
-		const details = page.getByRole( 'dialog', { name: 'Booking Details' } );
+		const details = page.getByRole( 'dialog', { name: 'Booking details' } );
 		await details.getByRole( 'button', { name: 'Mark as paid' } ).click();
-		await expect( details.getByText( 'Deposit unpaid' ) ).toHaveCount( 0 );
-		await page.keyboard.press( 'Escape' );
+		const confirm = page.getByRole( 'dialog', { name: 'Record cash payment?' } );
+		await confirm.getByRole( 'button', { name: 'Mark as paid' } ).click();
+		await expect( confirm ).toBeHidden();
+		await expect( page.getByText( 'Cash payment recorded' ).first() ).toBeVisible();
 
 		await expect( page.getByRole( 'region', { name: 'All caught up' } ) ).toContainText( 'No bookings need your attention' );
 	} );
@@ -183,7 +185,7 @@ test.describe( 'dashboard today', () => {
 		await expect( tour.getByText( '1 of 3' ) ).toBeVisible();
 
 		await tour.getByRole( 'button', { name: 'View booking' } ).click();
-		await expect( page.getByRole( 'dialog', { name: 'Booking Details' } ) ).toBeVisible();
+		await expect( page.getByRole( 'dialog', { name: 'Booking details' } ) ).toBeVisible();
 		await page.keyboard.press( 'Escape' );
 
 	} );

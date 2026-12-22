@@ -192,11 +192,17 @@ class Response extends WP_REST_Response implements BaseResponse {
 		if ( ! $is_success ) {
 			$errors = ! empty( $response['errors'] ) ? $response['errors'] : new stdClass();
 
-			return array(
+			$error = array(
 				'success' => false,
 				'errors'  => $errors,
 				'message' => $message,
 			);
+
+			if ( isset( $response['code'] ) ) {
+				$error['code'] = $response['code'];
+			}
+
+			return $error;
 		}
 
 		$data = $response['data'] ?? array();

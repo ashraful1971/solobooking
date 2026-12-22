@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface FilterTabItem< T extends string = string > {
 	value: T;
 	label: string;
 	count?: number;
+	/** A badge after the label (e.g. a CountBadge); its text is part of the tab's name. */
+	badge?: ReactNode;
 }
 
 interface FilterTabsProps< T extends string > {
@@ -47,6 +50,7 @@ const FilterTabs = < T extends string >( {
 					{ item.count !== undefined && (
 						<span className="text-meta font-[500] text-faint">{ item.count }</span>
 					) }
+					{ item.badge }
 				</button>
 			);
 		} ) }

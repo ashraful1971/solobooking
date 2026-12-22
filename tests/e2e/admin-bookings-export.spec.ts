@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/fixtures';
 import { dayAhead } from './support/dates';
-import { EMAIL_PREFIX, uniqueEmail } from './support/run-id';
+import { EMAIL_PREFIX, runId, uniqueEmail } from './support/run-id';
 import { purgeBookings, seedBooking } from './support/wp';
 
 const BOOKINGS_URL = '/wp-admin/admin.php?page=solo-booking#/bookings';
@@ -79,33 +79,47 @@ test.describe( 'bookings export', () => {
 		purgeBookings( EMAIL_PREFIX );
 	} );
 
-	test( 'Export CSV downloads the bookings matching the search, then all bookings once it is cleared', async ( { page } ) => {
-		const firstEmail = uniqueEmail( 'export-first' );
-		const secondEmail = uniqueEmail( 'export-second' );
-		seedBooking( firstEmail, dayAhead( 7 ).iso, '09:00' );
-		seedBooking( secondEmail, dayAhead( 7 ).iso, '10:00' );
+	test( 'Export CSV downloads every booking matching the view and search, in list order, across pages', async ( { page } ) => {
+		const emails = Array.from( { length: 8 }, ( _, i ) => uniqueEmail( `export-${ i }` ) );
+		emails.forEach( ( email, i ) => seedBooking( email, dayAhead( 2 + i ).iso, '09:00' ) );
+		const other = uniqueEmail( 'other' );
+		seedBooking( other, dayAhead( 3 ).iso, '11:00' );
 
 		await page.goto( BOOKINGS_URL );
-		await expect( page.getByLabel( 'Search bookings' ) ).toBeVisible();
-		await expect( page.getByText( firstEmail ) ).toBeVisible();
-		await expect( page.getByText( secondEmail ) ).toBeVisible();
-
-		await page.getByLabel( 'Search bookings' ).fill( firstEmail );
-		await expect( page.getByText( secondEmail ) ).toHaveCount( 0 );
+		await page.getByLabel( 'Search bookings' ).fill( `${ runId }-export` );
+		await expect( page.getByRole( 'status' ).filter( { hasText: '1–6 of 8 bookings' } ) ).toBeVisible();
 
 		const filtered = await exportCsv( page );
 		expect( filtered.filename ).toMatch( /^solo-booking-bookings-\d{4}-\d{2}-\d{2}\.csv$/ );
 		expect( filtered.header ).toEqual( HEADER );
-		expect( filtered.emails ).toContain( firstEmail );
-		expect( filtered.emails ).not.toContain( secondEmail );
+		expect( filtered.emails ).toEqual( emails );
+		await expect( page.getByText( 'Exported 8 bookings' ).first() ).toBeVisible();
 
+		await page.getByRole( 'group', { name: 'Booking views' } ).getByRole( 'button', { name: 'Past' } ).click();
+		await expect( page.getByText( 'No matching bookings' ) ).toBeVisible();
+		await expect( page.getByRole( 'button', { name: 'Export CSV' } ) ).toBeDisabled();
+
+		await page.getByRole( 'group', { name: 'Booking views' } ).getByRole( 'button', { name: 'Upcoming' } ).click();
 		await page.getByLabel( 'Search bookings' ).fill( '' );
-		await expect( page.getByText( secondEmail ) ).toBeVisible();
-
+		await expect( page.getByRole( 'status' ).filter( { hasText: /1–6 of (9|[1-9]\d+) bookings/ } ) ).toBeVisible();
 		const all = await exportCsv( page );
-		expect( all.filename ).toMatch( /^solo-booking-bookings-\d{4}-\d{2}-\d{2}\.csv$/ );
-		expect( all.header ).toEqual( HEADER );
-		expect( all.emails ).toContain( firstEmail );
-		expect( all.emails ).toContain( secondEmail );
+		expect( all.emails ).toEqual( expect.arrayContaining( [ ...emails, other ] ) );
+	} );
+
+	test( 'Export right after typing a search exports what was typed', async ( { page } ) => {
+		const wanted = uniqueEmail( 'quick-wanted' );
+		seedBooking( wanted, dayAhead( 4 ).iso, '09:00' );
+		seedBooking( uniqueEmail( 'quick-other' ), dayAhead( 4 ).iso, '10:00' );
+
+		await page.goto( BOOKINGS_URL );
+		await expect( page.locator( '[data-booking]' ).first() ).toBeVisible();
+		await page.getByLabel( 'Search bookings' ).fill( wanted );
+		const quick = await exportCsv( page );
+		expect( quick.emails ).toEqual( [ wanted ] );
+
+		await page.getByLabel( 'Search bookings' ).fill( 'no-such-client-anywhere' );
+		await expect( page.getByRole( 'button', { name: 'Export CSV' } ) ).toBeEnabled();
+		await expect( page.getByText( 'No matching bookings' ) ).toBeVisible();
+		await expect( page.getByRole( 'button', { name: 'Export CSV' } ) ).toBeDisabled();
 	} );
 } );

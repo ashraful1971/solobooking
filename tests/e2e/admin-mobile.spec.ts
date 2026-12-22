@@ -47,32 +47,38 @@ test.describe( 'admin on a 390px phone', () => {
 		await expectNoHorizontalOverflow( page );
 	} );
 
-	test( 'bookings list shows status, amount and a tappable edit action', async ( { page } ) => {
+	test( 'bookings agenda rows fit and open a dialog within the viewport', async ( { page } ) => {
 		await openScreen( page, '/bookings', 'Bookings' );
-		await expect( page.getByText( 'Confirmed', { exact: true } ).first() ).toBeVisible();
-		await expectNoHorizontalOverflow( page );
-
-		const row = page.locator( '.sb-table-row' ).first();
+		const row = page.locator( '[data-booking]' ).first();
 		await expect( row.getByText( 'Confirmed', { exact: true } ) ).toBeInViewport( { ratio: 1 } );
-		await expect( row.getByText( '$' ) ).toBeInViewport( { ratio: 1 } );
-		const edit = row.getByRole( 'button', { name: 'View booking' } );
-		await expectTappable( edit );
+		await expectNoHorizontalOverflow( page );
+		await expectTappable( row );
+		await expectTappable( page.getByRole( 'button', { name: 'Filter bookings' } ) );
 
-		await edit.click();
-		const drawer = page.getByRole( 'dialog', { name: 'Booking Details' } );
-		await expect( drawer ).toBeVisible();
-		const drawerBox = await drawer.boundingBox();
-		expect( drawerBox?.width ).toBeGreaterThanOrEqual( 389 );
+		await row.click();
+		const dialog = page.getByRole( 'dialog', { name: 'Booking details' } );
+		await expect( dialog ).toBeVisible();
+		expect( ( await dialog.boundingBox() )?.width ).toBeLessThanOrEqual( 390 * 0.94 + 1 );
 		await expectNoHorizontalOverflow( page );
 	} );
 
-	test( 'new booking drawer is a full-width sheet', async ( { page } ) => {
+	test( 'new booking dialog fits', async ( { page } ) => {
 		await openScreen( page, '/bookings', 'Bookings' );
-		await page.getByRole( 'button', { name: 'New Booking' } ).click();
-		const drawer = page.getByRole( 'dialog', { name: 'New Booking' } );
-		await expect( drawer ).toBeVisible();
-		expect( ( await drawer.boundingBox() )?.width ).toBeGreaterThanOrEqual( 389 );
+		await page.getByRole( 'button', { name: 'New booking', exact: true } ).first().click();
+		const dialog = page.getByRole( 'dialog', { name: 'New booking' } );
+		await expect( dialog ).toBeVisible();
+		expect( ( await dialog.boundingBox() )?.width ).toBeLessThanOrEqual( 390 * 0.94 + 1 );
 		await expectNoHorizontalOverflow( page );
+	} );
+
+	test( 'reduced motion stops the rail and date heading animations', async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await openScreen( page, '/bookings', 'Bookings' );
+		await expect( page.locator( '.sb-bk-block' ).first() ).toBeAttached();
+		const names = await page.evaluate( () =>
+			[ ...document.querySelectorAll( '.sb-bk-block, .sb-bk-date' ) ].map( el => getComputedStyle( el ).animationName )
+		);
+		expect( names.every( name => name === 'none' ) ).toBe( true );
 	} );
 
 	test( 'services list and modal fit', async ( { page } ) => {

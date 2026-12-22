@@ -15,6 +15,9 @@ const statuses = (): Record< string, { tone: BadgeTone; label: string } > => ( {
 	inactive: { tone: 'neutral', label: __( 'Inactive', 'solo-booking' ) },
 } );
 
+export const statusLabel = ( status: string ): string =>
+	statuses()[ status?.toLowerCase() ?? '' ]?.label ?? status;
+
 /**
  * Booking, payment or service status → tone and translated label.
  * @param root0

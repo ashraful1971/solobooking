@@ -32,20 +32,70 @@ export interface BookingPayment {
 	amount: number;
 }
 
+export type BookingService = Pick<
+	BookingType,
+	| 'id'
+	| 'name'
+	| 'duration'
+	| 'price'
+	| 'buffer_time'
+	| 'deposit_type'
+	| 'deposit_amount'
+	| 'active'
+	| 'tile_color'
+>;
+
 export interface Booking {
 	id: number;
 	booking_type_id: number;
-	booking_type?: string;
+	booking_type?: BookingService | null;
 	name: string;
 	phone?: string | null;
 	email?: string | null;
 	start_local: string;
 	end_local?: string;
+	start_utc?: string;
+	end_utc?: string;
 	amount: number;
 	paid_amount?: number;
 	status: BookingStatus;
 	description?: string | null;
 	payment?: BookingPayment | null;
+}
+
+export type BookingView = 'upcoming' | 'pending' | 'past' | 'all';
+
+export interface BookingsSummary {
+	upcoming: number;
+	today: number;
+	pending: number;
+	all: number;
+}
+
+export interface BookingsPage extends PaginatedResponse< Booking > {
+	count: number;
+	current_page: number;
+	today: string;
+	summary: BookingsSummary;
+}
+
+export interface ScheduleBooking {
+	id: number;
+	name: string;
+	status: BookingStatus;
+	service: string | null;
+	start_local: string;
+	end_local: string;
+	duration_minutes: number;
+	buffer_minutes: number;
+}
+
+export interface WeekSchedule {
+	from: string;
+	to: string;
+	today: string;
+	days: { date: string; windows: [ string, string ][] }[];
+	bookings: ScheduleBooking[];
 }
 
 export interface Client {

@@ -293,6 +293,16 @@ class QueryBuilder {
 		return $this;
 	}
 
+	/**
+	 * Append a developer-written ORDER BY expression (never request text); values go in
+	 * $bindings (%s / %d). Dropped by count()/paginate() totals, kept by chunk().
+	 */
+	public function order_by_raw( string $expression, array $bindings = array() ) {
+		$this->orderBys[] = array( $expression, '', array_values( $bindings ) );
+
+		return $this;
+	}
+
 	public function limit( int $limit ) {
 		$this->limit = $limit;
 
@@ -613,8 +623,11 @@ class QueryBuilder {
 
 			if ( ! empty( $this->orderBys ) ) {
 				$orders = array();
-				foreach ( $this->orderBys as [ $column, $direction ] ) {
-					$orders[] = $column . ' ' . $direction;
+				foreach ( $this->orderBys as $order ) {
+					$orders[] = rtrim( $order[0] . ' ' . $order[1] );
+					if ( isset( $order[2] ) ) {
+						$this->bindings = array_merge( $this->bindings, $order[2] );
+					}
 				}
 				$sql .= ' ORDER BY ' . implode( ', ', $orders );
 			}
@@ -826,7 +839,8 @@ class QueryBuilder {
 			$this->assertIdentifier( $column );
 		}
 
-		$query = ( clone $this )->plain()->select( array( $aggregate . '(' . $column . ')' ) );
+		$query           = ( clone $this )->plain()->select( array( $aggregate . '(' . $column . ')' ) );
+		$query->orderBys = array();
 
 		return $this->fetch( 'get_var', $query->to_sql() );
 	}

@@ -34,8 +34,10 @@ Route::group(
 
 		Route::resource('booking_types', BookingTypeController::class);
 		Route::get('/bookings/export', [BookingController::class, 'export']);
+		Route::get('/bookings/schedule', [BookingController::class, 'schedule']);
 		Route::resource('bookings', BookingController::class);
 		Route::post('/bookings/{id}/mark_paid', [BookingController::class, 'mark_paid'])->where('id', '\d+');
+		Route::get('/admin/slots/next', [BookingController::class, 'next_slot']);
 		Route::get('/admin/slots', [BookingController::class, 'admin_slots']);
 		Route::get('/setup', [SetupController::class, 'show']);
 		Route::post('/setup/booking_page', [SetupController::class, 'bookingPage']);

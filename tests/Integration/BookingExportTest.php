@@ -107,4 +107,53 @@ class BookingExportTest extends IntegrationTestCase {
 
 		$this->assertStringContainsString( '"\'=HYPERLINK(""http://x"")"', $lines[1] );
 	}
+
+	public function test_it_uses_the_list_filters_and_order_across_more_than_one_page(): void {
+		$this->actAsAdmin();
+		$other = $this->createBookingType( array( 'name' => 'Massage' ) );
+		$type  = $this->createBookingType();
+		for ( $i = 0; $i < 12; $i++ ) {
+			$start = gmdate( 'Y-m-d H:i:s', time() + ( 100 + $i * 120 ) * 60 );
+			$this->makeBooking(
+				array(
+					'booking_type_id' => 0 === $i % 3 ? $other->id : $type->id,
+					'name'            => "Client {$i}",
+					'start_utc'       => $start,
+					'end_utc'         => gmdate( 'Y-m-d H:i:s', strtotime( $start . ' UTC' ) + 3600 ),
+					'start_local'     => $start,
+					'end_local'       => gmdate( 'Y-m-d H:i:s', strtotime( $start . ' UTC' ) + 3600 ),
+				)
+			);
+		}
+		$this->makeBooking( array( 'name' => 'Old', 'booking_type_id' => $type->id, 'start_utc' => '2001-01-01 10:00:00', 'end_utc' => '2001-01-01 11:00:00' ) );
+
+		$query = array(
+			'view'            => 'upcoming',
+			'booking_type_id' => $type->id,
+			'search'          => 'client',
+			'status'          => 'approved',
+		);
+		$list  = array();
+		foreach ( array( 1, 2 ) as $page ) {
+			$response = $this->dispatch( 'GET', '/bookings', array_merge( $query, array( 'per_page' => 6, 'page' => $page ) ) );
+			foreach ( $response->get_data()['data']['results'] as $row ) {
+				$list[] = $row['name'];
+			}
+		}
+
+		$export = $this->export( $query );
+		$names  = array_map( static fn ( string $line ) => str_getcsv( $line )[2], array_slice( $export['lines'], 1 ) );
+
+		$this->assertCount( 8, $list );
+		$this->assertSame( $list, $names );
+		$data = $this->dispatch( 'GET', '/bookings/export', $query )->get_data()['data'];
+		$this->assertSame( 8, $data['count'] );
+	}
+
+	public function test_invalid_filters_are_rejected(): void {
+		$this->actAsAdmin();
+
+		$this->assertSame( 422, $this->dispatch( 'GET', '/bookings/export', array( 'view' => 'later' ) )->get_status() );
+		$this->assertSame( 422, $this->dispatch( 'GET', '/bookings/export', array( 'date' => '2030-13-01' ) )->get_status() );
+	}
 }

@@ -68,8 +68,9 @@ the booking is in the filtered match, the response SHALL be the page that contai
 
 ### Requirement: Bookings embed their service
 Every booking in list, detail, create, update and mark-paid responses SHALL include `booking_type`
-as `{id, name, duration, price, buffer_time, deposit_type, deposit_amount, active}`, or null when
-the service no longer exists. The admin UI SHALL NOT page through services to name bookings.
+as the service record (the same fields `GET booking_types/{id}` returns, including `id`, `name`,
+`description`, `duration`, `price`, `buffer_time`, `deposit_type`, `deposit_amount`, `active` and
+`tile_color`), or null when the service no longer exists. The admin UI SHALL NOT page through services to name bookings.
 
 #### Scenario: Row names without extra requests
 - **WHEN** the Bookings screen loads one page

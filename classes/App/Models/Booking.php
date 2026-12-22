@@ -10,6 +10,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Techimium\SoloBooking\Core\QueryBuilder;
 use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Support\BookingFilters;
 use Techimium\SoloBooking\Support\Period;
 
 /**
@@ -22,6 +23,9 @@ use Techimium\SoloBooking\Support\Period;
  * @method static QueryBuilder createdIn( Period $period )
  * @method static QueryBuilder notExpired()
  * @method static QueryBuilder needsAttention( string $nowUtc )
+ * @method static QueryBuilder inView( string $view, string $nowUtc )
+ * @method static QueryBuilder ofType( ?int $bookingTypeId )
+ * @method static QueryBuilder filtered( BookingFilters $filters )
  */
 class Booking extends Model {
 
@@ -144,6 +148,99 @@ class Booking extends Model {
 	}
 
 	/**
+	 * One agenda view relative to $nowUtc, with its order: upcoming (holding a slot, not yet
+	 * ended) and pending ascending; past (ended) newest first; all = not-yet-ended first in
+	 * start order, then ended newest first.
+	 */
+	public static function scopeInView( QueryBuilder $query, string $view, string $nowUtc ): QueryBuilder {
+		switch ( $view ) {
+			case 'upcoming':
+				return $query->holdingSlot()->where( 'end_utc', '>', $nowUtc )
+					->order_by( 'start_utc', 'ASC' )->order_by( 'id', 'ASC' );
+			case 'pending':
+				return $query->where( 'status', BookingStatus::PENDING )
+					->order_by( 'start_utc', 'ASC' )->order_by( 'id', 'ASC' );
+			case 'past':
+				return $query->where( 'end_utc', '<=', $nowUtc )
+					->order_by( 'start_utc', 'DESC' )->order_by( 'id', 'DESC' );
+			default:
+				return $query->order_by_raw( 'end_utc > %s DESC', array( $nowUtc ) )
+					->order_by_raw( 'CASE WHEN end_utc > %s THEN start_utc END ASC', array( $nowUtc ) )
+					->order_by( 'start_utc', 'DESC' )->order_by( 'id', 'DESC' );
+		}
+	}
+
+	/** Bookings of one service; null keeps every service. */
+	public static function scopeOfType( QueryBuilder $query, ?int $bookingTypeId ): QueryBuilder {
+		return $query->when( null !== $bookingTypeId, static fn ( $q ) => $q->where( 'booking_type_id', $bookingTypeId ) );
+	}
+
+	/** The admin agenda's filters and view order; the list, its export and locate all use it. */
+	public static function scopeFiltered( QueryBuilder $query, BookingFilters $filters ): QueryBuilder {
+		return $query->inView( $filters->view, $filters->nowUtc )
+			->status( (string) $filters->status )
+			->matching( $filters->search )
+			->ofType( $filters->bookingTypeId )
+			->when( null !== $filters->date, static fn ( $q ) => $q->startingIn( $filters->date ) );
+	}
+
+	/**
+	 * Header and tab counts over the whole calendar, ignoring any filter.
+	 *
+	 * @return array{upcoming:int, today:int, pending:int, all:int}
+	 */
+	public static function agendaSummary( string $nowUtc, Period $today ): array {
+		$holding         = BookingStatus::HOLDING_SLOT;
+		$in              = implode( ',', array_fill( 0, count( $holding ), '%s' ) );
+		[ $start, $end ] = $today->bounds();
+
+		$row = static::query()
+			->select_raw( 'COUNT(*) AS all_count' )
+			->select_raw( "SUM(status IN ({$in}) AND end_utc > %s) AS upcoming_count", array_merge( $holding, array( $nowUtc ) ) )
+			->select_raw( "SUM(status IN ({$in}) AND start_utc >= %s AND start_utc < %s) AS today_count", array_merge( $holding, array( $start, $end ) ) )
+			->select_raw( 'SUM(status = %s) AS pending_count', array( BookingStatus::PENDING ) )
+			->first();
+
+		return array(
+			'upcoming' => (int) ( $row->upcoming_count ?? 0 ),
+			'today'    => (int) ( $row->today_count ?? 0 ),
+			'pending'  => (int) ( $row->pending_count ?? 0 ),
+			'all'      => (int) ( $row->all_count ?? 0 ),
+		);
+	}
+
+	/**
+	 * The page of the filtered list that holds booking $id, or null when the view is `all`
+	 * or the booking is not in the match.
+	 */
+	public static function pageOf( int $id, BookingFilters $filters, int $perPage ): ?int {
+		if ( ! in_array( $filters->view, array( 'upcoming', 'pending', 'past' ), true ) ) {
+			return null;
+		}
+
+		$booking = static::query()->filtered( $filters )->where( 'id', $id )->first();
+
+		if ( null === $booking ) {
+			return null;
+		}
+
+		$before = 'past' === $filters->view ? '>' : '<';
+		$start  = $booking->start_utc;
+		$count  = static::query()
+			->filtered( $filters )
+			->where_group(
+				static function ( QueryBuilder $group ) use ( $before, $start, $id ) {
+					$group->where( 'start_utc', $before, $start )->or_where_group(
+						static fn ( QueryBuilder $same ) => $same->where( 'start_utc', $start )->where( 'id', $before, $id )
+					);
+				}
+			)
+			->count();
+
+		return intdiv( $count, $perPage ) + 1;
+	}
+
+	/**
 	 * Non-expired bookings grouped by case-insensitive email: `bookings_count`, `total_paid`,
 	 * `confirmed_count`, `last_booking` / `next_booking` (slot-holding bookings only), the newest
 	 * booking's id as `latest_id` and `activity_utc`. Filter with having(), page with paginate().
@@ -242,11 +339,6 @@ class Booking extends Model {
 			->get();
 	}
 
-	/** @return array<string,int> Booking count per status, across the full dataset. */
-	public static function countsByStatus(): array {
-		return static::query()->countBy( 'status' );
-	}
-
 	/**
 	 * One page of bookings for an exact customer email, with their booking type
 	 * loaded. The privacy exporter pages with $page; the eraser always asks for
@@ -268,14 +360,21 @@ class Booking extends Model {
 	/**
 	 * Booked time ranges of a calendar month, grouped by local date:
 	 * ['Y-m-d' => [['H:i:s', 'H:i:s', buffer_minutes], ...]], where buffer_minutes is
-	 * the booking type's own buffer (0 when it has none).
+	 * the booking type's own buffer (0 when it has none). $excludeId leaves one booking out
+	 * (the one being edited).
 	 */
-	public static function getBookedSlotsForMonth( int $month, int $year ): array {
+	public static function getBookedSlotsForMonth( int $month, int $year, ?int $excludeId = null ): array {
 		$firstDay = sprintf( '%04d-%02d-01 00:00:00', $year, $month );
 		$lastDay  = sprintf( '%04d-%02d-%02d 23:59:59', $year, $month, (int) ( new DateTimeImmutable( $firstDay ) )->format( 't' ) );
 
 		$byDate = array();
-		foreach ( static::holdingSlot()->with( 'bookingType' )->where_between( 'start_local', $firstDay, $lastDay )->get() as $booking ) {
+		$bookings = static::holdingSlot()
+			->with( 'bookingType' )
+			->where_between( 'start_local', $firstDay, $lastDay )
+			->when( null !== $excludeId, static fn ( $q ) => $q->where( 'id', '!=', $excludeId ) )
+			->get();
+
+		foreach ( $bookings as $booking ) {
 			$byDate[ substr( $booking->start_local, 0, 10 ) ][] = array(
 				substr( $booking->start_local, 11 ),
 				substr( $booking->end_local, 11 ),

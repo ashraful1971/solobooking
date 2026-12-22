@@ -20,14 +20,14 @@ test( 'a customer books with cash and the owner sees it confirmed with the cash 
 	expect( findBooking( email ) ).toMatchObject( { status: 'approved' } );
 
 	await page.goto( '/wp-admin/admin.php?page=solo-booking#/bookings' );
-	await page.getByRole( 'button', { name: /^Confirmed/ } ).click();
 	await page.getByLabel( 'Search bookings' ).fill( name );
 	await expect( page.getByText( name ) ).toBeVisible();
 	await expect( page.getByText( SERVICE_NAME ) ).toBeVisible();
+	await expect( page.locator( '[data-booking]' ).first() ).toContainText( 'Confirmed' );
 
-	await page.getByRole( 'button', { name: 'View booking' } ).click();
-	const drawer = page.getByRole( 'dialog', { name: 'Booking Details' } );
-	await expect( drawer ).toContainText( 'Deposit unpaid' );
-	await expect( drawer ).toContainText( 'Cash · $10' );
-	await expect( drawer.getByRole( 'button', { name: 'Mark as paid' } ) ).toBeVisible();
+	await page.locator( '[data-booking]' ).first().click();
+	const details = page.getByRole( 'dialog', { name: 'Booking details' } );
+	await expect( details ).toContainText( '$10 · Deposit unpaid' );
+	await expect( details ).toContainText( 'Cash' );
+	await expect( details.getByRole( 'button', { name: 'Mark as paid' } ) ).toBeVisible();
 } );

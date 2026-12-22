@@ -1,55 +1,77 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { __ } from '@wordpress/i18n';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { toast } from '@/components/ui/use-toast';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
-import { toast } from '@/components/ui/use-toast';
-import type { ApiResponse, Booking, PaginatedResponse } from '@/types/api';
+import type { ApiResponse, BookingView, BookingsPage, WeekSchedule } from '@/types/api';
 
-export interface NewBookingValues {
-	booking_type_id: number;
-	name: string;
-	email: string;
-	phone: string;
-	description: string;
-	date: string;
-	start_time: string;
-	payment_status: 'paid' | 'unpaid';
-	notify_customer: boolean;
-}
+export const PER_PAGE = 6;
 
-export type BookingFormValues = Partial< Booking > & {
-	id: number;
-	date?: string;
-	start_time?: string;
-};
-
-export interface BookingFilters {
-	page: number;
-	status: string;
+export interface ListFilters {
+	view: BookingView;
 	search: string;
+	serviceId: number | null;
+	status: string;
 }
 
-function filterParams( { status, search }: Pick< BookingFilters, 'status' | 'search' > ) {
-	const params = new URLSearchParams();
-	if ( status !== 'all' ) {
-		params.set( 'status', status );
-	}
+export interface ListParams extends ListFilters {
+	date: string | null;
+	page: number;
+	locate: number | null;
+}
+
+function filterParams( {
+	view,
+	search,
+	serviceId,
+	status,
+	date,
+}: Omit< ListParams, 'page' | 'locate' > ) {
+	const params: Record< string, string > = { view };
 	if ( search ) {
-		params.set( 'search', search );
+		params.search = search;
+	}
+	if ( serviceId ) {
+		params.booking_type_id = String( serviceId );
+	}
+	if ( status ) {
+		params.status = status;
+	}
+	if ( date ) {
+		params.date = date;
 	}
 	return params;
 }
 
-export function useBookings( { page, status, search }: BookingFilters ) {
+export function useBookingsList( params: ListParams ) {
+	const query: Record< string, string > = {
+		...filterParams( params ),
+		page: String( params.page ),
+		per_page: String( PER_PAGE ),
+	};
+	if ( params.locate ) {
+		query.locate = String( params.locate );
+	}
 	return useQuery( {
-		queryKey: [ ...queryKeys.bookings, { page, status, search } ],
-		queryFn: async () => {
-			const params = filterParams( { status, search } );
-			params.set( 'page', String( page ) );
-			return (
-				await api.get< ApiResponse< PaginatedResponse< Booking > > >( `bookings?${ params }` )
-			).data;
-		},
+		queryKey: queryKeys.bookingsList( query ),
+		queryFn: async () =>
+			(
+				await api.get< ApiResponse< BookingsPage > >( `bookings?${ new URLSearchParams( query ) }` )
+			).data,
+		placeholderData: keepPreviousData,
+		refetchOnWindowFocus: true,
+	} );
+}
+
+export function useWeekSchedule( from: string, to: string ) {
+	return useQuery( {
+		queryKey: queryKeys.bookingsSchedule( from, to ),
+		queryFn: async () =>
+			(
+				await api.get< ApiResponse< WeekSchedule > >(
+					`bookings/schedule?${ new URLSearchParams( { from, to } ) }`,
+				)
+			).data,
 		placeholderData: keepPreviousData,
 	} );
 }
@@ -65,110 +87,27 @@ function downloadCsv( filename: string, csv: string ) {
 
 export function useExportBookings() {
 	return useMutation( {
-		mutationFn: async ( filters: Pick< BookingFilters, 'status' | 'search' > ) => {
-			return (
-				await api.get< ApiResponse< { filename: string; csv: string } > >(
-					`bookings/export?${ filterParams( filters ) }`,
+		mutationFn: async ( filters: Omit< ListParams, 'page' | 'locate' > ) =>
+			(
+				await api.get< ApiResponse< { filename: string; csv: string; count: number } > >(
+					`bookings/export?${ new URLSearchParams( filterParams( filters ) ) }`,
 				)
-			).data;
-		},
-		onSuccess: ( { filename, csv } ) => downloadCsv( filename, csv ),
-	} );
-}
-
-export const slotsMonth = ( month: Date ): string =>
-	`${ month.getFullYear() }-${ String( month.getMonth() + 1 ).padStart( 2, '0' ) }`;
-
-export function useSlots( bookingTypeId: number, month: Date ) {
-	return useQuery( {
-		queryKey: [ ...queryKeys.slots, bookingTypeId, month.getFullYear(), month.getMonth() ],
-		queryFn: async () => {
-			const params = new URLSearchParams( {
-				booking_type_id: String( bookingTypeId ),
-				month: slotsMonth( month ),
+			).data,
+		onSuccess: ( { filename, csv, count } ) => {
+			downloadCsv( filename, csv );
+			toast( {
+				title: sprintf(
+					/* translators: %d: number of exported bookings */
+					_n( 'Exported %d booking', 'Exported %d bookings', count, 'solo-booking' ),
+					count,
+				),
 			} );
-			return (
-				await api.get< ApiResponse< Record< string, string[] > > >( `admin/slots?${ params }` )
-			).data;
 		},
-	} );
-}
-
-// A booking change moves revenue, counts, client totals and available slots, and
-// a cancel can trigger a refund row — refresh everything derived from bookings.
-function useInvalidateBookings() {
-	const queryClient = useQueryClient();
-	return () =>
-		Promise.all(
-			[
-				queryKeys.bookings,
-				queryKeys.clients,
-				queryKeys.dashboard,
-				queryKeys.payments,
-				queryKeys.slots,
-				queryKeys.setup,
-			].map( queryKey => queryClient.invalidateQueries( { queryKey } ) ),
-		);
-}
-
-export function useCreateBooking() {
-	const queryClient = useQueryClient();
-	const invalidate = useInvalidateBookings();
-	return useMutation( {
-		mutationFn: ( booking: NewBookingValues ) =>
-			api.post< ApiResponse< Booking > >( 'bookings', booking ),
-		onSuccess: async () => {
-			await invalidate();
-			toast( { title: __( 'Booking added', 'solo-booking' ) } );
-		},
-		onError: () => queryClient.invalidateQueries( { queryKey: queryKeys.slots } ),
-	} );
-}
-
-export function useMarkPaid() {
-	const invalidate = useInvalidateBookings();
-	return useMutation( {
-		mutationFn: ( id: number ) =>
-			api.post< ApiResponse< Booking > >( `bookings/${ id }/mark_paid` ),
-		onSuccess: async () => {
-			await invalidate();
-			toast( { title: __( 'Marked as paid', 'solo-booking' ) } );
-		},
-	} );
-}
-
-export function useUpdateBooking() {
-	const invalidate = useInvalidateBookings();
-	return useMutation( {
-		mutationFn: ( { id, ...booking }: BookingFormValues ) =>
-			api.put< ApiResponse< unknown > >( `bookings/${ id }`, booking ),
-		onSuccess: async res => {
-			await invalidate();
-			toast( { title: __( 'Saved', 'solo-booking' ), description: res.message } );
-		},
-	} );
-}
-
-// Cancelling must use the dedicated endpoint so the status guard and the
-// cancellation email/hook run; a plain PUT with a status would skip both.
-export function useCancelBooking() {
-	const invalidate = useInvalidateBookings();
-	return useMutation( {
-		mutationFn: ( id: number ) => api.patch( `bookings/${ id }/cancel` ),
-		onSuccess: async () => {
-			await invalidate();
-			toast( { title: __( 'Booking cancelled', 'solo-booking' ) } );
-		},
-	} );
-}
-
-export function useDeleteBooking() {
-	const invalidate = useInvalidateBookings();
-	return useMutation( {
-		mutationFn: ( id: number ) => api.delete< ApiResponse< unknown > >( `bookings/${ id }` ),
-		onSuccess: async res => {
-			await invalidate();
-			toast( { title: __( 'Deleted', 'solo-booking' ), description: res.message } );
-		},
+		onError: error =>
+			toast( {
+				variant: 'destructive',
+				title: __( "Couldn't export bookings", 'solo-booking' ),
+				description: error.message,
+			} ),
 	} );
 }

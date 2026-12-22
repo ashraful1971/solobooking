@@ -10,3 +10,4 @@
 - Container queries vs viewport breakpoints for the folded WP menu (C1).
 - Bump `SOLO_BOOKING_VERSION` (and the header version) so the C5 `AddServiceTileColor` migration runs on existing 1.0.0 sites, and regenerate the POT.
 - Manual reduced-motion + pseudo-locale (long translation) pass across all V8 screens (deferred from C5 task 5.5).
+- Bookings (C6 task 6.5) manual checks: 200% browser zoom, an RTL locale, long German labels, and a business timezone that differs from the browser's timezone (agenda dates, week panel, slot picker).

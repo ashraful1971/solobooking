@@ -156,4 +156,43 @@ class QueryBuilderTest extends IntegrationTestCase {
 
 		$this->assertSame( 0, $this->builder()->where_in( 'id', array() )->count() );
 	}
+
+	public function test_order_by_raw_binds_after_where_and_having(): void {
+		$sql = $this->sql(
+			$this->builder()
+				->where( 'name', 'a' )
+				->select_raw( 'COUNT(*) AS n' )
+				->group_by( 'name' )
+				->having( 'n', '>', 1 )
+				->order_by_raw( 'value = %s DESC', array( 'x' ) )
+				->order_by( 'id', 'ASC' )
+		);
+
+		$this->assertSame( "SELECT COUNT(*) AS n FROM sb_options WHERE name = 'a' GROUP BY name HAVING n > 1 ORDER BY value = 'x' DESC, id ASC;", $sql );
+	}
+
+	public function test_order_by_raw_orders_rows_and_is_ignored_by_pagination_totals(): void {
+		foreach ( array( 'b', 'a', 'c', 'a' ) as $i => $value ) {
+			\Techimium\SoloBooking\App\Models\Option::create( array( 'name' => "raw_{$i}", 'value' => $value ) );
+		}
+
+		$query = $this->builder()->where( 'name', 'LIKE', 'raw_%' )->order_by_raw( 'value = %s DESC', array( 'a' ) )->order_by( 'name', 'ASC' );
+		$page  = ( clone $query )->paginate( 1, 3 );
+
+		$this->assertSame( 4, $page['total'] );
+		$this->assertSame( array( 'raw_1', 'raw_3', 'raw_0' ), array_map( static fn ( $row ) => $row->name, $page['results'] ) );
+		$this->assertSame( 4, ( clone $query )->count() );
+		$this->assertSame( '', $GLOBALS['wpdb']->last_error );
+
+		$chunked = array();
+		( clone $query )->chunk(
+			2,
+			static function ( array $rows ) use ( &$chunked ) {
+				foreach ( $rows as $row ) {
+					$chunked[] = $row->name;
+				}
+			}
+		);
+		$this->assertSame( array( 'raw_1', 'raw_3', 'raw_0', 'raw_2' ), $chunked );
+	}
 }

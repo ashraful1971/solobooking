@@ -10,6 +10,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
 use Throwable;
+use Techimium\SoloBooking\App\Exceptions\SlotUnavailableException;
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
@@ -243,21 +244,29 @@ class BookingService {
 	public function updateFromAdmin( int $id, array $data ): Booking {
 		$bookingType = $this->findBookingTypeOrFail( (int) $data['booking_type_id'] );
 		$existing    = Booking::findOrFail( $id );
+		$startTime   = $this->normalizeStart( (string) $data['start_time'] );
 
-		[$start, $end] = $this->parseSlot( $data['date'], $this->normalizeStart( (string) $data['start_time'] ), (int) $bookingType->duration );
+		[$start, $end] = $this->parseSlot( $data['date'], $startTime, (int) $bookingType->duration );
 
-		$data = array_merge( $data, $this->scheduleFields( $start, $end ) );
+		$serviceChanged = (int) $existing->booking_type_id !== (int) $bookingType->id;
+		$times          = $this->scheduleFields( $start, $end );
+		$rescheduled    = $times['start_utc'] !== $existing->start_utc || $times['end_utc'] !== $existing->end_utc;
+
+		// The unchanged slot is re-offered by the picker, so only a move or a new service is checked.
+		if ( $rescheduled || $serviceChanged ) {
+			$this->slotService->assertBookable( $bookingType, $data['date'], $startTime, $id );
+		}
+
+		$data = array_merge( $data, $times );
 		unset( $data['date'], $data['start_time'], $data['payment_status'], $data['notify_customer'] );
 
-		$rescheduled = $data['start_utc'] !== $existing->start_utc || $data['end_utc'] !== $existing->end_utc;
 		if ( $rescheduled ) {
 			$data['reminder_sent_at'] = null;
 		}
 
 		// Reprice only when the service actually changed — an ordinary edit must
-		// not overwrite the financial record (e.g. a completed Stripe payment)
-		// with the type's *current* price.
-		if ( (int) $existing->booking_type_id !== (int) $bookingType->id ) {
+		// not overwrite the financial record with the type's *current* price.
+		if ( $serviceChanged ) {
 			$data['amount'] = (int) $bookingType->price;
 		} else {
 			unset( $data['amount'] );
@@ -267,13 +276,23 @@ class BookingService {
 		unset( $data['paid_amount'] );
 
 		$previousStart = $existing->start_local;
+		$deposit       = $this->calculateDeposit( $bookingType );
 
 		$this->withSlotGuard(
 			$start,
 			$end,
 			$id,
 			$this->slotService->bufferMinutes( $bookingType ),
-			function () use ( $existing, $data ) {
+			function () use ( $existing, $data, $serviceChanged, $deposit ) {
+				if ( $serviceChanged && $existing->payment_id ) {
+					$payment = Payment::query()->where( 'id', (int) $existing->payment_id )->first();
+					if ( $payment && PaymentStatus::COMPLETED === $payment->status ) {
+						throw new ValidationException( esc_html__( "The service can't be changed after a payment was received.", 'solo-booking' ) );
+					}
+					if ( $payment && PaymentStatus::PENDING === $payment->status ) {
+						$payment->update( array( 'amount' => $deposit ) );
+					}
+				}
 				return $existing->update( $data );
 			}
 		);
@@ -415,11 +434,11 @@ class BookingService {
 	/** @throws Exception */
 	private function assertSlotAvailable( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId, int $bufferMinutes ): void {
 		if ( Booking::isBooked( $start, $end, $excludeId, $bufferMinutes, $this->slotService->defaultBufferMinutes() ) ) {
-			throw new Exception( esc_html__( 'This time slot is already booked.', 'solo-booking' ), 409 );
+			throw new SlotUnavailableException( esc_html__( 'This time slot is already booked.', 'solo-booking' ) );
 		}
 
 		if ( ScheduleException::overlapsBlock( $start, $end ) ) {
-			throw new Exception( esc_html__( 'This time slot is unavailable.', 'solo-booking' ), 409 );
+			throw new SlotUnavailableException( esc_html__( 'This time slot is unavailable.', 'solo-booking' ) );
 		}
 	}
 

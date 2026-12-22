@@ -31,10 +31,13 @@ class ApiExceptionHandler {
 		$status = (int) $exception->getCode();
 
 		if ( self::isDeliberate( $exception, $status ) ) {
-			return Response::create()->json(
-				array( 'message' => self::clientMessage( $exception ) ),
-				$status,
-			);
+			$body = array( 'message' => self::clientMessage( $exception ) );
+
+			if ( $status < 500 && method_exists( $exception, 'errorCode' ) ) {
+				$body['code'] = $exception->errorCode();
+			}
+
+			return Response::create()->json( $body, $status );
 		}
 
 		Log::error( sprintf( '%s: %s', get_class( $exception ), $exception->getMessage() ) );

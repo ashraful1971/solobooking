@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\Hooks\Actions;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Services\LayoutPreferences;
+use Techimium\SoloBooking\App\Services\TimezoneService;
 use Techimium\SoloBooking\Hooks\BaseHook;
 use Techimium\SoloBooking\Support\BusinessProfile;
 use Techimium\SoloBooking\Support\Fonts;
@@ -64,6 +65,7 @@ class EnqueueScriptsAdmin extends BaseHook {
 				'site_url'      => get_site_url(),
 				'currency'      => BusinessProfile::currency(),
 				'start_of_week' => (int) get_option( 'start_of_week', 0 ),
+				'business_tz'   => app( TimezoneService::class )->getBusinessTimezone()->getName(),
 				'preferences'   => app( LayoutPreferences::class )->forUser( get_current_user_id() ),
 			)
 		);

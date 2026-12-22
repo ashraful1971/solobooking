@@ -198,6 +198,32 @@
 		--sb-color-bar: #b9d4c9;
 		--sb-color-bar-strong: #2a7765;
 		--sb-color-chart-fill: #358270;
+
+		/* ── Bookings: agenda rows, week timeline, filters ──────── */
+		--sb-color-visit-hover: #f1f7f3;
+		--sb-color-visit-divider: #f0f1ed;
+		--sb-color-date-rule: #e8ece8;
+		--sb-color-filter-on-bg: #e6f1eb;
+		--sb-color-filter-on-border: #b3cfc0;
+		--sb-color-chip-bg: #edf6f2;
+		--sb-color-chip-border: #d2e7da;
+		--sb-color-chip-fg: #204c42;
+		--sb-color-rail: #f0f2ee;
+		--sb-color-rail-today: #e2e9e2;
+		--sb-color-rail-hour: #dce2db;
+		--sb-color-rail-closed: #f3f3ef;
+		--sb-color-block-booked: #438573;
+		--sb-color-block-pending: #ec9b56;
+		--sb-color-block-buffer-a: #b1bdb6;
+		--sb-color-block-buffer-b: #e4e9e3;
+		--sb-color-track-today: #f0f6f2;
+		--sb-color-track-hover: #ebf4ee;
+		--sb-color-track-ring: #c6ddcf;
+		--sb-color-track-day: #205548;
+		--sb-color-track-count: #58645e;
+		--sb-color-track-closed: #697068;
+		--sb-color-axis: #647169;
+		--sb-color-week-meta: #535848;
 		--sb-color-report-foot: #f4f8f6;
 		--sb-color-glint: #ffffeb;
 		--sb-color-glint-glow: #fffac4c2;

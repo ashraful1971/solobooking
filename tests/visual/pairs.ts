@@ -126,8 +126,102 @@ export const pairs: Pair[] = [
 		route: '/bookings',
 		heading: 'Bookings',
 		concept: 'bookings.html',
-		plugin: async page => page.getByRole( 'button', { name: 'New Booking' } ).click(),
+		plugin: async page => page.getByRole( 'button', { name: 'New booking', exact: true } ).first().click(),
 		v8: async page => page.locator( '[data-do="new"]' ).first().click(),
+	},
+	{
+		name: 'bookings-details',
+		route: '/bookings',
+		heading: 'Bookings',
+		concept: 'bookings.html',
+		plugin: async page => {
+			await page.locator( '[data-booking]' ).first().click();
+			await page.getByRole( 'dialog', { name: 'Booking details' } ).getByRole( 'button', { name: 'Edit booking' } ).waitFor();
+		},
+		v8: async page => page.locator( '#itinerary [data-booking]' ).first().click(),
+	},
+	{
+		name: 'bookings-edit',
+		route: '/bookings',
+		heading: 'Bookings',
+		concept: 'bookings.html',
+		plugin: async page => {
+			await page.locator( '[data-booking]' ).first().click();
+			await page.getByRole( 'button', { name: 'Edit booking' } ).click();
+			await page.getByRole( 'button', { name: 'Save changes' } ).waitFor();
+		},
+		v8: async page => {
+			await page.locator( '#itinerary [data-booking]' ).first().click();
+			await page.locator( '#modal [data-op="edit"]' ).click();
+		},
+	},
+	{
+		name: 'bookings-slot-conflict',
+		route: '/bookings',
+		heading: 'Bookings',
+		concept: 'bookings.html',
+		conceptQuery: '?state=slot-taken',
+		before: async page => {
+			await page.route( /solo-booking(\/|%2F)v1(\/|%2F)bookings(\?|&|$)/, route =>
+				route.request().method() === 'POST'
+					? route.fulfill( {
+							status: 409,
+							contentType: 'application/json',
+							body: JSON.stringify( { success: false, code: 'slot_unavailable', message: 'This time slot is already booked.' } ),
+					  } )
+					: route.fallback()
+			);
+		},
+		plugin: async page => {
+			await page.getByRole( 'button', { name: 'New booking', exact: true } ).first().click();
+			const dialog = page.getByRole( 'dialog', { name: 'New booking' } );
+			await dialog.getByRole( 'region', { name: 'Available times' } ).getByRole( 'button' ).first().click();
+			await dialog.getByLabel( 'Client name' ).fill( 'Sam Rivera' );
+			await dialog.getByLabel( 'Email', { exact: true } ).fill( 'sam@example.com' );
+			await dialog.getByLabel( 'Phone' ).fill( '+1 202 555 0140' );
+			await dialog.getByRole( 'button', { name: 'Add booking' } ).click();
+			await dialog.getByRole( 'alert' ).first().waitFor();
+		},
+	},
+	{
+		name: 'bookings-cash-confirm',
+		route: '/bookings',
+		heading: 'Bookings',
+		concept: 'bookings.html',
+		plugin: async page => {
+			const rows = page.locator( '[data-booking]' );
+			for ( let i = 0; i < ( await rows.count() ); i++ ) {
+				await rows.nth( i ).click();
+				const pay = page.getByRole( 'dialog' ).getByRole( 'button', { name: 'Mark as paid' } );
+				await page.getByRole( 'dialog' ).getByRole( 'button', { name: 'Edit booking' } ).waitFor().catch( () => undefined );
+				if ( await pay.count() ) {
+					await pay.click();
+					await page.getByRole( 'dialog', { name: 'Record cash payment?' } ).waitFor();
+					return;
+				}
+				await page.keyboard.press( 'Escape' );
+			}
+		},
+		v8: async page => {
+			const rows = page.locator( '#itinerary [data-booking]' );
+			for ( let i = 0; i < ( await rows.count() ); i++ ) {
+				await rows.nth( i ).click();
+				const pay = page.locator( '#modal [data-op="paid"]' );
+				if ( await pay.count() ) {
+					await pay.click();
+					return;
+				}
+				await page.keyboard.press( 'Escape' );
+			}
+		},
+	},
+	{
+		name: 'bookings-filters',
+		route: '/bookings',
+		heading: 'Bookings',
+		concept: 'bookings.html',
+		plugin: async page => page.getByRole( 'button', { name: 'Filter bookings' } ).click(),
+		v8: async page => page.locator( '[data-do="filters"]' ).click(),
 	},
 ];
 
@@ -201,6 +295,34 @@ export const emptyServicesPair: Pair = {
 						limit: 10,
 						counts: { all: 0, active: 0, hidden: 0 },
 						context: { default_buffer: 0, owner_name: '' },
+					},
+				} ),
+			} )
+		);
+	},
+};
+
+export const emptyBookingsPair: Pair = {
+	name: 'bookings-empty',
+	route: '/bookings',
+	heading: 'Bookings',
+	concept: 'bookings.html',
+	conceptQuery: '?demo=blank',
+	before: async page => {
+		await page.route( /solo-booking(\/|%2F)v1(\/|%2F)bookings(\?|&|$)/, route =>
+			route.fulfill( {
+				status: 200,
+				contentType: 'application/json',
+				body: JSON.stringify( {
+					success: true,
+					data: {
+						results: [],
+						total: 0,
+						limit: 6,
+						count: 0,
+						current_page: 1,
+						today: new Date().toISOString().slice( 0, 10 ),
+						summary: { upcoming: 0, today: 0, pending: 0, all: 0 },
 					},
 				} ),
 			} )

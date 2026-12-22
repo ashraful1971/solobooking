@@ -415,7 +415,36 @@ No schema change. Deploy = code. Rollback = revert; the removed `counts` key has
 1. If C3 does not deliver `BusinessHours`/`startingIn`, C6 adds them with C3's planned names
    (default; task 1.0 checks).
 
-## Known deviations from V8
+## Reconciliation with CONTRACTS.md and delivered C1–C5 (task 0)
+
+CONTRACTS.md wins where it and this design disagreed; the code follows these notes.
+
+- `BookingDialog({ bookingId, booking?, onClose, onChanged? })` and
+  `NewBookingDialog({ open, onClose, prefill?, onCreated? })` as CONTRACTS names them. D9's
+  `initialDate` folds into `prefill.date` (`BookingPrefill` = name, email, phone, booking_type_id,
+  date, start_time). Both dialogs also take an optional `onCloseAutoFocus` (additive) so hosts
+  return focus to their own opener.
+- `onChanged` receives `{ kind: 'created' | 'updated' | 'cancelled' | 'deleted' | 'paid', booking? }`.
+- `invalidateBookingData` also invalidates the C4 `setup` query (first booking completes setup).
+- Bookings honours `?new=1` (C4 first-booking view) by opening `NewBookingDialog`.
+- C3 delivered `BusinessHours::windowsFor(Period)` and `Booking::scopeStartingIn(Period)`; the
+  schedule endpoint uses both. C4 exports `useBookingPageDialogs()` from `@/shared/setup`; the
+  calendar-clear "Booking page" action opens its manage view.
+- Dashboard's `useBookingEditor` seam (C3) now mounts the shared dialogs; its API is unchanged.
+- Avatars are seeded by the client's email (C5/C3 convention), not V8's fixed per-client colours.
+- The admin localisation gains `business_tz`; `businessToday()` uses it until the list response's
+  `today` arrives.
+- `useNextAvailableDate` is a mutation over `queryClient.fetchQuery` on the `slotsNext` key (the
+  owner asks on demand).
+- `Booking::countsByStatus()` and its ModelTest were removed (the `counts` key had no other consumer).
+- **C1 additions** (additive): `Pagination` `summary?` (and the bar shows on one page when a summary
+  is given); `FilterTabs` items take an optional `badge` (pending `CountBadge`, part of the tab
+  name); `StatusBadge` exports `statusLabel()` for row names. Tokens for agenda/timeline colours
+  live in `tokens.css` under "Bookings".
+- Page-specific CSS that has to beat a component's utilities (tab gap, search width, avatar and
+  badge sizes, filter toggle states) is written as arbitrary-variant utilities on the element;
+  the rest is in `features/bookings/bookings.css` (`@layer components`).
+
 
 - No **Confirm booking** action (D1): a pending booking is a card checkout in flight; its dialog
   shows Edit booking (primary) only. The cash dialog never says "and confirm this booking".
@@ -428,3 +457,17 @@ No schema change. Deploy = code. Rollback = revert; the removed `counts` key has
 - Week starts on the WP "Week starts on" setting (V8 hard-codes Monday; the visual fixture sets Monday).
 - CSV keeps the plugin's existing 17 columns (superset of V8's 12) and filename.
 - Date heading "Today" etc. use business-local dates from the server; the browser clock is not used.
+- Timeline axis labels use `#647169` (V8 `#79827c`) to pass axe colour contrast.
+- Day tracks keep the spec's accessible name ("Mon, Dec 14, 3 bookings") while showing "Mon 14 3";
+  axe's `label-content-name-mismatch` rule skips the day tracks only (`[data-date]`).
+- Week-nav previous/next are ghost icon buttons (hover shows a border, V8 a background tint).
+- At 820px WordPress auto-folds its menu, so the plugin's header wraps its actions under the title
+  while the static V8 page keeps the expanded menu and one row (same as every C1 screen).
+- Agenda avatars use seeded tones, so colours differ from V8's hand-picked ones; the visual
+  compare fixture's clock differs from V8's Dec 16, so dates and week totals differ in composites.
+- Confirmation views keep the editor dialog's width (530px); V8 shrinks the dialog for them.
+- A reschedule (`PUT`) to a time the business no longer offers, or onto another booking, answers
+  409 `slot_unavailable` (create keeps 422 for an unoffered time).
+- The cash confirmation reads "Record $10 received in cash?" with Back / Mark as paid; the dialog
+  closes after any confirmed action (V8 re-renders details).
+
