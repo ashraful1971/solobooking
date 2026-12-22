@@ -63,13 +63,22 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Install WP-CLI
+        run: |
+          curl -fsSL -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          chmod +x /usr/local/bin/wp
+
+      - name: Check POT is fresh
+        working-directory: .
+        run: bin/make-pot.sh --check
+
   version:
     name: Version consistency
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check plugin header, constant and readme Stable tag agree
+      - name: Check plugin header, constant, readme Stable tag, package.json and block.json agree
         run: bin/check-version.sh
 
   integration:

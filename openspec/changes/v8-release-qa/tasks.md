@@ -14,11 +14,11 @@
 
 ## 2. Release metadata and i18n
 
-- [ ] 2.1 Version 1.1.0 in header, constant, Stable tag, `ui/package.json` + lock, `block.json` → verify: `grep -rn "1\.0\.0"` over shipped files and `ui/*.json` shows only history (changelog) and third-party entries
-- [ ] 2.2 `bin/check-version.sh` also checks `ui/package.json` and `block.json` → verify: exit 1 after editing each one, exit 0 restored
-- [ ] 2.3 Audit `git diff feat/redesign` for options, cron events or setup that only activation creates; each has a read-time default or is scheduled on load → verify: list in the report; a test for any fix
-- [ ] 2.4 Text-domain audit (design D3): PHPCS i18n sniff and a grep of `ui/src` gettext calls; translator comments on placeholder strings → verify: zero calls without `'solo-booking'`, no hardcoded visible English found in new `.tsx`
-- [ ] 2.5 Add `bin/make-pot.sh --check` to `ci.yml` (needs `npm ci` in ui and WP-CLI) → verify: fails on a deliberately added string
+- [x] 2.1 Version 1.1.0 in header, constant, Stable tag, `ui/package.json` + lock, `block.json` → verify: `grep -rn "1\.0\.0"` over shipped files and `ui/*.json` shows only history (changelog) and third-party entries
+- [x] 2.2 `bin/check-version.sh` also checks `ui/package.json` and `block.json` → verify: exit 1 after editing each one, exit 0 restored
+- [x] 2.3 Audit `git diff feat/redesign` for options, cron events or setup that only activation creates; each has a read-time default or is scheduled on load → verify: list in the report; a test for any fix
+- [x] 2.4 Text-domain audit (design D3): PHPCS i18n sniff and a grep of `ui/src` gettext calls; translator comments on placeholder strings → verify: zero calls without `'solo-booking'`, no hardcoded visible English found in new `.tsx`
+- [x] 2.5 Add `bin/make-pot.sh --check` to `ci.yml` (needs `npm ci` in ui and WP-CLI) → verify: fails on a deliberately added string
 
 ## 3. Tests — PHP
 

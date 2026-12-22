@@ -6,7 +6,7 @@
  * Plugin URI: https://techimum.com
  * Author: Ashraful
  * Author URI: https://mohammadashraful.com
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -80,7 +80,7 @@ use Techimium\SoloBooking\Migrations\ConvertMoneyToCents;
 use Techimium\SoloBooking\Shortcodes\BookingForm;
 
 // Constants
-define( 'SOLO_BOOKING_VERSION', '1.0.0' );
+define( 'SOLO_BOOKING_VERSION', '1.1.0' );
 define( 'SOLO_BOOKING_PLUGIN_FILE', __FILE__ );
 define( 'SOLO_BOOKING_WORKING_DIRECTORY', dirname( SOLO_BOOKING_PLUGIN_FILE ) );
 define( 'SOLO_BOOKING_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
