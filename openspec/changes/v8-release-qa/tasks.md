@@ -33,24 +33,24 @@
 - [x] 4.3 `bin/subset-fonts.sh`, subset fonts, check Reserved Font Name lines, note the change in the readme credits → verify: total ≤ 330 KB; glyph scenario screenshot reviewed; script excluded from the zip
 - [x] 4.4 `setCurrency()` in `lib/money.ts` (D14), used by settings save; show the server's `currency` error → verify: Jest; `grep -rn "soloBooking\.[a-zA-Z_]* = " ui/src` empty outside tests; e2e: prices change after save without reload
 - [x] 4.5 Fix the toast markup (D15) and remove the axe exclusion → verify: `admin-clients.spec.ts` green, toast still announced and closable by keyboard
-- [ ] 4.6 Phone header offset (D9) → verify: 5.1 header assertion
-- [ ] 4.7 Re-check the services selected-panel live region and onboarding long step titles (notes left for C12) → verify: no axe violation, titles wrap in 5.1; any change listed
+- [x] 4.6 Phone header offset (D9) → verify: 5.1 header assertion
+- [x] 4.7 Re-check the services selected-panel live region and onboarding long step titles (notes left for C12) → verify: no axe violation, titles wrap in 5.1; any change listed
 
 ## 5. Tests — QA automation and release rehearsal
 
-- [ ] 5.1 `tests/e2e/fixtures/qa-locale.php` (mu-plugin: pseudo-locale, RTL, switched by option, removed after) and `admin-qa.spec.ts` looping every screen and main dialog: reduced motion, pseudo-locale, RTL, 200% zoom, folded/expanded widths, header offset → verify: green; fix failures found, each listed
-- [ ] 5.2 Same cases for Coast, Bloom, Tempo and manage view; business `America/New_York` with browser `Asia/Tokyo` for admin agenda, week panel, slot picker and visitor times; theme isolation on Twenty Twenty-One → verify: green, or "not run" with the reason if the theme cannot be downloaded
-- [ ] 5.3 Release rehearsal on a clean WP: zip from `feat/redesign`, create data, `wp plugin install --force` the 1.1.0 zip (D2b), use admin and booking page, check rollback note, then deactivate and delete; `WP_DEBUG_LOG` on → verify: back-fills correct, no plugin errors, nothing left (spec scenario)
-- [ ] 5.4 Plugin Check on the unpacked zip (local `wp plugin check`, else CI job) → verify: 0 errors; warnings listed
-- [ ] 5.5 axe on every admin screen, overlay, toast and visitor step at 1366 and 390 (extend `admin-qa` / `customer-a11y`) → verify: 0 serious/critical; any exclusion documented with reason
+- [x] 5.1 `tests/e2e/fixtures/qa-locale.php` (mu-plugin: pseudo-locale, RTL, switched by option, removed after) and `admin-qa.spec.ts` looping every screen and main dialog: reduced motion, pseudo-locale, RTL, 200% zoom, folded/expanded widths, header offset → verify: green; fix failures found, each listed
+- [x] 5.2 Same cases for Coast, Bloom, Tempo and manage view; business `America/New_York` with browser `Asia/Tokyo` for admin agenda, week panel, slot picker and visitor times; theme isolation on Twenty Twenty-One → verify: green, or "not run" with the reason if the theme cannot be downloaded
+- [x] 5.3 Release rehearsal on a clean WP: zip from `feat/redesign`, create data, `wp plugin install --force` the 1.1.0 zip (D2b), use admin and booking page, check rollback note, then deactivate and delete; `WP_DEBUG_LOG` on → verify: back-fills correct, no plugin errors, nothing left (spec scenario)
+- [x] 5.4 Plugin Check on the unpacked zip (local `wp plugin check`, else CI job) → verify: 0 errors; warnings listed
+- [x] 5.5 axe on every admin screen, overlay, toast and visitor step at 1366 and 390 (extend `admin-qa` / `customer-a11y`) → verify: 0 serious/critical; any exclusion documented with reason
 
 ## 6. Docs and listing
 
-- [ ] 6.1 `readme.txt`: 1.1.0 changelog and upgrade notice, updated description/features, FAQ (design setting and `design` attribute, Stripe setup), supported currencies, installation wording for V8 Settings → verify: spec scenarios; `check-version.sh`
-- [ ] 6.2 `tests/visual/wporg-screenshots.spec.ts` capturing D16's set from the V8 seed into `.wordpress-org/`; readme captions match; remove extras → verify: each PNG opened and reviewed; no personal data
-- [ ] 6.3 CLAUDE.md (stack, directory layout, design-system, visitor form is no longer Tailwind, `classes/App/...` paths, roadmap table) and README.md where stale → verify: every named path exists
-- [ ] 6.4 Delete `docs/redesign/RESUME.md`; mark C12-FOLLOWUPS items done or deferred (D12, D13); keep CONTRACTS.md and V8-ROADMAP.md → verify: `git status`
-- [ ] 6.5 Regenerate `languages/solo-booking.pot` after all string changes → verify: `bin/make-pot.sh --check` passes
+- [x] 6.1 `readme.txt`: 1.1.0 changelog and upgrade notice, updated description/features, FAQ (design setting and `design` attribute, Stripe setup), supported currencies, installation wording for V8 Settings → verify: spec scenarios; `check-version.sh`
+- [x] 6.2 `tests/visual/wporg-screenshots.spec.ts` capturing D16's set from the V8 seed into `.wordpress-org/`; readme captions match; remove extras → verify: each PNG opened and reviewed; no personal data
+- [x] 6.3 CLAUDE.md (stack, directory layout, design-system, visitor form is no longer Tailwind, `classes/App/...` paths, roadmap table) and README.md where stale → verify: every named path exists
+- [x] 6.4 Delete `docs/redesign/RESUME.md`; mark C12-FOLLOWUPS items done or deferred (D12, D13); keep CONTRACTS.md and V8-ROADMAP.md → verify: `git status`
+- [x] 6.5 Regenerate `languages/solo-booking.pot` after all string changes → verify: `bin/make-pot.sh --check` passes
 
 ## 7. Verification
 

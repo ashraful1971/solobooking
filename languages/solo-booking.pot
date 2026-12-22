@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T17:09:29+00:00\n"
+"POT-Creation-Date: 2026-12-22T18:14:06+00:00\n"
 "Project-Id-Version: Solo Booking 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -1515,7 +1515,6 @@ msgid "Cancel"
 msgstr ""
 
 #: ui/src/components/organisms/Dialog.tsx:29
-#: ui/src/components/organisms/Drawer.tsx:34
 msgid "Close"
 msgstr ""
 
@@ -4536,19 +4535,19 @@ msgstr ""
 msgid "Time first"
 msgstr ""
 
-#: ui/src/lib/money.ts:26
+#: ui/src/lib/money.ts:34
 msgid "Enter an amount of 0 or more."
 msgstr ""
 
-#: ui/src/lib/money.ts:29
+#: ui/src/lib/money.ts:37
 msgid "Use at most two decimal places."
 msgstr ""
 
-#: ui/src/lib/money.ts:33
+#: ui/src/lib/money.ts:41
 msgid "Enter a valid amount, like 49.99."
 msgstr ""
 
-#: ui/src/lib/money.ts:36
+#: ui/src/lib/money.ts:44
 msgid "That amount is too large."
 msgstr ""
 

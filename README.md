@@ -24,8 +24,9 @@ npm run build
 ```
 
 Activate the plugin in WordPress, configure availability and payments under the
-Solo Booking admin menu, then place the `[solo-booking]` shortcode on any page to
-render the customer booking form.
+Solo Booking admin menu, then add the Booking form block or the `[solo-booking]`
+shortcode (optionally `design="coast|bloom|tempo"`) to any page to render the
+customer booking form.
 
 ## Development
 
@@ -38,6 +39,7 @@ render the customer booking form.
 | Run integration tests (real WordPress + MySQL) | `composer test:integration` (env `WP_TESTS_DB_NAME/USER/PASSWORD/HOST`) |
 | Run UI unit tests | `cd ui && npx wp-scripts test-unit-js` |
 | Run browser e2e | `bin/e2e-setup.sh` then `npm run e2e` (see CLAUDE.md for env) |
+| Visual baselines / V8 comparison | `npm run visual:regress` · `npm run visual:compare` |
 | Build the release zip | `bin/build-release.sh` → `dist/solo-booking-<version>.zip` |
 | Refresh translations template | `bin/make-pot.sh` |
 | Lint PHP (WPCS + PHP 7.4 compat) | `composer lint` (autofix: `composer lint:fix`) |
@@ -54,9 +56,11 @@ bundles from there.
 | `classes/App/Services/` | Business logic (bookings, slots, timezone, payments) |
 | `classes/App/Models/` | Active-record models over the `QueryBuilder` |
 | `classes/Migrations/` · `Hooks/` · `Menus/` · `Shortcodes/` | WordPress integration |
+| `classes/Support/` | Money, pricing, periods, CSV, email templates and other small helpers |
 | `routes/api.php` | REST route definitions |
-| `ui/src/features/` | Admin panel (TypeScript) |
-| `ui/src/frontend/` | Customer booking form (Shadow DOM) |
+| `ui/src/features/` · `ui/src/layout/` · `ui/src/design-system/` | Admin panel (TypeScript, Tailwind v4 in cascade layers) |
+| `ui/src/frontend/` | Customer booking form (closed Shadow DOM; Coast, Bloom and Tempo designs; see its README) |
+| `ui/src/blocks/booking-form/` | Booking form block |
 
 PHPUnit covers the pure-logic core (timezone/DST, slots, money) and, against a real
 WordPress, the booking, payment, webhook, email and uninstall flows; Playwright covers

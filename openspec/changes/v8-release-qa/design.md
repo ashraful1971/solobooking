@@ -139,6 +139,56 @@ Update in place: WordPress replaces files, the first request runs the migrations
 Rollback: reinstall 1.0.0 — the added columns are ignored by 1.0.0 code, `paid_amount` stays net of
 refunds (1.0.0 has no refund-aware screens to double count). Verify in the rehearsal (task 5.3).
 
+## Implementation notes (reconciled)
+
+- D2: the upgrade test found that the 1.0.0 → 1.1.0 tile-colour back-fill bumped
+  `booking_types.updated_at`; the migration now writes `updated_at = updated_at`. Rehearsal on a
+  clean WordPress 7.2 (1.0.0 zip, data made through the 1.0.0 REST API and services, then
+  `wp plugin install --force` of the 1.1.0 zip, `WP_DEBUG_LOG` on): migrations ran once, every old
+  column equal row for row, tile colours distinct, `paid_at` from the Stripe/cash data,
+  `refunded_amount` 1000 and `paid_amount` net 2000 on the partly refunded payment, admin screens and
+  a visitor booking worked, no log entries. Rollback (reinstall 1.0.0 over 1.1.0) re-ran the 1.0.0
+  migrations and its REST endpoints and booking page answered 200. `wp plugin uninstall` (or Delete
+  in the Plugins screen) then left no `sb_*` table, option, transient, user meta, cron event or
+  upload folder. Note: `wp plugin delete` removes files without running `uninstall.php` (WP-CLI
+  behaviour, not a plugin bug).
+- D6: also removed as unused: `organisms/DataTable.tsx`, `organisms/Drawer.tsx` (booking and client
+  panels are dialogs), `components/ui/calendar.tsx`, `select.tsx`, the date-fns helpers in
+  `lib/utils.ts`, and the packages react-day-picker, react-icons, date-fns, @radix-ui/react-icons,
+  @radix-ui/react-select. `@radix-ui/react-popover` stays (page layout menu).
+- D7: `BusinessHours::sources()` returns `H:i:s` string pairs per weekday plus `open` / `blocked`
+  date ranges; `SlotService` feeds open ranges as custom availability and blocked ranges as busy
+  time, so the slot grid stays anchored as before (characterisation test, 8 cases incl. DST).
+- D8: the settings screen shows `errors.currency` under the Currency field.
+- D9: no CSS change. At 390×844 the plugin's h1 sits 42.2 px below `#wpbody-content`, exactly as the
+  concept's h1 sits below its workspace; the concept's simulated shell assumes WordPress's 32 px
+  desktop admin bar where WordPress uses 46 px on phones. `admin-qa` asserts the 42.2 px (±4).
+- D11 found and fixed: status badges spilled out of fixed agenda columns with long translations
+  (badge text now truncates with an ellipsis); a selector in Services matched an English label.
+- D15: the toast viewport and toasts render as `div`s (`asChild`), so axe's `list` rule passes;
+  the admin-clients axe exclusion is gone. Remaining documented axe exclusions: dashboard faded
+  calendar days (`[aria-pressed]`, contrast by design), the week panel's day tracks (`[data-date]`,
+  longer accessible name than the visible day), and booking rows (`[data-booking]`) for the
+  experimental label-in-name rule only, which counts the aria-hidden avatar initials as visible text.
+- D16: the seed's DST-free `Etc/GMT±N` zone is swapped for a city with the same fixed offset while
+  capturing, so the listing shows e.g. "Pago Pago (GMT-11)".
+
+## Deferred (with reason)
+
+- Clients list speed at very large sites and a bookings `EXPLAIN` pass (D12): fine at realistic sizes;
+  needs real data before choosing a cache or column.
+- Live Stripe test-mode check and the visitor card e2e (D13): need the owner's Stripe test keys and
+  webhook forwarding; only stubbed HTTP is covered here.
+- Zero-decimal currencies (JPY, KRW…): blocked on the server (D8) until money supports other minor
+  units.
+- Real German (or other long-language) wording: covered by the pseudo-locale run only.
+- Container queries for the folded menu (D10).
+- `lib/format.ts` reads `<html lang>` in the admin while the visitor form takes its locale from config;
+  both are correct for their context, unifying them is a refactor without a user-facing change.
+- Private font family names (`SoloInter`, `SoloCardo`) are shared by admin and visitor form; a theme
+  that declares `@font-face` with exactly those names could restyle text. Unlikely; renaming is a
+  breaking change for no reported case.
+
 ## Known deviations from V8
 
 - Folded-menu layouts follow viewport breakpoints (D10), as the concept does.

@@ -77,8 +77,8 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 |---|---|
 | PHP | 7.4+ minimum, PSR-4 via Composer, namespace `Techimium\SoloBooking` |
 | Frontend | React (via `@wordpress/scripts`), TypeScript (Phase 9+) |
-| Styling | Tailwind v4 CSS-first; admin design system in `ui/src/design-system/` (tokens → `@theme inline`), visitor form `ui/src/frontend/frontend.css` |
-| Components | Shadcn/ui (new-york), Radix UI primitives |
+| Styling | Admin: Tailwind v4 CSS-first, design system in `ui/src/design-system/` (tokens → `@theme inline`). Visitor form: plain layered CSS in `ui/src/frontend/styles/` + `designs/*/` (no Tailwind) |
+| Components | Own atoms/molecules/organisms on Radix UI primitives (dialog, alert dialog, dropdown menu, popover, switch, toast, tooltip), `class-variance-authority` |
 | State | TanStack Query (server state); UI state stays local |
 | Build | Webpack (`ui/webpack.config.js`) → outputs to `build/` at plugin root |
 | DB | WordPress `wpdb`, custom `QueryBuilder`, migrations via `dbDelta` |
@@ -96,12 +96,15 @@ solo-booking/
 │   │   └── helpers.php       # namespaced Techimium\SoloBooking\app() helper
 │   ├── App/
 │   │   ├── Http/Controllers/ # Thin HTTP handlers only — delegate to services
-│   │   ├── Http/Middlewares/ # AuthMiddleware etc.
+│   │   ├── Http/Middlewares/ # AuthMiddleware, rate limits etc.
+│   │   ├── Http/Requests/    # Input validation rules per endpoint
 │   │   ├── Models/           # Active Record style — Model::query() → QueryBuilder
 │   │   └── Services/         # Business logic lives here
 │   ├── Migrations/           # dbDelta-based; always implement both up() and down()
 │   ├── Hooks/                # WordPress action/filter subscribers
 │   ├── Enums/                # final classes of string constants (BookingStatus, PaymentStatus…)
+│   ├── Shortcodes/           # [solo-booking] (design attribute)
+│   ├── Support/              # Money, Pricing, Period, Csv, EmailTemplates…
 │   └── Menus/                # Admin menu registration
 ├── routes/api.php            # Route definitions only — no logic
 ├── configs/                  # Menu config arrays
@@ -111,14 +114,15 @@ solo-booking/
     ├── webpack.config.js     # output.path → ../build
     ├── src/
     │   ├── index.tsx         # Admin panel entry
-    │   ├── frontend/         # Customer-facing booking form (Shadow DOM, own frontend.css)
-    │   ├── design-system/    # tokens, theme, scoped reset, barrier, motion, shell, fonts, legacy bridge
-    │   ├── components/       # atoms/ molecules/ organisms/ (presentational) + ui/ (Radix layer)
+    │   ├── frontend/         # Customer-facing booking form (closed Shadow DOM; Coast/Bloom/Tempo designs; see its README.md)
+    │   ├── blocks/           # Booking form block (design attribute)
+    │   ├── design-system/    # admin.css entry, tokens, theme, scoped reset, barrier, motion, shell, subset fonts
+    │   ├── components/       # atoms/ molecules/ organisms/ (presentational) + ui/ (toast)
     │   ├── layout/           # AppShell, PageLayout, layout preferences, WP menu sync
     │   ├── features/         # Admin screens; each has api.ts (TanStack Query hooks)
-    │   ├── lib/              # API client, queryClient, Intl formatting
+    │   ├── shared/           # Code shared by several screens (booking editor, setup state)
+    │   ├── lib/              # API client, queryClient, Intl formatting, money
     │   └── hooks/            # Shared React hooks
-    └── design-system/admin.css  # admin stylesheet entry (cascade layers)
 ```
 
 ### Key Architecture Decisions (don't undo without discussion)
@@ -144,6 +148,8 @@ solo-booking/
 | PHP lint | `composer lint` |
 | UI | `cd ui && npm run typecheck && npm run build && npm run lint:js && npx wp-scripts test-unit-js` |
 | Browser e2e | `bin/e2e-setup.sh` (env `E2E_WP_PATH`, `E2E_BASE_URL`, `E2E_WP_CLI`), serve WP with `php -S`, then `npm run e2e` |
+| Visual | `npm run visual:regress` (baselines) · `npm run visual:compare` (plugin vs `design-concepts/coast-v8`) · WP.org screenshots: `npx playwright test -c playwright.visual.config.ts wporg-screenshots.spec.ts` |
+| Fonts | `bin/subset-fonts.sh` (fonttools) after changing a bundled font |
 | Release zip / POT / version | `bin/build-release.sh` · `bin/make-pot.sh` · `bin/check-version.sh` |
 
 ### Conventions
@@ -179,6 +185,7 @@ are in place. Current hardening/finishing status:
 | Free-version extras | Booking form block, editable client emails (`Support\EmailTemplates`), bookings CSV export (`Support\Csv`), Clients screen (derived from bookings, no table) | ✅ Done |
 | Google Calendar sync | OAuth, busy-event import, booking push | ⏳ Deferred (post-1.0) |
 | Release polish | Uninstall, i18n + POT, a11y, readme.txt, QA | ✅ Done |
+| Coast V8 redesign (1.1.0) | Every admin screen, Payments screen, Coast/Bloom/Tempo visitor forms, block + shortcode `design`, Stripe setup, release QA (`openspec/changes/v8-*`, `docs/redesign/`) | ✅ Done |
 
 > No Zustand: TanStack Query owns server state; UI state stays local.
 > Deferred past 1.0: Google Calendar sync, calendar grid view, customer self-reschedule, dashboard sparklines.
