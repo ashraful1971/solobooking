@@ -22,9 +22,9 @@
 
 ## 3. Tests — PHP
 
-- [ ] 3.1 `UpgradeFrom100Test`: 1.0.0 schema via the 1.0.0 migration list, fixture rows (spec scenario), `maybe_upgrade()`; second run no-op; forced failure keeps `1.0.0` → verify: integration suite green
-- [ ] 3.2 Settings API: `JPY` rejected atomically, `eur` stored `EUR`, unchanged legacy value accepted → verify: green
-- [ ] 3.3 `UninstallTest`: seed every stored item found by grepping `set_transient|update_option|update_user_meta|wp_schedule` (incl. `form_design` in `sb_options`, `tile_color`/receipt columns go with their tables) → verify: green; `uninstall.php` changed only if a leftover is found
+- [x] 3.1 `UpgradeFrom100Test`: 1.0.0 schema via the 1.0.0 migration list, fixture rows (spec scenario), `maybe_upgrade()`; second run no-op; forced failure keeps `1.0.0` → verify: integration suite green
+- [x] 3.2 Settings API: `JPY` rejected atomically, `eur` stored `EUR`, unchanged legacy value accepted → verify: green
+- [x] 3.3 `UninstallTest`: seed every stored item found by grepping `set_transient|update_option|update_user_meta|wp_schedule` (incl. `form_design` in `sb_options`, `tile_color`/receipt columns go with their tables) → verify: green; `uninstall.php` changed only if a leftover is found
 
 ## 4. UI
 

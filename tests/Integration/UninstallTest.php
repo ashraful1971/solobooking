@@ -54,6 +54,11 @@ class UninstallTest extends IntegrationTestCase {
 		set_transient( 'sb_slots_test', array( 1 ), HOUR_IN_SECONDS );
 		set_transient( 'sb_rate_test', 1, HOUR_IN_SECONDS );
 		set_transient( 'sb_stripe_check_1', 1, MINUTE_IN_SECONDS );
+		foreach ( array( 'sb_rate_types_', 'sb_rate_cancel_', 'sb_rate_manage_', 'sb_rate_nonce_' ) as $prefix ) {
+			set_transient( $prefix . md5( '127.0.0.1' ), 1, HOUR_IN_SECONDS );
+		}
+		Option::set( 'form_design', 'bloom' );
+		$this->createBookingType();
 		set_transient( 'unrelated_transient', 1, HOUR_IN_SECONDS );
 		update_option( 'sb_slots_version', 123 );
 		update_option( 'solo_booking_log_suffix', 'abc' );
@@ -74,6 +79,7 @@ class UninstallTest extends IntegrationTestCase {
 		$this->assertFalse( wp_next_scheduled( self::CRON_HOOK ) );
 		$this->assertFalse( wp_next_scheduled( 'solo_booking_send_reminders' ) );
 		$this->assertSame( 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_%sb\\_%'" ) );
+		$this->assertSame( array(), $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'sb\\_%' OR option_name LIKE '%solo\\_booking%' OR option_name LIKE '\\_transient%sb\\_%'" ) );
 	}
 
 	public function test_uninstall_removes_every_users_layout_preferences(): void {

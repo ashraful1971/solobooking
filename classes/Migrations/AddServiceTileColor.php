@@ -33,7 +33,7 @@ class AddServiceTileColor extends BaseMigration {
 			unset( $others[ $index ] );
 			$color                        = TileColor::pick( (int) $row['id'], (string) $row['name'], array_values( $others ) );
 			$rows[ $index ]['tile_color'] = $color;
-			$wpdb->update( $table, array( 'tile_color' => $color ), array( 'id' => (int) $row['id'] ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET tile_color = %s, updated_at = updated_at WHERE id = %d', $table, $color, (int) $row['id'] ) );
 		}
 	}
 
