@@ -10,6 +10,7 @@ interface ConfirmDialogProps {
 	title: string;
 	description: string;
 	confirmLabel?: string;
+	cancelLabel?: string;
 	tone?: 'default' | 'danger';
 	onConfirm: () => void;
 	/** Opens the dialog; omit it to control the dialog with `open`. */
@@ -28,6 +29,7 @@ const ConfirmDialog = ( {
 	title,
 	description,
 	confirmLabel = __( 'Continue', 'solo-booking' ),
+	cancelLabel = __( 'Cancel', 'solo-booking' ),
 	tone = 'default',
 	onConfirm,
 	children,
@@ -58,7 +60,7 @@ const ConfirmDialog = ( {
 				) }
 				<div className="mt-6 flex flex-wrap justify-end gap-[10px]">
 					<AlertDialog.Cancel asChild>
-						<Button disabled={ busy }>{ __( 'Cancel', 'solo-booking' ) }</Button>
+						<Button disabled={ busy }>{ cancelLabel }</Button>
 					</AlertDialog.Cancel>
 					<AlertDialog.Action asChild>
 						<Button

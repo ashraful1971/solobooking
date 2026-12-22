@@ -10,6 +10,7 @@ use DateInterval;
 use DatePeriod;
 use DateTimeImmutable;
 use DateTimeZone;
+use Techimium\SoloBooking\Support\WallClock;
 
 class SlotGenerator {
 
@@ -148,9 +149,7 @@ class SlotGenerator {
 	}
 
 	private static function toMinutes( string $time ): int {
-		$parts = explode( ':', $time );
-
-		return (int) $parts[0] * 60 + (int) ( $parts[1] ?? 0 );
+		return WallClock::minutes( $time ) ?? 0;
 	}
 
 	private static function minutesToTime( int $minutes ): string {

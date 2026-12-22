@@ -155,3 +155,17 @@ export function ensureAdmin( login: string, password: string ): void {
 		`if ( ! username_exists( ${ JSON.stringify( login ) } ) ) { wp_insert_user( array( 'user_login' => ${ JSON.stringify( login ) }, 'user_pass' => ${ JSON.stringify( password ) }, 'user_email' => ${ JSON.stringify( `${ login }@example.test` ) }, 'role' => 'administrator' ) ); }`,
 	] );
 }
+
+export function getOption( name: string ): string {
+	return run( [
+		'eval',
+		`echo (string) \\Techimium\\SoloBooking\\App\\Models\\Option::get( ${ JSON.stringify( name ) } );`,
+	] );
+}
+
+export function deleteScheduleExceptions( titlePart: string ): void {
+	run( [
+		'eval',
+		`global $wpdb; $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}sb_schedule_exceptions WHERE title LIKE %s", '%' . $wpdb->esc_like( ${ JSON.stringify( titlePart ) } ) . '%' ) ); \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\SlotService::class )->flushCache();`,
+	] );
+}

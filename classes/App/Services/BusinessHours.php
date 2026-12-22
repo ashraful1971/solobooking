@@ -10,6 +10,7 @@ use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\ScheduleException;
 use Techimium\SoloBooking\Enums\ExceptionType;
 use Techimium\SoloBooking\Support\Period;
+use Techimium\SoloBooking\Support\WallClock;
 
 /**
  * The hours the owner works on each local day: weekly hours, replaced by custom ("open")
@@ -27,9 +28,33 @@ class BusinessHours {
 
 	/** @return array<string, array<int, array{start: string, end: string}>> Local date => windows (`H:i`), empty when closed. */
 	public function windowsFor( Period $range ): array {
-		$weekly             = $this->weekly();
-		[ $open, $blocked ] = $this->exceptions( $range );
+		return $this->project( $range, $this->weekly(), array(), array() );
+	}
+
+	/**
+	 * The same projection for unsaved settings: draft weekly hours, staged date entries
+	 * added and saved entries about to be removed skipped.
+	 *
+	 * @param array<string, array<int, array{0:int,1:int}>>                 $weekly Weekday => [start, end] minutes.
+	 * @param array<int, array{type:string,date:string,start:int,end:int}> $staged Local date entries, minutes.
+	 * @param int[]                                                         $skip   Saved exception ids.
+	 * @return array<string, array<int, array{start: string, end: string}>>
+	 */
+	public function preview( Period $range, array $weekly, array $staged, array $skip ): array {
+		return $this->project( $range, $weekly, $staged, $skip );
+	}
+
+	private function project( Period $range, array $weekly, array $staged, array $skip ): array {
+		[ $open, $blocked ] = $this->exceptions( $range, $skip );
 		$result             = array();
+
+		foreach ( $staged as $entry ) {
+			if ( ExceptionType::OPEN === $entry['type'] ) {
+				$open[ $entry['date'] ][] = array( $entry['start'], $entry['end'] );
+			} else {
+				$blocked[ $entry['date'] ][] = array( $entry['start'], $entry['end'] );
+			}
+		}
 
 		foreach ( $range->days() as $date ) {
 			$weekday = self::DAYS[ (int) gmdate( 'w', (int) strtotime( $date . ' UTC' ) ) ];
@@ -70,11 +95,15 @@ class BusinessHours {
 	}
 
 	/** @return array{0: array, 1: array} Open overrides and blocks per local date, as minute pairs. */
-	private function exceptions( Period $range ): array {
+	private function exceptions( Period $range, array $skip ): array {
 		$open    = array();
 		$blocked = array();
 
 		foreach ( ScheduleException::overlapping( ...$range->bounds() )->get() as $exception ) {
+			if ( in_array( (int) $exception->id, $skip, true ) ) {
+				continue;
+			}
+
 			foreach ( $this->tz->splitToLocalDays( $exception->start_utc, $exception->end_utc ) as $date => $ranges ) {
 				foreach ( $ranges as $span ) {
 					$pair = array( self::minutes( $span[0] ), self::minutes( $span[1] ) );
@@ -128,9 +157,7 @@ class BusinessHours {
 	}
 
 	private static function minutes( string $time ): int {
-		[ $hours, $minutes ] = array_map( 'intval', explode( ':', $time ) );
-
-		return $hours * 60 + $minutes;
+		return WallClock::minutes( $time ) ?? 0;
 	}
 
 	private static function clock( int $minutes ): string {

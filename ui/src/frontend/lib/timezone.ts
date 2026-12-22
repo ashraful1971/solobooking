@@ -83,12 +83,18 @@ export interface SlotTimes {
 	end: Date;
 }
 
+const nextDate = ( date: string ): string => {
+	const [ year, month, day ] = date.split( '-' ).map( Number );
+	return new Date( Date.UTC( year, month - 1, day + 1 ) ).toISOString().slice( 0, 10 );
+};
+
 export function slotTimes( date: string, slot: string ): SlotTimes {
 	const [ from, to ] = slot.split( '-' );
 	const business = businessTimeZone();
 	return {
 		start: wallTimeToInstant( date, from, business ),
-		end: wallTimeToInstant( date, to, business ),
+		// A slot that ends at midnight reads "23:00:00-00:00:00": its end is on the next day.
+		end: wallTimeToInstant( to && to <= from ? nextDate( date ) : date, to, business ),
 	};
 }
 

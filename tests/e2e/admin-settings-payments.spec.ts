@@ -14,17 +14,15 @@ test.describe( 'accept cash setting', () => {
 		await openBookingForm( customer );
 		await expect( customer.getByText( CASH_LABEL ) ).toBeVisible();
 
-		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings' );
-		await page.getByRole( 'button', { name: 'Payments' } ).click();
-		const cash = page.getByRole( 'switch', { name: 'Accept cash (pay at appointment)' } );
+		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings/payments' );
+		const cash = page.getByRole( 'switch', { name: 'Accept cash' } );
 		await expect( cash ).toHaveAttribute( 'aria-checked', 'true' );
 		await cash.click();
-		await page.getByRole( 'button', { name: 'Save Changes' } ).click();
-		await expect( page.getByText( /saved/i ).first() ).toBeVisible();
+		await page.getByRole( 'button', { name: 'Save changes' } ).click();
+		await expect( page.getByRole( 'status' ).filter( { hasText: 'All changes saved' } ) ).toBeVisible();
 
 		await page.reload();
-		await page.getByRole( 'button', { name: 'Payments' } ).click();
-		await expect( page.getByRole( 'switch', { name: 'Accept cash (pay at appointment)' } ) ).toHaveAttribute( 'aria-checked', 'false' );
+		await expect( page.getByRole( 'switch', { name: 'Accept cash' } ) ).toHaveAttribute( 'aria-checked', 'false' );
 
 		await openBookingForm( customer );
 		await expect( customer.getByText( CASH_LABEL ) ).toHaveCount( 0 );
@@ -48,18 +46,17 @@ test.describe( 'accept cash setting', () => {
 	test( 'settings warn the owner when paid services cannot be booked', async ( { page } ) => {
 		setOption( 'accept_cash', '0' );
 
-		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings' );
-		await page.getByRole( 'button', { name: 'Payments' } ).click();
-		await expect( page.getByRole( 'alert' ).filter( { hasText: "Customers can't book your paid services online" } ) ).toBeVisible();
+		const WARNING = 'Clients can’t book services that require a deposit';
+		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings/payments' );
+		await expect( page.getByText( WARNING ) ).toBeVisible();
 
 		await page.goto( '/wp-admin/admin.php?page=solo-booking#/dashboard' );
 		await page.reload();
 		await expect( page.getByText( 'Choose a payment method' ).first() ).toBeVisible();
 
 		setOption( 'accept_cash', '1' );
-		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings' );
+		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings/payments' );
 		await page.reload();
-		await page.getByRole( 'button', { name: 'Payments' } ).click();
-		await expect( page.getByText( "Customers can't book your paid services online" ) ).toHaveCount( 0 );
+		await expect( page.getByText( WARNING ) ).toHaveCount( 0 );
 	} );
 } );

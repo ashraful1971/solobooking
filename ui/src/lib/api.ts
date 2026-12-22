@@ -6,18 +6,37 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { restUrl } from './restUrl';
 
-/** A non-OK response: `status` is the HTTP status, `code` the server's machine-readable reason. */
+/** A non-OK response: the server message, the HTTP status, its machine-readable code and any field-keyed errors. */
 export class ApiError extends Error {
 	status: number;
 	code?: string;
+	errors: Record< string, string >;
 
-	constructor( message: string, status: number, code?: string ) {
+	constructor(
+		message: string,
+		status: number,
+		code?: string,
+		errors: Record< string, string > = {},
+	) {
 		super( message );
 		this.name = 'ApiError';
 		this.status = status;
 		this.code = code;
+		this.errors = errors;
 	}
 }
+
+const fieldErrors = ( json: unknown ): Record< string, string > => {
+	const errors = ( json as { errors?: unknown } | null )?.errors;
+	if ( ! errors || typeof errors !== 'object' || Array.isArray( errors ) ) {
+		return {};
+	}
+	return Object.fromEntries(
+		Object.entries( errors ).filter(
+			( entry ): entry is [ string, string ] => typeof entry[ 1 ] === 'string',
+		),
+	);
+};
 
 const headers = (): HeadersInit => ( {
 	'Content-Type': 'application/json',
@@ -49,6 +68,7 @@ async function request< T >( method: string, endpoint: string, body?: unknown ):
 				),
 			res.status,
 			error?.code,
+			fieldErrors( json ),
 		);
 	}
 

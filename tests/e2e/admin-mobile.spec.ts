@@ -99,22 +99,11 @@ test.describe( 'admin on a 390px phone', () => {
 		await expect( row.getByText( /^(Paid|Pending)$/ ) ).toBeInViewport( { ratio: 1 } );
 	} );
 
-	for ( const tab of [ 'Profile', 'Availability', 'Payments', 'Notifications', 'Booking Form' ] ) {
-		test( `settings ${ tab } panel fits and can be saved`, async ( { page } ) => {
-			await openScreen( page, '/settings', 'Settings' );
-			await page.getByRole( 'button', { name: tab, exact: true } ).click();
+	for ( const section of [ 'profile', 'payments', 'availability', 'availability/time-off', 'rules', 'booking-form', 'notifications', 'templates' ] ) {
+		test( `settings ${ section } fits and can be saved`, async ( { page } ) => {
+			await openScreen( page, `/settings/${ section }`, 'Settings' );
 			await expectNoHorizontalOverflow( page );
-			await expectTappable( page.getByRole( 'button', { name: 'Save Changes' } ) );
-		} );
-	}
-
-	for ( const subTab of [ 'Weekly Schedule', 'Time Off', 'Buffer & Notice' ] ) {
-		test( `availability ${ subTab } fits`, async ( { page } ) => {
-			await openScreen( page, '/settings', 'Settings' );
-			await page.getByRole( 'button', { name: 'Availability', exact: true } ).click();
-			await page.getByRole( 'button', { name: subTab } ).click();
-			await expectNoHorizontalOverflow( page );
-			await expectTappable( page.getByRole( 'button', { name: 'Save Changes' } ) );
+			await expectTappable( page.getByRole( 'button', { name: 'Save changes' } ) );
 		} );
 	}
 } );

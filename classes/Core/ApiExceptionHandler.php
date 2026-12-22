@@ -16,7 +16,10 @@ class ApiExceptionHandler {
 	public static function get_response( Throwable $exception ): Response {
 		if ( $exception instanceof ValidationException ) {
 			return Response::create()->json(
-				array( 'message' => self::clientMessage( $exception ) ),
+				array(
+					'message' => self::clientMessage( $exception ),
+					'errors'  => array_map( array( self::class, 'decode' ), $exception->errors() ),
+				),
 				Response::UNPROCESSABLE_ENTITY,
 			);
 		}
@@ -49,7 +52,11 @@ class ApiExceptionHandler {
 	}
 
 	private static function clientMessage( Throwable $exception ): string {
-		return html_entity_decode( $exception->getMessage(), ENT_QUOTES, 'UTF-8' );
+		return self::decode( $exception->getMessage() );
+	}
+
+	private static function decode( string $message ): string {
+		return html_entity_decode( $message, ENT_QUOTES, 'UTF-8' );
 	}
 
 	/**

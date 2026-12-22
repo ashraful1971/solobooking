@@ -21,6 +21,8 @@ final class EmailTemplates {
 
 	public const KINDS = array( self::CONFIRMATION, self::REMINDER, self::RESCHEDULE, self::CANCELLATION );
 
+	public const PLACEHOLDERS = array( 'customer_name', 'service', 'business_name', 'date_time' );
+
 	/** @return array<string, array{subject: string, message: string}> */
 	public static function defaults(): array {
 		return array(

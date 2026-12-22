@@ -1,7 +1,7 @@
 // @jest/globals ships with wp-scripts' jest; it is not a direct dependency
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { describe, expect, it } from '@jest/globals';
-import { timeZoneLabel, wallTimeToInstant } from './timezone';
+import { slotTimes, timeZoneLabel, wallTimeToInstant } from './timezone';
 
 describe( 'wallTimeToInstant', () => {
 	it( 'resolves a New York winter wall time (UTC-5)', () => {
@@ -47,5 +47,19 @@ describe( 'timeZoneLabel', () => {
 	} );
 	it( 'does not repeat a city already in the name', () => {
 		expect( timeZoneLabel( 'Europe/London', at ) ).not.toMatch( /London.*London/ );
+	} );
+} );
+
+describe( 'slotTimes', () => {
+	it( 'puts the end of a slot that runs to midnight on the next day', () => {
+		( window as unknown as { soloBooking: unknown } ).soloBooking = {
+			business_tz: 'America/New_York',
+		};
+		const times = slotTimes( '2026-12-31', '23:30:00-00:00:00' );
+		expect( times.start.toISOString() ).toBe( '2027-01-01T04:30:00.000Z' );
+		expect( times.end.toISOString() ).toBe( '2027-01-01T05:00:00.000Z' );
+		expect( slotTimes( '2026-12-31', '09:00:00-10:00:00' ).end.toISOString() ).toBe(
+			'2026-12-31T15:00:00.000Z',
+		);
 	} );
 } );

@@ -109,7 +109,8 @@ test.describe( 'design-system chrome', () => {
 	test( 'focused primary button', async ( { page } ) => {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings' );
-		const save = page.getByRole( 'button', { name: 'Save Changes' } );
+		await page.getByLabel( 'Business name' ).fill( 'Bennett Studio' );
+		const save = page.getByRole( 'button', { name: 'Save changes' } );
 		await page.keyboard.press( 'Shift' );
 		await save.focus();
 		const box = await save.boundingBox();

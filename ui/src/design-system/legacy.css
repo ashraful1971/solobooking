@@ -144,20 +144,11 @@
 	}
 
 	/* ── Surfaces ───────────────────────────────────────── */
-	.sb-card,
-	.sb-settings-panel {
+	.sb-card {
 		background: var(--sb-color-surface);
 		border-radius: var(--sb-radius-panel);
 		box-shadow: var(--sb-shadow-panel);
 		outline: 1px solid var(--sb-color-outline);
-	}
-	.sb-settings-panel {
-		display: flex;
-		flex-direction: column;
-		gap: 24px;
-		min-width: 0;
-		overflow: hidden;
-		padding: var(--sb-panel-top) var(--sb-inset);
 	}
 	.sb-overlay {
 		position: fixed;
@@ -206,16 +197,6 @@
 		grid-template-columns: minmax(0, 1fr) clamp(300px, 30%, 400px);
 		gap: var(--sb-gutter);
 	}
-	.sb-grid-settings {
-		display: grid;
-		grid-template-columns: 200px minmax(0, 1fr);
-		gap: var(--sb-gutter);
-	}
-	.sb-settings-nav {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
 
 	/* ── Tables ─────────────────────────────────────────── */
 	.sb-table-scroll {
@@ -262,9 +243,6 @@
 	@media (max-width: 782px) {
 		.sb-grid-2 {
 			grid-template-columns: 1fr;
-		}
-		.sb-grid-settings {
-			grid-template-columns: minmax(0, 1fr);
 		}
 		.sb-table {
 			min-width: 0;
@@ -318,16 +296,6 @@
 		}
 		.sb-upcoming-when > div:first-child {
 			margin-bottom: 0 !important;
-		}
-		.sb-settings-nav {
-			flex-direction: row;
-			flex-wrap: wrap;
-			gap: 6px;
-		}
-		.sb-settings-nav > button {
-			flex-shrink: 0;
-			white-space: nowrap;
-			min-height: 40px;
 		}
 		.sb-search {
 			width: 100%;

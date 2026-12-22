@@ -284,6 +284,56 @@
 		--sb-color-pay-rule: #dce2db;
 		--sb-color-pay-cash-icon: #b56727;
 
+		/* Settings (reference: design-concepts/coast-v8/settings.css) */
+		--sb-color-settings-nav-text: #414d46;
+		--sb-color-settings-nav-icon: #65766e;
+		--sb-color-settings-nav-hover: #f6f8f4;
+		--sb-color-settings-nav-heading: #626f67;
+		--sb-color-settings-current: #edf6ef;
+		--sb-color-settings-current-hover: #e6f2eb;
+		--sb-color-settings-current-border: #d7e8de;
+		--sb-color-settings-current-text: #195b4a;
+		--sb-color-settings-unsaved: #de8144;
+		--sb-color-settings-unsaved-text: #905832;
+		--sb-color-settings-saved-icon: #518574;
+		--sb-color-settings-art: #fdf4e5;
+		--sb-color-settings-art-title: #293a32;
+		--sb-color-settings-art-copy: #655f54;
+		--sb-color-settings-art-edge: #5847320c;
+		--sb-color-settings-link-row: #fafbf8;
+		--sb-color-settings-link-row-hover: #f0f5ef;
+		--sb-color-settings-link-row-icon: #386858;
+		--sb-color-settings-pick: #eff7f2;
+		--sb-color-settings-pick-border: #87b09f;
+		--sb-color-settings-pick-text: #185743;
+		--sb-color-settings-field-hover: #9cb2a7;
+		--sb-color-settings-outcome: #f2f8f3;
+		--sb-color-settings-outcome-border: #e0ebe2;
+		--sb-color-settings-found: #fef4e4;
+		--sb-color-settings-date-text: #a5532a;
+		--sb-color-settings-icon-button: #60756c;
+		--sb-color-settings-icon-hover: #edf5f0;
+		--sb-color-settings-invalid: #a33b23;
+		--sb-color-settings-invalid-border: #bb5b3c;
+		--sb-color-settings-invalid-bg: #fffbf8;
+		--sb-color-settings-picked: #22735d;
+		--sb-color-settings-marker: #205548;
+		--sb-color-settings-preview-copy: #46554f;
+		--sb-color-settings-sample: #f1f3f0;
+		--sb-color-settings-sample-bar: #e8ebe3;
+		--sb-color-settings-sample-bar-soft: #f4f5f2;
+		--sb-color-settings-sample-wash: #fcf4e8;
+		--sb-color-settings-bloom: #f8f2ec;
+		--sb-color-settings-bloom-1: #f8dbd7;
+		--sb-color-settings-bloom-2: #e7efd8;
+		--sb-color-settings-bloom-3: #e8e1f8;
+		--sb-color-settings-bloom-4: #f9eac8;
+		--sb-color-settings-tempo: #f0f2fa;
+		--sb-color-settings-tempo-slot: #eeefff;
+		--sb-color-settings-tempo-pick: #5757c4;
+		--sb-color-settings-save-idle: #54766b;
+		--sb-color-settings-save-idle-text: #fcfffd;
+
 		/* ── Typography ─────────────────────────────────────────── */
 		--sb-font-sans: 'SoloInter', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 		--sb-font-editorial: 'SoloLiterata', Literata, Georgia, serif;

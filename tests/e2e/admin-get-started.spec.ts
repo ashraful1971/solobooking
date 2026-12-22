@@ -30,14 +30,13 @@ test.describe( 'get started journey', () => {
 		await expect( hero ).toContainText( '1 of 3 steps complete' );
 		await expect( page.getByText( 'Setup updated' ).first() ).toBeVisible();
 
-		// Step 2: hours. Saving with every day off keeps the owner on Settings.
+		// Step 2: hours. Nothing to save until a day is turned on (V8 disables Save on a clean draft).
 		await hero.getByRole( 'button', { name: 'Set hours' } ).click();
 		await expect( page.getByText( 'Save your regular working hours to continue.' ) ).toBeVisible();
-		await page.getByRole( 'button', { name: 'Save Changes' } ).click();
-		await expect( page.getByText( 'Turn on at least one day to complete this step.' ) ).toBeVisible();
+		await expect( page.getByRole( 'button', { name: 'Save changes' } ) ).toBeDisabled();
 
 		await page.getByRole( 'switch', { name: 'Monday' } ).click();
-		await page.getByRole( 'button', { name: 'Save Changes' } ).click();
+		await page.getByRole( 'button', { name: 'Save changes' } ).click();
 		await expect( hero ).toContainText( '2 of 3 steps complete' );
 
 		// Step 3: publishing needs an explicit confirmation.

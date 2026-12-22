@@ -11,7 +11,17 @@ use Techimium\SoloBooking\Core\Response;
 
 class ValidationException extends RuntimeException {
 
-	public function __construct( string $message ) {
+	/** @var array<string, string> */
+	private array $errors;
+
+	/** @param array<string, string> $errors field key => message */
+	public function __construct( string $message, array $errors = array() ) {
 		parent::__construct( $message, Response::UNPROCESSABLE_ENTITY );
+		$this->errors = $errors;
+	}
+
+	/** @return array<string, string> */
+	public function errors(): array {
+		return $this->errors;
 	}
 }

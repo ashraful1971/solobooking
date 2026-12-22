@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\BookingPage;
 use Techimium\SoloBooking\App\Services\PaymentSettings;
+use Techimium\SoloBooking\Enums\FormDesign;
 use Techimium\SoloBooking\Shortcodes\Shortcode;
 use Techimium\SoloBooking\Support\BusinessProfile;
 use Techimium\SoloBooking\Support\Fonts;
@@ -67,6 +68,7 @@ class BookingForm extends Shortcode {
 				'business_name'   => BusinessProfile::name(),
 				'business_email'  => BusinessProfile::email(),
 				'success_message' => Option::get( 'success_message' ) ?: __( 'Thank you! Your booking is confirmed.', 'solo-booking' ),
+				'design'          => $this->design(),
 			)
 		);
 
@@ -82,5 +84,20 @@ class BookingForm extends Shortcode {
 		);
 
 		return '<div id="solo-booking"></div>';
+	}
+
+	/**
+	 * The visitor form design: an owner's unsaved preview (`sb_design_preview`, never stored),
+	 * else the saved option, else the fallback.
+	 */
+	public function design(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview for administrators.
+		$preview = isset( $_GET['sb_design_preview'] ) ? FormDesign::sanitize( sanitize_text_field( wp_unslash( $_GET['sb_design_preview'] ) ) ) : null;
+
+		if ( null !== $preview && current_user_can( 'manage_options' ) ) {
+			return $preview;
+		}
+
+		return FormDesign::sanitize( Option::get( 'form_design' ) ) ?? FormDesign::FALLBACK;
 	}
 }

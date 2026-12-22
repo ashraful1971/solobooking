@@ -13,6 +13,10 @@ interface SoloBookingConfig {
   business_name?: string;
   business_email?: string;
   success_message?: string;
+  /** Visitor form design (C9 `BookingForm::design()`). */
+  design?: 'coast' | 'bloom' | 'tempo';
+  /** Admin only: the site address. */
+  site_url?: string;
   /** Admin only: the current user's layout preferences. */
   preferences?: {
     statistics: boolean;

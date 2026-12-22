@@ -22,6 +22,47 @@ class BookingFormFlagsTest extends IntegrationTestCase {
 		}
 	}
 
+	private function design(): string {
+		( new BookingForm() )->callback( array() );
+		preg_match( '/"design":"([a-z]+)"/', (string) wp_scripts()->get_data( 'solo-booking-frontend-script', 'data' ), $match );
+
+		return $match[1] ?? '';
+	}
+
+	public function tear_down() {
+		unset( $_GET['sb_design_preview'] );
+		wp_scripts()->remove( 'solo-booking-frontend-script' );
+		parent::tear_down();
+	}
+
+	public function test_design_defaults_to_coast_and_follows_the_option(): void {
+		$this->assertSame( 'coast', $this->design() );
+
+		$this->setOption( 'form_design', 'bloom' );
+		$this->assertSame( 'bloom', ( new BookingForm() )->design() );
+
+		$this->setOption( 'form_design', 'retro' );
+		$this->assertSame( 'coast', ( new BookingForm() )->design() );
+	}
+
+	public function test_only_administrators_can_preview_an_unsaved_design(): void {
+		$this->setOption( 'form_design', 'bloom' );
+		$_GET['sb_design_preview'] = 'Tempo';
+
+		wp_set_current_user( 0 );
+		$this->assertSame( 'bloom', ( new BookingForm() )->design() );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertSame( 'bloom', ( new BookingForm() )->design() );
+
+		$this->actAsAdmin();
+		$this->assertSame( 'tempo', $this->design() );
+
+		$_GET['sb_design_preview'] = 'retro';
+		$this->assertSame( 'bloom', ( new BookingForm() )->design() );
+		$this->assertSame( 'bloom', \Techimium\SoloBooking\App\Models\Option::get( 'form_design' ) );
+	}
+
 	public function test_flags_default_to_cash_only(): void {
 		$data = $this->localizedData();
 

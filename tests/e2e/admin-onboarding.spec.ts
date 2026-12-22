@@ -146,11 +146,11 @@ test.describe( 'owner states', () => {
 		await expect( page.getByRole( 'region', { name: HERO } ) ).toHaveCount( 0 );
 		await expect( page.getByText( 'Set your booking hours so clients can book online.' ) ).toBeVisible();
 		await page.getByRole( 'button', { name: 'Continue' } ).click();
-		await expect( page ).toHaveURL( /#\/settings\?tab=availability&step=hours/ );
+		await expect( page ).toHaveURL( /#\/settings\/availability\?step=hours/ );
 		await expect( page.getByRole( 'link', { name: 'Back to setup' } ) ).toBeVisible();
 
 		await page.getByRole( 'switch', { name: 'Monday' } ).click();
-		await page.getByRole( 'button', { name: 'Save Changes' } ).click();
+		await page.getByRole( 'button', { name: 'Save changes' } ).click();
 		await expect( page ).toHaveURL( /#\/dashboard/ );
 		await expect( page.getByText( 'Set your booking hours so clients can book online.' ) ).toHaveCount( 0 );
 		await expect( page.getByText( 'Publish your booking page so clients can book online.' ) ).toBeVisible();
@@ -179,7 +179,7 @@ test.describe( 'booking page manager', () => {
 		await embed.getByRole( 'button', { name: 'Booking page' } ).click();
 
 		await dialog.getByRole( 'button', { name: /Booking form settings/ } ).click();
-		await expect( page ).toHaveURL( /#\/settings\?tab=booking-form/ );
+		await expect( page ).toHaveURL( /#\/settings\/booking-form/ );
 		await page.getByRole( 'button', { name: /^Booking page/ } ).first().click();
 		await expect( page.getByRole( 'dialog', { name: 'Booking page' } ) ).toBeVisible();
 	} );

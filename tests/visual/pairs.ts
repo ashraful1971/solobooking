@@ -25,6 +25,52 @@ const openConceptPreferences = async ( page: Page ) => {
 	await page.locator( '.switcher' ).first().click();
 };
 
+/** Settings sections and dialogs; V8 routes them by hash (settings.js route()). */
+function settingsPairs(): Pair[] {
+	const section = ( name: string, path: string ): Pair => ( {
+		name: `settings-${ name }`,
+		route: `/settings/${ path }`,
+		heading: 'Settings',
+		concept: 'settings.html',
+		conceptQuery: `#${ path }`,
+	} );
+	return [
+		section( 'payments', 'payments' ),
+		section( 'availability', 'availability' ),
+		section( 'time-off', 'availability/time-off' ),
+		section( 'rules', 'rules' ),
+		section( 'booking-form', 'booking-form' ),
+		section( 'notifications', 'notifications' ),
+		section( 'templates', 'templates' ),
+		{
+			...section( 'client-preview', 'availability' ),
+			plugin: async page => {
+				await page.getByRole( 'button', { name: 'Client preview' } ).click();
+				await page.getByRole( 'dialog' ).getByText( /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/ ).first().waitFor();
+				await page.waitForLoadState( 'networkidle' );
+			},
+			v8: async page => page.locator( '[data-do="preview"]' ).click(),
+		},
+		{
+			...section( 'email-preview', 'templates' ),
+			plugin: async page => page.getByRole( 'button', { name: 'Preview email' } ).click(),
+			v8: async page => page.locator( '[data-do="preview"]' ).click(),
+		},
+		{
+			...section( 'save-failed', 'profile' ),
+			conceptQuery: '?state=save-error#profile',
+			plugin: async page => {
+				await page.route( /solo-booking(\/|%2F)v1(\/|%2F)options/, route =>
+					route.request().method() === 'POST' ? route.fulfill( { status: 500, body: '{}' } ) : route.fallback()
+				);
+				await page.getByLabel( 'Business name' ).fill( 'Bennett Studio' );
+				await page.getByRole( 'button', { name: 'Save changes' } ).click();
+				await page.getByRole( 'button', { name: 'Try again' } ).waitFor();
+			},
+		},
+	];
+}
+
 const DASHBOARD_REQUEST = /solo-booking(\/|%2F)v1(\/|%2F)dashboard(\?|$)/;
 const CLIENTS_REQUEST = /solo-booking(\/|%2F)v1(\/|%2F)clients(\?|&|$)/;
 
@@ -363,6 +409,7 @@ export const pairs: Pair[] = [
 		plugin: async page => page.getByRole( 'button', { name: 'Filter bookings' } ).click(),
 		v8: async page => page.locator( '[data-do="filters"]' ).click(),
 	},
+	...settingsPairs(),
 ];
 
 const WELCOME = /^(Welcome|Good (morning|afternoon|evening))/;

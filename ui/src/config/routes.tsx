@@ -10,6 +10,8 @@ import type { ComponentType } from 'react';
 interface AppRoute {
 	label: string;
 	path: string;
+	/** Router pattern when the screen has sub-paths; `path` stays the menu link. */
+	match?: string;
 	component: ComponentType;
 }
 
@@ -19,7 +21,12 @@ export const routes: AppRoute[] = [
 	{ label: __( 'Clients', 'solo-booking' ), path: '/clients', component: Clients },
 	{ label: __( 'Services', 'solo-booking' ), path: '/booking_types', component: BookingTypes },
 	{ label: __( 'Payments', 'solo-booking' ), path: '/payments', component: Payments },
-	{ label: __( 'Settings', 'solo-booking' ), path: '/settings', component: Settings },
+	{
+		label: __( 'Settings', 'solo-booking' ),
+		path: '/settings',
+		match: '/settings/:section?/:part?',
+		component: Settings,
+	},
 ];
 
 export { legacyRedirects } from './paths';

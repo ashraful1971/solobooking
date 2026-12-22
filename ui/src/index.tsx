@@ -15,7 +15,11 @@ const App = () => (
 			<Routes>
 				<Route index element={ <Navigate to="/dashboard" replace /> } />
 				{ routes.map( route => (
-					<Route key={ route.path } path={ route.path } element={ <route.component /> } />
+					<Route
+						key={ route.path }
+						path={ route.match ?? route.path }
+						element={ <route.component /> }
+					/>
 				) ) }
 				{ Object.entries( legacyRedirects ).map( ( [ from, to ] ) => (
 					<Route key={ from } path={ from } element={ <Navigate to={ to } replace /> } />

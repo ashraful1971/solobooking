@@ -35,6 +35,7 @@ class OptionController {
 		$payload['has_stripe_webhook_secret'] = $this->options->hasStripeWebhookSecret();
 		$payload['payments_blocked']          = ( new PaymentSettings() )->blocksPaidServices();
 		$payload['email_defaults']            = EmailTemplates::defaults();
+		$payload['email_placeholders']        = EmailTemplates::PLACEHOLDERS;
 		$response->set_data( $payload );
 
 		return $response;

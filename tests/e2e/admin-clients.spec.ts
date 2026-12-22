@@ -30,6 +30,8 @@ async function open( page: Page, term?: string ) {
 }
 
 async function axe( page: Page ): Promise< string[] > {
+	// Dialog and overlay fades blend text mid-animation; scan the settled state.
+	await page.evaluate( () => Promise.all( document.getAnimations().map( animation => animation.finished.catch( () => undefined ) ) ) );
 	const results = await new AxeBuilder( { page } )
 		.include( '#solo-booking' )
 		.include( '#solo-booking-portal' )

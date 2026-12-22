@@ -94,7 +94,7 @@ test.describe( 'admin design system', () => {
 	test.describe( 'style isolation', () => {
 		test( 'WordPress form styles do not leak into the app', async ( { page } ) => {
 			await openScreen( page, '/settings', 'Settings' );
-			const panel = page.locator( '.sb-settings-panel' );
+			const panel = page.locator( '#sb-settings-editor' );
 
 			for ( const control of [ panel.locator( 'input' ).first(), panel.locator( 'select' ).first(), panel.locator( 'textarea' ).first() ] ) {
 				expect( await css( control, 'border-top-color' ) ).toBe( 'rgb(216, 221, 216)' );
@@ -102,7 +102,7 @@ test.describe( 'admin design system', () => {
 				expect( await css( control, 'box-shadow' ) ).toBe( 'none' );
 			}
 
-			const save = page.getByRole( 'button', { name: 'Save Changes' } );
+			const save = page.getByRole( 'button', { name: 'Save changes' } );
 			expect( await css( save, 'border-top-left-radius' ) ).toBe( '10px' );
 			expect( await css( save, 'height' ) ).toBe( '38px' );
 
@@ -119,8 +119,12 @@ test.describe( 'admin design system', () => {
 		test( 'WordPress checkbox and radio marks do not leak into the app', async ( { page } ) => {
 			await openScreen( page, '/settings', 'Settings' );
 			await page.getByRole( 'button', { name: 'Availability', exact: true } ).click();
-			await page.getByRole( 'button', { name: 'Time Off', exact: true } ).click();
-			const checkbox = page.getByRole( 'checkbox', { name: 'Block the whole day' } );
+			const monday = page.getByRole( 'switch', { name: 'Monday' } );
+			if ( ( await monday.getAttribute( 'aria-checked' ) ) !== 'true' ) {
+				await monday.click();
+			}
+			await page.getByRole( 'button', { name: 'Copy Monday hours' } ).click();
+			const checkbox = page.getByRole( 'checkbox', { name: 'Tuesday' } );
 			await checkbox.check();
 			await page.evaluate( () => {
 				const radio = document.createElement( 'input' );
@@ -324,7 +328,7 @@ test.describe( 'admin design system', () => {
 
 	test.describe( 'reduced motion', () => {
 		const expectStill = async ( page: Page ) => {
-			expect( await css( page.locator( '.sb-page' ).first(), 'animation-name' ) ).toBe( 'none' );
+			expect( await css( page.locator( '.sb-settings-contents' ), 'animation-name' ) ).toBe( 'none' );
 			const popover = page.getByRole( 'dialog', { name: 'Page layout' } );
 			expect( await css( popover, 'animation-name' ) ).toBe( 'none' );
 			expect( await css( page.getByRole( 'switch' ).first(), 'transition-duration' ) ).toBe( '0s' );
@@ -332,7 +336,7 @@ test.describe( 'admin design system', () => {
 
 		test( 'follows the operating system', async ( { page } ) => {
 			await page.emulateMedia( { reducedMotion: 'reduce' } );
-			// Settings still renders the animated legacy .sb-page wrapper (Clients no longer does).
+			// Settings animates its section contents (sb-settings-arrive) on every switch.
 			await openScreen( page, '/settings', 'Settings' );
 			await page.getByRole( 'button', { name: 'Page layout' } ).click();
 			await expectStill( page );
@@ -350,7 +354,7 @@ test.describe( 'admin design system', () => {
 
 	test.describe( 'geometry', () => {
 		for ( const { width, height, workspace, panelTop } of [
-			{ width: 1920, height: 972, workspace: 1350, panelTop: '23px' },
+			{ width: 1920, height: 972, workspace: 1350, panelTop: '17px' },
 			{ width: 1366, height: 768, workspace: 1366 - 160 - 88, panelTop: '17px' },
 		] ) {
 			test( `workspace and panels at ${ width }×${ height }`, async ( { page } ) => {
@@ -361,10 +365,9 @@ test.describe( 'admin design system', () => {
 				expect( area.width ).toBeCloseTo( workspace, 0 );
 				expect( area.x - root.x ).toBeCloseTo( ( root.width - workspace ) / 2, 0 );
 
-				const panel = page.locator( '.sb-settings-panel' );
-				expect( await css( panel, 'border-top-left-radius' ) ).toBe( '18px' );
-				expect( await css( panel, 'padding-top' ) ).toBe( panelTop );
-				expect( await css( panel, 'padding-left' ) ).toBe( '26px' );
+				// Settings panels follow V8 settings.css (#directory padding 17px, editor flush), not the default panel insets.
+				expect( await css( page.locator( '#sb-settings-editor' ), 'border-top-left-radius' ) ).toBe( '18px' );
+				expect( await css( page.locator( '.sb-settings-nav' ), 'padding-top' ) ).toBe( panelTop );
 			} );
 		}
 
@@ -459,7 +462,8 @@ test.describe( 'admin design system', () => {
 
 	test( 'overriding a semantic token restyles components', async ( { page } ) => {
 		await openScreen( page, '/settings', 'Settings' );
-		const save = page.getByRole( 'button', { name: 'Save Changes' } );
+		await page.getByLabel( 'Business name' ).fill( 'Token probe' );
+		const save = page.getByRole( 'button', { name: 'Save changes' } );
 		await page.evaluate( () => {
 			const root = document.getElementById( 'solo-booking' );
 			root?.style.setProperty( '--sb-color-primary', 'rgb(200, 0, 0)' );

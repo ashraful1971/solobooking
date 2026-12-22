@@ -9,6 +9,7 @@ use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\BookingMailer;
 use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Support\EmailTemplates;
 use function Techimium\SoloBooking\app;
 
 class EmailContentTest extends IntegrationTestCase {
@@ -134,5 +135,16 @@ class EmailContentTest extends IntegrationTestCase {
 
 		$this->assertSame( 'Your booking is confirmed', $data['email_defaults']['confirmation']['subject'] );
 		$this->assertArrayHasKey( 'message', $data['email_defaults']['cancellation'] );
+	}
+
+	public function test_options_response_lists_the_placeholders_the_mailer_fills(): void {
+		$data = app( OptionController::class )->index( $this->request( array() ) )->get_data();
+		$this->assertSame( EmailTemplates::PLACEHOLDERS, $data['email_placeholders'] );
+
+		$method = new \ReflectionMethod( BookingMailer::class, 'placeholders' );
+		$method->setAccessible( true );
+		$filled = $method->invoke( $this->mailer(), $this->booking(), 'Haircut' );
+
+		$this->assertSame( EmailTemplates::PLACEHOLDERS, array_keys( $filled ) );
 	}
 }

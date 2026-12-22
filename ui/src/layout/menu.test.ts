@@ -20,6 +20,9 @@ describe( 'routeToSubmenuHref', () => {
 
 	it( 'uses the first segment of nested routes', () => {
 		expect( routeToSubmenuHref( '/bookings/42' ) ).toBe( 'admin.php?page=solo-booking#/bookings' );
+		expect( routeToSubmenuHref( '/settings/availability/time-off' ) ).toBe(
+			'admin.php?page=solo-booking#/settings',
+		);
 	} );
 
 	it( 'falls back to the dashboard for the root and unknown routes', () => {

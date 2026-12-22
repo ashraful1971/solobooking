@@ -8,7 +8,9 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\Enums\FormDesign;
 use Techimium\SoloBooking\Support\EmailTemplates;
+use Techimium\SoloBooking\Support\WallClock;
 
 /**
  * Reads and writes the owner's settings. Only the keys listed in ALLOWED can be
@@ -40,6 +42,7 @@ class OptionService {
 		'reminder_hours',
 		'allow_customer_cancel',
 		'cancel_cutoff_hours',
+		'form_design',
 	);
 
 	/** Secrets are write-only: never returned to the browser, never overwritten with an empty value. */
@@ -48,6 +51,16 @@ class OptionService {
 	private const URLS = array( 'redirect_url' );
 
 	private const HOURS = array( 'reminder_hours', 'cancel_cutoff_hours' );
+
+	/** Whole-number booking rules => [min, max]: notice in hours, advance in days, buffers in minutes. */
+	private const RULE_LIMITS = array(
+		'min_notice'    => array( 0, 720 ),
+		'max_advance'   => array( 1, 366 ),
+		'buffer_before' => array( 0, 240 ),
+		'buffer_after'  => array( 0, 240 ),
+	);
+
+	private const DAYS = array( 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' );
 
 	private const EMAIL_SUBJECT_MAX = 200;
 
@@ -76,11 +89,14 @@ class OptionService {
 		return (bool) Option::get( 'stripe_webhook_secret' );
 	}
 
-	/** Store the allowed keys of $input; everything else is ignored. */
+	/**
+	 * Store the allowed keys of $input; everything else is ignored. Every key is
+	 * validated first, so a rejected request writes nothing.
+	 *
+	 * @throws ValidationException
+	 */
 	public function save( array $input ): void {
-		if ( array_key_exists( 'redirect_url', $input ) ) {
-			$this->assertRedirectUrl( $input['redirect_url'] );
-		}
+		$this->validate( $input );
 
 		foreach ( $input as $key => $value ) {
 			$key = sanitize_key( (string) $key );
@@ -101,37 +117,108 @@ class OptionService {
 		$this->slotService->flushCache();
 	}
 
+	/** @throws ValidationException */
+	private function validate( array $input ): void {
+		$errors = array();
+
+		if ( array_key_exists( 'form_design', $input ) && null === FormDesign::sanitize( $input['form_design'] ) ) {
+			$errors['form_design'] = __( 'Choose one of the available form designs.', 'solo-booking' );
+		}
+
+		$modes = array( 'business', 'customer' );
+		if ( array_key_exists( 'timezone_mode', $input ) && ! in_array( $input['timezone_mode'], $modes, true ) ) {
+			$errors['timezone_mode'] = __( 'Choose how times are shown to clients.', 'solo-booking' );
+		}
+
+		foreach ( array( 'admin_email', 'reply_to_email' ) as $key ) {
+			if ( array_key_exists( $key, $input ) && ! $this->isEmailOrEmpty( $input[ $key ] ) ) {
+				$errors[ $key ] = __( 'Enter a valid email address.', 'solo-booking' );
+			}
+		}
+
+		if ( array_key_exists( 'redirect_url', $input ) && ! $this->isSiteUrlOrEmpty( $input['redirect_url'] ) ) {
+			$errors['redirect_url'] = sprintf(
+				/* translators: %s: example page address on the owner's own site */
+				__( 'Redirect URL must be a full link to a page on this site, like %s', 'solo-booking' ),
+				home_url( '/thank-you/' )
+			);
+		}
+
+		foreach ( self::RULE_LIMITS as $key => [ $min, $max ] ) {
+			if ( array_key_exists( $key, $input ) && ! $this->isWholeNumberWithin( $input[ $key ], $min, $max ) ) {
+				$errors[ $key ] = sprintf(
+					/* translators: 1: smallest allowed number, 2: largest allowed number */
+					__( 'Enter a whole number from %1$d to %2$d.', 'solo-booking' ),
+					$min,
+					$max
+				);
+			}
+		}
+
+		if ( array_key_exists( 'availability', $input ) && ! $this->isWeeklyHours( $input['availability'] ) ) {
+			$errors['availability'] = __( 'Each day needs valid hours that end after they start and do not overlap.', 'solo-booking' );
+		}
+
+		if ( $errors ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the field map is JSON for the REST client, never HTML.
+			throw new ValidationException( esc_html( (string) reset( $errors ) ), $errors );
+		}
+	}
+
+	/** @param mixed $value */
+	private function isWholeNumberWithin( $value, int $min, int $max ): bool {
+		if ( is_int( $value ) ) {
+			$value = (string) $value;
+		}
+
+		return is_string( $value ) && 1 === preg_match( '/^\d{1,6}$/', $value ) && (int) $value >= $min && (int) $value <= $max;
+	}
+
+	/**
+	 * Weekday => list of `{start, end}` ranges (JSON or decoded); a missing day is closed.
+	 *
+	 * @param mixed $value
+	 */
+	private function isWeeklyHours( $value ): bool {
+		$hours = is_string( $value ) ? json_decode( $value, true ) : $value;
+		if ( ! is_array( $hours ) || ( $hours && array_values( $hours ) === $hours ) ) {
+			return false;
+		}
+
+		foreach ( $hours as $day => $ranges ) {
+			if ( ! in_array( $day, self::DAYS, true ) || null === WallClock::ranges( $ranges ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/** @param mixed $value */
+	private function isEmailOrEmpty( $value ): bool {
+		$value = is_string( $value ) ? trim( $value ) : null;
+
+		return '' === $value || ( null !== $value && false !== is_email( $value ) );
+	}
+
 	/**
 	 * The booking form only follows a redirect to this site, so anything else is
 	 * refused here instead of being saved and silently ignored.
 	 *
 	 * @param mixed $url
-	 * @throws ValidationException
 	 */
-	private function assertRedirectUrl( $url ): void {
+	private function isSiteUrlOrEmpty( $url ): bool {
 		$url = is_string( $url ) ? trim( $url ) : '';
 		if ( '' === $url ) {
-			return;
+			return true;
 		}
 
 		$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
 		$host   = wp_parse_url( $url, PHP_URL_HOST );
 
-		$valid = filter_var( $url, FILTER_VALIDATE_URL )
+		return filter_var( $url, FILTER_VALIDATE_URL )
 			&& in_array( $scheme, array( 'http', 'https' ), true )
 			&& wp_parse_url( get_site_url(), PHP_URL_HOST ) === $host;
-
-		if ( ! $valid ) {
-			throw new ValidationException(
-				esc_html(
-					sprintf(
-						/* translators: %s: example page address on the owner's own site */
-						__( 'Redirect URL must be a full link to a page on this site, like %s', 'solo-booking' ),
-						home_url( '/thank-you/' )
-					)
-				)
-			);
-		}
 	}
 
 	private function isEmailContent( string $key ): bool {
@@ -158,6 +245,10 @@ class OptionService {
 	private function sanitize( string $key, $value ): string {
 		if ( is_array( $value ) ) {
 			return (string) wp_json_encode( $this->sanitizeRecursive( $value ) );
+		}
+
+		if ( 'form_design' === $key ) {
+			return (string) FormDesign::sanitize( $value );
 		}
 
 		if ( in_array( $key, self::URLS, true ) ) {

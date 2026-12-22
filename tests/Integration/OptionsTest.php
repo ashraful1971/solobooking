@@ -68,12 +68,12 @@ class OptionsTest extends IntegrationTestCase {
 		$this->store(
 			array(
 				'success_message' => '<b>Thanks</b>',
-				'availability'    => array( 'monday' => array( array( 'start' => '09:00:00' ) ) ),
+				'availability'    => array( 'monday' => array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) ) ),
 			)
 		);
 
 		$this->assertSame( 'Thanks', Option::get( 'success_message' ) );
-		$this->assertSame( array( 'monday' => array( array( 'start' => '09:00:00' ) ) ), json_decode( Option::get( 'availability' ), true ) );
+		$this->assertSame( array( 'monday' => array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) ) ), json_decode( Option::get( 'availability' ), true ) );
 	}
 
 	public function test_secrets_are_never_returned_and_an_empty_value_keeps_the_stored_secret(): void {
@@ -109,6 +109,7 @@ class OptionsTest extends IntegrationTestCase {
 				$this->fail( "Accepted redirect URL: $bad" );
 			} catch ( ValidationException $e ) {
 				$this->assertStringContainsString( 'Redirect URL', $e->getMessage() );
+				$this->assertStringContainsString( 'Redirect URL', $e->errors()['redirect_url'] );
 			}
 		}
 
