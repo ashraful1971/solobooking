@@ -12,3 +12,4 @@
 - Manual reduced-motion + pseudo-locale (long translation) pass across all V8 screens (deferred from C5 task 5.5).
 - Bookings (C6 task 6.5) manual checks: 200% browser zoom, an RTL locale, long German labels, and a business timezone that differs from the browser's timezone (agenda dates, week panel, slot picker).
 - Clients list: 0.55–1.2 s at 16k distinct clients (4 grouped scans per request); consider caching meta counts or an email_key column if large sites appear (C7 design.md).
+- Live Stripe test-mode check (C11 task 4.5): needs real test keys; only stubbed HTTP covered. Release note for the owner.
