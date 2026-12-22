@@ -6,11 +6,12 @@ export interface ServiceOption {
 	duration: number;
 	deposit_type?: string;
 	deposit_amount?: number;
+	tile_color?: string | null;
 }
 
 export type PaymentChoice = 'stripe' | 'cash';
 
-export interface FormValues {
+export interface BookingRequest {
 	booking_type_id: string;
 	date: string;
 	start_time: string;
@@ -22,18 +23,13 @@ export interface FormValues {
 	customer_tz: string;
 }
 
-export type FieldName =
-	| 'booking_type_id'
-	| 'start_time'
-	| 'name'
-	| 'phone'
-	| 'email'
-	| 'payment_method';
-
-export interface Confirmation {
-	service: string;
-	date: string;
-	startTime: string;
+export interface BookResult {
+	booking_id: number;
+	client_secret: string | null;
+	status: string;
+	manage_token: string;
+	start_utc: string;
+	end_utc: string;
 }
 
 export interface ManagedBooking {
@@ -48,10 +44,32 @@ export interface ManagedBooking {
 	cancel_cutoff_hours: number;
 	business_name: string;
 	business_email: string;
+	amount?: number;
+	paid_amount?: number;
+	payment_method?: PaymentChoice | null;
 }
 
 export type SlotsByDate = Record< string, string[] >;
 
+/** One offered time: the business-local values that are submitted, plus its UTC instants. */
+export interface SlotRecord {
+	businessDate: string;
+	startTime: string;
+	startMs: number;
+	endMs: number;
+}
+
+export interface DetailsFields {
+	name: string;
+	email: string;
+	phone: string;
+	description: string;
+}
+
+export type FieldKey = keyof DetailsFields;
+
+export type FieldErrors = Partial< Record< FieldKey | 'form', string > >;
+
 export function getConfig(): Window[ 'soloBooking' ] {
-	return window.soloBooking;
+	return window.soloBooking ?? ( {} as Window[ 'soloBooking' ] );
 }

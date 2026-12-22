@@ -1,9 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { newCustomerPage } from '../e2e/support/fixtures';
 import { dayAhead } from '../e2e/support/dates';
-import { fillDetails, pickDayAndFirstSlot, pickService, SERVICE_NAME } from '../e2e/support/booking-form';
-import { uniqueEmail } from '../e2e/support/run-id';
-import { purgeBookings, seedBooking } from '../e2e/support/wp';
+import { fillDetails, openBookingForm, pickDay, pickDayAndFirstSlot, pickService } from '../e2e/support/booking-form';
+import { seedMenu } from '../e2e/support/visitor';
+import { EMAIL_PREFIX, uniqueEmail } from '../e2e/support/run-id';
+import { deleteServices, purgeBookings, seedBooking, setDesign } from '../e2e/support/wp';
 
 // Screenshot baselines (chromium-linux). Update deliberately with --update-snapshots
 // when a change is meant to alter what they cover.
@@ -13,35 +14,42 @@ const viewports = [
 	{ name: '390', width: 390, height: 844 },
 ];
 
+// Dates, times and month names depend on the server's real date: masked.
+const dated = ( page: Page ) => {
+	const form = page.locator( '#solo-booking' );
+	return [ form.locator( '.days' ), form.locator( '.hours' ), form.locator( '.nav' ), form.getByText( /\d{4}|\d:\d\d|day,/ ) ];
+};
+
 test.describe( 'visitor form', () => {
+	test.afterEach( () => {
+		setDesign( '' );
+		deleteServices( EMAIL_PREFIX );
+	} );
+
 	for ( const viewport of viewports ) {
 		test( `is unchanged at ${ viewport.name }`, async ( { browser } ) => {
 			const page = await newCustomerPage( browser, { viewport, deviceScaleFactor: 1 } );
-			await page.goto( '/book/' );
-			await expect( page.getByLabel( 'Service' ) ).toBeVisible();
+			await openBookingForm( page );
+			// A full future day, so the number of offered times does not depend on the time of day.
+			await pickDay( page, dayAhead( 2 ) );
+			await page.mouse.move( 0, 0 );
 			await page.evaluate( () => document.fonts.ready );
-			// The month grid and offered times depend on the server's real date.
 			await expect( page.locator( '#solo-booking' ) ).toHaveScreenshot( `visitor-form-${ viewport.name }.png`, {
-				mask: [ page.getByRole( 'grid' ), page.getByRole( 'heading' ).first() ],
+				mask: dated( page ),
 			} );
 			await page.context().close();
 		} );
 
 		test( `details step is unchanged at ${ viewport.name }`, async ( { browser } ) => {
 			const page = await newCustomerPage( browser, { viewport, deviceScaleFactor: 1 } );
-			await page.goto( '/book/' );
+			await openBookingForm( page );
 			await pickService( page );
 			await pickDayAndFirstSlot( page, dayAhead( 2 ) );
 			await fillDetails( page, { name: 'Visual Check', phone: '5550199', email: 'visual@example.com' } );
+			await page.mouse.move( 0, 0 );
 			await page.evaluate( () => document.fonts.ready );
-			const form = page.locator( '#solo-booking' );
-			await expect( form ).toHaveScreenshot( `visitor-details-${ viewport.name }.png`, {
-				mask: [
-					page.getByRole( 'grid' ),
-					page.getByRole( 'heading' ).first(),
-					page.getByRole( 'group', { name: /^Time on/ } ),
-					form.getByText( /\d{4}|\d:\d\d/ ),
-				],
+			await expect( page.locator( '#solo-booking' ) ).toHaveScreenshot( `visitor-details-${ viewport.name }.png`, {
+				mask: dated( page ),
 			} );
 			await page.context().close();
 		} );
@@ -52,17 +60,36 @@ test.describe( 'visitor form', () => {
 			const page = await newCustomerPage( browser, { viewport, deviceScaleFactor: 1 } );
 			try {
 				await page.goto( booking.manage_url );
-				await expect( page.getByText( 'Your booking', { exact: true } ) ).toBeVisible();
+				await expect( page.getByRole( 'heading', { name: 'Your appointment' } ) ).toBeVisible();
 				await page.evaluate( () => document.fonts.ready );
-				const summary = page.getByText( SERVICE_NAME, { exact: true } ).locator( '..' );
 				await expect( page.locator( '#solo-booking' ) ).toHaveScreenshot( `visitor-manage-${ viewport.name }.png`, {
-					mask: [ summary.locator( 'p' ).filter( { hasText: /\d/ } ) ],
+					mask: dated( page ),
 				} );
 			} finally {
 				await page.context().close();
 				purgeBookings( email );
 			}
 		} );
+
+		for ( const design of [ 'coast', 'bloom', 'tempo' ] as const ) {
+			test( `${ design } service menu is unchanged at ${ viewport.name }`, async ( { browser } ) => {
+				setDesign( design );
+				// Fixed names (not the run id) so line wrapping, and so the screenshot, is stable.
+				seedMenu( label => `${ EMAIL_PREFIX }visual ${ label }` );
+				const page = await newCustomerPage( browser, { viewport, deviceScaleFactor: 1 } );
+				await openBookingForm( page );
+				if ( design === 'tempo' ) {
+					await page.locator( '#solo-booking' ).getByRole( 'button', { name: /^Change/ } ).click();
+				}
+				await expect( page.locator( '#solo-booking button.service' ) ).toHaveCount( 4 );
+				await page.mouse.move( 0, 0 );
+				await page.evaluate( () => document.fonts.ready );
+				await expect( page.locator( '#solo-booking' ) ).toHaveScreenshot( `visitor-${ design }-services-${ viewport.name }.png`, {
+					animations: 'disabled',
+				} );
+				await page.context().close();
+			} );
+		}
 	}
 } );
 

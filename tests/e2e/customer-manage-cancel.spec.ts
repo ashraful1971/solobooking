@@ -13,22 +13,26 @@ test( 'a customer cancels from the manage link and the slot opens up again', asy
 	await pickService( customer );
 	await pickDay( customer, day );
 	await expect( timeButtons( customer ).first() ).toBeVisible();
-	await expect( customer.getByRole( 'button', { name: '9:00 AM', exact: true } ) ).toHaveCount( 0 );
+	await expect( timeButtons( customer ).filter( { hasText: /^9:00 AM$/ } ) ).toHaveCount( 0 );
 
 	await customer.goto( booking.manage_url );
-	await expect( customer.getByText( 'Your booking', { exact: true } ) ).toBeVisible();
+	await expect( customer.getByRole( 'heading', { name: 'Your appointment' } ) ).toBeVisible();
 	await customer.getByRole( 'button', { name: 'Cancel booking' } ).click();
-	await expect( customer.getByText( 'Cancel this appointment? This cannot be undone.' ) ).toBeVisible();
-	await customer.getByRole( 'button', { name: 'Yes, cancel it' } ).click();
+	await expect( customer.getByRole( 'heading', { name: 'Cancel this booking?' } ) ).toBeVisible();
+	await customer.getByRole( 'button', { name: 'Keep booking' } ).click();
+	await expect( customer.getByRole( 'heading', { name: 'Your appointment' } ) ).toBeVisible();
+	await customer.getByRole( 'button', { name: 'Cancel booking' } ).click();
+	await customer.getByRole( 'button', { name: 'Yes, cancel booking' } ).click();
 
-	await expect( customer.getByText( 'Your booking is cancelled' ) ).toBeVisible();
+	await expect( customer.getByRole( 'heading', { name: 'Booking cancelled' } ) ).toBeVisible();
 	expect( findBooking( email ) ).toMatchObject( { status: 'cancelled' } );
 
 	await customer.reload();
-	await expect( customer.getByText( 'This booking was cancelled' ) ).toBeVisible();
+	await expect( customer.getByRole( 'heading', { name: 'Booking cancelled' } ) ).toBeVisible();
+	await expect( customer.getByRole( 'button', { name: 'Cancel booking' } ) ).toHaveCount( 0 );
 
 	await openBookingForm( customer );
 	await pickService( customer );
 	await pickDay( customer, day );
-	await expect( customer.getByRole( 'button', { name: '9:00 AM', exact: true } ) ).toBeVisible();
+	await expect( timeButtons( customer ).filter( { hasText: /^9:00 AM$/ } ) ).toBeVisible();
 } );

@@ -187,3 +187,18 @@ export function deleteScheduleExceptions( titlePart: string ): void {
 		`global $wpdb; $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}sb_schedule_exceptions WHERE title LIKE %s", '%' . $wpdb->esc_like( ${ JSON.stringify( titlePart ) } ) . '%' ) ); \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\SlotService::class )->flushCache();`,
 	] );
 }
+
+/** The site-wide visitor form design (C9's option); empty restores the Coast fallback. */
+export function setDesign( design: 'coast' | 'bloom' | 'tempo' | '' ): void {
+	setOption( 'form_design', design );
+}
+
+/** An extra active service for the visitor form; prices in cents. Name it with uniqueName() so cleanSlate removes it. */
+export function seedService( service: { name: string; price: number; deposit?: number; duration?: number } ): number {
+	return Number(
+		run( [
+			'eval',
+			`echo \\Techimium\\SoloBooking\\App\\Models\\BookingType::create( array( 'name' => ${ JSON.stringify( service.name ) }, 'description' => 'Seeded by the e2e suite', 'price' => ${ service.price }, 'duration' => ${ service.duration ?? 30 }, 'deposit_type' => 'fixed', 'deposit_amount' => ${ service.deposit ?? 0 }, 'buffer_time' => 0, 'active' => 1 ) )->id; \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\SlotService::class )->flushCache();`,
+		] ).trim(),
+	);
+}

@@ -19,6 +19,7 @@ use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Services\BookingExport;
 use Techimium\SoloBooking\App\Services\BookingScheduleService;
 use Techimium\SoloBooking\App\Services\BookingService;
+use Techimium\SoloBooking\App\Services\ManageLinks;
 use Techimium\SoloBooking\App\Services\SlotService;
 use Techimium\SoloBooking\App\Services\StripeWebhookHandler;
 use Techimium\SoloBooking\App\Services\TimezoneService;
@@ -35,14 +36,16 @@ class BookingController {
 	private TimezoneService $tzService;
 	private SlotService $slotService;
 	private BookingScheduleService $scheduleService;
+	private ManageLinks $manageLinks;
 
-	public function __construct( BookingService $bookingService, StripeWebhookHandler $webhookHandler, TimezoneService $tzService, SlotService $slotService, BookingExport $bookingExport, BookingScheduleService $scheduleService ) {
+	public function __construct( BookingService $bookingService, StripeWebhookHandler $webhookHandler, TimezoneService $tzService, SlotService $slotService, BookingExport $bookingExport, BookingScheduleService $scheduleService, ManageLinks $manageLinks ) {
 		$this->scheduleService = $scheduleService;
 		$this->bookingService = $bookingService;
 		$this->webhookHandler = $webhookHandler;
 		$this->tzService      = $tzService;
 		$this->slotService    = $slotService;
 		$this->bookingExport  = $bookingExport;
+		$this->manageLinks    = $manageLinks;
 	}
 
 	public function index( Request $request ): Response {
@@ -192,6 +195,11 @@ class BookingController {
 				'data'    => array(
 					'booking_id'    => $result['booking_id'],
 					'client_secret' => $result['client_secret'],
+					'status'        => $result['status'],
+					// Re-read so a seed already written by the confirmation email is reused.
+					'manage_token'  => $this->manageLinks->token( Booking::findOrFail( (int) $result['booking_id'] ) ),
+					'start_utc'     => $result['start_utc'],
+					'end_utc'       => $result['end_utc'],
 				),
 			),
 			Response::CREATED

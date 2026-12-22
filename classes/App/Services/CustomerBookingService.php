@@ -101,6 +101,9 @@ class CustomerBookingService {
 			'cancel_cutoff_hours' => $this->settings->cancelCutoffHours(),
 			'business_name'       => BusinessProfile::name(),
 			'business_email'      => BusinessProfile::email(),
+			'amount'              => (int) $booking->amount,
+			'paid_amount'         => (int) $booking->paid_amount,
+			'payment_method'      => $booking->payment ? $booking->payment->method : null,
 		);
 	}
 }

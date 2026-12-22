@@ -1,9 +1,9 @@
 import { test, expect } from './support/fixtures';
-import { openBookingForm, SERVICE_NAME } from './support/booking-form';
+import { bookingForm, openBookingForm } from './support/booking-form';
 import { uniqueEmail } from './support/run-id';
 import { findBooking, setOption } from './support/wp';
 
-const CASH_LABEL = 'Pay at the appointment';
+const UNAVAILABLE = 'Online booking is unavailable';
 
 test.describe( 'accept cash setting', () => {
 	test.afterEach( () => {
@@ -12,7 +12,8 @@ test.describe( 'accept cash setting', () => {
 
 	test( 'turning cash off removes it from the customer form', async ( { page, customer } ) => {
 		await openBookingForm( customer );
-		await expect( customer.getByText( CASH_LABEL ) ).toBeVisible();
+		await expect( bookingForm( customer ).locator( '.days button[data-date]' ).first() ).toBeVisible();
+		await expect( customer.getByText( UNAVAILABLE ) ).toHaveCount( 0 );
 
 		await page.goto( '/wp-admin/admin.php?page=solo-booking#/settings/payments' );
 		const cash = page.getByRole( 'switch', { name: 'Accept cash' } );
@@ -25,7 +26,7 @@ test.describe( 'accept cash setting', () => {
 		await expect( page.getByRole( 'switch', { name: 'Accept cash' } ) ).toHaveAttribute( 'aria-checked', 'false' );
 
 		await openBookingForm( customer );
-		await expect( customer.getByText( CASH_LABEL ) ).toHaveCount( 0 );
+		await expect( customer.getByText( UNAVAILABLE ) ).toBeVisible();
 		await expect( customer.getByRole( 'radio' ) ).toHaveCount( 0 );
 		await expect( customer.getByText( 'Pay by card' ) ).toHaveCount( 0 );
 	} );
@@ -35,11 +36,11 @@ test.describe( 'accept cash setting', () => {
 		setOption( 'accept_cash', '0' );
 
 		await openBookingForm( customer );
-		await customer.getByLabel( 'Service' ).selectOption( { label: SERVICE_NAME } );
 
-		await expect( customer.getByText( "This service can't be booked online right now." ) ).toBeVisible();
-		await expect( customer.getByRole( 'button', { name: 'Book now' } ) ).toHaveCount( 0 );
-		await expect( customer.getByLabel( 'Name' ) ).toHaveCount( 0 );
+		await expect( customer.getByText( UNAVAILABLE ) ).toBeVisible();
+		await expect( customer.getByText( 'Contact E2E Studio to arrange a time.' ) ).toBeVisible();
+		await expect( bookingForm( customer ).locator( '.days' ) ).toHaveCount( 0 );
+		await expect( customer.getByLabel( 'Full name' ) ).toHaveCount( 0 );
 		expect( findBooking( email ) ).toBeNull();
 	} );
 

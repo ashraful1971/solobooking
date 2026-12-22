@@ -59,6 +59,22 @@ class ManageBookingTest extends IntegrationTestCase {
 		$this->assertSame( 'hello@sunny.test', $data['business_email'] );
 	}
 
+	public function test_the_view_carries_amounts_and_the_payment_method(): void {
+		$free = $this->dispatch( 'GET', '/manage/' . $this->token( $this->book() ) )->get_data()['data'];
+		$this->assertSame( 0, $free['amount'] );
+		$this->assertSame( 0, $free['paid_amount'] );
+		$this->assertNull( $free['payment_method'] );
+		$this->assertArrayNotHasKey( 'manage_seed', $free );
+
+		$this->type = $this->createBookingType( array( 'name' => 'Colour', 'price' => 5000, 'deposit_amount' => 2000 ) );
+		$cash       = $this->book( array( 'payment_method' => 'cash', 'date' => $this->futureDate( 6 ) ) );
+		$data       = $this->dispatch( 'GET', '/manage/' . $this->token( $cash ) )->get_data()['data'];
+
+		$this->assertSame( 5000, $data['amount'] );
+		$this->assertSame( 0, $data['paid_amount'] );
+		$this->assertSame( 'cash', $data['payment_method'] );
+	}
+
 	public function test_unknown_malformed_and_tampered_tokens_are_404(): void {
 		$booking = $this->book();
 		$token   = $this->token( $booking );

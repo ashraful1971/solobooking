@@ -293,7 +293,14 @@ test.describe( 'client profile', () => {
 		await page.getByRole( 'button', { name: 'New booking', exact: true } ).first().click();
 		await expect( dialog.getByLabel( 'Client name' ) ).toHaveValue( '' );
 		await expect( dialog.getByLabel( 'Email', { exact: true } ) ).toHaveValue( '' );
-		await dialog.getByRole( 'region', { name: 'Available times' } ).getByRole( 'button' ).first().click();
+		// A time chip, not "find next" (shown first late in the day when today has no times left).
+		const times = dialog.getByRole( 'region', { name: 'Available times' } ).getByRole( 'button' );
+		await expect( times.first() ).toBeVisible();
+		const next = times.filter( { hasNotText: /\d:\d\d/ } );
+		if ( await next.count() ) {
+			await next.first().click();
+		}
+		await times.filter( { hasText: /\d:\d\d/ } ).first().click();
 		await dialog.getByLabel( 'Client name' ).fill( `${ runId } Mia New` );
 		await dialog.getByLabel( 'Email', { exact: true } ).fill( mail( tag, 'mia' ) );
 		await dialog.getByLabel( 'Phone' ).fill( '5550199' );

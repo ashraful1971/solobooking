@@ -65,7 +65,7 @@ test.describe( 'get started journey', () => {
 		await expect( page.getByLabel( 'Booking link' ) ).toHaveValue( link );
 
 		await customer.goto( link );
-		await expect( customer.locator( 'select[data-sb-field="booking_type_id"]' ) ).toBeVisible();
+		await expect( customer.locator( '#solo-booking [data-step-heading]' ) ).toBeVisible();
 
 		await page.reload();
 		await expect( page.getByRole( 'heading', { name: 'Ready for your first booking' } ) ).toBeVisible();

@@ -1,5 +1,5 @@
 import { test, expect } from './support/fixtures';
-import { openBookingForm } from './support/booking-form';
+import { openBookingForm, serviceCard } from './support/booking-form';
 import { uniqueName } from './support/run-id';
 
 const SERVICES_URL = '/wp-admin/admin.php?page=solo-booking#/booking_types';
@@ -32,7 +32,7 @@ test.describe( 'services', () => {
 
 		await openBookingForm( customer );
 		await expect(
-			customer.getByLabel( 'Service' ).locator( 'option', { hasText: name } ),
+			serviceCard( customer, name ),
 		).toHaveCount( 1 );
 
 		await toggle.click();
@@ -45,7 +45,7 @@ test.describe( 'services', () => {
 
 		await openBookingForm( customer );
 		await expect(
-			customer.getByLabel( 'Service' ).locator( 'option', { hasText: name } ),
+			serviceCard( customer, name ),
 		).toHaveCount( 0 );
 
 		await pick.getByRole( 'switch', { name: `Active: ${ name }` } ).click();
@@ -54,7 +54,7 @@ test.describe( 'services', () => {
 		).toHaveAttribute( 'aria-checked', 'true' );
 		await openBookingForm( customer );
 		await expect(
-			customer.getByLabel( 'Service' ).locator( 'option', { hasText: name } ),
+			serviceCard( customer, name ),
 		).toHaveCount( 1 );
 
 		await pick.getByRole( 'button', { name: `More actions for ${ name }` } ).click();

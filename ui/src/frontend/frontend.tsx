@@ -1,32 +1,41 @@
 import { createRoot } from '@wordpress/element';
 import domReady from '@wordpress/dom-ready';
-import './frontend.css';
-import BookingForm from './components/BookingForm';
-import ManageBooking from './components/ManageBooking';
-import { manageTokenFromSearch } from './lib/manage';
-import { getConfig } from './types';
+import { QueryClientProvider } from '@tanstack/react-query';
+import './styles/index.css';
+import { createVisitorQueryClient } from './api/queries';
+import App from './App';
+import { readConfig } from './config';
+
+const REVEAL_AFTER_MS = 3000;
 
 domReady( () => {
-	const container = document.getElementById( 'solo-booking' );
-	if ( ! container ) {
+	const mount = document.getElementById( 'solo-booking' );
+	if ( ! mount ) {
 		return;
 	}
-
-	const shadowRoot = container.attachShadow( {
+	const config = readConfig( mount );
+	const root = mount.attachShadow( {
 		mode: process.env.NODE_ENV === 'development' ? 'open' : 'closed',
 	} );
-	const shadowWrapper = document.createElement( 'div' );
-	shadowRoot.appendChild( shadowWrapper );
 
+	// The stylesheet comes first and the form stays hidden until it has loaded (no unstyled flash).
 	const link = document.createElement( 'link' );
-	link.setAttribute( 'rel', 'stylesheet' );
-	link.setAttribute( 'href', `${ getConfig().plugin_url ?? '' }build/frontend.css` );
-	shadowRoot.appendChild( link );
+	link.rel = 'stylesheet';
+	link.href = config.styleUrl;
+	const container = document.createElement( 'div' );
+	container.className = 'container';
+	container.hidden = true;
+	const reveal = () => {
+		container.hidden = false;
+	};
+	link.addEventListener( 'load', reveal );
+	link.addEventListener( 'error', reveal );
+	setTimeout( reveal, REVEAL_AFTER_MS );
+	root.append( link, container );
 
-	const token = manageTokenFromSearch( window.location.search );
-	createRoot( shadowWrapper ).render(
-		<div className="mx-auto w-full max-w-lg rounded-xl border border-zinc-200 bg-white p-4 text-zinc-900 shadow-sm sm:p-6">
-			{ token ? <ManageBooking token={ token } /> : <BookingForm /> }
-		</div>,
+	createRoot( container ).render(
+		<QueryClientProvider client={ createVisitorQueryClient() }>
+			<App config={ config } />
+		</QueryClientProvider>,
 	);
 } );

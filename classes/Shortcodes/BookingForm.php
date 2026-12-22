@@ -72,6 +72,10 @@ class BookingForm extends Shortcode {
 				'business_email'  => BusinessProfile::email(),
 				'success_message' => Option::get( 'success_message' ) ?: __( 'Thank you! Your booking is confirmed.', 'solo-booking' ),
 				'design'          => $design,
+				'owner_name'      => trim( (string) Option::get( 'name' ) ),
+				'bio'             => trim( (string) Option::get( 'bio' ) ),
+				'max_advance'     => max( 0, (int) ( Option::get( 'max_advance' ) ?? 30 ) ),
+				'style_url'       => add_query_arg( 'ver', $asset['version'], SOLO_BOOKING_PLUGIN_URL . '/build/frontend.css' ),
 			)
 		);
 

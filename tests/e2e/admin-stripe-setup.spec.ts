@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { test, expect } from './support/fixtures';
 import { openBookingForm } from './support/booking-form';
+import { toDetails } from './support/visitor';
 import { getOption, setOption } from './support/wp';
 
 const PAYMENTS = '/wp-admin/admin.php?page=solo-booking#/settings/payments';
@@ -103,7 +104,9 @@ test.describe( 'Stripe setup', () => {
 		expect( getOption( 'stripe_secret_key' ) ).toBe( secret );
 		expect( getOption( 'stripe_publishable_key' ) ).toBe( 'pk_test_e2eOther' );
 
+		// Payment methods are offered on the details step.
 		await openBookingForm( customer );
+		await toDetails( customer );
 		await expect( customer.getByText( CARD_LABEL ) ).toBeVisible();
 
 		await page.getByRole( 'button', { name: 'Manage' } ).click();
@@ -118,6 +121,7 @@ test.describe( 'Stripe setup', () => {
 		expect( getOption( 'stripe_secret_key' ) ).toBe( '' );
 
 		await openBookingForm( customer );
+		await toDetails( customer );
 		await expect( customer.getByText( CARD_LABEL ) ).toHaveCount( 0 );
 	} );
 
@@ -170,6 +174,7 @@ test.describe( 'Stripe setup', () => {
 		await axe( page );
 
 		await openBookingForm( customer );
+		await toDetails( customer );
 		await expect( customer.getByText( CARD_LABEL ) ).toHaveCount( 0 );
 	} );
 

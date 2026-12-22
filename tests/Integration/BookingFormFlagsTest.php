@@ -63,6 +63,39 @@ class BookingFormFlagsTest extends IntegrationTestCase {
 		$this->assertSame( 'bloom', \Techimium\SoloBooking\App\Models\Option::get( 'form_design' ) );
 	}
 
+	public function test_an_embed_override_wins_over_the_option(): void {
+		$this->setOption( 'form_design', 'bloom' );
+
+		$this->assertSame( 'tempo', ( new BookingForm() )->design( ' Tempo ' ) );
+		$this->assertSame( 'bloom', ( new BookingForm() )->design( 'neon' ) );
+		$this->assertSame( 'bloom', ( new BookingForm() )->design( null ) );
+	}
+
+	public function test_the_mount_carries_the_design_and_the_visitor_config(): void {
+		$this->setOption( 'form_design', 'tempo' );
+		$this->setOption( 'name', 'Maya Bennett' );
+		$this->setOption( 'bio', 'Brand designer.' );
+		$this->setOption( 'max_advance', '45' );
+
+		$html = ( new BookingForm() )->callback( array() );
+		$data = (string) wp_scripts()->get_data( 'solo-booking-frontend-script', 'data' );
+
+		$this->assertSame( '<div id="solo-booking" data-design="tempo"></div>', $html );
+		$this->assertStringContainsString( '"design":"tempo"', $data );
+		$this->assertStringContainsString( '"owner_name":"Maya Bennett"', $data );
+		$this->assertStringContainsString( '"bio":"Brand designer."', $data );
+		$this->assertStringContainsString( '"max_advance":"45"', $data );
+		$this->assertMatchesRegularExpression( '#"style_url":"[^"]*build\\/frontend\.css\?ver=[^"]+"#', $data );
+		$this->assertStringContainsString( '"business_tz":', $data );
+		$this->assertStringContainsString( '"success_message":', $data );
+	}
+
+	public function test_a_corrupt_design_option_renders_coast(): void {
+		$this->setOption( 'form_design', '"><script>' );
+
+		$this->assertSame( '<div id="solo-booking" data-design="coast"></div>', ( new BookingForm() )->callback( array() ) );
+	}
+
 	public function test_flags_default_to_cash_only(): void {
 		$data = $this->localizedData();
 

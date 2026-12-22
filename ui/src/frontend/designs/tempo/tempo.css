@@ -1,0 +1,183 @@
+/* Tempo: opens on the calendar; a week strip replaces the month grid. */
+@layer designs {
+	.tempo {
+		--ink: #191d39;
+		--soft: #686c84;
+		--accent: #4645c5;
+		--wash: #eeefff;
+		--line: #e3e6f2;
+		--round: 11px;
+		--pad: 32px;
+		max-width: 650px;
+	}
+
+	.tempo .frame {
+		border-radius: 21px;
+		box-shadow:
+			0 18px 50px -23px #2225562b,
+			0 0 0 1px #27265f12;
+	}
+
+	.tempo header {
+		padding: 22px var(--pad);
+		border-block-end: 1px solid var(--line);
+		background: white;
+	}
+
+	.tempo .brandmark {
+		width: 36px;
+		height: 36px;
+	}
+
+	.tempo header > span {
+		font-size: 13px;
+		color: var(--soft);
+		text-align: end;
+	}
+
+	.tempo h2 {
+		font-weight: 685;
+		letter-spacing: -0.05em;
+	}
+
+	.tempo .section {
+		margin-block-end: 18px;
+	}
+
+	.tempo .content {
+		padding-block-start: 24px;
+	}
+
+	.choose-bar {
+		background: var(--wash);
+		border-radius: 14px;
+		padding: 15px;
+		position: relative;
+		overflow: hidden;
+		isolation: isolate;
+	}
+
+	.choose-bar::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: repeating-radial-gradient(
+			ellipse 100% 240% at 100% 220%,
+			transparent 0 8px,
+			#7262fb27 9px 10px,
+			transparent 11px 13px
+		);
+		mask-image: linear-gradient(105deg, transparent 30%, #000);
+	}
+
+	.choose-bar .motif {
+		background: #fff;
+		color: var(--accent);
+		height: 44px;
+		width: 44px;
+		border-radius: 12px;
+	}
+
+	.choose-bar span:nth-child(2) {
+		flex: 1;
+	}
+
+	.choose-bar small {
+		margin-block-start: 2px;
+		color: #505477;
+	}
+
+	.change {
+		padding: 3px 12px;
+		gap: 6px;
+		background: #fff;
+		box-shadow: 0 1px 4px #28336e12;
+	}
+
+	.tempo .schedule {
+		display: block;
+		margin-block-start: 20px;
+	}
+
+	.strip {
+		gap: 8px;
+	}
+
+	.strip button {
+		min-height: 74px;
+		border-radius: 13px;
+		flex-direction: column;
+		font-size: 18px;
+		gap: 6px;
+		border: 1px solid var(--line);
+		background: white;
+		color: var(--ink);
+	}
+
+	.strip button small {
+		color: inherit;
+		font-weight: 500;
+		font-size: 12px;
+	}
+
+	.strip button i {
+		display: block;
+		width: 4px;
+		height: 4px;
+		border-radius: 50%;
+		background: var(--accent);
+	}
+
+	.strip button:disabled {
+		color: #afb4b2;
+		font-weight: 420;
+		border-color: transparent;
+		background: #f8f9fb;
+		padding-block-end: 10px;
+	}
+
+	.strip button[aria-pressed='true'] {
+		background: var(--accent);
+		color: white;
+		border-color: var(--accent);
+		box-shadow: 0 4px 10px #534fe035;
+	}
+
+	.strip button[aria-pressed='true'] i {
+		background: white;
+	}
+
+	.tempo .hours {
+		margin-block-start: 20px;
+	}
+
+	.tempo .slots {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.tempo .time {
+		font-size: 14px;
+	}
+
+	.tempo .more {
+		font-size: 13px;
+	}
+
+	.tempo .bottom {
+		margin-block-start: 21px;
+		padding-block-start: 12px;
+	}
+
+	.tempo .service {
+		padding: 15px;
+	}
+
+	.tempo.finished {
+		max-width: 490px;
+	}
+
+	.tempo .info {
+		margin-block-start: 14px;
+	}
+}

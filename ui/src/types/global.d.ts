@@ -15,6 +15,13 @@ interface SoloBookingConfig {
   success_message?: string;
   /** Visitor form design (C9 `BookingForm::design()`). */
   design?: 'coast' | 'bloom' | 'tempo';
+  /** Visitor form: the owner's profile name and bio (plain text). */
+  owner_name?: string;
+  bio?: string;
+  /** Visitor form: how many days ahead can be booked. */
+  max_advance?: number | string;
+  /** Visitor form: the versioned stylesheet loaded inside the shadow root. */
+  style_url?: string;
   /** Admin only: the site address. */
   site_url?: string;
   /** Admin only: the current user's layout preferences. */

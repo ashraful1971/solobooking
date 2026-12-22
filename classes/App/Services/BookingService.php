@@ -241,9 +241,16 @@ class BookingService {
 			}
 		}
 
+		$iso = static function ( $utc ): string {
+			return str_replace( ' ', 'T', (string) $utc ) . 'Z';
+		};
+
 		return array(
 			'booking_id'    => $bookingId,
 			'client_secret' => $clientSecret,
+			'status'        => $booking->status,
+			'start_utc'     => $iso( $booking->start_utc ),
+			'end_utc'       => $iso( $booking->end_utc ),
 		);
 	}
 

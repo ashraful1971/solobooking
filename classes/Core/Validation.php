@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Core;
 
+use Techimium\SoloBooking\Support\WallClock;
+
 defined( 'ABSPATH' ) || exit;
 
 class Validation {
@@ -225,7 +227,10 @@ class Validation {
 			return;
 		}
 		[ $start, $end ] = explode( '-', $value, 2 );
-		if ( $start >= $end ) {
+		// A slot ending at midnight reads "23:30:00-00:00:00"; that end is the day's minute 1440.
+		$from = WallClock::minutes( $start );
+		$to   = '00:00:00' === $end ? WallClock::MIDNIGHT : WallClock::minutes( $end );
+		if ( null === $from || null === $to || $from >= $to ) {
 			$this->fail(
 				sprintf(
 					/* translators: %s: field name. */

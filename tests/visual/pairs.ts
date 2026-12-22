@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import type { SetupState } from '../e2e/support/wp';
+import { clearRateLimits, setOption, type SetupState } from '../e2e/support/wp';
 
 /** A plugin screen and the Coast V8 concept page it implements. */
 export interface Pair {
@@ -11,6 +11,8 @@ export interface Pair {
 	conceptQuery?: string;
 	/** Onboarding state the site is put in first. Pairs with one run after every other pair (the V8 seed does not survive them). */
 	setup?: SetupState;
+	/** A front-end path (the visitor form) instead of an admin route; `heading` is then the form's h2. */
+	page?: string;
 	/** Runs on the plugin page before it navigates (e.g. to stall or fail a request). */
 	before?: ( page: Page ) => Promise< void >;
 	/** Puts both sides into the same state (e.g. a menu or dialog open). */
@@ -552,6 +554,41 @@ export const emptyBookingsPair: Pair = {
 		);
 	},
 };
+
+/** The visitor form per design (booking.html?style=…), on the V8 seed's booking page. */
+export const visitorPairs: Pair[] = ( [ 'coast', 'bloom', 'tempo' ] as const ).flatMap( ( design ): Pair[] => {
+	const base: Pair = {
+		name: `visitor-${ design }`,
+		route: '',
+		page: '/book/',
+		heading: /.+/,
+		concept: 'booking.html',
+		conceptQuery: `?style=${ design }`,
+		before: async () => {
+			// Every shot loads months of slots; the per-IP slot rate limit would trip mid-run.
+			clearRateLimits();
+			setOption( 'form_design', design );
+		},
+	};
+	return [
+		base,
+		{
+			...base,
+			name: `visitor-${ design }-details`,
+			conceptQuery: `?style=${ design }&scene=details`,
+			plugin: async page => {
+				const form = page.locator( '#solo-booking' );
+				const service = form.locator( 'button.service' ).first();
+				if ( await service.isVisible() ) {
+					await service.click();
+				}
+				await form.locator( '.days button[data-date]:not([disabled])' ).first().click( { timeout: 15_000 } );
+				await form.locator( '.hours > .slots button.time' ).first().click( { timeout: 15_000 } );
+				await form.getByLabel( 'Full name' ).waitFor( { timeout: 15_000 } );
+			},
+		},
+	];
+} );
 
 export const viewports = [
 	{ width: 1920, height: 972 },

@@ -1,6 +1,6 @@
 import { test, expect } from './support/fixtures';
 import { dayAhead } from './support/dates';
-import { fillDetails, openBookingForm, pickDayAndFirstSlot, pickService, SERVICE_NAME } from './support/booking-form';
+import { bookingForm, fillDetails, openBookingForm, pickDayAndFirstSlot, pickService, submit, SERVICE_NAME } from './support/booking-form';
 import { uniqueEmail, uniqueName } from './support/run-id';
 import { findBooking } from './support/wp';
 
@@ -12,9 +12,10 @@ test( 'a customer books with cash and the owner sees it confirmed with the cash 
 	await pickService( customer );
 	await pickDayAndFirstSlot( customer, dayAhead( 2 ) );
 	await fillDetails( customer, { name, phone: '5550101', email } );
-	await customer.getByRole( 'button', { name: 'Book now' } ).click();
+	await expect( bookingForm( customer ).getByText( '$50 at your appointment' ) ).toBeVisible();
+	await submit( customer );
 
-	await expect( customer.getByText( "You're booked!" ) ).toBeVisible();
+	await expect( bookingForm( customer ).getByRole( 'heading', { name: 'You’re booked!' } ) ).toBeVisible();
 	await expect( customer.getByText( 'Thank you! Your booking is confirmed.' ) ).toBeVisible();
 
 	expect( findBooking( email ) ).toMatchObject( { status: 'approved' } );

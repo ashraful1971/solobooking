@@ -13,3 +13,5 @@
 - Bookings (C6 task 6.5) manual checks: 200% browser zoom, an RTL locale, long German labels, and a business timezone that differs from the browser's timezone (agenda dates, week panel, slot picker).
 - Clients list: 0.55–1.2 s at 16k distinct clients (4 grouped scans per request); consider caching meta counts or an email_key column if large sites appear (C7 design.md).
 - Live Stripe test-mode check (C11 task 4.5): needs real test keys; only stubbed HTTP covered. Release note for the owner.
+- Visitor card e2e (C10 task 5.7): `customer-card.spec.ts` with Stripe test keys and webhook forwarding (4242 success, 0002 decline then Retry, deposit wording). Not runnable without keys.
+- Visitor form: shared `ui/src/lib/format.ts` (`formatMoney` via `@/lib/money`) still reads `<html lang>`; the visitor formatters take the locale from config. Private font family names (`SoloInter`, `SoloCardo`) are shared with admin tokens; a theme declaring `@font-face` with those names could restyle text (C10 isolation note).

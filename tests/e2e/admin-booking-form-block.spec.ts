@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { FrameLocator, Page } from '@playwright/test';
 import { test, expect } from './support/fixtures';
-import { SERVICE_NAME } from './support/booking-form';
+import { bookingForm, SERVICE_NAME } from './support/booking-form';
 import { uniqueName } from './support/run-id';
 import { createPage, deletePage, getOption, postContent, setOption } from './support/wp';
 
@@ -79,9 +79,8 @@ test.describe( 'booking form block', () => {
 
 		await customer.goto( `/?p=${ postId }` );
 		await expect( customer.getByRole( 'heading', { name: title } ) ).toBeVisible();
-		await expect( customer.locator( '#solo-booking' ) ).toHaveAttribute( 'data-design', 'coast' );
-		await expect( customer.getByLabel( 'Service' ) ).toBeVisible();
-		await expect( customer.getByLabel( 'Service' ) ).toContainText( SERVICE_NAME );
+		await expect( bookingForm( customer ) ).toHaveAttribute( 'data-design', 'coast' );
+		await expect( bookingForm( customer ).locator( '.content' ).getByText( SERVICE_NAME ).first() ).toBeVisible();
 	} );
 
 	test( 'a block can pin its own design and go back to the site setting', async ( { page, customer } ) => {
@@ -110,7 +109,7 @@ test.describe( 'booking form block', () => {
 
 		await customer.goto( `/?p=${ postId }` );
 		await expect( customer.locator( '#solo-booking' ) ).toHaveAttribute( 'data-design', 'bloom' );
-		await expect( customer.getByLabel( 'Service' ) ).toBeVisible();
+		await expect( bookingForm( customer ).locator( '[data-step-heading]' ) ).toBeVisible();
 
 		await designs.getByRole( 'radio', { name: 'Use site setting (Coast)' } ).check();
 		await expect( preview.getByText( 'Coast design' ) ).toBeVisible();
@@ -130,7 +129,7 @@ test.describe( 'booking form block', () => {
 
 		await customer.goto( `/?p=${ plain }&design=bloom&sb_design_preview=bloom` );
 		await expect( customer.locator( '#solo-booking' ) ).toHaveAttribute( 'data-design', 'coast' );
-		await expect( customer.getByLabel( 'Service' ) ).toBeVisible();
+		await expect( bookingForm( customer ).locator( '[data-step-heading]' ) ).toBeVisible();
 	} );
 
 	test( 'the preview fits a narrow editor without horizontal scrolling', async ( { page } ) => {
