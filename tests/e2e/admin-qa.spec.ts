@@ -385,6 +385,14 @@ test.describe( 'business time zone differs from the browser', () => {
 		await page.getByRole( 'searchbox' ).fill( email );
 		const row = page.locator( '[data-booking]' ).filter( { hasText: /4:00\s?PM/ } );
 		await expect( row ).toHaveCount( 1 );
+		const id = await row.getAttribute( 'data-booking' );
+		const track = page.locator( `.sb-bk-track[data-date="${ day.iso }"]` );
+		for ( let step = 0; step < 2 && ! ( await track.isVisible() ); step++ ) {
+			await page.getByRole( 'button', { name: 'Next week' } ).click();
+		}
+		// In the business day's track, and in no other.
+		await expect( track.locator( `[data-block="${ id }"]` ).first() ).toBeVisible();
+		await expect( page.locator( `.sb-bk-track:not([data-date="${ day.iso }"]) [data-block="${ id }"]` ) ).toHaveCount( 0 );
 		await row.click();
 		// 16:00 in New York is the next morning in Tokyo: the booking must stay on its business day.
 		const dialog = page.getByRole( 'dialog' );

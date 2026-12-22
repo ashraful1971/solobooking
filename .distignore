@@ -28,6 +28,7 @@
 /phpunit.xml
 /phpunit.integration.xml
 /playwright.config.ts
+/playwright.visual.config.ts
 /playwright-report
 /test-results
 /.phpunit.result.cache
