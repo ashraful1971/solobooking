@@ -86,27 +86,6 @@ match `$term` literally (LIKE wildcards escaped) in any listed column, validate 
 - **WHEN** a row is stamped exactly at `$to`
 - **THEN** it is not returned, and a row stamped exactly at `$from` is
 
-### Requirement: Whitelisted sorting
-`sort_by( $key, $direction, $allowed = null )` SHALL order by the column mapped to `$key` in `$allowed` or the model's `$sortable`, with a stable
-tie-break on `id` (same direction) unless the column is `id` or `$allowed` is given; unknown keys and unmapped models SHALL leave the builder unchanged. A
-direction other than asc/desc (any case) SHALL be treated as asc. `order_by_nulls_last()` SHALL order non-NULL values first.
-
-#### Scenario: Whitelisted key
-- **WHEN** `sort_by( 'client', 'desc' )` is applied with `$sortable = array( 'client' => 'name' )`
-- **THEN** the SQL ends `ORDER BY name DESC, id DESC`
-
-#### Scenario: Unknown or hostile key
-- **WHEN** `sort_by( 'name; DROP TABLE x' )` or `sort_by( 'password' )` is applied
-- **THEN** no ORDER BY is added and no exception is thrown
-
-#### Scenario: Stable pages
-- **WHEN** ten bookings share one `status` and pages 1–3 of size 4 are fetched sorted by status
-- **THEN** every booking appears exactly once across the pages
-
-#### Scenario: Nulls last
-- **WHEN** `order_by_nulls_last( 'next_booking' )` is applied to rows with and without a value
-- **THEN** rows with a value come first in ascending order, rows without come last
-
 ### Requirement: Totals cover the full match, before pagination
 `paginate()` SHALL apply all conditions, grouping and having before LIMIT/OFFSET and report `total` for the whole match, ignoring any
 limit/offset set earlier. `count()` and `exists()` on a grouped query SHALL count groups.
@@ -159,31 +138,6 @@ relation (honouring the constraint); `where_has` / `where_doesnt_have` SHALL fil
 - **WHEN** `Payment::query()->where_has( 'booking', fn ( $q ) => $q->holdingSlot() )` runs and one payment's booking is cancelled
 - **THEN** only payments whose booking holds a slot are returned, and `with_count( 'booking' )` throws
 
-### Requirement: Grouped aggregates
-`sumBy( $groupColumn, $column )` SHALL return `array<string,int>` of sums per group value. `select_raw( $expression, $bindings )`, `group_by()` and
-`having( $alias, $operator, $value )` SHALL build aggregate queries with values bound in SQL order (select, where, having); `having` SHALL accept the
-`where` operators, treat null as `IS NULL`/`IS NOT NULL` and validate the alias as an identifier.
-
-#### Scenario: Sum by method
-- **WHEN** payments of 1000 and 500 exist for `stripe` and 300 for `cash` and `sumBy( 'method', 'amount' )` runs
-- **THEN** the result is `array( 'stripe' => 1500, 'cash' => 300 )` with integer values
-
-#### Scenario: Having on an aggregate
-- **WHEN** bookings of 3 emails are grouped by `LOWER(email)` with `COUNT(*) AS n` and `having( 'n', '>=', 2 )`
-- **THEN** only emails with at least two bookings are returned
-
-#### Scenario: Having null
-- **WHEN** `having( 'next_booking', null )` is applied
-- **THEN** only groups whose `next_booking` is NULL are returned
-
-#### Scenario: Bound values in select
-- **WHEN** `select_raw( 'SUM(status = %s) AS n', array( 'approved' ) )` is combined with a where value and a having value
-- **THEN** each value reaches its own placeholder (a result asserted against hand-computed data)
-
-#### Scenario: Unsafe alias
-- **WHEN** `having( 'n; --', '>', 1 )` is called
-- **THEN** an exception is thrown before any SQL runs
-
 ### Requirement: Having without grouping
 `count()` and `paginate()` SHALL honour `having()` on queries with `with_count()` or `select_raw()` aliases even without `group_by()`.
 
@@ -219,3 +173,41 @@ keep them.
 #### Scenario: Chunk keeps raw order
 - **WHEN** the same query is chunked by 2
 - **THEN** the chunks concatenate to the paginated order
+
+### Requirement: Sorting by whitelisted keys
+`sort_by( $key, $direction, $allowed = null )` SHALL order by the column mapped to `$key` in `$allowed` or the model's `$sortable`, with a stable
+tie-break on `id` (same direction) unless the column is `id` or `$allowed` is given; unknown keys and unmapped models SHALL leave the builder unchanged. A
+direction other than asc/desc (any case) SHALL be treated as asc.
+
+#### Scenario: Whitelisted key
+- **WHEN** `sort_by( 'client', 'desc' )` is applied with `$sortable = array( 'client' => 'name' )`
+- **THEN** the SQL ends `ORDER BY name DESC, id DESC`
+
+#### Scenario: Unknown or hostile key
+- **WHEN** `sort_by( 'name; DROP TABLE x' )` or `sort_by( 'password' )` is applied
+- **THEN** no ORDER BY is added and no exception is thrown
+
+#### Scenario: Stable pages
+- **WHEN** ten bookings share one `status` and pages 1–3 of size 4 are fetched sorted by status
+- **THEN** every booking appears exactly once across the pages
+
+### Requirement: Aggregate queries with bound values
+`select_raw( $expression, $bindings )`, `group_by()` and
+`having( $alias, $operator, $value )` SHALL build aggregate queries with values bound in SQL order (select, where, having); `having` SHALL accept the
+`where` operators, treat null as `IS NULL`/`IS NOT NULL` and validate the alias as an identifier.
+
+#### Scenario: Having on an aggregate
+- **WHEN** bookings of 3 emails are grouped by `LOWER(email)` with `COUNT(*) AS n` and `having( 'n', '>=', 2 )`
+- **THEN** only emails with at least two bookings are returned
+
+#### Scenario: Having null
+- **WHEN** `having( 'next_booking', null )` is applied
+- **THEN** only groups whose `next_booking` is NULL are returned
+
+#### Scenario: Bound values in select
+- **WHEN** `select_raw( 'SUM(status = %s) AS n', array( 'approved' ) )` is combined with a where value and a having value
+- **THEN** each value reaches its own placeholder (a result asserted against hand-computed data)
+
+#### Scenario: Unsafe alias
+- **WHEN** `having( 'n; --', '>', 1 )` is called
+- **THEN** an exception is thrown before any SQL runs
