@@ -2,7 +2,7 @@ import { test, expect, newCustomerPage } from './support/fixtures';
 import type { Page } from '@playwright/test';
 import { bookingForm, openBookingForm, serviceCard, stepHeading, type Design, SERVICE_NAME } from './support/booking-form';
 import { currentStep, seedMenu, toDetails } from './support/visitor';
-import { setDesign } from './support/wp';
+import { run, setDesign } from './support/wp';
 
 /** What a hostile theme (or another plugin) might ship: global, element and !important rules. */
 const HOSTILE_CSS = `
@@ -188,6 +188,42 @@ for ( const design of [ 'coast', 'bloom', 'tempo' ] as Design[] ) {
 		}
 	} );
 }
+
+test.describe( 'classic theme (Twenty Twenty-One)', () => {
+	let previous = '';
+	test.beforeAll( () => {
+		previous = run( [ 'theme', 'list', '--status=active', '--field=name' ] ).trim();
+		if ( ! run( [ 'theme', 'list', '--field=name' ] ).split( '\n' ).includes( 'twentytwentyone' ) ) {
+			run( [ 'theme', 'install', 'twentytwentyone' ] );
+		}
+		run( [ 'theme', 'activate', 'twentytwentyone' ] );
+	} );
+	test.afterAll( () => {
+		run( [ 'theme', 'activate', previous ] );
+	} );
+
+	for ( const design of [ 'coast', 'bloom', 'tempo' ] as Design[] ) {
+		test( `${ design }: renders in a classic theme and a hostile stylesheet changes nothing`, async ( { browser } ) => {
+			setDesign( design );
+			seedMenu();
+			for ( const width of [ 390, 1366 ] ) {
+				const page = await newCustomerPage( browser, { viewport: { width, height: 900 } } );
+				await openBookingForm( page );
+				expect( await page.evaluate( () => document.body.classList.contains( 'wp-theme-twentytwentyone' ) || !! document.querySelector( '#twentytwentyone-style-css' ) ) ).toBe( true );
+				if ( design === 'tempo' ) {
+					await bookingForm( page ).getByRole( 'button', { name: /^Change/ } ).click();
+				}
+				await expectUntouched( page, `classic ${ design } ${ width } services` );
+				await serviceCard( page, SERVICE_NAME ).click();
+				await expect( bookingForm( page ).locator( '.days button[data-date]' ).first() ).toBeVisible();
+				await expectUntouched( page, `classic ${ design } ${ width } time` );
+				await toDetails( page );
+				await expectUntouched( page, `classic ${ design } ${ width } details` );
+				await page.context().close();
+			}
+		} );
+	}
+} );
 
 test( 'the stylesheet loads inside the shadow root and the fonts are registered on the document', async ( { customer } ) => {
 	await openBookingForm( customer );
