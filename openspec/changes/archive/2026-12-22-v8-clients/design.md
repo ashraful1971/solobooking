@@ -337,10 +337,10 @@ No schema/option change. Deploy order: PHP and UI ship together (the UI no longe
   sort name page 50 409 ms, digits search 433 ms, name search 422 ms; export of 5 000 clients 1.23 s.
   `EXPLAIN`: `type ALL` (possible `idx_status`), `Using where; Using temporary; Using filesort` — the
   expected full scan of `GROUP BY LOWER(email)`. Under the gate, so no `email_key` migration.
-- **Refunds (5.5)**: `total_paid` = `SUM(paid_amount)`, which is **gross of refunds**: a Stripe refund
-  does not lower `paid_amount`. Per roadmap decision D11, C8 owns refund accounting
-  (`payments.refunded_amount`, `Payment::received()` / `netAmount()`); the lead nets `total_paid` after
-  merging C8. Not changed in this change.
+- **Refunds (5.5)**: `total_paid` = `SUM(paid_amount)`, which is **net of refunds** now that C8 has
+  landed: the webhook's `recordRefund` keeps `bookings.paid_amount` net (0 after a full refund) and
+  `AddPaymentReceiptColumns` back-fills existing rows (CONTRACTS.md "Refunds"). Clients therefore
+  never subtracts `payments.refunded_amount` itself.
 - **Export at scale**: `chunk(500)` re-ran the grouped query with OFFSET per chunk (7.7 s for 16 000
   distinct clients, review finding). `ClientExport` now reads the grouped rows once with an unpaged
   `get()` and loads the newest records in `where_in` batches of 500. Worst case, 16 000 bookings with

@@ -36,6 +36,86 @@ export const pairs: Pair[] = [
 	{ name: 'payments', route: '/payments', heading: 'Payments', concept: 'payments.html' },
 	{ name: 'settings', route: '/settings', heading: 'Settings', concept: 'settings.html' },
 	{
+		name: 'payments-bar-filter',
+		route: '/payments',
+		heading: 'Payments',
+		concept: 'payments.html',
+		plugin: async page => page.locator( '.sb-pay-bar' ).nth( 12 ).click(),
+		v8: async page => page.locator( '#receipt-chart [data-bucket]' ).nth( 12 ).click(),
+	},
+	{
+		name: 'payments-details-paid',
+		route: '/payments',
+		heading: 'Payments',
+		concept: 'payments.html',
+		plugin: async page => {
+			await page.locator( '.sb-pay-row' ).first().click();
+			await page.getByRole( 'dialog', { name: 'Payment details' } ).waitFor();
+		},
+		v8: async page => page.locator( '#payments [data-payment]' ).first().click(),
+	},
+	{
+		name: 'payments-details-cash',
+		route: '/payments',
+		heading: 'Payments',
+		concept: 'payments.html',
+		plugin: async page => {
+			await page.locator( '.sb-pay-cash [data-payment]' ).first().click();
+			await page.getByRole( 'dialog', { name: 'Payment details' } ).waitFor();
+		},
+		v8: async page => page.locator( '#cash-list [data-payment]' ).first().click(),
+	},
+	{
+		name: 'payments-mark-paid',
+		route: '/payments',
+		heading: 'Payments',
+		concept: 'payments.html',
+		plugin: async page => {
+			await page.locator( '.sb-pay-cash [data-payment]' ).first().click();
+			await page.getByRole( 'dialog' ).getByRole( 'button', { name: 'Mark as paid' } ).click();
+			await page.getByRole( 'dialog', { name: 'Record cash payment?' } ).waitFor();
+		},
+		v8: async page => {
+			await page.locator( '#cash-list [data-payment]' ).first().click();
+			await page.locator( '#modal [data-do="collect"]' ).click();
+		},
+	},
+	{
+		name: 'payments-period-menu',
+		route: '/payments',
+		heading: 'Payments',
+		concept: 'payments.html',
+		plugin: async page => page.getByRole( 'button', { name: 'Last 30 days' } ).click(),
+		v8: async page => page.locator( '#period-choice' ).click(),
+	},
+	{
+		name: 'payments-custom-dates',
+		route: '/payments',
+		heading: 'Payments',
+		concept: 'payments.html',
+		plugin: async page => {
+			await page.getByRole( 'button', { name: 'Last 30 days' } ).click();
+			await page.getByRole( 'menuitem', { name: 'Custom dates' } ).click();
+			await page.getByRole( 'dialog', { name: 'Custom dates' } ).waitFor();
+		},
+		v8: async page => {
+			await page.locator( '#period-choice' ).click();
+			await page.locator( '#period-menu [data-period="custom"]' ).click();
+		},
+	},
+	{
+		name: 'payments-load-error',
+		route: '/payments',
+		heading: 'Payments',
+		concept: 'payments.html',
+		before: async page => {
+			await page.route( /solo-booking(\/|%2F)v1(\/|%2F)payments(\?|&|$)/, route =>
+				route.fulfill( { status: 500, contentType: 'application/json', body: '{"message":"Server error"}' } )
+			);
+		},
+		plugin: async page => page.getByText( "We couldn't load payments" ).waitFor(),
+	},
+	{
 		name: 'dashboard-preferences',
 		route: '/dashboard',
 		heading: /^Good (morning|afternoon|evening)/,

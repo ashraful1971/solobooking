@@ -205,8 +205,33 @@ class StripeWebhookTest extends IntegrationTestCase {
 
 		$payment = Payment::query()->find( (int) Booking::query()->find( (int) $booking->id )->payment_id );
 		$this->assertSame( PaymentStatus::COMPLETED, $payment->status );
-		$this->assertSame( 500, (int) $payment->data['amount_refunded'] );
+		$this->assertSame( 500, $payment->refunded_amount );
 		$this->assertSame( 'pi_123', $payment->data['id'] );
+		$this->assertArrayNotHasKey( 'paid_at', $payment->data );
+
+		$this->sendCharge( $this->charge( array( 'amount_refunded' => 300, 'refunded' => false ) ) );
+		$this->assertSame( 500, Payment::find( $payment->id )->refunded_amount, 'a late, smaller cumulative amount never lowers it' );
+
+		$this->sendCharge( $this->charge() );
+		$payment = Payment::find( $payment->id );
+		$this->assertSame( PaymentStatus::REFUNDED, $payment->status );
+		$this->assertSame( 2000, $payment->refunded_amount );
+		$this->assertNotNull( $payment->paid_at, 'a full refund keeps the receipt time' );
+
+		$this->sendCharge( $this->charge( array( 'amount_refunded' => 500, 'refunded' => false ) ) );
+		$this->assertSame( PaymentStatus::REFUNDED, Payment::find( $payment->id )->status, 'a late partial event does not reopen a full refund' );
+	}
+
+	public function test_a_successful_intent_stamps_paid_at(): void {
+		$booking = $this->pendingStripeBooking();
+		$before  = gmdate( 'Y-m-d H:i:s', time() - 1 );
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$payment = Payment::find( (int) Booking::find( (int) $booking->id )->payment_id );
+		$this->assertSame( PaymentStatus::COMPLETED, $payment->status );
+		$this->assertGreaterThanOrEqual( $before, $payment->paid_at );
+		$this->assertSame( BookingStatus::APPROVED, Booking::find( (int) $booking->id )->status );
 	}
 
 	public function test_a_cancelled_booking_is_not_re_approved_by_a_late_payment(): void {
@@ -292,7 +317,7 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$paymentId = (int) Booking::query()->find( (int) $booking->id )->payment_id;
 		$paidAt    = gmdate( 'Y-m-d H:i:s', time() - 3 * DAY_IN_SECONDS );
 		$payment   = Payment::find( $paymentId );
-		$payment->update( array( 'data' => array_merge( $payment->data, array( 'paid_at' => $paidAt ) ) ) );
+		$payment->update( array( 'paid_at' => $paidAt ) );
 
 		$this->sendCharge( $this->charge( array( 'amount_refunded' => 500, 'refunded' => false ) ) );
 
@@ -302,14 +327,16 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$this->assertSame( 0, $revenue[6] );
 	}
 
-	public function test_marking_cash_paid_stamps_the_completion_time(): void {
-		$payment = Payment::create( array( 'amount' => 700, 'method' => PaymentMethod::CASH, 'status' => PaymentStatus::PENDING ) );
+	public function test_marking_cash_paid_stamps_the_completion_time_and_keeps_data(): void {
+		$payment = Payment::create( array( 'amount' => 700, 'method' => PaymentMethod::CASH, 'status' => PaymentStatus::PENDING, 'data' => array( 'note' => 'kept' ) ) );
 		$booking = Booking::find( (int) $this->pendingStripeBooking()->id );
 		$booking->update( array( 'payment_id' => $payment->id ) );
 
 		app( \Techimium\SoloBooking\App\Services\BookingService::class )->markPaid( $booking->id );
 
-		$this->assertNotEmpty( Payment::find( $payment->id )->data['paid_at'] );
+		$payment = Payment::find( $payment->id );
+		$this->assertNotEmpty( $payment->paid_at );
+		$this->assertSame( array( 'note' => 'kept' ), $payment->data );
 	}
 
 	public function test_a_card_payment_after_the_owner_approved_sends_the_customer_a_confirmation(): void {
@@ -328,5 +355,21 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
 
 		$this->assertStringContainsString( 'cancelled', $this->mailTo( 'j@example.com' )[0]['message'] );
+	}
+
+	public function test_booking_paid_amount_stays_net_of_refunds(): void {
+		$booking = $this->pendingStripeBooking();
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+		$paid = static fn () => (int) Booking::query()->find( (int) $booking->id )->paid_amount;
+		$this->assertSame( 2000, $paid() );
+
+		$this->sendCharge( $this->charge( array( 'amount_refunded' => 500, 'refunded' => false ) ) );
+		$this->assertSame( 1500, $paid(), 'a partial refund leaves the net amount' );
+
+		$this->sendCharge( $this->charge() );
+		$this->assertSame( 0, $paid(), 'a full refund leaves nothing paid' );
+
+		$this->sendCharge( $this->charge( array( 'amount_refunded' => 500, 'refunded' => false ) ) );
+		$this->assertSame( 0, $paid(), 'a late partial event after a full refund keeps it at 0' );
 	}
 }

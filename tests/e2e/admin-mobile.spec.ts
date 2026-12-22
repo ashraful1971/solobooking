@@ -94,9 +94,9 @@ test.describe( 'admin on a 390px phone', () => {
 	test( 'payments list shows amount and status', async ( { page } ) => {
 		await openScreen( page, '/payments', 'Payments' );
 		await expectNoHorizontalOverflow( page );
-		const row = page.locator( '.sb-table-row' ).first();
-		await expect( row.getByText( '$' ) ).toBeInViewport( { ratio: 1 } );
-		await expect( row.locator( '.sb-cell-status' ) ).toBeInViewport( { ratio: 1 } );
+		const row = page.locator( '.sb-pay-row' ).first();
+		await expect( row.locator( '.sb-pay-money' ) ).toBeInViewport( { ratio: 1 } );
+		await expect( row.getByText( /^(Paid|Pending)$/ ) ).toBeInViewport( { ratio: 1 } );
 	} );
 
 	for ( const tab of [ 'Profile', 'Availability', 'Payments', 'Notifications', 'Booking Form' ] ) {

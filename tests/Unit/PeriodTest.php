@@ -143,4 +143,15 @@ final class PeriodTest extends TestCase {
 		$this->assertSame( 2, Period::fromInput( null, '2026-01-01', '2026-01-02', $tz )->dayCount() );
 		$this->assertSame( 30, Period::fromInput( null, null, null, $tz )->dayCount() );
 	}
+
+	public function test_span_cap_applies_by_default_and_can_be_lifted(): void {
+		try {
+			Period::between( '2025-01-01', '2026-02-04', $this->tz( 'UTC' ) );
+			$this->fail( 'a 400-day span must be refused' );
+		} catch ( \InvalidArgumentException $e ) {
+			$this->assertSame( Period::TOO_LONG, $e->getMessage() );
+		}
+
+		$this->assertSame( 900, Period::between( '2024-01-01', '2026-06-18', $this->tz( 'UTC' ), 5000 )->dayCount() );
+	}
 }

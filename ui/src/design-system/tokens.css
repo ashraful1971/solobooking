@@ -265,6 +265,25 @@
 		--sb-color-tour-muted: #64706a;
 		--sb-color-tour-backdrop: #152b2659;
 
+		/* ── Payments: ledger, received panel, activity chart ───── */
+		--sb-color-pay-row-hover: #f7f8f5;
+		--sb-color-pay-sort: #68716d;
+		--sb-color-pay-meta: #535e57;
+		--sb-color-pay-method-icon: #727e77;
+		--sb-color-pay-chevron: #a1aaa5;
+		--sb-color-pay-selected: #eff7f2;
+		--sb-color-pay-wash: #fdf4e4;
+		--sb-color-pay-art-label: #564d40;
+		--sb-color-pay-art-total: #213b32;
+		--sb-color-pay-art-count: #675d50;
+		--sb-color-pay-grid: #ecf0ed;
+		--sb-color-pay-bar-from: #478874;
+		--sb-color-pay-bar-to: #2b6959;
+		--sb-color-pay-bar-zero: #dde7e1;
+		--sb-color-pay-bar-active: #e77f51;
+		--sb-color-pay-rule: #dce2db;
+		--sb-color-pay-cash-icon: #b56727;
+
 		/* ── Typography ─────────────────────────────────────────── */
 		--sb-font-sans: 'SoloInter', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 		--sb-font-editorial: 'SoloLiterata', Literata, Georgia, serif;

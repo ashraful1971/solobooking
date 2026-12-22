@@ -33,4 +33,30 @@ final class Series {
 
 		return $series;
 	}
+
+	/**
+	 * Fold a zero-filled day map into consecutive buckets of ceil( days / $maxBuckets ) days; the
+	 * last bucket may be shorter. Every day lands in exactly one bucket.
+	 *
+	 * @param array<string,int> $byDay Local date => amount, oldest first.
+	 * @return array{step:int, buckets:array<int,array{start:string,end:string,amount:int}>}
+	 */
+	public static function buckets( array $byDay, int $maxBuckets = 16 ): array {
+		$days    = array_keys( $byDay );
+		$step    = max( 1, (int) ceil( count( $days ) / max( 1, $maxBuckets ) ) );
+		$buckets = array();
+
+		foreach ( array_chunk( $days, $step ) as $chunk ) {
+			$buckets[] = array(
+				'start'  => (string) $chunk[0],
+				'end'    => (string) end( $chunk ),
+				'amount' => array_sum( array_map( static fn ( $day ) => (int) $byDay[ $day ], $chunk ) ),
+			);
+		}
+
+		return array(
+			'step'    => $step,
+			'buckets' => $buckets,
+		);
+	}
 }

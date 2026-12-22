@@ -142,7 +142,7 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 
 		$wpdb->query( "SET time_zone = '+10:00'" );
 		$this->booking();
-		$this->payment( PaymentMethod::STRIPE, PaymentStatus::COMPLETED, 700 );
+		$this->payment( PaymentMethod::STRIPE, PaymentStatus::COMPLETED, 700 )->update( array( 'paid_at' => gmdate( 'Y-m-d H:i:s' ) ) );
 
 		$days = app( DashboardService::class )->statistics( 'last_7_days', null, null )['days'];
 
@@ -296,10 +296,11 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 	public function test_revenue_subtracts_partial_refunds(): void {
 		$payment = Payment::create(
 			array(
-				'amount' => 2000,
-				'method' => PaymentMethod::STRIPE,
-				'status' => PaymentStatus::COMPLETED,
-				'data'   => array( 'amount_refunded' => 500 ),
+				'amount'          => 2000,
+				'method'          => PaymentMethod::STRIPE,
+				'status'          => PaymentStatus::COMPLETED,
+				'paid_at'         => gmdate( 'Y-m-d H:i:s' ),
+				'refunded_amount' => 500,
 			)
 		);
 

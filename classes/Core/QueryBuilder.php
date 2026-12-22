@@ -268,7 +268,7 @@ class QueryBuilder {
 		return $this;
 	}
 
-	/** Rows that have at least one related row (hasMany) or whose related row matches (belongsTo), optionally constrained. */
+	/** Rows that have at least one related row (hasMany / hasOne) or whose related row matches (belongsTo), optionally constrained. */
 	public function where_has( string $relation, ?callable $constraint = null ) {
 		[ $link, $sub ] = $this->relationSubquery( $relation, $constraint, true );
 		$this->wheres[] = array( $link, 'EXISTS', $sub );
@@ -810,7 +810,7 @@ class QueryBuilder {
 	private function relationSubquery( string $name, ?callable $constraint, bool $allowBelongsTo = false ): array {
 		$relation = $this->model ? $this->model::describeRelation( $name ) : null;
 
-		if ( null === $relation || ( Relation::HAS_MANY !== $relation->type && ! ( $allowBelongsTo && Relation::BELONGS_TO === $relation->type ) ) ) {
+		if ( null === $relation || ( Relation::HAS_MANY !== $relation->type && ! ( $allowBelongsTo && in_array( $relation->type, array( Relation::BELONGS_TO, Relation::HAS_ONE ), true ) ) ) ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'Unknown hasMany relation "%s".', $name ) ) );
 		}
 

@@ -39,8 +39,8 @@ final class Period {
 		$this->tz        = $tz;
 	}
 
-	/** Inclusive local dates, `Y-m-d`. */
-	public static function between( string $startDate, string $endDate, TimezoneService $tz ): self {
+	/** Inclusive local dates, `Y-m-d`, at most $maxDays long (default MAX_DAYS). */
+	public static function between( string $startDate, string $endDate, TimezoneService $tz, ?int $maxDays = null ): self {
 		$start = self::parseDate( $startDate );
 		$end   = self::parseDate( $endDate );
 
@@ -48,7 +48,7 @@ final class Period {
 			throw new InvalidArgumentException( self::ENDS_BEFORE_START ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal constant, translated by DashboardService.
 		}
 
-		if ( (int) $start->diff( $end )->days + 1 > self::MAX_DAYS ) {
+		if ( (int) $start->diff( $end )->days + 1 > ( $maxDays ?? self::MAX_DAYS ) ) {
 			throw new InvalidArgumentException( self::TOO_LONG ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal constant, translated by DashboardService.
 		}
 

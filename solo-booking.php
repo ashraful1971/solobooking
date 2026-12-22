@@ -68,6 +68,7 @@ use Techimium\SoloBooking\Hooks\ActivationActions\SeedDefaultOptions;
 use Techimium\SoloBooking\Hooks\DeactivationAction\FlushRewriteRules;
 use Techimium\SoloBooking\Hooks\DeactivationAction\UnscheduleCronJobs;
 use Techimium\SoloBooking\Migrations\AddBookingSelfServiceColumns;
+use Techimium\SoloBooking\Migrations\AddPaymentReceiptColumns;
 use Techimium\SoloBooking\Migrations\AddServiceTileColor;
 use Techimium\SoloBooking\Migrations\CreateBookingsTable;
 use Techimium\SoloBooking\Migrations\CreateBookingTypesTable;
@@ -119,6 +120,7 @@ Application::getInstance()
 			HardenSchema::class,
 			AddBookingSelfServiceColumns::class,
 			AddServiceTileColor::class,
+			AddPaymentReceiptColumns::class,
 		)
 	)
 	->with_hooks(

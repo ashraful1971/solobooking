@@ -52,6 +52,8 @@ Route::group(
 		Route::get('/options/{id}', [OptionController::class, 'show'])->where('id', '\d+');
 
 		// Payments are an audit trail: read-only.
+		Route::get('/payments/summary', [PaymentController::class, 'summary']);
+		Route::get('/payments/export', [PaymentController::class, 'export']);
 		Route::get('/payments', [PaymentController::class, 'index']);
 
 		Route::get('/schedule_exceptions', [ScheduleExceptionController::class, 'index']);

@@ -163,23 +163,29 @@ abstract class Model implements JsonSerializable {
 			$ownerKey  = $belongsTo ? $relation->localKey : $relation->foreignKey;
 			$ids       = array_values( array_unique( array_filter( array_map( static fn ( $model ) => $model->$parentKey, $models ), static fn ( $id ) => null !== $id ) ) );
 
+			$single  = Relation::HAS_MANY !== $relation->type;
 			$related = array();
-			foreach ( $relation->related::query()->where_in( $ownerKey, $ids )->get() as $record ) {
-				if ( $belongsTo ) {
-					$related[ $record->$ownerKey ] = $record;
-				} else {
+			foreach ( $relation->related::query()->where_in( $ownerKey, $ids )->order_by( 'id', 'ASC' )->get() as $record ) {
+				if ( ! $single ) {
 					$related[ $record->$ownerKey ][] = $record;
+				} elseif ( ! isset( $related[ $record->$ownerKey ] ) ) {
+					$related[ $record->$ownerKey ] = $record;
 				}
 			}
 
 			foreach ( $models as $model ) {
-				$model->setRelation( $name, $related[ $model->$parentKey ] ?? ( $belongsTo ? null : array() ) );
+				$model->setRelation( $name, $related[ $model->$parentKey ] ?? ( $single ? null : array() ) );
 			}
 		}
 	}
 
 	protected function belongsTo( string $related, string $foreignKey, string $ownerKey = 'id' ): Relation {
 		return new Relation( Relation::BELONGS_TO, $related, $foreignKey, $ownerKey );
+	}
+
+	/** The first related row (by id) whose $foreignKey points at this model, or null. */
+	protected function hasOne( string $related, string $foreignKey, string $localKey = 'id' ): Relation {
+		return new Relation( Relation::HAS_ONE, $related, $foreignKey, $localKey );
 	}
 
 	protected function hasMany( string $related, string $foreignKey, string $localKey = 'id' ): Relation {

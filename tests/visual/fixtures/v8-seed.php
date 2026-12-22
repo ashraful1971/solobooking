@@ -135,7 +135,7 @@ foreach ( $schedule as $i => list( $day, $minute, $typeKey, $name, $status, $pay
 		)->id;
 	}
 
-	Booking::create(
+	$bookingIds[ $i + 1 ] = Booking::create(
 		array(
 			'booking_type_id' => $type->id,
 			'payment_id'      => $paymentId,
@@ -150,6 +150,61 @@ foreach ( $schedule as $i => list( $day, $minute, $typeKey, $name, $status, $pay
 			'end_utc'         => $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
 			'business_tz'     => $timezone,
 			'status'          => $status,
+		)
+	)->id;
+}
+
+// Payments screen sample (schedule.js fixturePayments / earlierVisits): 18 payments in the last
+// 30 days — 14 paid, 2 pending cash, 1 refunded, 1 failed — dated by receipt, not by appointment.
+$at = static fn ( int $day, int $minute ) => $today->modify( ( $day - 16 ) . ' days' )->setTime( intdiv( $minute, 60 ), $minute % 60 )->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+$stamp = static function ( int $paymentId, string $when, bool $paid ) use ( $wpdb ) {
+	$wpdb->update( Payment::tableName(), array( 'created_at' => $when, 'updated_at' => $when, 'paid_at' => $paid ? $when : null ), array( 'id' => $paymentId ) );
+};
+foreach ( array( 1 => array( 16, 520 ), 3 => array( 16, 493 ), 5 => array( 15, 846 ), 8 => array( 15, 940 ), 11 => array( 13, 674 ), 13 => array( 11, 1025 ), 15 => array( 14, 716 ), 16 => array( 12, 858 ), 18 => array( 10, 719 ), 20 => array( 9, 635 ) ) as $id => list( $day, $minute ) ) {
+	$booking = Booking::find( $bookingIds[ $id ] );
+	if ( ! $booking->payment_id ) {
+		$booking->update( array( 'payment_id' => Payment::create( 16 === $id ? array( 'amount' => (int) $booking->amount, 'method' => PaymentMethod::STRIPE, 'status' => PaymentStatus::REFUNDED, 'refunded_amount' => (int) $booking->amount, 'transaction_id' => 'pi_demo_108216' ) : array( 'amount' => 3000, 'method' => PaymentMethod::STRIPE, 'status' => PaymentStatus::REJECTED, 'transaction_id' => 'pi_demo_108218' ) )->id ) );
+	}
+	$payment = Payment::find( $booking->payment_id );
+	if ( 13 === $id ) {
+		$payment->update( array( 'method' => PaymentMethod::CASH ) );
+	} elseif ( PaymentMethod::STRIPE === $payment->method && ! $payment->transaction_id ) {
+		$payment->update( array( 'transaction_id' => 'pi_demo_' . ( 108200 + $id ) ) );
+	}
+	$stamp( (int) $payment->id, $at( $day, $minute ), PaymentStatus::COMPLETED === $payment->status || PaymentStatus::REFUNDED === $payment->status );
+}
+foreach ( array( array( 1, 7, 1 ), array( 3, 8, 3 ), array( 4, 4, 4 ), array( 6, 3, 1 ), array( 8, 2, 3 ), array( 1, -4, 3 ), array( 7, -5, 2 ), array( 3, -6, 1 ), array( 4, -12, 1 ), array( 1, -13, 2 ), array( 11, -18, 1 ), array( 15, -19, 3 ), array( 6, -26, 2 ), array( 3, -27, 2 ) ) as $i => list( $client, $day, $typeKey ) ) {
+	$type   = $types[ $typeKey ];
+	$minute = array( 600, 810, 720 )[ $i % 3 ];
+	$start  = $today->modify( ( $day - 16 ) . ' days' )->setTime( intdiv( $minute, 60 ), $minute % 60 );
+	$end    = $start->modify( '+' . (int) $type->duration . ' minutes' );
+	$first  = Booking::find( $bookingIds[ $client ] );
+	if ( Booking::query()->where( 'email', $first->email )->where( 'start_local', $start->format( 'Y-m-d H:i:s' ) )->exists() ) {
+		continue;
+	}
+	$paymentId = null;
+	if ( (int) $type->price > 0 ) {
+		$paymentId = Payment::create( array( 'amount' => (int) $type->price, 'method' => $i % 2 ? PaymentMethod::CASH : PaymentMethod::STRIPE, 'status' => PaymentStatus::COMPLETED ) )->id;
+		if ( 0 === $i % 2 ) {
+			Payment::find( $paymentId )->update( array( 'transaction_id' => 'pi_demo_' . ( 108200 - $i - 1 ) ) );
+		}
+		$stamp( $paymentId, $at( min( 16, $day ), $minute ), true );
+	}
+	Booking::create(
+		array(
+			'booking_type_id' => $type->id,
+			'payment_id'      => $paymentId,
+			'name'            => $first->name,
+			'email'           => $first->email,
+			'phone'           => $first->phone,
+			'amount'          => (int) $type->price,
+			'paid_amount'     => (int) $type->price,
+			'start_local'     => $start->format( 'Y-m-d H:i:s' ),
+			'end_local'       => $end->format( 'Y-m-d H:i:s' ),
+			'start_utc'       => $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+			'end_utc'         => $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+			'business_tz'     => $timezone,
+			'status'          => BookingStatus::APPROVED,
 		)
 	);
 }

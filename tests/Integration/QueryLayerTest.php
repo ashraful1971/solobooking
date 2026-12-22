@@ -539,4 +539,42 @@ class QueryLayerTest extends IntegrationTestCase {
 
 		$this->assertSame( array( 'Live' ), array_map( static fn ( $t ) => $t->name, BookingType::offered()->get() ) );
 	}
+
+	/* ----- hasOne ----- */
+
+	public function test_has_one_eager_loads_the_first_booking_or_null_in_one_extra_query(): void {
+		global $wpdb;
+		$type     = $this->createBookingType();
+		$payments = array();
+		for ( $i = 0; $i < 3; $i++ ) {
+			$payments[] = Payment::create( array( 'amount' => 100, 'method' => 'cash', 'status' => 'pending' ) );
+		}
+		$first = $this->booking( $type, array( 'payment_id' => $payments[0]->id, 'name' => 'First' ) );
+		$this->booking( $type, array( 'payment_id' => $payments[0]->id, 'name' => 'Second' ) );
+		$this->booking( $type, array( 'payment_id' => $payments[1]->id, 'name' => 'Other' ) );
+
+		$before = $wpdb->num_queries;
+		$loaded = Payment::query()->with( 'booking' )->order_by( 'id', 'ASC' )->get();
+
+		$this->assertSame( 2, $wpdb->num_queries - $before );
+		$this->assertSame( $first->id, $loaded[0]->booking->id );
+		$this->assertSame( 'Other', $loaded[1]->booking->name );
+		$this->assertNull( $loaded[2]->booking );
+		$this->assertNull( $loaded[2]->toArray()['booking'] );
+		$this->assertSame( 'First', Payment::find( $payments[0]->id )->booking->name, 'lazy load on first access' );
+	}
+
+	public function test_where_has_over_has_one_and_with_count_refuses_it(): void {
+		$type = $this->createBookingType();
+		$live = Payment::create( array( 'amount' => 100, 'method' => 'cash', 'status' => 'pending' ) );
+		$gone = Payment::create( array( 'amount' => 100, 'method' => 'cash', 'status' => 'pending' ) );
+		$this->booking( $type, array( 'payment_id' => $live->id ) );
+		$this->booking( $type, array( 'payment_id' => $gone->id, 'status' => BookingStatus::CANCELLED ) );
+
+		$this->assertSame( array( $live->id ), $this->ids( Payment::query()->where_has( 'booking', static fn ( $q ) => $q->holdingSlot() )->get() ) );
+		$this->assertSame( array( $gone->id ), $this->ids( Payment::query()->where_doesnt_have( 'booking', static fn ( $q ) => $q->holdingSlot() )->get() ) );
+
+		$this->expectException( InvalidArgumentException::class );
+		Payment::query()->with_count( 'booking' );
+	}
 }

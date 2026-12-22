@@ -57,6 +57,19 @@ backfilled from `updated_at`, awkward with `dbDelta`); keeping JSON and filterin
 `JSON_EXTRACT` (no index, cannot sort or `SUM` portably); dual-writing JSON and columns (two
 sources of truth drift).
 
+**Refunds (final, recorded in CONTRACTS.md "Refunds"):** `refunded_amount` is the one record of a
+refund. `bookings.paid_amount` is always net: inside the locked `recordRefund` callback, after the
+payment update, every booking of that payment gets `paid_amount = netAmount()` of the fresh payment
+(0 after a full refund, `amount - refunded_amount` after a partial one; a late partial event after a
+full refund keeps 0). `up()` back-fills the same rule (`refunded` → `refunded_amount = amount` even
+when the JSON held a partial amount; bookings of refunded payments → net). Every back-fill in `up()`
+and `down()` sets `updated_at = updated_at` so the `ON UPDATE` timestamp does not move. No screen
+subtracts `refunded_amount` from `paid_amount`: Payments and the dashboard use `netAmount()` over
+`Payment::receivedIn( $period )` (receipt time `paid_at` only, no `created_at` fallback — the
+migration back-fills `paid_at` for every completed/refunded row); Clients, the bookings export and the
+mailer use `paid_amount`. `inPeriod()` (effective date, with the fallback) stays for the list, counts
+and cash panel, where pending/failed rows have no `paid_at` by design.
+
 ### D2. `Payment` relations, "effective date" and net receipts live in the model
 
 - New `Relation::HAS_ONE` and `Model::hasOne( $related, $foreignKey, $localKey = 'id' )`;
@@ -381,3 +394,11 @@ keys then drops columns; the previous release reads JSON as before.
 - Concept `#detail-tip` hover tips are focusable `Tooltip`s.
 - Top bar variant (`payments-topbar.png`) not built (D5); the preference row is omitted.
 - Confirmation step omits V8's "Preview only. No money moves…" line (concept-only).
+- Method rows have no separate `aria-label` (visible "Card $690" is the name, inside the group "Filter
+  received payments by method") and the reference copy button is named "Copy <reference>": the
+  design's labels failed axe `label-content-name-mismatch` (WCAG 2.5.3).
+- Row service names ellipsize at ≤1024 and 390px where V8 lets them run into the next column.
+- At 820px the WP admin menu auto-folds in the plugin (WordPress core rule) while the concept keeps it
+  expanded; the composite offsets the whole page by the menu width (harness, not this screen).
+- Reconciliation: the dashboard delta spec follows the archived C3 wording (`days[].received`,
+  `totals.received`) and keeps its "Refund after the period" scenario.

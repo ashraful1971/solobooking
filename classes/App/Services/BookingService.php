@@ -72,8 +72,8 @@ class BookingService {
 						array(
 							'amount' => $payable,
 							'method' => PaymentMethod::CASH,
-							'status' => $paid ? PaymentStatus::COMPLETED : PaymentStatus::PENDING,
-							'data'   => $paid ? array( 'paid_at' => gmdate( 'Y-m-d H:i:s' ) ) : null,
+							'status'  => $paid ? PaymentStatus::COMPLETED : PaymentStatus::PENDING,
+							'paid_at' => $paid ? gmdate( 'Y-m-d H:i:s' ) : null,
 						)
 					);
 					$data['payment_id'] = $payment->id;
@@ -108,27 +108,35 @@ class BookingService {
 	 * @throws ValidationException
 	 */
 	public function markPaid( int $id ): Booking {
-		$booking = Booking::findOrFail( $id );
-		$payment = $booking->payment;
+		Booking::findOrFail( $id );
 
-		if ( BookingStatus::isTerminal( $booking->status ) ) {
-			throw new ValidationException( esc_html__( 'A cancelled or expired booking cannot be marked as paid.', 'solo-booking' ) );
-		}
+		// Checked on rows read inside the booking lock, so a concurrent cancel, webhook or
+		// second click sees the outcome of this one.
+		$payment = $this->withSlotGuard(
+			null,
+			null,
+			null,
+			0,
+			static function () use ( $id ) {
+				$booking = Booking::findOrFail( $id );
+				$payment = $booking->payment;
 
-		if ( ! $payment || PaymentStatus::PENDING !== $payment->status ) {
-			throw new ValidationException( esc_html__( 'There is no pending payment for this booking.', 'solo-booking' ) );
-		}
+				if ( BookingStatus::isTerminal( $booking->status ) ) {
+					throw new ValidationException( esc_html__( 'A cancelled or expired booking cannot be marked as paid.', 'solo-booking' ) );
+				}
 
-		if ( PaymentMethod::STRIPE === $payment->method ) {
-			throw new ValidationException( esc_html__( 'Card payments are confirmed automatically once the customer has paid.', 'solo-booking' ) );
-		}
+				if ( ! $payment || PaymentStatus::PENDING !== $payment->status ) {
+					throw new ValidationException( esc_html__( 'There is no pending payment for this booking.', 'solo-booking' ) );
+				}
 
-		DB::transaction(
-			static function () use ( $booking, $payment ) {
+				if ( PaymentMethod::STRIPE === $payment->method ) {
+					throw new ValidationException( esc_html__( 'Card payments are confirmed automatically once the customer has paid.', 'solo-booking' ) );
+				}
+
 				$payment->update(
 					array(
-						'status' => PaymentStatus::COMPLETED,
-						'data'   => array( 'paid_at' => gmdate( 'Y-m-d H:i:s' ) ),
+						'status'  => PaymentStatus::COMPLETED,
+						'paid_at' => gmdate( 'Y-m-d H:i:s' ),
 					)
 				);
 				$booking->update(
@@ -137,6 +145,8 @@ class BookingService {
 						'paid_amount' => $payment->amount,
 					)
 				);
+
+				return $payment;
 			}
 		);
 

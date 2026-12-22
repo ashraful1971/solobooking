@@ -57,6 +57,7 @@ switch ( $action ) {
 					'amount' => 1000,
 					'method' => 'cash' === $args[3] ? PaymentMethod::CASH : PaymentMethod::STRIPE,
 					'status' => 'cash' === $args[3] ? PaymentStatus::PENDING : PaymentStatus::COMPLETED,
+					'paid_at' => 'cash' === $args[3] ? null : gmdate( 'Y-m-d H:i:s' ),
 				)
 			);
 		}

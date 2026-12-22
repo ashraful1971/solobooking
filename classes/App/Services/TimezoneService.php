@@ -60,6 +60,17 @@ class TimezoneService {
 		return $dt;
 	}
 
+	/** Business-local rendering of a UTC `Y-m-d H:i:s` string, or null when it cannot be parsed. */
+	public function utcToLocal( string $utc, string $format = 'Y-m-d H:i:s' ): ?string {
+		$instant = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $utc, new DateTimeZone( 'UTC' ) );
+
+		if ( false === $instant || $instant->format( 'Y-m-d H:i:s' ) !== $utc ) {
+			return null;
+		}
+
+		return $instant->setTimezone( $this->getBusinessTimezone() )->format( $format );
+	}
+
 	/**
 	 * Parse a business-timezone wall time straight to UTC. Null on a non-existent
 	 * (DST gap) wall time.

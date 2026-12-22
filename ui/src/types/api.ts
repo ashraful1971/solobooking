@@ -141,13 +141,68 @@ export interface ClientProfile {
 	today: string;
 }
 
-export interface Payment {
+export type PaymentState = 'pending' | 'completed' | 'rejected' | 'refunded' | 'closed';
+export type PaymentMethodKey = 'stripe' | 'cash';
+export type PaymentPeriod =
+	| 'today'
+	| 'last_7_days'
+	| 'last_30_days'
+	| 'this_month'
+	| 'last_month'
+	| 'all';
+
+export interface PaymentBooking {
+	id: number;
+	name: string;
+	email: string;
+	phone: string | null;
+	status: BookingStatus;
+	amount: number;
+	paid_amount: number;
+	start_local: string;
+	end_local: string;
+	booking_type_id: number;
+	service: string | null;
+}
+
+export interface PaymentRow {
 	id: number;
 	amount: number;
-	method: string;
+	refunded_amount: number;
+	received_amount: number;
+	method: PaymentMethodKey;
+	status: PaymentStatus;
+	state: PaymentState;
 	transaction_id: string | null;
-	status: string;
+	reference: string;
+	paid_at: string | null;
 	created_at: string;
+	occurred_at: string;
+	occurred_local: string;
+	is_deposit: boolean;
+	can_mark_paid: boolean;
+	booking: PaymentBooking | null;
+}
+
+export interface PaymentList extends PaginatedResponse< PaymentRow > {
+	count: number;
+	current_page: number;
+	today: string;
+}
+
+export interface MoneyCount {
+	amount: number;
+	count: number;
+}
+
+export interface PaymentSummary {
+	period: { start: string; end: string; days: number; today: string };
+	has_any: boolean;
+	received: MoneyCount;
+	methods: Record< PaymentMethodKey, MoneyCount >;
+	chart: { step: number; buckets: { start: string; end: string; amount: number }[] };
+	counts: Record< 'all' | PaymentState, number >;
+	cash_to_collect: MoneyCount & { items: PaymentRow[] };
 }
 
 export interface PaginatedResponse< T > {

@@ -110,4 +110,14 @@ final class TimezoneServiceTest extends TestCase {
 			$this->service( 'UTC' )->splitToLocalDays( '2024-06-10 10:00:00', '2024-06-10 09:00:00' )
 		);
 	}
+
+	public function test_utc_to_local_in_winter_summer_and_garbage(): void {
+		$ny = $this->service( 'America/New_York' );
+
+		$this->assertSame( '2026-12-19 21:00:00', $ny->utcToLocal( '2026-12-20 02:00:00' ) );
+		$this->assertSame( '2026-07-19 22:00:00', $ny->utcToLocal( '2026-07-20 02:00:00' ) );
+		$this->assertSame( '2026-12-19', $ny->utcToLocal( '2026-12-20 02:00:00', 'Y-m-d' ) );
+		$this->assertNull( $ny->utcToLocal( 'not a date' ) );
+		$this->assertNull( $ny->utcToLocal( '2026-02-30 10:00:00' ) );
+	}
 }

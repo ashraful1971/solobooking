@@ -111,10 +111,10 @@ class DashboardService {
 		$period = $this->statisticsPeriod( $range, $from, $to, $now );
 
 		$bookings = Booking::query()->notExpired()->createdIn( $period )->select( array( 'created_at' ) )->get();
-		$payments = Payment::query()->receivedIn( $period )->get();
+		$payments = Payment::query()->receivedIn( $period )->select( array( 'status', 'amount', 'refunded_amount', 'paid_at' ) )->get();
 
 		$created  = Series::byDay( $period, $bookings, static fn ( Booking $booking ) => $booking->created_at );
-		$received = Series::byDay( $period, $payments, static fn ( Payment $payment ) => $payment->completedAt(), static fn ( Payment $payment ) => $payment->keptAmount() );
+		$received = Series::byDay( $period, $payments, static fn ( Payment $payment ) => $payment->paid_at, static fn ( Payment $payment ) => $payment->netAmount() );
 
 		$days = array();
 		foreach ( $period->days() as $date ) {

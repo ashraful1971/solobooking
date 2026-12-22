@@ -137,7 +137,7 @@ stop when the callback returns `false`, and fall back to `id ASC` when the query
 
 ### Requirement: Relation counts and existence
 `with_count( $relation, $constraint = null )` SHALL add an integer `<relation>_count` attribute per row from a correlated sub-select over a `hasMany`
-relation (honouring the constraint); `where_has` / `where_doesnt_have` SHALL filter by existence of related rows. Unknown or non-`hasMany` relations throw `InvalidArgumentException`.
+relation (honouring the constraint); `where_has` / `where_doesnt_have` SHALL filter by existence of related rows over a `hasMany` or `hasOne` relation. Unknown relations, and non-`hasMany` relations passed to `with_count`, throw `InvalidArgumentException`.
 
 #### Scenario: Count per service
 - **WHEN** service A has 2 bookings and service B has none and `BookingType::query()->with_count( 'bookings' )->get()` runs
@@ -154,6 +154,10 @@ relation (honouring the constraint); `where_has` / `where_doesnt_have` SHALL fil
 #### Scenario: Count with pagination
 - **WHEN** a `with_count` query is paginated
 - **THEN** `total` equals the number of base rows and `bookings_count` is present on each result
+
+#### Scenario: Existence over hasOne
+- **WHEN** `Payment::query()->where_has( 'booking', fn ( $q ) => $q->holdingSlot() )` runs and one payment's booking is cancelled
+- **THEN** only payments whose booking holds a slot are returned, and `with_count( 'booking' )` throws
 
 ### Requirement: Grouped aggregates
 `sumBy( $groupColumn, $column )` SHALL return `array<string,int>` of sums per group value. `select_raw( $expression, $bindings )`, `group_by()` and

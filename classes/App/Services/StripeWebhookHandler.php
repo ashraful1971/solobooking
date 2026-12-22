@@ -62,28 +62,42 @@ class StripeWebhookHandler {
 	}
 
 	/**
-	 * A fully refunded charge marks the payment REFUNDED; a partial refund leaves it
-	 * COMPLETED and only records how much has been given back.
+	 * A fully refunded charge marks the payment REFUNDED with the whole amount refunded; a partial
+	 * refund leaves it COMPLETED and records how much has been given back. Stripe reports the
+	 * cumulative amount, so a late, smaller event never lowers it or reopens a full refund.
 	 */
 	private function recordRefund( $charge ): void {
 		if ( empty( $charge['payment_intent'] ) ) {
 			return;
 		}
 
-		$payment = Payment::query()->where( 'transaction_id', $charge['payment_intent'] )->first();
+		$this->bookingService->withSlotGuard(
+			null,
+			null,
+			null,
+			0,
+			static function () use ( $charge ) {
+				$payment = Payment::query()->where( 'transaction_id', $charge['payment_intent'] )->first();
 
-		if ( ! $payment ) {
-			return;
-		}
+				if ( ! $payment ) {
+					return;
+				}
 
-		if ( true === $charge['refunded'] ) {
-			$payment->update( array( 'status' => PaymentStatus::REFUNDED ) );
-			return;
-		}
+				if ( true === $charge['refunded'] || PaymentStatus::REFUNDED === $payment->status ) {
+					$payment->update(
+						array(
+							'status'          => PaymentStatus::REFUNDED,
+							'refunded_amount' => (int) $payment->amount,
+						)
+					);
+				} else {
+					$payment->update( array( 'refunded_amount' => max( (int) $payment->refunded_amount, min( (int) $payment->amount, (int) $charge['amount_refunded'] ) ) ) );
+				}
 
-		$data                    = is_array( $payment->data ) ? $payment->data : array();
-		$data['amount_refunded'] = (int) $charge['amount_refunded'];
-		$payment->update( array( 'data' => $data ) );
+				// bookings.paid_amount is always net of refunds; refunded_amount is the one record of the refund.
+				Booking::query()->where( 'payment_id', $payment->id )->update( array( 'paid_amount' => Payment::findOrFail( (int) $payment->id )->netAmount() ) );
+			}
+		);
 	}
 
 	/**
@@ -171,8 +185,9 @@ class StripeWebhookHandler {
 		}
 
 		$received = array(
-			'status' => PaymentStatus::COMPLETED,
-			'data'   => wp_json_encode( array_merge( $intent->toArray(), array( 'paid_at' => gmdate( 'Y-m-d H:i:s' ) ) ) ),
+			'status'  => PaymentStatus::COMPLETED,
+			'paid_at' => gmdate( 'Y-m-d H:i:s' ),
+			'data'    => wp_json_encode( $intent->toArray() ),
 		);
 		$paid     = (int) $intent['amount'];
 		$result   = array( 'payment_id' => $payment->id );

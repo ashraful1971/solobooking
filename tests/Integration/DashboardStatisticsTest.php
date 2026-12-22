@@ -22,13 +22,15 @@ class DashboardStatisticsTest extends DashboardTestCase {
 		$this->setTimestamp( 'sb_bookings', $booking->id, 'created_at', $at );
 	}
 
-	private function received( int $amount, string $at, array $data = array() ): void {
+	/** Completed at $at (or $receipt['paid_at']), last touched at $at. */
+	private function received( int $amount, string $at, array $receipt = array() ): void {
 		$payment = \Techimium\SoloBooking\App\Models\Payment::create(
 			array(
-				'amount' => $amount,
-				'method' => PaymentMethod::STRIPE,
-				'status' => PaymentStatus::COMPLETED,
-				'data'   => $data,
+				'amount'          => $amount,
+				'method'          => PaymentMethod::STRIPE,
+				'status'          => PaymentStatus::COMPLETED,
+				'paid_at'         => $receipt['paid_at'] ?? $at,
+				'refunded_amount' => $receipt['refunded_amount'] ?? 0,
 			)
 		);
 		$this->setTimestamp( 'sb_payments', $payment->id, 'updated_at', $at );
@@ -65,7 +67,7 @@ class DashboardStatisticsTest extends DashboardTestCase {
 	}
 
 	public function test_partial_refunds_are_netted_and_paid_at_wins(): void {
-		$this->received( 2000, '2026-12-16 09:00:00', array( 'amount_refunded' => 500 ) );
+		$this->received( 2000, '2026-12-16 09:00:00', array( 'refunded_amount' => 500 ) );
 		$this->received( 1000, '2026-12-16 09:00:00', array( 'paid_at' => '2026-12-12 10:00:00' ) );
 
 		$days = array_column( $this->stats()['days'], 'received', 'date' );
@@ -75,7 +77,7 @@ class DashboardStatisticsTest extends DashboardTestCase {
 	}
 
 	public function test_a_refund_after_the_period_still_counts_on_the_completion_day(): void {
-		$this->received( 2000, '2026-12-20 09:00:00', array( 'paid_at' => '2026-12-16 09:00:00', 'amount_refunded' => 500 ) );
+		$this->received( 2000, '2026-12-20 09:00:00', array( 'paid_at' => '2026-12-16 09:00:00', 'refunded_amount' => 500 ) );
 
 		$this->assertSame( 1500, $this->stats()['totals']['received'] );
 	}

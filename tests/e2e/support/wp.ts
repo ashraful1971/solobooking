@@ -114,6 +114,14 @@ export function findBooking( email: string ) {
 	);
 }
 
+/** Updates the payment of the booking with this email (e.g. status, refunded_amount, transaction_id). */
+export function updatePayment( email: string, fields: Record< string, string | number | null > ): void {
+	run( [
+		'eval',
+		`$b = \\Techimium\\SoloBooking\\App\\Models\\Booking::query()->where( 'email', ${ JSON.stringify( email ) } )->first(); \\Techimium\\SoloBooking\\App\\Models\\Payment::query()->where( 'id', $b->payment_id )->update( json_decode( ${ JSON.stringify( JSON.stringify( fields ) ) }, true ) );`,
+	] );
+}
+
 export function purgeBookings( emailPrefix: string ): void {
 	script( 'bookings.php', 'purge', emailPrefix );
 }
