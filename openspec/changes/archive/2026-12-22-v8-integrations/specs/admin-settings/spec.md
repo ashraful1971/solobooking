@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Stripe connection status in Settings → Payments
-Settings → Payments SHALL show a "Card payments" row with a status badge and a button that opens the "Set up Stripe" dialog. The badge SHALL read "Connected" (with the key mode) when the server reports `stripe.ready`, "Incomplete" when only some keys are saved, and "Not connected" otherwise; the button reads "Set up Stripe" or "Manage".
+Settings → Payments SHALL show a "Card payments" row with a status badge and a button that opens the "Set up Stripe" dialog. The badge SHALL read "Connected" (with the key mode) when the server reports `stripe.ready`, "Needs attention" when the publishable and secret keys come from different modes, "Incomplete" when only some keys are saved, and "Not connected" otherwise; the button reads "Manage" when connected or needing attention, else "Set up Stripe".
 
 #### Scenario: Not connected
 - **WHEN** the owner opens Settings → Payments with no Stripe keys saved
@@ -17,7 +17,7 @@ Settings → Payments SHALL show a "Card payments" row with a status badge and a
 
 #### Scenario: Key modes disagree
 - **WHEN** the publishable key is `pk_live_…` and the secret key is `sk_test_…`
-- **THEN** the dialog and row show a warning notice that the keys are from different modes
+- **THEN** the badge reads "Needs attention" (never "Connected"), the dialog and row show a warning notice that the keys come from different modes, and card payments are not offered to visitors
 
 #### Scenario: Load error
 - **WHEN** the options request fails
@@ -34,7 +34,7 @@ The "Set up Stripe" dialog SHALL show the saved/missing status of each key, the 
 
 #### Scenario: Save keys
 - **WHEN** the owner pastes valid keys and activates "Save keys"
-- **THEN** one `POST options` containing only the three Stripe keys is sent, the dialog closes, a "Stripe settings saved" toast appears, the row badge updates and focus returns to the row's button
+- **THEN** one `POST options` containing only the three Stripe keys is sent, the dialog closes, a "Stripe keys saved" toast appears, the row badge updates and focus returns to the row's button
 
 #### Scenario: Blank secret keeps the saved one
 - **WHEN** the owner changes only the publishable key and saves with the secret fields empty
@@ -50,15 +50,15 @@ The "Set up Stripe" dialog SHALL show the saved/missing status of each key, the 
 
 #### Scenario: Copy webhook URL
 - **WHEN** the owner activates the copy button next to the webhook URL
-- **THEN** the URL is on the clipboard, the button reads "Copied" for two seconds and an `aria-live` status announces it; if the clipboard is unavailable the URL text is selected and a hint says to press Ctrl/Cmd+C
+- **THEN** the URL is on the clipboard, the button reads "Copied" briefly; if the clipboard is unavailable the URL text is selected and a hint reads "Text selected. Use your device’s Copy command."
 
 #### Scenario: Insecure site
 - **WHEN** the site's home URL is not https
-- **THEN** the dialog shows a notice that Stripe only delivers live webhooks to public https addresses
+- **THEN** the dialog shows the notice "Stripe only sends webhooks to https addresses. Card bookings stay unpaid until this site uses https."
 
 #### Scenario: Check connection succeeds
 - **WHEN** keys are saved and the owner activates "Check connection" and Stripe accepts the key
-- **THEN** a success Notice reads "Stripe accepted your secret key (Test mode)." and a polite live region announces it; the notice also says the check does not test webhook delivery
+- **THEN** a Notice reads "Connected to Stripe in test mode. Your secret key works." and a polite live region announces it; the notice also says the check does not test webhook delivery
 
 #### Scenario: Check connection fails
 - **WHEN** Stripe rejects the key
@@ -70,7 +70,7 @@ The "Set up Stripe" dialog SHALL show the saved/missing status of each key, the 
 
 #### Scenario: Check throttled
 - **WHEN** the server answers 429 to a check
-- **THEN** the Notice reads "Please wait a moment before checking again."
+- **THEN** the Notice reads "Too many checks. Wait a minute and try again." and no global toast repeats it
 
 #### Scenario: Disconnect
 - **WHEN** the owner activates "Disconnect Stripe" and confirms the ConfirmDialog (tone danger)

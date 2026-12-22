@@ -19,6 +19,9 @@ class BookingForm extends Shortcode {
 	protected $name = 'solo-booking';
 
 	public function callback( $attributes, string $content = '', string $shortcode_tag = '' ) {
+		$attributes = shortcode_atts( array( 'design' => '' ), is_array( $attributes ) ? $attributes : array(), $this->name );
+		$design     = $this->design( $attributes['design'] );
+
 		if ( is_singular() ) {
 			( new BookingPage() )->recordIfMissing( (int) get_queried_object_id() );
 		}
@@ -68,7 +71,7 @@ class BookingForm extends Shortcode {
 				'business_name'   => BusinessProfile::name(),
 				'business_email'  => BusinessProfile::email(),
 				'success_message' => Option::get( 'success_message' ) ?: __( 'Thank you! Your booking is confirmed.', 'solo-booking' ),
-				'design'          => $this->design(),
+				'design'          => $design,
 			)
 		);
 
@@ -83,14 +86,16 @@ class BookingForm extends Shortcode {
 			'before'
 		);
 
-		return '<div id="solo-booking"></div>';
+		return '<div id="solo-booking" data-design="' . esc_attr( $design ) . '"></div>';
 	}
 
 	/**
 	 * The visitor form design: an owner's unsaved preview (`sb_design_preview`, never stored),
-	 * else the saved option, else the fallback.
+	 * else the block or shortcode `design`, else the saved option, else the fallback.
+	 *
+	 * @param mixed $override
 	 */
-	public function design(): string {
+	public function design( $override = null ): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview for administrators.
 		$preview = isset( $_GET['sb_design_preview'] ) ? FormDesign::sanitize( sanitize_text_field( wp_unslash( $_GET['sb_design_preview'] ) ) ) : null;
 
@@ -98,6 +103,6 @@ class BookingForm extends Shortcode {
 			return $preview;
 		}
 
-		return FormDesign::sanitize( Option::get( 'form_design' ) ) ?? FormDesign::FALLBACK;
+		return FormDesign::sanitize( $override ) ?? FormDesign::sanitize( Option::get( 'form_design' ) ) ?? FormDesign::FALLBACK;
 	}
 }

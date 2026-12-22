@@ -1,0 +1,60 @@
+/* Block editor preview card. The admin design system is not loaded in the editor. */
+.sb-block-preview {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px;
+	align-items: flex-start;
+	min-width: min(280px, 100%);
+	padding: 22px;
+	border: 1px solid #2f5bd0;
+	border-radius: 2px;
+	background: #fff;
+	color: #1e1e1e;
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	box-sizing: border-box;
+}
+.sb-block-preview__thumb {
+	flex: 0 0 140px;
+	inline-size: 140px;
+	block-size: auto;
+	max-inline-size: 100%;
+}
+.sb-block-preview__body {
+	display: grid;
+	flex: 1 1 260px;
+	gap: 10px;
+	justify-items: start;
+	min-inline-size: 0;
+}
+.sb-block-preview__title svg {
+	flex: none;
+}
+.sb-block-preview__title {
+	display: inline-flex;
+	gap: 8px;
+	align-items: center;
+	font-size: 15px;
+	font-weight: 600;
+}
+.sb-block-preview__text {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+.sb-block-preview__design {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+}
+.sb-block-preview__source {
+	padding: 2px 8px;
+	border-radius: 10px;
+	background: #f0f0f0;
+	color: #50575e;
+	font-weight: 500;
+}

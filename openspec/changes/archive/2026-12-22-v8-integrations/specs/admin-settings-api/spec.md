@@ -17,7 +17,7 @@
 
 #### Scenario: Mismatched modes
 - **WHEN** the publishable key is `pk_live_…` and the secret key `sk_test_…`
-- **THEN** `mode_mismatch` is true and `mode` is `test`
+- **THEN** `mode_mismatch` is true, `mode` is `test` and `ready` is false even with all three keys saved, because card payments would fail; `PaymentSettings::acceptsCard()` is false too, so the visitor form offers no card option
 
 #### Scenario: Restricted key prefix
 - **WHEN** the secret key starts `rk_live_`

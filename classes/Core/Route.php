@@ -431,18 +431,31 @@ class Route {
 			}
 		}
 
-		return function ( $restRequest ) {
+		// WordPress calls a permission callback again for the Allow header (rest_send_allow_header),
+		// so each request runs the middleware once and reuses the result; rate limits count it once.
+		$checked = new \SplObjectStorage();
+
+		return function ( $restRequest ) use ( $checked ) {
+			if ( is_object( $restRequest ) && $checked->contains( $restRequest ) ) {
+				return $checked[ $restRequest ];
+			}
+
+			$result  = true;
 			$request = Request::from_wp_rest_request( $restRequest );
 
 			foreach ( $this->middleware as $middleware ) {
 				$result = ( new $middleware() )->handle( $request );
 
 				if ( true !== $result ) {
-					return $result;
+					break;
 				}
 			}
 
-			return true;
+			if ( is_object( $restRequest ) ) {
+				$checked[ $restRequest ] = $result;
+			}
+
+			return $result;
 		};
 	}
 }

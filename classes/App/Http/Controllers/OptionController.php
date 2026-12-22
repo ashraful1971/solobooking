@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Services\OptionService;
 use Techimium\SoloBooking\App\Services\PaymentSettings;
+use Techimium\SoloBooking\App\Services\StripeConnection;
 use Techimium\SoloBooking\Core\Contracts\Request;
 use Techimium\SoloBooking\Core\Response;
 use Techimium\SoloBooking\Support\EmailTemplates;
@@ -33,6 +34,7 @@ class OptionController {
 		$payload                              = $response->get_data();
 		$payload['has_stripe_secret']         = $this->options->hasStripeSecret();
 		$payload['has_stripe_webhook_secret'] = $this->options->hasStripeWebhookSecret();
+		$payload['stripe']                    = ( new StripeConnection() )->status();
 		$payload['payments_blocked']          = ( new PaymentSettings() )->blocksPaidServices();
 		$payload['email_defaults']            = EmailTemplates::defaults();
 		$payload['email_placeholders']        = EmailTemplates::PLACEHOLDERS;

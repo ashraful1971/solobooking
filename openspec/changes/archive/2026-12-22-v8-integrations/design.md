@@ -10,6 +10,17 @@
 - `RateLimitMiddleware` skips users with `manage_options`, so it cannot throttle admin-only routes.
 - C9/C10 were authored in parallel; names marked ⟂ below must be reconciled with them at implementation start.
 
+## Reconciliation (task 0.1)
+
+- `form_design` validator: C9's `Enums/FormDesign` (reused as is). UI list: C9's `ui/src/lib/formDesigns.ts` (`formDesigns()`, `designLabel`, `isFormDesign`).
+- Booking form settings route: `admin.php?page=solo-booking#/settings/booking-form` (C9 `settingsPath('booking-form')`).
+- Config seam: `soloBooking.design` (key already added by C9's `BookingForm::design()`) + `data-design` on `#solo-booking`, both from one resolver. Per the lead's brief C11 owns the server seam; C10 only reads it (CONTRACTS lists C10 as owner, the brief wins).
+- C9's owner preview `?sb_design_preview=` (administrators only) stays first in the resolver: preview → block/shortcode override → `form_design` → coast. Visitors' `?design=`/`?sb_design_preview=` are ignored.
+- Payments mount point: C9's `features/settings/stripe/StripeRow.tsx` (rewritten here; `stripeReady()` kept for C9's callers, now `snapshot.stripe.ready`). C9's interim `useSaveStripeKeys` moved to `stripe/api.ts`.
+- Embed dialog: C4's `shared/setup/components/dialogs/EmbedView.tsx` already imports `lib/embed.ts`; no literal block name/shortcode elsewhere in `ui/src`.
+- Uninstall: the existing `_transient_sb_%` cleanup already covers `sb_stripe_check_<uid>`; no change to `uninstall.php`.
+- File placement: `stripeStatus.ts` lives in `features/settings/stripe/lib/` (feature-local), not `ui/src/lib/`.
+
 ## Decisions
 
 ### D1. Editor preview is a static, design-aware card (not ServerSideRender, not the live form)
@@ -48,7 +59,7 @@ more than one embed is ever supported. The front end (C10) reads `container.data
 No new GET endpoint: Settings already fetches options (`queryKeys.options`). A small
 `Services\StripeConnection::status()` returns the object below; `OptionController::index` appends it as
 `stripe` (same post-format append as `has_stripe_*`, which stay for back-compat). Mode comes from key prefixes
-(`sk_/rk_` + `test_|live_`), never from a Stripe call. *Rejected*: deriving flags in React from `has_*` (loses mode,
+(`sk_/rk_` + `test_|live_`), never from a Stripe call. Mixed modes (`pk_live_` with `sk_test_` or the reverse) are **not ready**: `PaymentSettings::acceptsCard()` returns false, so `ready` is false, the visitor form offers no card, and the UI shows "Needs attention" with the mismatch notice (lead decision after review). *Rejected*: deriving flags in React from `has_*` (loses mode,
 URL, `ready` parity with `PaymentSettings::acceptsCard()`).
 
 ### D6. "Check connection" is included, server-side, throttled, explicit
@@ -156,7 +167,14 @@ translated via the existing textdomain. New POT strings picked up by `bin/make-p
 - **Stripe timeout** blocks one PHP worker ≤ 10 s; throttled per user and admin-only.
 - **Webhook events**: V8 lists only `payment_intent.succeeded`; server also needs `charge.refunded` → shown (deviation).
 
+## Review follow-ups
+
+- Route middleware runs as `permission_callback`, which WordPress calls again for the Allow header (`rest_send_allow_header`). `Core\Route` now runs the middleware chain once per `WP_REST_Request` and reuses the result, so every rate limit (public booking, nonce, slots, services, manage, Stripe check) counts one real request once. Before, each counted twice.
+
 ## Known deviations from V8
+
+- Stripe dialog is taller than V8's (status list when keys are saved, webhook section, check) and scrolls inside the C1 dialog at 768px high and on phones; footer buttons stack full width ≤ 640px.
+- The editor preview card adds a design thumbnail and a "<Design> design · Site setting / Set on this block" line above V8's "Open settings" button.
 
 - Block editor: V8 shows a modal mock; production uses the native editor with a real block card (no simulated WP chrome).
 - Stripe dialog adds status list, webhook URL/events, "Check connection", "Disconnect Stripe" and https warning (V8 only has three fields and a preview-only reset).

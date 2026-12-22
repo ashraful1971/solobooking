@@ -10,6 +10,7 @@ use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Support\BusinessProfile;
 use Techimium\SoloBooking\Support\Pricing;
+use Techimium\SoloBooking\Support\StripeKeys;
 
 /**
  * Which payment methods the owner currently offers customers.
@@ -27,12 +28,17 @@ class PaymentSettings {
 	/**
 	 * Card payments need both Stripe keys and the webhook secret: without the webhook
 	 * nothing ever approves a paid booking, so the customer would be charged for a
-	 * slot that is released again after the hold expires.
+	 * slot that is released again after the hold expires. Keys from different modes
+	 * (test and live) cannot take a payment either.
 	 */
 	public function acceptsCard(): bool {
-		return '' !== (string) Option::get( 'stripe_publishable_key' )
-			&& '' !== (string) Option::get( 'stripe_secret_key' )
-			&& '' !== (string) Option::get( 'stripe_webhook_secret' );
+		$publishable = (string) Option::get( 'stripe_publishable_key' );
+		$secret      = (string) Option::get( 'stripe_secret_key' );
+
+		return '' !== $publishable
+			&& '' !== $secret
+			&& '' !== (string) Option::get( 'stripe_webhook_secret' )
+			&& ! StripeKeys::modesDiffer( $publishable, $secret );
 	}
 
 	/** No way to pay while an active service asks for money: customers cannot book it online. */

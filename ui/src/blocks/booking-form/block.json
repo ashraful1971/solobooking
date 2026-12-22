@@ -7,8 +7,15 @@
   "category": "widgets",
   "icon": "calendar-alt",
   "textdomain": "solo-booking",
+  "attributes": {
+    "design": {
+      "type": "string",
+      "enum": [ "coast", "bloom", "tempo" ]
+    }
+  },
   "supports": {
     "html": false
   },
-  "editorScript": "file:./index.js"
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css"
 }

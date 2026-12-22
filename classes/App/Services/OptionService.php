@@ -10,6 +10,7 @@ use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Enums\FormDesign;
 use Techimium\SoloBooking\Support\EmailTemplates;
+use Techimium\SoloBooking\Support\StripeKeys;
 use Techimium\SoloBooking\Support\WallClock;
 
 /**
@@ -157,6 +158,13 @@ class OptionService {
 
 		if ( array_key_exists( 'availability', $input ) && ! $this->isWeeklyHours( $input['availability'] ) ) {
 			$errors['availability'] = __( 'Each day needs valid hours that end after they start and do not overlap.', 'solo-booking' );
+		}
+
+		foreach ( StripeKeys::FIELDS as $key ) {
+			$error = array_key_exists( $key, $input ) ? StripeKeys::shapeError( $key, is_string( $input[ $key ] ) ? $input[ $key ] : '-' ) : null;
+			if ( null !== $error ) {
+				$errors[ $key ] = $error;
+			}
 		}
 
 		if ( $errors ) {

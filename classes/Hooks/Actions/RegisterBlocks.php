@@ -6,6 +6,8 @@ namespace Techimium\SoloBooking\Hooks\Actions;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\Enums\FormDesign;
 use Techimium\SoloBooking\Hooks\BaseHook;
 use Techimium\SoloBooking\Shortcodes\BookingForm;
 
@@ -28,11 +30,34 @@ class RegisterBlocks extends BaseHook {
 		);
 
 		if ( $block && ! empty( $block->editor_script_handles ) ) {
-			wp_set_script_translations( $block->editor_script_handles[0], 'solo-booking', SOLO_BOOKING_PLUGIN_PATH . 'languages' );
+			$handle = $block->editor_script_handles[0];
+			wp_set_script_translations( $handle, 'solo-booking', SOLO_BOOKING_PLUGIN_PATH . 'languages' );
+
+			add_action(
+				'enqueue_block_editor_assets',
+				function () use ( $handle ) {
+					$this->localizeEditor( $handle );
+				}
+			);
 		}
 	}
 
-	public function render(): string {
-		return ( new BookingForm() )->callback( array() );
+	/** The editor preview needs only the site design and where to change it: no public API calls. */
+	public function localizeEditor( string $handle ): void {
+		wp_localize_script(
+			$handle,
+			'soloBookingBlock',
+			array(
+				'siteDesign'  => FormDesign::sanitize( Option::get( 'form_design' ) ) ?? FormDesign::FALLBACK,
+				'settingsUrl' => admin_url( 'admin.php?page=solo-booking#/settings/booking-form' ),
+			)
+		);
+	}
+
+	/** @param array $attributes */
+	public function render( $attributes = array() ): string {
+		$design = is_array( $attributes ) && isset( $attributes['design'] ) ? $attributes['design'] : '';
+
+		return ( new BookingForm() )->callback( array( 'design' => $design ) );
 	}
 }

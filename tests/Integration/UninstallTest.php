@@ -53,6 +53,7 @@ class UninstallTest extends IntegrationTestCase {
 		wp_schedule_event( time(), 'hourly', 'solo_booking_send_reminders' );
 		set_transient( 'sb_slots_test', array( 1 ), HOUR_IN_SECONDS );
 		set_transient( 'sb_rate_test', 1, HOUR_IN_SECONDS );
+		set_transient( 'sb_stripe_check_1', 1, MINUTE_IN_SECONDS );
 		set_transient( 'unrelated_transient', 1, HOUR_IN_SECONDS );
 		update_option( 'sb_slots_version', 123 );
 		update_option( 'solo_booking_log_suffix', 'abc' );
@@ -68,6 +69,7 @@ class UninstallTest extends IntegrationTestCase {
 		$this->assertFalse( get_option( 'solo_booking_log_suffix' ) );
 		$this->assertFalse( get_transient( 'sb_slots_test' ) );
 		$this->assertFalse( get_transient( 'sb_rate_test' ) );
+		$this->assertFalse( get_transient( 'sb_stripe_check_1' ) );
 		$this->assertSame( 1, (int) get_transient( 'unrelated_transient' ) );
 		$this->assertFalse( wp_next_scheduled( self::CRON_HOOK ) );
 		$this->assertFalse( wp_next_scheduled( 'solo_booking_send_reminders' ) );

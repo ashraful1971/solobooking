@@ -57,6 +57,14 @@ function settingsPairs(): Pair[] {
 			v8: async page => page.locator( '[data-do="preview"]' ).click(),
 		},
 		{
+			...section( 'stripe-setup', 'payments' ),
+			plugin: async page => {
+				await page.getByRole( 'button', { name: /^(Set up Stripe|Manage)$/ } ).click();
+				await page.getByRole( 'dialog', { name: /Stripe$/ } ).waitFor();
+			},
+			v8: async page => page.locator( '[data-do="stripe"]' ).click(),
+		},
+		{
 			...section( 'save-failed', 'profile' ),
 			conceptQuery: '?state=save-error#profile',
 			plugin: async page => {

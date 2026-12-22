@@ -21,8 +21,10 @@ test.describe( 'get started journey', () => {
 
 		// Step 1: the Services editor opens straight away and returns here after a save.
 		await hero.getByRole( 'button', { name: 'Add service' } ).click();
-		await expect( page.getByRole( 'link', { name: 'Back to setup' } ) ).toBeVisible();
 		const editor = page.getByRole( 'dialog', { name: 'New service' } );
+		await expect( editor ).toBeVisible();
+		// The modal hides the page behind it from the accessibility tree, the return link included.
+		await expect( page.getByRole( 'link', { name: 'Back to setup', includeHidden: true } ) ).toBeAttached();
 		await editor.getByLabel( 'Service name' ).fill( 'Strategy session' );
 		await editor.getByLabel( 'Price (USD)' ).fill( '25' );
 		await editor.getByRole( 'button', { name: 'Create service' } ).click();

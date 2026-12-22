@@ -4,12 +4,12 @@ import { queryKeys } from '@/lib/queryKeys';
 import type { ApiResponse, ScheduleException } from '@/types/api';
 import type { Draft, DraftAction, PendingException } from './lib/draft';
 import { saveDraft, type SaveApi } from './lib/save';
+import { emptyStripeStatus, type StripeStatus } from './stripe/lib/stripeStatus';
 import { EMAIL_KINDS, type EmailDefaults } from './lib/templates';
 import { fromServer, serializeAvailability, type SettingsValues } from './lib/values';
 
 interface OptionsResponse extends ApiResponse< { name: string; value: string }[] > {
-	has_stripe_secret?: boolean;
-	has_stripe_webhook_secret?: boolean;
+	stripe?: StripeStatus;
 	payments_blocked?: boolean;
 	email_defaults?: EmailDefaults;
 	email_placeholders?: string[];
@@ -17,9 +17,7 @@ interface OptionsResponse extends ApiResponse< { name: string; value: string }[]
 
 export interface SettingsSnapshot {
 	values: SettingsValues;
-	stripePublishableKey: string;
-	hasStripeSecret: boolean;
-	hasStripeWebhookSecret: boolean;
+	stripe: StripeStatus;
 	emailDefaults: EmailDefaults;
 	placeholders: string[];
 }
@@ -39,9 +37,7 @@ export const useSettings = () =>
 			);
 			return {
 				values: fromServer( rows ),
-				stripePublishableKey: rows.stripe_publishable_key ?? '',
-				hasStripeSecret: Boolean( res.has_stripe_secret ),
-				hasStripeWebhookSecret: Boolean( res.has_stripe_webhook_secret ),
+				stripe: res.stripe ?? emptyStripeStatus(),
 				emailDefaults: res.email_defaults ?? emptyDefaults(),
 				placeholders: res.email_placeholders ?? [],
 			};
@@ -101,20 +97,6 @@ export const useSaveDraft = () => {
 			return outcome;
 		},
 		meta: { inlineError: true },
-	} );
-};
-
-export const useSaveStripeKeys = () => {
-	const queryClient = useQueryClient();
-	return useMutation( {
-		mutationFn: ( keys: Record< string, string > ) => api.post( 'options', keys ),
-		meta: { inlineError: true },
-		onSuccess: () =>
-			Promise.all(
-				[ queryKeys.options, queryKeys.setup ].map( queryKey =>
-					queryClient.invalidateQueries( { queryKey } ),
-				),
-			),
 	} );
 };
 

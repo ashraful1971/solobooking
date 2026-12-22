@@ -13,6 +13,7 @@ use Techimium\SoloBooking\App\Http\Controllers\PaymentController;
 use Techimium\SoloBooking\App\Http\Controllers\PreferenceController;
 use Techimium\SoloBooking\App\Http\Controllers\ScheduleExceptionController;
 use Techimium\SoloBooking\App\Http\Controllers\SetupController;
+use Techimium\SoloBooking\App\Http\Controllers\StripeController;
 use Techimium\SoloBooking\App\Http\Middlewares\AuthMiddleware;
 use Techimium\SoloBooking\App\Http\Middlewares\BookingTypesRateLimitMiddleware;
 use Techimium\SoloBooking\App\Http\Middlewares\ManageCancelMiddleware;
@@ -20,6 +21,7 @@ use Techimium\SoloBooking\App\Http\Middlewares\ManageRateLimitMiddleware;
 use Techimium\SoloBooking\App\Http\Middlewares\NonceRateLimitMiddleware;
 use Techimium\SoloBooking\App\Http\Middlewares\PublicBookingMiddleware;
 use Techimium\SoloBooking\App\Http\Middlewares\SlotsRateLimitMiddleware;
+use Techimium\SoloBooking\App\Http\Middlewares\StripeCheckThrottleMiddleware;
 use Techimium\SoloBooking\Core\Route;
 
 Route::set_namespace('solo-booking/v1');
@@ -51,6 +53,9 @@ Route::group(
 		Route::get('/options', [OptionController::class, 'index']);
 		Route::post('/options', [OptionController::class, 'store']);
 		Route::get('/options/{id}', [OptionController::class, 'show'])->where('id', '\d+');
+
+		Route::post('/stripe/check', [StripeController::class, 'check'])->middleware(StripeCheckThrottleMiddleware::class);
+		Route::delete('/stripe/connection', [StripeController::class, 'disconnect']);
 
 		// Payments are an audit trail: read-only.
 		Route::get('/payments/summary', [PaymentController::class, 'summary']);

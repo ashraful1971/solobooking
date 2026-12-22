@@ -133,6 +133,24 @@ export function setOption( name: string, value: string ): void {
 	] );
 }
 
+export function createPage( title: string, content: string ): number {
+	return Number(
+		run( [
+			'post',
+			'create',
+			'--post_type=page',
+			'--post_status=publish',
+			`--post_title=${ title }`,
+			`--post_content=${ content }`,
+			'--porcelain',
+		] ).trim(),
+	);
+}
+
+export function postContent( postId: number ): string {
+	return run( [ 'post', 'get', String( postId ), '--field=post_content' ] );
+}
+
 export function deletePage( postId: number ): void {
 	run( [ 'post', 'delete', String( postId ), '--force' ] );
 }

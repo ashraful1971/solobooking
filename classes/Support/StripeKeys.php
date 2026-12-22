@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\Support;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Stripe key shapes. Mode comes from the prefix, never from a Stripe call, and messages
+ * name the expected prefix without echoing the pasted value.
+ */
+final class StripeKeys {
+
+	public const PUBLISHABLE = 'stripe_publishable_key';
+	public const SECRET      = 'stripe_secret_key';
+	public const WEBHOOK     = 'stripe_webhook_secret';
+
+	public const FIELDS = array( self::PUBLISHABLE, self::SECRET, self::WEBHOOK );
+
+	private const SHAPES = array(
+		self::PUBLISHABLE => '/^pk_(test|live)_[A-Za-z0-9]+$/',
+		self::SECRET      => '/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/',
+		self::WEBHOOK     => '/^whsec_[A-Za-z0-9+\/=]+$/',
+	);
+
+	/** 'test' or 'live' for a publishable, secret or restricted key; null otherwise. */
+	public static function mode( string $key ): ?string {
+		return 1 === preg_match( '/^(?:pk|sk|rk)_(test|live)_/', trim( $key ), $match ) ? $match[1] : null;
+	}
+
+	/** True when both keys name a mode and the modes differ (a test key with a live one). */
+	public static function modesDiffer( string $publishable, string $secret ): bool {
+		$public = self::mode( $publishable );
+		$mode   = self::mode( $secret );
+
+		return null !== $public && null !== $mode && $public !== $mode;
+	}
+
+	/** Why $value cannot go in $field, or null when it fits (empty values are not checked here). */
+	public static function shapeError( string $field, string $value ): ?string {
+		$value = trim( $value );
+		if ( '' === $value || ! isset( self::SHAPES[ $field ] ) || 1 === preg_match( self::SHAPES[ $field ], $value ) ) {
+			return null;
+		}
+
+		$belongs = self::fieldOf( $value );
+
+		if ( self::PUBLISHABLE === $field ) {
+			return self::SECRET === $belongs || self::WEBHOOK === $belongs
+				? __( 'This is a secret, not a publishable key. Paste the publishable key, which starts with pk_test_ or pk_live_.', 'solo-booking' )
+				: __( 'Enter a publishable key that starts with pk_test_ or pk_live_.', 'solo-booking' );
+		}
+
+		if ( self::SECRET === $field ) {
+			if ( self::PUBLISHABLE === $belongs ) {
+				return __( 'This is a publishable key. Paste the secret key, which starts with sk_test_ or sk_live_.', 'solo-booking' );
+			}
+
+			return self::WEBHOOK === $belongs
+				? __( 'This is a webhook signing secret. Paste the secret key, which starts with sk_test_ or sk_live_.', 'solo-booking' )
+				: __( 'Enter a secret key that starts with sk_test_, sk_live_, rk_test_ or rk_live_.', 'solo-booking' );
+		}
+
+		return null !== $belongs && self::WEBHOOK !== $belongs
+			? __( 'This is an API key. Paste the webhook signing secret, which starts with whsec_.', 'solo-booking' )
+			: __( 'Enter a webhook signing secret that starts with whsec_.', 'solo-booking' );
+	}
+
+	private static function fieldOf( string $value ): ?string {
+		if ( 0 === strpos( $value, 'pk_' ) ) {
+			return self::PUBLISHABLE;
+		}
+
+		if ( 0 === strpos( $value, 'sk_' ) || 0 === strpos( $value, 'rk_' ) ) {
+			return self::SECRET;
+		}
+
+		return 0 === strpos( $value, 'whsec_' ) ? self::WEBHOOK : null;
+	}
+}
