@@ -8,7 +8,7 @@ Status after `v8-release-qa` (details and reasons in `openspec/changes/v8-releas
 - Done — Drop query-builder methods with no caller (`order_by_nulls_last`, `sumBy`).
 - Done — Single source for effective hours: `SlotService` reads `BusinessHours::sources()`.
 - Deferred — Zero-decimal currencies (JPY…): unsupported currencies are now refused by the server.
-- Done (no change needed) — Phone header offset: matches V8 once the concept's 32 px simulated admin bar is accounted for.
+- Done — Phone header offset: matches V8 once the concept's 32 px simulated admin bar is accounted for; the phone header buttons and title wrap were fixed in `PageHeader` (V8's compact phone rules).
 - Deferred — Container queries for the folded WP menu: viewport breakpoints kept; overflow tested at 961/1024/1200.
 - Done — Version 1.1.0 so the C5 migration runs on 1.0.0 sites; POT regenerated.
 - Done — Reduced-motion and pseudo-locale pass across all V8 screens (`tests/e2e/admin-qa.spec.ts`).

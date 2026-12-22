@@ -178,12 +178,13 @@ refunds (1.0.0 has no refund-aware screens to double count). Verify in the rehea
 - D16: the seed's DST-free `Etc/GMT±N` zone is swapped for a city with the same fixed offset while
   capturing, so the listing shows e.g. "Pago Pago (GMT-11)".
 
-- 7.6 review: no separate reviewer agent was available in this session, so the review of
-  `git diff feat/redesign...HEAD` was a self-review focused on the listed areas: every new REST route
-  sits behind `AuthMiddleware` (`manage_options` + REST nonce), public routes are unchanged, Stripe
-  secrets are redacted on read and never echoed, raw SQL fragments interpolate only code-built
-  placeholders or whitelisted sort keys, booking writes stay inside `withSlotGuard`. No finding;
-  an independent review before release is still recommended.
+- 7.6 review: an independent reviewer (not the implementer) checked b48900e..fac4d66 and the whole
+  branch against feat/redesign: upgrade path, uninstall residue, zip contents, secrets, REST permissions,
+  PHP 7.4 syntax, raw SQL placement, removed code still referenced, font subset coverage. It re-ran the
+  unit, integration, Jest and `admin-qa` suites, plus the version, POT and release checks. No blocker
+  or should-fix. Two nits: the follow-up note on the phone header (corrected), and `PageHeader`
+  picking text buttons by `whitespace-nowrap` (kept: fragile coupling, not a bug; revisit if header
+  buttons change).
 
 ## Deferred (with reason)
 
