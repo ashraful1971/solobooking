@@ -170,6 +170,11 @@ refunds (1.0.0 has no refund-aware screens to double count). Verify in the rehea
   calendar days (`[aria-pressed]`, contrast by design), the week panel's day tracks (`[data-date]`,
   longer accessible name than the visible day), and booking rows (`[data-booking]`) for the
   experimental label-in-name rule only, which counts the aria-hidden avatar initials as visible text.
+- Final visual sweep (all pairs × 1920/1366/1024/820/390, and folded): at ≤600 px the page header
+  missed V8's phone rule (`#tools` buttons 12 px text, 9 px padding), so Dashboard's New booking
+  wrapped to a second row; and the title block wrapped under the icon tile on Settings. Both fixed in
+  `PageHeader`; the header now matches V8 at 390. The 90 pairs also captured before C12 changed by
+  ≤1.3 points; no visual baseline needed updating (fonts subset without pixel change).
 - D16: the seed's DST-free `Etc/GMT±N` zone is swapped for a city with the same fixed offset while
   capturing, so the listing shows e.g. "Pago Pago (GMT-11)".
 
@@ -192,6 +197,10 @@ refunds (1.0.0 has no refund-aware screens to double count). Verify in the rehea
 ## Known deviations from V8
 
 - Folded-menu layouts follow viewport breakpoints (D10), as the concept does.
+- Composite differences that remain are data and clock (seeded dates, counts, zone label), the WP
+  shell (46 px phone admin bar, auto-folded menu at 820), and states already recorded in C1–C11
+  (e.g. the Stripe setup dialog shows the real key fields and webhook block where V8 shows a
+  preview-only form, so it is taller at 390 and 820).
 
 Deviations of C1–C11 stay recorded in their archived designs; new ones found in the final sweep are
 appended here.

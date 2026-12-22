@@ -15,7 +15,8 @@ const PageHeader = ( { title, tile, summary, actions, tools }: PageHeaderProps )
 		className="mb-[var(--sb-header-gap)] flex items-center gap-4 max-tablet:flex-wrap"
 	>
 		{ tile }
-		<div className="min-w-0">
+		{ /* Shrinks beside the tile instead of wrapping under it when the header wraps. */ }
+		<div className="min-w-0 max-tablet:flex-[1_1_0]">
 			<h1
 				tabIndex={ -1 }
 				className="text-title focus:outline-none leading-[1.23] font-[640] tracking-[-0.045em]"
@@ -28,8 +29,9 @@ const PageHeader = ( { title, tile, summary, actions, tools }: PageHeaderProps )
 		</div>
 		{ ( actions || tools ) && (
 			<div
-				className={ `ms-auto flex flex-wrap items-center gap-[10px] max-tablet:ms-0${
-					actions ? ' max-tablet:w-full' : ''
+				// V8 (#tools ≤600px): header buttons get 12px text and text buttons 9px padding, so one row fits a phone.
+				className={ `ms-auto flex flex-wrap items-center gap-[10px] max-tablet:ms-0 max-phone:[&_button.whitespace-nowrap]:px-[9px] max-phone:[&_button]:text-[12px] ${
+					actions ? 'max-tablet:w-full' : ''
 				}` }
 			>
 				{ tools }
