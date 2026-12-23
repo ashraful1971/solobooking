@@ -6,6 +6,8 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Exception;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Services\Booking\BookingService;
@@ -220,6 +222,28 @@ class AdminBookingTest extends IntegrationTestCase {
 		$this->assertSame( 409, $conflict->get_status() );
 		$this->assertSame( 'slot_unavailable', $conflict->get_data()['code'] );
 		$this->assertSame( $this->futureDate() . ' 13:00:00', Booking::find( $id )->start_local );
+	}
+
+	public function test_changing_a_free_booking_to_a_paid_service_leaves_the_deposit_to_collect(): void {
+		$free = $this->createBookingType(
+			[
+				'name'           => 'Free',
+				'price'          => 0,
+				'deposit_amount' => 0,
+			]
+		);
+		$paid = $this->createBookingType( [ 'name' => 'Paid' ] );
+		$booking = $this->bookAsAdmin( $this->payload( $free, '10:00' ) );
+		$this->assertNull( $booking->payment_id );
+
+		$payment = $this->editAsAdmin( $booking->id, $this->payload( $paid, '10:00' ) )->payment;
+
+		$this->assertSame( $paid->deposit(), $payment->amount );
+		$this->assertSame( PaymentMethod::CASH, $payment->method );
+		$this->assertSame( PaymentStatus::PENDING, $payment->status );
+
+		$this->service()->markPaid( $booking->id );
+		$this->assertSame( $paid->deposit(), Booking::findOrFail( $booking->id )->paid_amount );
 	}
 
 	public function test_a_service_change_reprices_a_pending_deposit(): void {

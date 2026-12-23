@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T14:08:02+00:00\n"
+"POT-Creation-Date: 2026-12-23T14:33:33+00:00\n"
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -819,23 +819,23 @@ msgstr ""
 msgid "This booking has a recorded payment. Cancel it instead to keep your payment records accurate."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:352
+#: app/Services/Booking/BookingService.php:361
 msgid "The service can't be changed after a payment was received."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:356
+#: app/Services/Booking/BookingService.php:365
 msgid "The service can't be changed while the client can still pay by card. An unfinished card payment closes by itself after about 30 minutes."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:376
+#: app/Services/Booking/BookingService.php:387
 msgid "A cancelled or expired booking cannot be marked as paid."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:380
+#: app/Services/Booking/BookingService.php:391
 msgid "There is no pending payment for this booking."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:384
+#: app/Services/Booking/BookingService.php:395
 msgid "Card payments are confirmed automatically once the customer has paid."
 msgstr ""
 

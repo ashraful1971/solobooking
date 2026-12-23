@@ -180,7 +180,7 @@ class BookingService {
 			$this->slots->bufferMinutes( $bookingType ),
 			function () use ( $booking, $columns, $serviceChanged, $bookingType ) {
 				if ( $serviceChanged ) {
-					$this->repricePayment( $booking, $bookingType->deposit() );
+					$columns['payment_id'] = $this->repricePayment( $booking, $bookingType->deposit() );
 				}
 
 				return $booking->update( $columns );
@@ -331,21 +331,30 @@ class BookingService {
 	}
 
 	/**
-	 * Set what is owed after the service changed.
+	 * Set what is owed after the service changed. A booking that was free so far owes the deposit at
+	 * the appointment.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param Booking $booking The booking being edited.
 	 * @param int     $deposit New deposit in minor units.
-	 * @return void
+	 * @return int|null Id of the booking's payment; null when nothing is owed.
 	 * @throws ValidationException When a payment was already received or is being made.
 	 */
-	private function repricePayment( Booking $booking, int $deposit ): void {
+	private function repricePayment( Booking $booking, int $deposit ): ?int {
 		// Read under the lock: a payment may have arrived since the booking was loaded.
 		$payment = $booking->payment_id ? Payment::find( $booking->payment_id ) : null;
 
 		if ( ! $payment ) {
-			return;
+			return $deposit > 0
+				? Payment::create(
+					[
+						'amount' => $deposit,
+						'method' => PaymentMethod::CASH,
+						'status' => PaymentStatus::PENDING,
+					]
+				)->id
+				: null;
 		}
 
 		if ( $payment->status === PaymentStatus::COMPLETED ) {
@@ -359,6 +368,8 @@ class BookingService {
 		if ( $payment->status === PaymentStatus::PENDING ) {
 			$payment->update( [ 'amount' => $deposit ] );
 		}
+
+		return $payment->id;
 	}
 
 	/**
