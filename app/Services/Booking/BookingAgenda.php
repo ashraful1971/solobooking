@@ -49,7 +49,7 @@ class BookingAgenda {
 	 * @return array<string,mixed> Page envelope.
 	 */
 	public function page( BookingFilters $filters, Pagination $pagination, ?int $locate = null ): array {
-		$located = null === $locate ? null : Booking::pageOf( $locate, $filters, $pagination->perPage );
+		$located = $locate === null ? null : Booking::pageOf( $locate, $filters, $pagination->perPage );
 
 		return Booking::query()
 			->filtered( $filters )

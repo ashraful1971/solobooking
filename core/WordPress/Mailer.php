@@ -28,7 +28,7 @@ class Mailer {
 	 */
 	public function send( string $to, string $subject, string $body, string $replyTo = '', array $attachments = [] ): void {
 		$headers = [ 'Content-Type: text/html; charset=UTF-8' ];
-		if ( '' !== $replyTo ) {
+		if ( $replyTo !== '' ) {
 			$headers[] = "Reply-To: {$replyTo}";
 		}
 

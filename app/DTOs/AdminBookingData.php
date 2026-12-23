@@ -112,7 +112,7 @@ final class AdminBookingData {
 		$dto->date           = $data['date'];
 		$dto->startTime      = $data['start_time'];
 		$dto->status         = ( $data['status'] ?? '' ) ?: null;
-		$dto->paid           = 'paid' === ( $data['payment_status'] ?? '' );
+		$dto->paid           = ( $data['payment_status'] ?? '' ) === 'paid';
 		$dto->notifyCustomer = filter_var( $data['notify_customer'] ?? false, FILTER_VALIDATE_BOOLEAN );
 
 		return $dto;
@@ -135,7 +135,7 @@ final class AdminBookingData {
 				'description'     => $this->description,
 				'status'          => $this->status,
 			],
-			static fn ( $value ) => null !== $value
+			static fn ( $value ) => $value !== null
 		);
 	}
 }

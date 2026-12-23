@@ -42,7 +42,7 @@ switch ( $action ) {
 					'email'           => $args[1],
 					'date'            => $args[2],
 					'start_time'      => $args[3],
-					'payment_status'  => isset( $args[4] ) && 'paid' === $args[4] ? 'paid' : 'unpaid',
+					'payment_status'  => isset( $args[4] ) && $args[4] === 'paid' ? 'paid' : 'unpaid',
 				]
 			)
 		);
@@ -61,9 +61,9 @@ switch ( $action ) {
 			$payment = Payment::create(
 				[
 					'amount'  => 1000,
-					'method'  => 'cash' === $args[3] ? PaymentMethod::CASH : PaymentMethod::STRIPE,
-					'status'  => 'cash' === $args[3] ? PaymentStatus::PENDING : PaymentStatus::COMPLETED,
-					'paid_at' => 'cash' === $args[3] ? null : gmdate( 'Y-m-d H:i:s' ),
+					'method'  => $args[3] === 'cash' ? PaymentMethod::CASH : PaymentMethod::STRIPE,
+					'status'  => $args[3] === 'cash' ? PaymentStatus::PENDING : PaymentStatus::COMPLETED,
+					'paid_at' => $args[3] === 'cash' ? null : gmdate( 'Y-m-d H:i:s' ),
 				]
 			);
 		}
@@ -75,13 +75,13 @@ switch ( $action ) {
 				'phone'           => '5550100',
 				'email'           => $args[1],
 				'amount'          => (int) $type->price,
-				'paid_amount'     => ( $payment && 'paid' === $args[3] ) ? 1000 : 0,
+				'paid_amount'     => ( $payment && $args[3] === 'paid' ) ? 1000 : 0,
 				'start_local'     => $start->format( 'Y-m-d H:i:s' ),
 				'end_local'       => $end->format( 'Y-m-d H:i:s' ),
 				'start_utc'       => $start->format( 'Y-m-d H:i:s' ),
 				'end_utc'         => $end->format( 'Y-m-d H:i:s' ),
 				'business_tz'     => 'UTC',
-				'status'          => isset( $args[4] ) && '-' !== $args[4] ? $args[4] : BookingStatus::APPROVED,
+				'status'          => isset( $args[4] ) && $args[4] !== '-' ? $args[4] : BookingStatus::APPROVED,
 			]
 		);
 		app( SlotService::class )->flushCache();

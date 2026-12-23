@@ -120,7 +120,7 @@ class BusinessHours {
 				continue;
 			}
 
-			$kind = ExceptionType::OPEN === $exception->type ? 'open' : 'blocked';
+			$kind = $exception->type === ExceptionType::OPEN ? 'open' : 'blocked';
 
 			foreach ( $this->tz->splitToLocalDays( $exception->start_utc, $exception->end_utc ) as $date => $spans ) {
 				foreach ( $spans as $span ) {
@@ -149,7 +149,7 @@ class BusinessHours {
 		$result  = [];
 
 		foreach ( $staged as $entry ) {
-			if ( ExceptionType::OPEN === $entry['type'] ) {
+			if ( $entry['type'] === ExceptionType::OPEN ) {
 				$open[ $entry['date'] ][] = [ $entry['start'], $entry['end'] ];
 			} else {
 				$blocked[ $entry['date'] ][] = [ $entry['start'], $entry['end'] ];

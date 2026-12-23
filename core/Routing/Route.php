@@ -367,10 +367,10 @@ class Route {
 		foreach ( $this->middleware as $middleware ) {
 			[ $class, $parameters ] = array_pad( explode( ':', $middleware, 2 ), 2, '' );
 
-			$parameters = '' === $parameters ? [] : explode( ',', $parameters );
+			$parameters = $parameters === '' ? [] : explode( ',', $parameters );
 			$result     = app( $class )->handle( $request, ...$parameters );
 
-			if ( true !== $result ) {
+			if ( $result !== true ) {
 				return $result;
 			}
 		}

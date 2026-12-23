@@ -120,7 +120,7 @@ class SlotService {
 	private function findService( int $id ): BookingType {
 		$bookingType = BookingType::find( $id );
 
-		if ( null === $bookingType ) {
+		if ( $bookingType === null ) {
 			throw new ModelNotFoundException( esc_html__( 'Unknown service.', 'solo-booking' ) );
 		}
 
@@ -140,7 +140,7 @@ class SlotService {
 	 */
 	public function getMonthlySlots( BookingType $bookingType, int $month, int $year, ?int $excludeBookingId = null ): array {
 		$cacheKey = sprintf( 'sb_slots_%s_%d_%d_%d', $this->cacheVersion(), $bookingType->id, $year, $month )
-			. ( null === $excludeBookingId ? '' : '_x' . $excludeBookingId );
+			. ( $excludeBookingId === null ? '' : '_x' . $excludeBookingId );
 		$cached   = get_transient( $cacheKey );
 
 		if ( $cached !== false ) {
@@ -298,9 +298,9 @@ class SlotService {
 	 */
 	public function resolve( BookingType $bookingType, string $date, string $startTime ): TimeSlot {
 		$time  = explode( '-', $startTime, 2 )[0];
-		$start = $this->tz->parseWallTime( $date, 5 === strlen( $time ) ? $time . ':00' : $time );
+		$start = $this->tz->parseWallTime( $date, strlen( $time ) === 5 ? $time . ':00' : $time );
 
-		if ( null === $start ) {
+		if ( $start === null ) {
 			throw new ValidationException( esc_html__( 'Invalid or unavailable time slot.', 'solo-booking' ) );
 		}
 
@@ -323,7 +323,7 @@ class SlotService {
 	public function assertBookable( BookingType $bookingType, TimeSlot $slot, ?int $excludeBookingId = null ): void {
 		$month  = (int) $slot->start->format( 'n' );
 		$year   = (int) $slot->start->format( 'Y' );
-		$booked = null === $excludeBookingId ? [] : $this->bookedRanges( $this->bufferMinutes( $bookingType ), $month, $year, $excludeBookingId );
+		$booked = $excludeBookingId === null ? [] : $this->bookedRanges( $this->bufferMinutes( $bookingType ), $month, $year, $excludeBookingId );
 		$slots  = $this->buildGenerator( $bookingType, $month, $year, $booked )->generateMonthlySlots();
 
 		$offeredStarts = array_map(
@@ -332,7 +332,7 @@ class SlotService {
 		);
 
 		if ( ! in_array( $slot->start->format( 'H:i:s' ), $offeredStarts, true ) ) {
-			throw new SlotUnavailableException( esc_html__( 'The selected time is no longer available.', 'solo-booking' ), null === $excludeBookingId ? Response::UNPROCESSABLE_ENTITY : Response::CONFLICT ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- status code.
+			throw new SlotUnavailableException( esc_html__( 'The selected time is no longer available.', 'solo-booking' ), $excludeBookingId === null ? Response::UNPROCESSABLE_ENTITY : Response::CONFLICT ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- status code.
 		}
 	}
 

@@ -108,7 +108,7 @@ switch ( $state ) {
 		Option::set( 'availability', wp_json_encode( $hours ) );
 		$type = $service();
 		Option::set( OptionName::BOOKING_PAGE, (string) $page() );
-		if ( 'quiet' === $state ) {
+		if ( $state === 'quiet' ) {
 			$pastBooking( $type );
 		}
 		break;

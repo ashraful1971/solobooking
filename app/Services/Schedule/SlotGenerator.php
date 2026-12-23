@@ -249,7 +249,7 @@ class SlotGenerator {
 		// A slot ending exactly at midnight formats as 00:00:00; compare it as
 		// end-of-day so the lexicographic overlap check stays correct (booked
 		// ranges already use the 24:00:00 sentinel from splitToLocalDays).
-		if ( '00:00:00' === $endWall ) {
+		if ( $endWall === '00:00:00' ) {
 			$endWall = '24:00:00';
 		}
 

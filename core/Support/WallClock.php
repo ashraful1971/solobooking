@@ -33,7 +33,7 @@ final class WallClock {
 		if ( ! is_string( $time ) || ! preg_match( '/^(\d{2}):(\d{2})(?::(\d{2}))?$/', $time, $parts ) ) {
 			return null;
 		}
-		if ( '23:59:59' === $time || '24:00' === $time || '24:00:00' === $time ) {
+		if ( $time === '23:59:59' || $time === '24:00' || $time === '24:00:00' ) {
 			return self::MIDNIGHT;
 		}
 
@@ -63,7 +63,7 @@ final class WallClock {
 			$start = is_array( $range ) ? self::minutes( $range['start'] ?? null ) : null;
 			$end   = is_array( $range ) ? self::minutes( $range['end'] ?? null ) : null;
 
-			if ( null === $start || null === $end || $end <= $start ) {
+			if ( $start === null || $end === null || $end <= $start ) {
 				return null;
 			}
 			$pairs[] = [ $start, $end ];

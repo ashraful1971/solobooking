@@ -107,7 +107,7 @@ class PaymentExport {
 			$booking ? $booking->email : '',
 			$booking && $booking->bookingType ? $booking->bookingType->name : '',
 			$this->tz->utcToLocal( $payment->occurredAt(), 'Y-m-d' ),
-			PaymentMethod::STRIPE === $payment->method ? __( 'Card', 'solo-booking' ) : __( 'Cash', 'solo-booking' ),
+			$payment->method === PaymentMethod::STRIPE ? __( 'Card', 'solo-booking' ) : __( 'Cash', 'solo-booking' ),
 			$payment->isDeposit() ? __( 'Deposit', 'solo-booking' ) : __( 'Full payment', 'solo-booking' ),
 			$this->stateLabel( $payment->displayState() ),
 			$currency,

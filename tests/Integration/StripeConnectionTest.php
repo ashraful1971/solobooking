@@ -88,7 +88,7 @@ class StripeConnectionTest extends IntegrationTestCase {
 		$this->assertFalse( $stripe['ready'] );
 		$this->assertSame( rest_url( 'solo-booking/v1/stripe/webhook' ), $stripe['webhook_url'] );
 		$this->assertSame( [ 'payment_intent.succeeded', 'charge.refunded' ], $stripe['webhook_events'] );
-		$this->assertSame( 'https' === wp_parse_url( $stripe['webhook_url'], PHP_URL_SCHEME ), $stripe['webhook_url_secure'] );
+		$this->assertSame( wp_parse_url( $stripe['webhook_url'], PHP_URL_SCHEME ) === 'https', $stripe['webhook_url_secure'] );
 	}
 
 	public function test_status_with_full_test_keys_is_ready_and_carries_no_secret(): void {
@@ -296,7 +296,7 @@ class StripeConnectionTest extends IntegrationTestCase {
 		foreach ( $headers as $name => $value ) {
 			$request->set_header( $name, $value );
 		}
-		if ( '' !== $body ) {
+		if ( $body !== '' ) {
 			$request->set_header( 'Content-Type', 'application/json' );
 			$request->set_body( $body );
 		}

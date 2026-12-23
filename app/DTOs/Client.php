@@ -107,7 +107,7 @@ final class Client {
 	public function __construct( Booking $group, Booking $newest, ?int $rebookTypeId = null ) {
 		$this->name          = $newest->name;
 		$this->email         = $newest->email;
-		$this->phone         = '' === $newest->phone ? null : $newest->phone;
+		$this->phone         = $newest->phone === '' ? null : $newest->phone;
 		$this->bookingsCount = (int) $group->bookings_count;
 		$this->totalPaid     = (int) $group->total_paid;
 		$this->isReturning   = (int) $group->confirmed_count >= 2;

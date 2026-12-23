@@ -64,7 +64,7 @@ class ManageLinks {
 	public function token( Booking $booking ): string {
 		$seed = (string) $booking->manage_seed;
 
-		if ( '' === $seed ) {
+		if ( $seed === '' ) {
 			$seed = bin2hex( random_bytes( 32 ) );
 			$booking->update( [ 'manage_seed' => $seed ] );
 		}
@@ -87,7 +87,7 @@ class ManageLinks {
 
 		$booking = Booking::find( (int) $parts[1] );
 
-		if ( ! $booking || '' === (string) $booking->manage_seed ) {
+		if ( ! $booking || (string) $booking->manage_seed === '' ) {
 			return null;
 		}
 

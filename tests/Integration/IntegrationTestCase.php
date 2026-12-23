@@ -80,7 +80,7 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	protected function dispatch( string $method, string $route, array $body = [], array $headers = [] ): WP_REST_Response {
 		$request = new WP_REST_Request( $method, '/solo-booking/v1' . $route );
 
-		if ( 'GET' === $method ) {
+		if ( $method === 'GET' ) {
 			$request->set_query_params( $body );
 		} else {
 			$request->set_header( 'Content-Type', 'application/json' );

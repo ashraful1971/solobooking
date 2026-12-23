@@ -157,7 +157,7 @@ trait BuildsConditions {
 	public function search( array $columns, string $term ): self {
 		$term = trim( $term );
 
-		if ( '' === $term || empty( $columns ) ) {
+		if ( $term === '' || empty( $columns ) ) {
 			return $this;
 		}
 
@@ -218,7 +218,7 @@ trait BuildsConditions {
 	 * @return self
 	 */
 	private function addCondition( array &$target, string $column, $operator, $value, int $argCount, bool $validate = true ): self {
-		if ( 2 === $argCount ) {
+		if ( $argCount === 2 ) {
 			$value    = $operator;
 			$operator = '=';
 		}

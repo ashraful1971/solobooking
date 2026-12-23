@@ -27,7 +27,7 @@ use Techimium\SoloBooking\Core\Foundation\Application;
 function app( ?string $abstract = null, array $parameters = [] ) {
 	$application = Application::getInstance();
 
-	if ( null === $abstract ) {
+	if ( $abstract === null ) {
 		return $application;
 	}
 

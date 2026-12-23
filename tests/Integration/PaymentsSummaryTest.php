@@ -326,7 +326,7 @@ class PaymentsSummaryTest extends PaymentsTestCase {
 					$code = $this->dispatch( 'POST', '/bookings/' . $booking->id . '/mark_paid' )->get_status();
 
 					$this->assertContains( $code, [ 200, 422 ], "$status/$method/$bookingStatus" );
-					$this->assertSame( 200 === $code, $row['can_mark_paid'], "$status/$method/$bookingStatus" );
+					$this->assertSame( $code === 200, $row['can_mark_paid'], "$status/$method/$bookingStatus" );
 				}
 			}
 		}

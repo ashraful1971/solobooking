@@ -54,7 +54,7 @@ trait CompilesSql {
 	protected function compileSelect(): string {
 		$parts = [];
 
-		if ( [ '*' ] !== $this->columns ) {
+		if ( $this->columns !== [ '*' ] ) {
 			$parts = $this->columns;
 		} elseif ( ! empty( $this->withCounts ) ) {
 			$parts[] = $this->table . '.*';
@@ -89,7 +89,7 @@ trait CompilesSql {
 		$inner          = $sub->compileConditions();
 		$this->bindings = array_merge( $this->bindings, $sub->bindings );
 
-		$extra = '' === $inner ? '' : ' AND (' . $inner . ')';
+		$extra = $inner === '' ? '' : ' AND (' . $inner . ')';
 
 		return '(SELECT ' . $select . ' FROM ' . $sub->table . ' WHERE ' . $link . $extra . ')';
 	}
@@ -133,12 +133,12 @@ trait CompilesSql {
 				$sql .= ' ORDER BY ' . implode( ', ', $orders );
 			}
 
-			if ( null !== $this->limit ) {
+			if ( $this->limit !== null ) {
 				$sql             .= ' LIMIT %d';
 				$this->bindings[] = $this->limit;
 			}
 
-			if ( null !== $this->offset ) {
+			if ( $this->offset !== null ) {
 				$sql             .= ' OFFSET %d';
 				$this->bindings[] = $this->offset;
 			}
@@ -157,7 +157,7 @@ trait CompilesSql {
 	protected function compileWhere(): string {
 		$conditions = $this->compileConditions();
 
-		return '' === $conditions ? '' : ' WHERE ' . $conditions;
+		return $conditions === '' ? '' : ' WHERE ' . $conditions;
 	}
 
 	/**
@@ -200,7 +200,7 @@ trait CompilesSql {
 	protected function compileCondition( array $condition ): string {
 		[ $column, $operator, $value ] = $condition;
 
-		if ( 'GROUP' === $operator ) {
+		if ( $operator === 'GROUP' ) {
 			$value->bindings = [];
 			$sql             = '(' . $value->compileConditions() . ')';
 			$this->bindings  = array_merge( $this->bindings, $value->bindings );
@@ -208,36 +208,36 @@ trait CompilesSql {
 			return $sql;
 		}
 
-		if ( 'LOWER' === $operator ) {
+		if ( $operator === 'LOWER' ) {
 			$this->bindings[] = $value;
 
 			return 'LOWER(' . $column . ') = LOWER(%s)';
 		}
 
-		if ( 'EXISTS' === $operator || 'NOT EXISTS' === $operator ) {
+		if ( $operator === 'EXISTS' || $operator === 'NOT EXISTS' ) {
 			return $operator . ' ' . $this->subquery( '1', $column, $value );
 		}
 
-		if ( null === $value ) {
-			if ( '=' === $operator ) {
+		if ( $value === null ) {
+			if ( $operator === '=' ) {
 				return $column . ' IS NULL';
 			}
 
-			if ( '!=' === $operator || '<>' === $operator ) {
+			if ( $operator === '!=' || $operator === '<>' ) {
 				return $column . ' IS NOT NULL';
 			}
 
 			throw new Exception( esc_html__( 'NULL can only be compared with =, != or <>.', 'solo-booking' ) );
 		}
 
-		if ( 'IN' === $operator || 'NOT IN' === $operator ) {
+		if ( $operator === 'IN' || $operator === 'NOT IN' ) {
 			if ( ! is_array( $value ) ) {
 				throw new Exception( esc_html__( 'IN requires an array of values.', 'solo-booking' ) );
 			}
 
 			// `IN ()` is invalid SQL; an empty set matches nothing (NOT IN: everything).
 			if ( empty( $value ) ) {
-				return 'IN' === $operator ? '0 = 1' : '1 = 1';
+				return $operator === 'IN' ? '0 = 1' : '1 = 1';
 			}
 
 			$this->bindings = array_merge( $this->bindings, array_values( $value ) );

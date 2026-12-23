@@ -29,7 +29,7 @@ class PolishQaFindingsTest extends IntegrationTestCase {
 			$overrides
 		);
 
-		if ( null !== $paymentStatus ) {
+		if ( $paymentStatus !== null ) {
 			$payment            = Payment::create(
 				[
 					'amount' => 2000,

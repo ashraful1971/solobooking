@@ -19,7 +19,7 @@ class ArchitectureTest extends TestCase {
 
 		foreach ( $directories as $directory ) {
 			foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( self::ROOT . $directory, RecursiveDirectoryIterator::SKIP_DOTS ) ) as $file ) {
-				if ( 'php' === $file->getExtension() ) {
+				if ( $file->getExtension() === 'php' ) {
 					$sources[ substr( $file->getPathname(), strlen( self::ROOT ) ) ] = (string) file_get_contents( $file->getPathname() );
 				}
 			}

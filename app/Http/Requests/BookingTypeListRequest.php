@@ -62,7 +62,7 @@ class BookingTypeListRequest extends FormRequest {
 		return new BookingTypeFilters(
 			$this->string( 'status', 'all' ),
 			$this->string( 'search' ),
-			'desc' === strtolower( $this->string( 'direction' ) ) ? 'desc' : 'asc'
+			strtolower( $this->string( 'direction' ) ) === 'desc' ? 'desc' : 'asc'
 		);
 	}
 

@@ -287,7 +287,7 @@ class Application extends Container {
 	protected function registerHooks(): void {
 		foreach ( $this->hooks as $hook ) {
 			$instance = $this->resolve( $hook, Hook::class );
-			$register = Hook::FILTER === $instance->getType() ? 'add_filter' : 'add_action';
+			$register = $instance->getType() === Hook::FILTER ? 'add_filter' : 'add_action';
 
 			$register( $instance->getName(), [ $instance, 'handle' ], $instance->getPriority(), $instance->getArgsCount() );
 		}

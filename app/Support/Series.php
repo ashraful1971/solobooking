@@ -37,8 +37,8 @@ final class Series {
 			$stamp = $timestamp( $row );
 			$day   = is_string( $stamp ) ? $period->localDay( $stamp ) : null;
 
-			if ( null !== $day ) {
-				$series[ $day ] += null === $value ? 1 : (int) $value( $row );
+			if ( $day !== null ) {
+				$series[ $day ] += $value === null ? 1 : (int) $value( $row );
 			}
 		}
 

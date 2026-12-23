@@ -85,7 +85,7 @@ class BookingType extends Model {
 	public static function findOrInvalid( int $id ): self {
 		$bookingType = static::find( $id );
 
-		if ( null === $bookingType ) {
+		if ( $bookingType === null ) {
 			throw new ValidationException( esc_html( static::notFoundMessage() ) );
 		}
 
@@ -125,7 +125,7 @@ class BookingType extends Model {
 	 * @return QueryBuilder
 	 */
 	public static function scopeStatus( QueryBuilder $query, string $status ): QueryBuilder {
-		return $query->when( 'active' === $status || 'hidden' === $status, static fn ( $q ) => $q->where( 'active', 'active' === $status ? 1 : 0 ) );
+		return $query->when( $status === 'active' || $status === 'hidden', static fn ( $q ) => $q->where( 'active', $status === 'active' ? 1 : 0 ) );
 	}
 
 	/**

@@ -73,7 +73,7 @@ class SendBookingNotification extends Hook {
 
 		// The owner made an admin booking themselves: no alert for it, and the
 		// customer is only emailed when the owner asked for that.
-		if ( 'admin' === ( $context['source'] ?? '' ) ) {
+		if ( ( $context['source'] ?? '' ) === 'admin' ) {
 			if ( ! empty( $context['notify_customer'] ) ) {
 				app( BookingMailer::class )->notifyCustomerOnly( $booking );
 			}

@@ -28,7 +28,7 @@ class PaymentsListTest extends PaymentsTestCase {
 			$this->pay( [ 'method' => PaymentMethod::CASH ], [], $this->ago( 1 + $i / 10 ) );
 		}
 		for ( $i = 0; $i < 16; $i++ ) {
-			$this->pay( [ 'status' => 0 === $i % 2 ? PaymentStatus::REJECTED : PaymentStatus::COMPLETED ], [], $this->ago( 2 ) );
+			$this->pay( [ 'status' => $i % 2 === 0 ? PaymentStatus::REJECTED : PaymentStatus::COMPLETED ], [], $this->ago( 2 ) );
 		}
 
 		$page = $this->get(

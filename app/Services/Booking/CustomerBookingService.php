@@ -99,7 +99,7 @@ class CustomerBookingService {
 			$hours = $this->settings->cancelCutoffHours();
 
 			throw new ValidationException(
-				0 === $hours
+				$hours === 0
 					? esc_html__( 'This booking has already started, so it can no longer be cancelled online.', 'solo-booking' )
 					/* translators: %d: number of hours */
 					: esc_html( sprintf( _n( 'Bookings can only be cancelled online more than %d hour before they start. Please contact us.', 'Bookings can only be cancelled online more than %d hours before they start. Please contact us.', $hours, 'solo-booking' ), $hours ) )
@@ -122,7 +122,7 @@ class CustomerBookingService {
 	private function findOrFail( string $token ): Booking {
 		$booking = $this->links->find( $token );
 
-		if ( null === $booking ) {
+		if ( $booking === null ) {
 			throw new ModelNotFoundException( esc_html( Booking::notFoundMessage() ) );
 		}
 

@@ -138,7 +138,7 @@ class HoursPreviewRequest extends FormRequest {
 		$start = is_array( $range ) ? WallClock::minutes( $range['start'] ?? null ) : null;
 		$end   = is_array( $range ) ? WallClock::minutes( $range['end'] ?? null ) : null;
 
-		if ( null === $start || null === $end || $end <= $start ) {
+		if ( $start === null || $end === null || $end <= $start ) {
 			$this->fail();
 		}
 

@@ -222,7 +222,7 @@ class QueryBuilder {
 	 * @throws Exception
 	 */
 	public static function raw( string $sql, array $bindings = [] ) {
-		if ( '' === trim( $sql ) ) {
+		if ( trim( $sql ) === '' ) {
 			throw new Exception( esc_html__( 'Raw SQL query cannot be empty', 'solo-booking' ) );
 		}
 
@@ -232,7 +232,7 @@ class QueryBuilder {
 			$sql = $instance->db->prepare( $sql, $bindings );
 		}
 
-		$isSelect = 'SELECT' === strtoupper( explode( ' ', ltrim( $sql ), 2 )[0] );
+		$isSelect = strtoupper( explode( ' ', ltrim( $sql ), 2 )[0] ) === 'SELECT';
 		$result   = $isSelect ? $instance->db->get_results( $sql ) : $instance->db->query( $sql );
 
 		$instance->checkError();
@@ -321,7 +321,7 @@ class QueryBuilder {
 	public function when( $condition, callable $then, ?callable $otherwise = null ): self {
 		if ( $condition ) {
 			$then( $this, $condition );
-		} elseif ( null !== $otherwise ) {
+		} elseif ( $otherwise !== null ) {
 			$otherwise( $this, $condition );
 		}
 
@@ -341,16 +341,16 @@ class QueryBuilder {
 	 */
 	public function sortBy( ?string $key, ?string $direction = 'asc', ?array $allowed = null ): self {
 		$map    = $allowed ?? ( $this->model ? $this->model::sortable() : [] );
-		$column = null !== $key ? ( $map[ $key ] ?? null ) : null;
+		$column = $key !== null ? ( $map[ $key ] ?? null ) : null;
 
-		if ( null === $column ) {
+		if ( $column === null ) {
 			return $this;
 		}
 
-		$direction = 'desc' === strtolower( (string) $direction ) ? 'DESC' : 'ASC';
+		$direction = strtolower( (string) $direction ) === 'desc' ? 'DESC' : 'ASC';
 		$this->orderBy( $column, $direction );
 
-		if ( null === $allowed && 'id' !== $column ) {
+		if ( $allowed === null && $column !== 'id' ) {
 			$this->orderBy( 'id', $direction );
 		}
 
@@ -402,7 +402,7 @@ class QueryBuilder {
 			throw new Exception( esc_html__( 'Invalid ORDER BY column.', 'solo-booking' ) );
 		}
 
-		$this->orderBys[] = [ $column, 'ASC' === strtoupper( $order ) ? 'ASC' : 'DESC' ];
+		$this->orderBys[] = [ $column, strtoupper( $order ) === 'ASC' ? 'ASC' : 'DESC' ];
 
 		return $this;
 	}

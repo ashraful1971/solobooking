@@ -45,7 +45,7 @@ foreach ( get_posts(
 Option::written();
 app( SlotService::class )->flushCache();
 
-if ( 'fresh' === $mode ) {
+if ( $mode === 'fresh' ) {
 	echo "reset: fresh\n";
 	return;
 }

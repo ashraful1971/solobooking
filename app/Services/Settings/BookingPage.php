@@ -35,7 +35,7 @@ class BookingPage {
 	public function current(): ?WP_Post {
 		$page = $this->recorded();
 
-		if ( null !== $page ) {
+		if ( $page !== null ) {
 			return $page;
 		}
 
@@ -69,7 +69,7 @@ class BookingPage {
 	public function url(): string {
 		$page = $this->recorded();
 
-		return null !== $page ? (string) get_permalink( $page ) : home_url( '/' );
+		return $page !== null ? (string) get_permalink( $page ) : home_url( '/' );
 	}
 
 	/**
@@ -81,7 +81,7 @@ class BookingPage {
 	 * @return void
 	 */
 	public function recordIfMissing( int $postId ): void {
-		if ( $postId > 0 && null === $this->recorded() ) {
+		if ( $postId > 0 && $this->recorded() === null ) {
 			$this->record( $postId );
 		}
 	}
@@ -95,7 +95,7 @@ class BookingPage {
 	 * @return array{id: int, title: string, url: string, edit_url: ?string}|null
 	 */
 	public function summary( ?WP_Post $page ): ?array {
-		if ( null === $page ) {
+		if ( $page === null ) {
 			return null;
 		}
 
@@ -122,7 +122,7 @@ class BookingPage {
 			5,
 			function () {
 				$page    = $this->current();
-				$created = null === $page;
+				$created = $page === null;
 
 				if ( $created ) {
 					$id = wp_insert_post(
@@ -164,7 +164,7 @@ class BookingPage {
 
 		$post = get_post( $id );
 
-		return $post && 'publish' === $post->post_status ? $post : null;
+		return $post && $post->post_status === 'publish' ? $post : null;
 	}
 
 	/**

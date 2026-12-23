@@ -115,7 +115,7 @@ class CreateBookingsTable extends Migration {
 			)
 		);
 
-		if ( null !== $exists ) {
+		if ( $exists !== null ) {
 			return;
 		}
 

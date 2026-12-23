@@ -86,7 +86,7 @@ class QueryLayerTest extends IntegrationTestCase {
 
 	public function test_when_skips_or_applies_a_condition(): void {
 		$builder = static function ( string $status ): QueryBuilder {
-			return Booking::query()->when( '' !== $status, static fn ( $q ) => $q->where( 'status', $status ) );
+			return Booking::query()->when( $status !== '', static fn ( $q ) => $q->where( 'status', $status ) );
 		};
 
 		$this->assertStringNotContainsString( 'WHERE', $this->sql( $builder( '' ) ) );

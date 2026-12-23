@@ -56,7 +56,7 @@ trait QueriesAgenda {
 	 * @return QueryBuilder
 	 */
 	public static function scopeStatus( QueryBuilder $query, string $status ): QueryBuilder {
-		return $query->when( '' !== $status && 'all' !== $status, static fn ( $q ) => $q->where( 'status', $status ) );
+		return $query->when( $status !== '' && $status !== 'all', static fn ( $q ) => $q->where( 'status', $status ) );
 	}
 
 	/**
@@ -71,7 +71,7 @@ trait QueriesAgenda {
 	public static function scopeMatching( QueryBuilder $query, string $term ): QueryBuilder {
 		$term = trim( $term );
 
-		if ( '' === $term ) {
+		if ( $term === '' ) {
 			return $query;
 		}
 
@@ -128,7 +128,7 @@ trait QueriesAgenda {
 	 * @return QueryBuilder
 	 */
 	public static function scopeOfType( QueryBuilder $query, ?int $bookingTypeId ): QueryBuilder {
-		return $query->when( null !== $bookingTypeId, static fn ( $q ) => $q->where( 'booking_type_id', $bookingTypeId ) );
+		return $query->when( $bookingTypeId !== null, static fn ( $q ) => $q->where( 'booking_type_id', $bookingTypeId ) );
 	}
 
 	/**
@@ -145,7 +145,7 @@ trait QueriesAgenda {
 			->status( (string) $filters->status )
 			->matching( $filters->search )
 			->ofType( $filters->bookingTypeId )
-			->when( null !== $filters->date, static fn ( $q ) => $q->startingIn( $filters->date ) );
+			->when( $filters->date !== null, static fn ( $q ) => $q->startingIn( $filters->date ) );
 	}
 
 	/**
@@ -195,11 +195,11 @@ trait QueriesAgenda {
 
 		$booking = static::query()->filtered( $filters )->where( 'id', $id )->first();
 
-		if ( null === $booking ) {
+		if ( $booking === null ) {
 			return null;
 		}
 
-		$before = 'past' === $filters->view ? '>' : '<';
+		$before = $filters->view === 'past' ? '>' : '<';
 		$start  = $booking->start_utc;
 		$count  = static::query()
 			->filtered( $filters )

@@ -25,7 +25,7 @@ require dirname( __DIR__, 2 ) . '/e2e/fixtures/reset.php';
 
 $timezone = null;
 for ( $offset = -12; $offset <= 14; $offset++ ) {
-	$zone = 0 === $offset ? 'UTC' : sprintf( 'Etc/GMT%+d', -$offset );
+	$zone = $offset === 0 ? 'UTC' : sprintf( 'Etc/GMT%+d', -$offset );
 	$hour = (int) ( new DateTimeImmutable( 'now', new DateTimeZone( $zone ) ) )->format( 'G' );
 	if ( $hour >= 7 && $hour < 9 ) {
 		$timezone = $zone;
@@ -131,7 +131,7 @@ foreach ( $schedule as $i => list( $day, $minute, $typeKey, $name, $status, $pay
 	$type    = $types[ $typeKey ];
 	$start   = $today->modify( ( $day - 16 ) . ' days' )->setTime( intdiv( $minute, 60 ), $minute % 60 );
 	$end     = $start->modify( '+' . (int) $type->duration . ' minutes' );
-	$deposit = DepositType::PERCENT === $type->deposit_type
+	$deposit = $type->deposit_type === DepositType::PERCENT
 		? (int) round( $type->price * $type->deposit_amount / 100 )
 		: (int) $type->deposit_amount;
 
@@ -140,8 +140,8 @@ foreach ( $schedule as $i => list( $day, $minute, $typeKey, $name, $status, $pay
 		$paymentId = Payment::create(
 			[
 				'amount' => $deposit,
-				'method' => 'paid' === $payment ? PaymentMethod::STRIPE : PaymentMethod::CASH,
-				'status' => 'paid' === $payment ? PaymentStatus::COMPLETED : PaymentStatus::PENDING,
+				'method' => $payment === 'paid' ? PaymentMethod::STRIPE : PaymentMethod::CASH,
+				'status' => $payment === 'paid' ? PaymentStatus::COMPLETED : PaymentStatus::PENDING,
 			]
 		)->id;
 	}
@@ -154,7 +154,7 @@ foreach ( $schedule as $i => list( $day, $minute, $typeKey, $name, $status, $pay
 			'email'           => strtolower( str_replace( ' ', '.', $name ) ) . '@example.com',
 			'phone'           => '+1 202 555 01' . str_pad( (string) $i, 2, '0', STR_PAD_LEFT ),
 			'amount'          => (int) $type->price,
-			'paid_amount'     => 'paid' === $payment ? $deposit : 0,
+			'paid_amount'     => $payment === 'paid' ? $deposit : 0,
 			'start_local'     => $start->format( 'Y-m-d H:i:s' ),
 			'end_local'       => $end->format( 'Y-m-d H:i:s' ),
 			'start_utc'       => $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
@@ -196,7 +196,7 @@ foreach ( [
 		$booking->update(
 			[
 				'payment_id' => Payment::create(
-					16 === $id ? [
+					$id === 16 ? [
 						'amount'          => (int) $booking->amount,
 						'method'          => PaymentMethod::STRIPE,
 						'status'          => PaymentStatus::REFUNDED,
@@ -213,12 +213,12 @@ foreach ( [
 		);
 	}
 	$payment = Payment::find( $booking->payment_id );
-	if ( 13 === $id ) {
+	if ( $id === 13 ) {
 		$payment->update( [ 'method' => PaymentMethod::CASH ] );
-	} elseif ( PaymentMethod::STRIPE === $payment->method && ! $payment->transaction_id ) {
+	} elseif ( $payment->method === PaymentMethod::STRIPE && ! $payment->transaction_id ) {
 		$payment->update( [ 'transaction_id' => 'pi_demo_' . ( 108200 + $id ) ] );
 	}
-	$stamp( (int) $payment->id, $at( $day, $minute ), PaymentStatus::COMPLETED === $payment->status || PaymentStatus::REFUNDED === $payment->status );
+	$stamp( (int) $payment->id, $at( $day, $minute ), $payment->status === PaymentStatus::COMPLETED || $payment->status === PaymentStatus::REFUNDED );
 }
 foreach ( [ [ 1, 7, 1 ], [ 3, 8, 3 ], [ 4, 4, 4 ], [ 6, 3, 1 ], [ 8, 2, 3 ], [ 1, -4, 3 ], [ 7, -5, 2 ], [ 3, -6, 1 ], [ 4, -12, 1 ], [ 1, -13, 2 ], [ 11, -18, 1 ], [ 15, -19, 3 ], [ 6, -26, 2 ], [ 3, -27, 2 ] ] as $i => list( $client, $day, $typeKey ) ) {
 	$type   = $types[ $typeKey ];
@@ -238,7 +238,7 @@ foreach ( [ [ 1, 7, 1 ], [ 3, 8, 3 ], [ 4, 4, 4 ], [ 6, 3, 1 ], [ 8, 2, 3 ], [ 1
 				'status' => PaymentStatus::COMPLETED,
 			]
 		)->id;
-		if ( 0 === $i % 2 ) {
+		if ( $i % 2 === 0 ) {
 			Payment::find( $paymentId )->update( [ 'transaction_id' => 'pi_demo_' . ( 108200 - $i - 1 ) ] );
 		}
 		$stamp( $paymentId, $at( min( 16, $day ), $minute ), true );

@@ -226,7 +226,7 @@ class DashboardService {
 	 * @return string
 	 */
 	private function rangeName( ?string $range, ?string $from, ?string $to ): string {
-		return ( null === $range || '' === $range ) && $from && $to ? 'custom' : ( $range ?: 'last_7_days' );
+		return ( $range === null || $range === '' ) && $from && $to ? 'custom' : ( $range ?: 'last_7_days' );
 	}
 
 	/**
@@ -244,11 +244,11 @@ class DashboardService {
 	private function statisticsPeriod( ?string $range, ?string $from, ?string $to, ?DateTimeImmutable $now ): Period {
 		$name = $this->rangeName( $range, $from, $to );
 
-		if ( 'custom' !== $name && ! in_array( $name, self::RANGES, true ) ) {
+		if ( $name !== 'custom' && ! in_array( $name, self::RANGES, true ) ) {
 			throw new ValidationException( esc_html__( 'Unknown statistics range.', 'solo-booking' ) );
 		}
 
-		if ( 'custom' !== $name ) {
+		if ( $name !== 'custom' ) {
 			return Period::preset( $name, $this->tz, $now );
 		}
 

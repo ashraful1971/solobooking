@@ -277,7 +277,7 @@ abstract class Model implements JsonSerializable {
 		foreach ( $data as $name => $value ) {
 			$cast = static::$casts[ $name ] ?? null;
 
-			if ( 'json' === $cast && is_array( $value ) ) {
+			if ( $cast === 'json' && is_array( $value ) ) {
 				$data[ $name ] = wp_json_encode( $value );
 			} elseif ( is_bool( $value ) ) {
 				$data[ $name ] = (int) $value;
@@ -304,16 +304,16 @@ abstract class Model implements JsonSerializable {
 		foreach ( $names as $name ) {
 			$relation = $models[0]->relation( $name );
 
-			if ( null === $relation ) {
+			if ( $relation === null ) {
 				throw new InvalidArgumentException( esc_html( sprintf( 'Unknown relation "%s" on %s.', $name, static::class ) ) );
 			}
 
-			$belongsTo = Relation::BELONGS_TO === $relation->type;
+			$belongsTo = $relation->type === Relation::BELONGS_TO;
 			$parentKey = $belongsTo ? $relation->foreignKey : $relation->localKey;
 			$ownerKey  = $belongsTo ? $relation->localKey : $relation->foreignKey;
-			$ids       = array_values( array_unique( array_filter( array_map( static fn ( $model ) => $model->$parentKey, $models ), static fn ( $id ) => null !== $id ) ) );
+			$ids       = array_values( array_unique( array_filter( array_map( static fn ( $model ) => $model->$parentKey, $models ), static fn ( $id ) => $id !== null ) ) );
 
-			$single  = Relation::HAS_MANY !== $relation->type;
+			$single  = $relation->type !== Relation::HAS_MANY;
 			$related = [];
 			foreach ( $relation->related::query()->whereIn( $ownerKey, $ids )->orderBy( 'id', 'ASC' )->get() as $record ) {
 				if ( ! $single ) {
@@ -386,7 +386,7 @@ abstract class Model implements JsonSerializable {
 
 		$method = new ReflectionMethod( $this, $name );
 
-		return $method->isProtected() && self::class !== $method->class ? $this->$name() : null;
+		return $method->isProtected() && $method->class !== self::class ? $this->$name() : null;
 	}
 
 	/**
@@ -437,7 +437,7 @@ abstract class Model implements JsonSerializable {
 			return $this->relations[ $name ];
 		}
 
-		if ( null !== $this->relation( $name ) ) {
+		if ( $this->relation( $name ) !== null ) {
 			static::loadRelations( [ $this ], [ $name ] );
 
 			return $this->relations[ $name ];
@@ -510,7 +510,7 @@ abstract class Model implements JsonSerializable {
 	 * @return mixed
 	 */
 	private function cast( string $name, $value ) {
-		if ( null === $value ) {
+		if ( $value === null ) {
 			return null;
 		}
 

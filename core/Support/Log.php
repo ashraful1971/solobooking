@@ -82,7 +82,7 @@ class Log {
 		}
 
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- appends to the protected plugin log file
-		if ( false === error_log( $line . PHP_EOL, 3, $dir . '/' . self::logFileName() ) ) {
+		if ( error_log( $line . PHP_EOL, 3, $dir . '/' . self::logFileName() ) === false ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			error_log( 'SoloBooking ' . $line );
 		}
@@ -101,7 +101,7 @@ class Log {
 	private static function logFileName(): string {
 		$suffix = get_option( self::FILENAME_OPTION );
 
-		if ( ! is_string( $suffix ) || '' === $suffix ) {
+		if ( ! is_string( $suffix ) || $suffix === '' ) {
 			$suffix = bin2hex( random_bytes( 8 ) );
 			update_option( self::FILENAME_OPTION, $suffix, false );
 		}

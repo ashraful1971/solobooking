@@ -44,7 +44,7 @@ class RouteMiddlewareTest extends IntegrationTestCase {
 
 	private function permission( $middleware ) {
 		$route = new Route();
-		if ( null !== $middleware ) {
+		if ( $middleware !== null ) {
 			$route->middleware( $middleware );
 		}
 

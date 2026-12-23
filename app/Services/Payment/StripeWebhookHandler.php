@@ -103,7 +103,7 @@ class StripeWebhookHandler {
 	 */
 	public function handle( string $payload, string $signature ): void {
 		$secret = (string) ( Option::get( OptionName::STRIPE_WEBHOOK_SECRET ) ?? '' );
-		if ( '' === $secret ) {
+		if ( $secret === '' ) {
 			throw new \UnexpectedValueException( 'Webhook secret is not configured.' );
 		}
 		$event = Webhook::constructEvent( $payload, $signature, $secret );
@@ -144,7 +144,7 @@ class StripeWebhookHandler {
 					return;
 				}
 
-				if ( true === $charge['refunded'] || PaymentStatus::REFUNDED === $payment->status ) {
+				if ( $charge['refunded'] === true || $payment->status === PaymentStatus::REFUNDED ) {
 					$payment->update(
 						[
 							'status'          => PaymentStatus::REFUNDED,
@@ -193,7 +193,7 @@ class StripeWebhookHandler {
 				$booking->id
 			);
 		} catch ( Exception $e ) {
-			if ( ! $e instanceof DomainException && 409 !== $e->getCode() ) {
+			if ( ! $e instanceof DomainException && $e->getCode() !== 409 ) {
 				throw $e;
 			}
 
@@ -204,7 +204,7 @@ class StripeWebhookHandler {
 			$outcome = $this->guard->run( fn () => $this->applyIntent( $booking->id, $intent, false ) );
 		}
 
-		if ( null === $outcome ) {
+		if ( $outcome === null ) {
 			return;
 		}
 
@@ -212,12 +212,12 @@ class StripeWebhookHandler {
 
 		$fresh = Booking::findOrFail( $booking->id );
 
-		if ( self::CONFLICT === $outcome['result'] ) {
+		if ( $outcome['result'] === self::CONFLICT ) {
 			// Fired instead of `solo_booking/payment_completed` when a paid booking cannot be
 			// approved. Payload: the (now rejected) booking and the id of the payment recorded
 			// against it, for manual reconciliation.
 			do_action( HookName::PAYMENT_CONFLICT, $fresh, $outcome['payment_id'] );
-		} elseif ( self::APPROVED === $outcome['result'] || self::RECORDED === $outcome['result'] ) {
+		} elseif ( $outcome['result'] === self::APPROVED || $outcome['result'] === self::RECORDED ) {
 			do_action( HookName::PAYMENT_COMPLETED, $fresh, $outcome['payment_id'] );
 		}
 	}
@@ -262,7 +262,7 @@ class StripeWebhookHandler {
 			return array_merge( $result, [ 'result' => self::CONFLICT ] );
 		}
 
-		if ( BookingStatus::APPROVED === $booking->status ) {
+		if ( $booking->status === BookingStatus::APPROVED ) {
 			// Approved by the owner while the card payment was still outstanding: record
 			// the money without touching the status.
 			$payment->update( $received );
@@ -297,14 +297,14 @@ class StripeWebhookHandler {
 	 * @return bool
 	 */
 	private function isExpectedPayment( Booking $booking, ?Payment $payment, $intent ): bool {
-		if ( $payment && PaymentStatus::COMPLETED === $payment->status && $payment->transaction_id === $intent['id'] ) {
+		if ( $payment && $payment->status === PaymentStatus::COMPLETED && $payment->transaction_id === $intent['id'] ) {
 			return false;
 		}
 
 		if (
 			$payment
-			&& PaymentMethod::STRIPE === $payment->method
-			&& PaymentStatus::PENDING === $payment->status
+			&& $payment->method === PaymentMethod::STRIPE
+			&& $payment->status === PaymentStatus::PENDING
 			&& $payment->transaction_id === $intent['id']
 			&& (int) $intent['amount'] === $payment->amount
 			&& strtolower( (string) $intent['currency'] ) === $this->paymentSettings->currency()

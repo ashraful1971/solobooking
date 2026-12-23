@@ -129,7 +129,7 @@ class BookingForm extends Shortcode {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview for administrators.
 		$preview = isset( $_GET['sb_design_preview'] ) ? FormDesign::sanitize( sanitize_text_field( wp_unslash( $_GET['sb_design_preview'] ) ) ) : null;
 
-		if ( null !== $preview && current_user_can( 'manage_options' ) ) {
+		if ( $preview !== null && current_user_can( 'manage_options' ) ) {
 			return $preview;
 		}
 

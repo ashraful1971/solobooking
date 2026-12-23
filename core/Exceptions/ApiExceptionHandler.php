@@ -92,6 +92,6 @@ class ApiExceptionHandler {
 			return false;
 		}
 
-		return ( $status >= 400 && $status <= 499 ) || 503 === $status;
+		return ( $status >= 400 && $status <= 499 ) || $status === 503;
 	}
 }

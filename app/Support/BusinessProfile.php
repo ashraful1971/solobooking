@@ -37,7 +37,7 @@ final class BusinessProfile {
 	public static function ownerName(): string {
 		$name = trim( (string) Option::get( OptionName::NAME ) );
 
-		return '' !== $name ? $name : (string) wp_get_current_user()->display_name;
+		return $name !== '' ? $name : (string) wp_get_current_user()->display_name;
 	}
 
 	/**

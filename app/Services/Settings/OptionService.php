@@ -91,7 +91,7 @@ class OptionService {
 	 */
 	public function save( array $values ): void {
 		foreach ( $values as $name => $value ) {
-			if ( '' !== $value || ! in_array( $name, OptionName::SECRETS, true ) ) {
+			if ( $value !== '' || ! in_array( $name, OptionName::SECRETS, true ) ) {
 				Option::set( $name, $value );
 			}
 		}

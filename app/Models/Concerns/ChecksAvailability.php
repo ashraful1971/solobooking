@@ -38,7 +38,7 @@ trait ChecksAvailability {
 		$bookings = static::holdingSlot()
 			->with( 'bookingType' )
 			->whereBetween( 'start_local', $firstDay, $lastDay )
-			->when( null !== $excludeId, static fn ( $q ) => $q->where( 'id', '!=', $excludeId ) )
+			->when( $excludeId !== null, static fn ( $q ) => $q->where( 'id', '!=', $excludeId ) )
 			->get();
 
 		foreach ( $bookings as $booking ) {
@@ -82,7 +82,7 @@ trait ChecksAvailability {
 			->where( 'start_utc', '<', $endUtc->format( 'Y-m-d H:i:s' ) )
 			->where( 'end_utc', '>', $startUtc->modify( "-{$widestBuffer} minutes" )->format( 'Y-m-d H:i:s' ) );
 
-		if ( null !== $excludeId ) {
+		if ( $excludeId !== null ) {
 			$candidates->where( 'id', '!=', $excludeId );
 		}
 

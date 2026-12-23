@@ -119,7 +119,7 @@ class Request {
 		$value = $this->input( $key );
 		$value = is_scalar( $value ) ? trim( (string) $value ) : '';
 
-		return '' === $value ? $fallback : $value;
+		return $value === '' ? $fallback : $value;
 	}
 
 	/**

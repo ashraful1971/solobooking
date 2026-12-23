@@ -76,7 +76,7 @@ trait PaginatesRows {
 			throw new Exception( esc_html__( 'Chunk size cannot be less than 1', 'solo-booking' ) );
 		}
 
-		if ( null !== $this->limit || null !== $this->offset ) {
+		if ( $this->limit !== null || $this->offset !== null ) {
 			throw new Exception( esc_html__( 'chunk() cannot be combined with limit() or offset().', 'solo-booking' ) );
 		}
 
@@ -85,7 +85,7 @@ trait PaginatesRows {
 			$query->orderBy( 'id', 'ASC' );
 		}
 
-		$keyset = [ [ 'id', 'ASC' ] ] === $query->orderBys
+		$keyset = $query->orderBys === [ [ 'id', 'ASC' ] ]
 			&& empty( $query->orWheres )
 			&& empty( $query->groupBys );
 		$last   = null;
@@ -94,7 +94,7 @@ trait PaginatesRows {
 			$next = clone $query;
 			if ( $keyset ) {
 				$next->limit( $size );
-				if ( null !== $last ) {
+				if ( $last !== null ) {
 					$next->where( 'id', '>', $last );
 				}
 			} else {
@@ -103,7 +103,7 @@ trait PaginatesRows {
 
 			$rows = $next->get();
 
-			if ( empty( $rows ) || false === $callback( $rows, $page ) || count( $rows ) < $size ) {
+			if ( empty( $rows ) || $callback( $rows, $page ) === false || count( $rows ) < $size ) {
 				return;
 			}
 

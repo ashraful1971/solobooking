@@ -103,7 +103,7 @@ class StoreOptionsRequest extends FormRequest {
 		$input  = $this->all();
 		$errors = [];
 
-		if ( array_key_exists( OptionName::FORM_DESIGN, $input ) && null === FormDesign::sanitize( $input[ OptionName::FORM_DESIGN ] ) ) {
+		if ( array_key_exists( OptionName::FORM_DESIGN, $input ) && FormDesign::sanitize( $input[ OptionName::FORM_DESIGN ] ) === null ) {
 			$errors[ OptionName::FORM_DESIGN ] = __( 'Choose one of the available form designs.', 'solo-booking' );
 		}
 
@@ -147,7 +147,7 @@ class StoreOptionsRequest extends FormRequest {
 
 		foreach ( StripeKeys::FIELDS as $key ) {
 			$error = array_key_exists( $key, $input ) ? StripeKeys::shapeError( $key, is_string( $input[ $key ] ) ? $input[ $key ] : '-' ) : null;
-			if ( null !== $error ) {
+			if ( $error !== null ) {
 				$errors[ $key ] = $error;
 			}
 		}
@@ -192,7 +192,7 @@ class StoreOptionsRequest extends FormRequest {
 			$value = (string) $value;
 		}
 
-		return is_string( $value ) && 1 === preg_match( '/^\d{1,6}$/', $value ) && (int) $value >= $min && (int) $value <= $max;
+		return is_string( $value ) && preg_match( '/^\d{1,6}$/', $value ) === 1 && (int) $value >= $min && (int) $value <= $max;
 	}
 
 	/**
@@ -210,7 +210,7 @@ class StoreOptionsRequest extends FormRequest {
 		}
 
 		foreach ( $hours as $day => $ranges ) {
-			if ( ! in_array( $day, self::DAYS, true ) || null === WallClock::ranges( $ranges ) ) {
+			if ( ! in_array( $day, self::DAYS, true ) || WallClock::ranges( $ranges ) === null ) {
 				return false;
 			}
 		}
@@ -229,7 +229,7 @@ class StoreOptionsRequest extends FormRequest {
 	private function isEmailOrEmpty( $value ): bool {
 		$value = is_string( $value ) ? trim( $value ) : null;
 
-		return '' === $value || ( null !== $value && false !== is_email( $value ) );
+		return $value === '' || ( $value !== null && is_email( $value ) !== false );
 	}
 
 	/**
@@ -243,7 +243,7 @@ class StoreOptionsRequest extends FormRequest {
 	 */
 	private function isSiteUrlOrEmpty( $url ): bool {
 		$url = is_string( $url ) ? trim( $url ) : '';
-		if ( '' === $url ) {
+		if ( $url === '' ) {
 			return true;
 		}
 
@@ -269,15 +269,15 @@ class StoreOptionsRequest extends FormRequest {
 			return (string) wp_json_encode( map_deep( $value, static fn ( $leaf ) => sanitize_text_field( (string) $leaf ) ) );
 		}
 
-		if ( OptionName::FORM_DESIGN === $key ) {
+		if ( $key === OptionName::FORM_DESIGN ) {
 			return (string) FormDesign::sanitize( $value );
 		}
 
-		if ( OptionName::CURRENCY === $key ) {
+		if ( $key === OptionName::CURRENCY ) {
 			return strtoupper( sanitize_text_field( (string) $value ) );
 		}
 
-		if ( OptionName::REDIRECT_URL === $key ) {
+		if ( $key === OptionName::REDIRECT_URL ) {
 			return esc_url_raw( (string) $value );
 		}
 
@@ -285,12 +285,12 @@ class StoreOptionsRequest extends FormRequest {
 			return (string) max( 0, min( 720, (int) $value ) );
 		}
 
-		if ( OptionName::ALLOW_CUSTOMER_CANCEL === $key ) {
+		if ( $key === OptionName::ALLOW_CUSTOMER_CANCEL ) {
 			return in_array( (string) $value, [ '0', 'false', '' ], true ) ? '0' : '1';
 		}
 
 		if ( in_array( $key, EmailTemplates::optionNames(), true ) ) {
-			return '_subject' === substr( $key, -8 )
+			return substr( $key, -8 ) === '_subject'
 				? mb_substr( sanitize_text_field( (string) $value ), 0, self::EMAIL_SUBJECT_MAX )
 				: mb_substr( sanitize_textarea_field( (string) $value ), 0, self::EMAIL_MESSAGE_MAX );
 		}

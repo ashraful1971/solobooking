@@ -75,10 +75,10 @@ class BookingFiltersRequest extends FormRequest {
 
 		return new BookingFilters(
 			$this->string( 'view', 'all' ),
-			'all' === $status ? null : $status,
+			$status === 'all' ? null : $status,
 			$this->string( 'search' ),
 			$typeId > 0 ? $typeId : null,
-			'' === $date ? null : Period::between( $date, $date, app( TimezoneService::class ) ),
+			$date === '' ? null : Period::between( $date, $date, app( TimezoneService::class ) ),
 			gmdate( 'Y-m-d H:i:s' )
 		);
 	}

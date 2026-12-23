@@ -87,7 +87,7 @@ class ControllerDispatcher {
 		if ( ! class_exists( $name ) && ! interface_exists( $name ) ) {
 			$value = $request->get_url_params()[ $parameter->getName() ] ?? '';
 
-			return 'int' === $name ? (int) $value : (string) $value;
+			return $name === 'int' ? (int) $value : (string) $value;
 		}
 
 		if ( ! is_a( $name, Request::class, true ) ) {

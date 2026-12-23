@@ -133,7 +133,7 @@ class BookingExportTest extends IntegrationTestCase {
 			$start = gmdate( 'Y-m-d H:i:s', time() + ( 100 + $i * 120 ) * 60 );
 			$this->makeBooking(
 				[
-					'booking_type_id' => 0 === $i % 3 ? $other->id : $type->id,
+					'booking_type_id' => $i % 3 === 0 ? $other->id : $type->id,
 					'name'            => "Client {$i}",
 					'start_utc'       => $start,
 					'end_utc'         => gmdate( 'Y-m-d H:i:s', strtotime( $start . ' UTC' ) + 3600 ),

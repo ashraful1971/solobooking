@@ -89,11 +89,11 @@ class PaymentFiltersRequest extends FormRequest {
 			$custom ? null : $this->string( 'period' ),
 			$custom ? ( $this->string( 'from' ) ?: null ) : null,
 			$custom ? ( $this->string( 'to' ) ?: null ) : null,
-			'all' === $status ? '' : $status,
+			$status === 'all' ? '' : $status,
 			$this->string( 'method' ),
 			$this->string( 'search' ),
 			array_key_exists( $sort, Payment::sortable() ) ? $sort : 'date',
-			'asc' === strtolower( $this->string( 'direction' ) ) ? 'asc' : 'desc'
+			strtolower( $this->string( 'direction' ) ) === 'asc' ? 'asc' : 'desc'
 		);
 	}
 
@@ -120,11 +120,11 @@ class PaymentFiltersRequest extends FormRequest {
 		$from = $this->string( 'from' );
 		$to   = $this->string( 'to' );
 
-		if ( $this->isPreset() || ( '' === $from && '' === $to ) ) {
+		if ( $this->isPreset() || ( $from === '' && $to === '' ) ) {
 			return;
 		}
 
-		if ( '' === $from || '' === $to ) {
+		if ( $from === '' || $to === '' ) {
 			throw new ValidationException( esc_html__( 'Choose a start and an end date.', 'solo-booking' ) );
 		}
 
@@ -145,6 +145,6 @@ class PaymentFiltersRequest extends FormRequest {
 	 * @return bool
 	 */
 	private function isPreset(): bool {
-		return '' !== $this->string( 'period' );
+		return $this->string( 'period' ) !== '';
 	}
 }

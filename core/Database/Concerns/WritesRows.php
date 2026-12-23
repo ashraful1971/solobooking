@@ -58,7 +58,7 @@ trait WritesRows {
 		foreach ( $data as $column => $value ) {
 			$this->assertIdentifier( (string) $column );
 			$assignments[] = '`' . $column . '` = ' . $this->placeholderFor( $value );
-			if ( null !== $value ) {
+			if ( $value !== null ) {
 				$values[] = $value;
 			}
 		}

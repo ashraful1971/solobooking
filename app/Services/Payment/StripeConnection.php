@@ -65,15 +65,15 @@ class StripeConnection {
 		$webhookUrl  = rest_url( 'solo-booking/v1/stripe/webhook' );
 
 		return [
-			'publishable_key_set' => '' !== $publishable,
-			'secret_key_set'      => '' !== $secret,
-			'webhook_secret_set'  => '' !== (string) Option::get( OptionName::STRIPE_WEBHOOK_SECRET ),
+			'publishable_key_set' => $publishable !== '',
+			'secret_key_set'      => $secret !== '',
+			'webhook_secret_set'  => (string) Option::get( OptionName::STRIPE_WEBHOOK_SECRET ) !== '',
 			'mode'                => StripeKeys::mode( $secret ) ?? StripeKeys::mode( $publishable ),
 			'mode_mismatch'       => StripeKeys::modesDiffer( $publishable, $secret ),
 			'ready'               => $this->settings->acceptsCard(),
 			'webhook_url'         => $webhookUrl,
 			'webhook_events'      => self::WEBHOOK_EVENTS,
-			'webhook_url_secure'  => 'https' === wp_parse_url( $webhookUrl, PHP_URL_SCHEME ),
+			'webhook_url_secure'  => wp_parse_url( $webhookUrl, PHP_URL_SCHEME ) === 'https',
 		];
 	}
 
@@ -86,7 +86,7 @@ class StripeConnection {
 	 */
 	public function check(): array {
 		$secret = (string) Option::get( OptionName::STRIPE_SECRET_KEY );
-		if ( '' === $secret ) {
+		if ( $secret === '' ) {
 			return $this->failed( 'missing_keys' );
 		}
 
@@ -110,7 +110,7 @@ class StripeConnection {
 			'ok'      => true,
 			'mode'    => $mode,
 			'error'   => null,
-			'message' => 'live' === $mode
+			'message' => $mode === 'live'
 				? __( 'Connected to Stripe in live mode. Your secret key works.', 'solo-booking' )
 				: __( 'Connected to Stripe in test mode. Your secret key works.', 'solo-booking' ),
 		];
@@ -137,7 +137,7 @@ class StripeConnection {
 	 * @return array
 	 */
 	private function failed( string $error, ?Throwable $e = null ): array {
-		if ( null !== $e ) {
+		if ( $e !== null ) {
 			Log::error(
 				sprintf(
 					'Stripe connection check failed: %s (HTTP %s)',

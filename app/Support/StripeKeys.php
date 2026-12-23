@@ -44,7 +44,7 @@ final class StripeKeys {
 	 * @return string|null
 	 */
 	public static function mode( string $key ): ?string {
-		return 1 === preg_match( '/^(?:pk|sk|rk)_(test|live)_/', trim( $key ), $match ) ? $match[1] : null;
+		return preg_match( '/^(?:pk|sk|rk)_(test|live)_/', trim( $key ), $match ) === 1 ? $match[1] : null;
 	}
 
 	/**
@@ -60,7 +60,7 @@ final class StripeKeys {
 		$public = self::mode( $publishable );
 		$mode   = self::mode( $secret );
 
-		return null !== $public && null !== $mode && $public !== $mode;
+		return $public !== null && $mode !== null && $public !== $mode;
 	}
 
 	/**
@@ -74,29 +74,29 @@ final class StripeKeys {
 	 */
 	public static function shapeError( string $field, string $value ): ?string {
 		$value = trim( $value );
-		if ( '' === $value || ! isset( self::SHAPES[ $field ] ) || 1 === preg_match( self::SHAPES[ $field ], $value ) ) {
+		if ( $value === '' || ! isset( self::SHAPES[ $field ] ) || preg_match( self::SHAPES[ $field ], $value ) === 1 ) {
 			return null;
 		}
 
 		$belongs = self::fieldOf( $value );
 
-		if ( OptionName::STRIPE_PUBLISHABLE_KEY === $field ) {
-			return OptionName::STRIPE_SECRET_KEY === $belongs || OptionName::STRIPE_WEBHOOK_SECRET === $belongs
+		if ( $field === OptionName::STRIPE_PUBLISHABLE_KEY ) {
+			return $belongs === OptionName::STRIPE_SECRET_KEY || $belongs === OptionName::STRIPE_WEBHOOK_SECRET
 				? __( 'This is a secret, not a publishable key. Paste the publishable key, which starts with pk_test_ or pk_live_.', 'solo-booking' )
 				: __( 'Enter a publishable key that starts with pk_test_ or pk_live_.', 'solo-booking' );
 		}
 
-		if ( OptionName::STRIPE_SECRET_KEY === $field ) {
-			if ( OptionName::STRIPE_PUBLISHABLE_KEY === $belongs ) {
+		if ( $field === OptionName::STRIPE_SECRET_KEY ) {
+			if ( $belongs === OptionName::STRIPE_PUBLISHABLE_KEY ) {
 				return __( 'This is a publishable key. Paste the secret key, which starts with sk_test_ or sk_live_.', 'solo-booking' );
 			}
 
-			return OptionName::STRIPE_WEBHOOK_SECRET === $belongs
+			return $belongs === OptionName::STRIPE_WEBHOOK_SECRET
 				? __( 'This is a webhook signing secret. Paste the secret key, which starts with sk_test_ or sk_live_.', 'solo-booking' )
 				: __( 'Enter a secret key that starts with sk_test_, sk_live_, rk_test_ or rk_live_.', 'solo-booking' );
 		}
 
-		return null !== $belongs && OptionName::STRIPE_WEBHOOK_SECRET !== $belongs
+		return $belongs !== null && $belongs !== OptionName::STRIPE_WEBHOOK_SECRET
 			? __( 'This is an API key. Paste the webhook signing secret, which starts with whsec_.', 'solo-booking' )
 			: __( 'Enter a webhook signing secret that starts with whsec_.', 'solo-booking' );
 	}
@@ -110,14 +110,14 @@ final class StripeKeys {
 	 * @return string|null
 	 */
 	private static function fieldOf( string $value ): ?string {
-		if ( 0 === strpos( $value, 'pk_' ) ) {
+		if ( strpos( $value, 'pk_' ) === 0 ) {
 			return OptionName::STRIPE_PUBLISHABLE_KEY;
 		}
 
-		if ( 0 === strpos( $value, 'sk_' ) || 0 === strpos( $value, 'rk_' ) ) {
+		if ( strpos( $value, 'sk_' ) === 0 || strpos( $value, 'rk_' ) === 0 ) {
 			return OptionName::STRIPE_SECRET_KEY;
 		}
 
-		return 0 === strpos( $value, 'whsec_' ) ? OptionName::STRIPE_WEBHOOK_SECRET : null;
+		return strpos( $value, 'whsec_' ) === 0 ? OptionName::STRIPE_WEBHOOK_SECRET : null;
 	}
 }

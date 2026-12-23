@@ -93,16 +93,16 @@ trait QueriesRelations {
 	private function relationSubquery( string $name, ?callable $constraint, bool $allowBelongsTo = false ): array {
 		$relation = $this->model ? $this->model::describeRelation( $name ) : null;
 
-		if ( null === $relation || ( Relation::HAS_MANY !== $relation->type && ! ( $allowBelongsTo && in_array( $relation->type, [ Relation::BELONGS_TO, Relation::HAS_ONE ], true ) ) ) ) {
+		if ( $relation === null || ( $relation->type !== Relation::HAS_MANY && ! ( $allowBelongsTo && in_array( $relation->type, [ Relation::BELONGS_TO, Relation::HAS_ONE ], true ) ) ) ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'Unknown hasMany relation "%s".', $name ) ) );
 		}
 
 		$sub = $relation->related::query();
-		if ( null !== $constraint ) {
+		if ( $constraint !== null ) {
 			$constraint( $sub );
 		}
 
-		$link = Relation::BELONGS_TO === $relation->type
+		$link = $relation->type === Relation::BELONGS_TO
 			? $sub->table . '.' . $relation->localKey . ' = ' . $this->table . '.' . $relation->foreignKey
 			: $sub->table . '.' . $relation->foreignKey . ' = ' . $this->table . '.' . $relation->localKey;
 

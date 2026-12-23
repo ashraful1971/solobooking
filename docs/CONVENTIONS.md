@@ -78,7 +78,8 @@ validated, `int $id` comes from the URL, and any other class comes from the cont
     `@since`, then `@param`, `@return` and `@throws` where they apply. A comment inside code says why, not what.
 11. **WordPress**: sanitize input, escape output (exception messages too), prepare SQL, check capability
     and nonce in middleware, prefix every global name, translate with the text domain `solo-booking`.
-12. **PHP**: 7.4 syntax only, `declare(strict_types=1)`, `[]` never `array()`. No `match`, enums,
+12. **PHP**: 7.4 syntax only, `declare(strict_types=1)`, `[]` never `array()`. The variable comes first in a
+    condition: `$value === null`, never `null === $value` (JS too). No `match`, enums,
     `readonly`, `?->`, constructor promotion or named arguments.
 
 Raw SQL lives only in `Core\Database`, `selectRaw()`-style scopes on models, migrations and `uninstall.php`.

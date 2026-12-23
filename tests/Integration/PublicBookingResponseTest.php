@@ -104,7 +104,7 @@ class PublicBookingResponseTest extends IntegrationTestCase {
 		);
 
 		$response = $this->dispatch( 'POST', '/bookings/book', $this->publicPayload( $type, '10:00:00-11:00:00', [ 'date' => $day ] ), $this->publicNonce() );
-		if ( 201 !== $response->get_status() ) {
+		if ( $response->get_status() !== 201 ) {
 			$this->markTestSkipped( 'The fall-back date is outside the booking window on this site.' );
 		}
 		$data    = $response->get_data()['data'];

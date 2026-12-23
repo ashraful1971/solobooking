@@ -93,7 +93,7 @@ class Validator {
 	 * @return bool
 	 */
 	public function failed(): bool {
-		return null !== $this->message;
+		return $this->message !== null;
 	}
 
 	/**
@@ -117,13 +117,13 @@ class Validator {
 	private function validate(): void {
 		foreach ( $this->rules as $field => $rules ) {
 			$value   = $this->data[ $field ] ?? null;
-			$missing = null === $value || '' === $value;
+			$missing = $value === null || $value === '';
 
 			if ( $missing && in_array( 'nullable', $rules, true ) ) {
 				continue;
 			}
 
-			if ( null !== $value && is_array( $value ) !== in_array( 'array', $rules, true ) ) {
+			if ( $value !== null && is_array( $value ) !== in_array( 'array', $rules, true ) ) {
 				/* translators: %s: field name. */
 				$this->fail( __( '%s is not valid.', 'solo-booking' ), $field );
 				return;
@@ -152,7 +152,7 @@ class Validator {
 	private function check( string $field, $value, string $rule ): void {
 		[ $name, $parameter ] = array_pad( explode( ':', $rule, 2 ), 2, '' );
 
-		if ( 'required' === $name ) {
+		if ( $name === 'required' ) {
 			if ( empty( $value ) ) {
 				/* translators: %s: field name. */
 				$this->fail( __( '%s is required.', 'solo-booking' ), $field );
@@ -160,13 +160,13 @@ class Validator {
 			return;
 		}
 
-		if ( null === $value ) {
+		if ( $value === null ) {
 			return;
 		}
 
 		switch ( $name ) {
 			case 'boolean':
-				if ( null === filter_var( $value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ) {
+				if ( filter_var( $value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) === null ) {
 					/* translators: %s: field name. */
 					$this->fail( __( '%s must be true or false.', 'solo-booking' ), $field );
 				}
@@ -178,7 +178,7 @@ class Validator {
 				}
 				break;
 			case 'integer':
-				if ( false === filter_var( $value, FILTER_VALIDATE_INT ) ) {
+				if ( filter_var( $value, FILTER_VALIDATE_INT ) === false ) {
 					/* translators: %s: field name. */
 					$this->fail( __( '%s must be an integer.', 'solo-booking' ), $field );
 				}
@@ -280,9 +280,9 @@ class Validator {
 
 		// A slot ending at midnight reads "23:30:00-00:00:00"; that end is the day's minute 1440.
 		$start = WallClock::minutes( $parts[1] );
-		$end   = '00:00:00' === $parts[2] ? WallClock::MIDNIGHT : WallClock::minutes( $parts[2] );
+		$end   = $parts[2] === '00:00:00' ? WallClock::MIDNIGHT : WallClock::minutes( $parts[2] );
 
-		if ( null === $start || null === $end || $start >= $end ) {
+		if ( $start === null || $end === null || $start >= $end ) {
 			/* translators: %s: field name. */
 			$this->fail( __( '%s start time must be before end time.', 'solo-booking' ), $field );
 		}

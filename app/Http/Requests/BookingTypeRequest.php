@@ -83,11 +83,11 @@ class BookingTypeRequest extends FormRequest {
 		$price   = $this->integer( 'price' );
 		$deposit = $this->integer( 'deposit_amount' );
 
-		if ( DepositType::PERCENT === $type && $deposit > 100 ) {
+		if ( $type === DepositType::PERCENT && $deposit > 100 ) {
 			throw new ValidationException( esc_html__( 'A percentage deposit must be between 0 and 100.', 'solo-booking' ) );
 		}
 
-		if ( DepositType::FIXED === $type && $deposit > $price ) {
+		if ( $type === DepositType::FIXED && $deposit > $price ) {
 			throw new ValidationException( esc_html__( 'The deposit cannot be more than the price.', 'solo-booking' ) );
 		}
 

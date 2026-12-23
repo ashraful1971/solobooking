@@ -68,7 +68,7 @@ class ApiExceptionHandlerTest extends IntegrationTestCase {
 	public function test_apostrophes_in_an_exception_message_reach_the_rest_json_unencoded(): void {
 		$this->actAsAdmin();
 		$filter = static function ( $translation, $text ) {
-			return 'A percentage deposit must be between 0 and 100.' === $text ? "A deposit can't exceed 100%." : $translation;
+			return $text === 'A percentage deposit must be between 0 and 100.' ? "A deposit can't exceed 100%." : $translation;
 		};
 		add_filter( 'gettext', $filter, 10, 2 );
 

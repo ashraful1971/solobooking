@@ -107,7 +107,7 @@ class ClientService {
 		foreach ( $groups as $group ) {
 			$booking = $latest[ (int) $group->latest_id ] ?? null;
 
-			if ( null !== $booking ) {
+			if ( $booking !== null ) {
 				$rows[] = new Client( $group, $booking );
 			}
 		}
@@ -128,7 +128,7 @@ class ClientService {
 		$now   = gmdate( 'Y-m-d H:i:s' );
 		$group = Booking::query()->clients( $now )->whereLower( 'email', $email )->first();
 
-		if ( null === $group ) {
+		if ( $group === null ) {
 			throw new ModelNotFoundException( esc_html__( 'Client not found.', 'solo-booking' ) );
 		}
 
@@ -169,7 +169,7 @@ class ClientService {
 		$latest = null;
 
 		foreach ( $bookings as $booking ) {
-			if ( null === $latest || $booking->id > $latest->id ) {
+			if ( $latest === null || $booking->id > $latest->id ) {
 				$latest = $booking;
 			}
 			if ( ! BookingStatus::holdsSlot( $booking->status ) ) {

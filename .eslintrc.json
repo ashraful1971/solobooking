@@ -17,6 +17,7 @@
   },
   "rules": {
     "no-console": "warn",
+    "yoda": ["error", "never"],
     "@wordpress/no-unsafe-wp-apis": "warn",
     "import/no-unresolved": "off"
   },

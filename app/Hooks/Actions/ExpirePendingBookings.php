@@ -141,7 +141,7 @@ class ExpirePendingBookings extends Hook {
 	public static function schedule(): void {
 		$event = wp_get_scheduled_event( self::CRON_HOOK );
 
-		if ( $event && self::RECURRENCE === $event->schedule ) {
+		if ( $event && $event->schedule === self::RECURRENCE ) {
 			return;
 		}
 

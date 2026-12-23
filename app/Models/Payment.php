@@ -183,7 +183,7 @@ class Payment extends Model {
 	 * @return QueryBuilder
 	 */
 	public static function scopeMethod( QueryBuilder $query, string $method ): QueryBuilder {
-		return $query->when( '' !== $method, static fn ( $q ) => $q->where( 'method', $method ) );
+		return $query->when( $method !== '', static fn ( $q ) => $q->where( 'method', $method ) );
 	}
 
 	/**
@@ -199,7 +199,7 @@ class Payment extends Model {
 	public static function scopeMatching( QueryBuilder $query, string $term ): QueryBuilder {
 		$term = trim( $term );
 
-		if ( '' === $term ) {
+		if ( $term === '' ) {
 			return $query;
 		}
 
@@ -211,7 +211,7 @@ class Payment extends Model {
 			static function ( QueryBuilder $group ) use ( $like, $paymentIds, $reference ) {
 				$group->orWhere( 'transaction_id', 'LIKE', $like )
 					->orWhere( 'id', 'IN', $paymentIds )
-					->when( null !== $reference, static fn ( $q ) => $q->orWhere( 'id', $reference ) );
+					->when( $reference !== null, static fn ( $q ) => $q->orWhere( 'id', $reference ) );
 			}
 		);
 	}
@@ -261,7 +261,7 @@ class Payment extends Model {
 	 * @return int
 	 */
 	public function netAmount(): int {
-		return PaymentStatus::COMPLETED === $this->status ? max( 0, $this->amount - $this->refunded_amount ) : 0;
+		return $this->status === PaymentStatus::COMPLETED ? max( 0, $this->amount - $this->refunded_amount ) : 0;
 	}
 
 	/**
@@ -272,7 +272,7 @@ class Payment extends Model {
 	 * @return string
 	 */
 	public function displayState(): string {
-		if ( PaymentStatus::PENDING !== $this->status ) {
+		if ( $this->status !== PaymentStatus::PENDING ) {
 			return $this->status;
 		}
 
@@ -311,7 +311,7 @@ class Payment extends Model {
 	 * @return bool
 	 */
 	public function isDeposit(): bool {
-		return null !== $this->booking && $this->amount < $this->booking->amount;
+		return $this->booking !== null && $this->amount < $this->booking->amount;
 	}
 
 	/**
@@ -322,10 +322,10 @@ class Payment extends Model {
 	 * @return bool
 	 */
 	public function canBeMarkedPaid(): bool {
-		return null !== $this->booking
+		return $this->booking !== null
 			&& ! BookingStatus::isTerminal( $this->booking->status )
-			&& PaymentStatus::PENDING === $this->status
-			&& PaymentMethod::CASH === $this->method;
+			&& $this->status === PaymentStatus::PENDING
+			&& $this->method === PaymentMethod::CASH;
 	}
 
 	/**

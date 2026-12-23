@@ -36,7 +36,9 @@ class SelfServiceSettings {
 	 * @return bool
 	 */
 	public function allowCustomerCancel(): bool {
-		return '0' !== (string) ( Option::get( OptionName::ALLOW_CUSTOMER_CANCEL ) ?? '1' );
+		$allowed = Option::get( OptionName::ALLOW_CUSTOMER_CANCEL ) ?? '1';
+
+		return (string) $allowed !== '0';
 	}
 
 	/**

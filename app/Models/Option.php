@@ -114,7 +114,7 @@ class Option extends Model {
 	 * @return array<string,string|null>
 	 */
 	private static function values(): array {
-		if ( null === static::$loaded ) {
+		if ( static::$loaded === null ) {
 			static::$loaded = [];
 			foreach ( static::query()->get() as $option ) {
 				static::$loaded[ $option->name ] = $option->value;

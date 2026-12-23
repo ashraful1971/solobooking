@@ -17,7 +17,7 @@ class ClientsTest extends IntegrationTestCase {
 	private function bookingAt( string $email, string $offset, array $overrides = [], ?string $time = null ): Booking {
 		$type  = $overrides['booking_type_id'] ?? $this->createBookingType()->id;
 		$start = strtotime( $offset );
-		$from  = null === $time ? gmdate( 'Y-m-d H:i:s', $start ) : gmdate( 'Y-m-d', $start ) . " $time";
+		$from  = $time === null ? gmdate( 'Y-m-d H:i:s', $start ) : gmdate( 'Y-m-d', $start ) . " $time";
 		$to    = gmdate( 'Y-m-d H:i:s', strtotime( $from . ' UTC' ) + 3600 );
 
 		return Booking::create(

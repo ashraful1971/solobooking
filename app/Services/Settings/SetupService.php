@@ -81,7 +81,7 @@ class SetupService {
 		return [
 			'has_service'      => BookingType::offered()->exists(),
 			'has_availability' => $weekdays > 0,
-			'has_booking_page' => null !== $page,
+			'has_booking_page' => $page !== null,
 			'has_bookings'     => Booking::query()->notExpired()->exists(),
 			'payments_ready'   => $this->payments->acceptsCard(),
 			'payments_blocked' => $this->payments->blocksPaidServices(),

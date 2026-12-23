@@ -64,12 +64,12 @@ class PaymentReport {
 	 */
 	public function period( PaymentFilters $filters ): Period {
 		try {
-			if ( 'all' === $filters->period ) {
+			if ( $filters->period === 'all' ) {
 				$today = Period::preset( 'today', $this->tz )->startDate();
 				$first = Payment::query()->selectRaw( 'MIN(COALESCE(paid_at, created_at)) AS first_at' )->first();
 				$start = $first && $first->first_at ? $this->tz->utcToLocal( (string) $first->first_at, 'Y-m-d' ) : null;
 
-				return Period::between( null === $start || $start > $today ? $today : $start, $today, $this->tz, PHP_INT_MAX );
+				return Period::between( $start === null || $start > $today ? $today : $start, $today, $this->tz, PHP_INT_MAX );
 			}
 
 			return Period::fromInput( $filters->period, $filters->from, $filters->to, $this->tz );

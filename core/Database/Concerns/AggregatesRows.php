@@ -168,7 +168,7 @@ trait AggregatesRows {
 	 * @return mixed
 	 */
 	private function aggregate( string $aggregate, string $column ) {
-		if ( '*' !== $column ) {
+		if ( $column !== '*' ) {
 			$this->assertIdentifier( $column );
 		}
 

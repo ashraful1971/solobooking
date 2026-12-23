@@ -173,7 +173,7 @@ class BookingService {
 
 		$this->slots->flushCache();
 
-		if ( $rescheduled && BookingStatus::APPROVED === $booking->status ) {
+		if ( $rescheduled && $booking->status === BookingStatus::APPROVED ) {
 			do_action( HookName::BOOKING_RESCHEDULED, $booking, $previousStart );
 		}
 
@@ -269,7 +269,7 @@ class BookingService {
 		$booking = Booking::findOrFail( $id );
 		$payment = $booking->payment;
 
-		if ( $payment && PaymentStatus::COMPLETED === $payment->status ) {
+		if ( $payment && $payment->status === PaymentStatus::COMPLETED ) {
 			throw new ValidationException( esc_html__( 'This booking has a recorded payment. Cancel it instead to keep your payment records accurate.', 'solo-booking' ) );
 		}
 
@@ -304,11 +304,11 @@ class BookingService {
 			return;
 		}
 
-		if ( PaymentStatus::COMPLETED === $payment->status ) {
+		if ( $payment->status === PaymentStatus::COMPLETED ) {
 			throw new ValidationException( esc_html__( "The service can't be changed after a payment was received.", 'solo-booking' ) );
 		}
 
-		if ( PaymentStatus::PENDING === $payment->status ) {
+		if ( $payment->status === PaymentStatus::PENDING ) {
 			$payment->update( [ 'amount' => $deposit ] );
 		}
 	}
@@ -328,11 +328,11 @@ class BookingService {
 			throw new ValidationException( esc_html__( 'A cancelled or expired booking cannot be marked as paid.', 'solo-booking' ) );
 		}
 
-		if ( ! $payment || PaymentStatus::PENDING !== $payment->status ) {
+		if ( ! $payment || $payment->status !== PaymentStatus::PENDING ) {
 			throw new ValidationException( esc_html__( 'There is no pending payment for this booking.', 'solo-booking' ) );
 		}
 
-		if ( PaymentMethod::STRIPE === $payment->method ) {
+		if ( $payment->method === PaymentMethod::STRIPE ) {
 			throw new ValidationException( esc_html__( 'Card payments are confirmed automatically once the customer has paid.', 'solo-booking' ) );
 		}
 	}

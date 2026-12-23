@@ -89,7 +89,7 @@ class TimezoneService {
 		$tz = $this->getBusinessTimezone();
 		$dt = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', "$date $time", $tz );
 
-		if ( false === $dt || $dt->format( 'Y-m-d H:i:s' ) !== "$date $time" ) {
+		if ( $dt === false || $dt->format( 'Y-m-d H:i:s' ) !== "$date $time" ) {
 			return null;
 		}
 
@@ -108,7 +108,7 @@ class TimezoneService {
 	public function utcToLocal( string $utc, string $format = 'Y-m-d H:i:s' ): ?string {
 		$instant = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $utc, new DateTimeZone( 'UTC' ) );
 
-		if ( false === $instant || $instant->format( 'Y-m-d H:i:s' ) !== $utc ) {
+		if ( $instant === false || $instant->format( 'Y-m-d H:i:s' ) !== $utc ) {
 			return null;
 		}
 
@@ -128,7 +128,7 @@ class TimezoneService {
 	public function toUtc( string $date, string $time ): ?DateTimeImmutable {
 		$dt = $this->parseWallTime( $date, $time );
 
-		return null === $dt ? null : $dt->setTimezone( new DateTimeZone( 'UTC' ) );
+		return $dt === null ? null : $dt->setTimezone( new DateTimeZone( 'UTC' ) );
 	}
 
 	/**

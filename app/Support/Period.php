@@ -186,11 +186,11 @@ final class Period {
 		TimezoneService $tz,
 		string $fallback = 'last_30_days'
 	): self {
-		if ( null !== $preset && '' !== $preset ) {
+		if ( $preset !== null && $preset !== '' ) {
 			return self::preset( $preset, $tz );
 		}
 
-		if ( null !== $from && '' !== $from && null !== $to && '' !== $to ) {
+		if ( $from !== null && $from !== '' && $to !== null && $to !== '' ) {
 			return self::between( $from, $to, $tz );
 		}
 
@@ -327,7 +327,7 @@ final class Period {
 	private static function parseDate( string $date ): DateTimeImmutable {
 		$parsed = DateTimeImmutable::createFromFormat( '!Y-m-d', $date, new DateTimeZone( 'UTC' ) );
 
-		if ( false === $parsed || $parsed->format( 'Y-m-d' ) !== $date ) {
+		if ( $parsed === false || $parsed->format( 'Y-m-d' ) !== $date ) {
 			throw new InvalidArgumentException( self::INVALID_DATE ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal constant, translated by DashboardService.
 		}
 

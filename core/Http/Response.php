@@ -125,7 +125,7 @@ final class Response extends WP_REST_Response {
 			'message' => $message,
 		];
 
-		if ( null !== $code ) {
+		if ( $code !== null ) {
 			$body['code'] = $code;
 		}
 

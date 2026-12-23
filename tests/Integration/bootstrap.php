@@ -12,7 +12,7 @@ if ( ! file_exists( $core . '/wp-settings.php' ) ) {
 	$version = preg_replace( '/(\.0)+$/', '', Composer\InstalledVersions::getVersion( 'wp-phpunit/wp-phpunit' ) );
 	passthru( sprintf( '%s %s %s', escapeshellarg( __DIR__ . '/../bin/install-wp-core.sh' ), escapeshellarg( $version ), escapeshellarg( $core ) ), $status );
 
-	if ( 0 !== $status ) {
+	if ( $status !== 0 ) {
 		fwrite( STDERR, "Could not download WordPress core. Set WP_CORE_DIR to an existing WordPress directory.\n" );
 		exit( 1 );
 	}

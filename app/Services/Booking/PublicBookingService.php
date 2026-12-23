@@ -110,7 +110,7 @@ class PublicBookingService {
 		$slot = $this->slots->resolve( $bookingType, $data->date, $data->startTime );
 		$this->slots->assertBookable( $bookingType, $slot );
 
-		$awaitsCard = $deposit > 0 && PaymentMethod::STRIPE === $data->paymentMethod;
+		$awaitsCard = $deposit > 0 && $data->paymentMethod === PaymentMethod::STRIPE;
 		$columns    = array_merge(
 			$data->columns(),
 			$slot->columns(),
@@ -189,19 +189,19 @@ class PublicBookingService {
 	 * @throws ValidationException When it cannot.
 	 */
 	private function assertPaymentMethodOffered( ?string $method, int $deposit ): void {
-		if ( null === $method ) {
+		if ( $method === null ) {
 			throw new ValidationException( esc_html__( 'Payment method is required.', 'solo-booking' ) );
 		}
 
-		if ( PaymentMethod::CASH === $method && ! $this->paymentSettings->acceptsCash() ) {
+		if ( $method === PaymentMethod::CASH && ! $this->paymentSettings->acceptsCash() ) {
 			throw new ValidationException( esc_html__( 'Cash payments are not accepted.', 'solo-booking' ) );
 		}
 
-		if ( PaymentMethod::STRIPE === $method && ! $this->paymentSettings->acceptsCard() ) {
+		if ( $method === PaymentMethod::STRIPE && ! $this->paymentSettings->acceptsCard() ) {
 			throw new ValidationException( esc_html__( 'Card payments are not available.', 'solo-booking' ) );
 		}
 
-		if ( PaymentMethod::STRIPE === $method && $deposit < PaymentSettings::MIN_CARD_CHARGE ) {
+		if ( $method === PaymentMethod::STRIPE && $deposit < PaymentSettings::MIN_CARD_CHARGE ) {
 			throw new ValidationException( esc_html__( 'Card payment is not available for this amount. Please choose to pay at the appointment.', 'solo-booking' ) );
 		}
 	}

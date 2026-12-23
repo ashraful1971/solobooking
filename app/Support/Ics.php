@@ -37,8 +37,8 @@ final class Ics {
 		$end   = new DateTimeImmutable( (string) $booking->end_utc, $utc );
 		$now   = new DateTimeImmutable( 'now', $utc );
 
-		$title   = '' !== $service ? $service : 'Booking';
-		$summary = '' !== $business ? $title . ' - ' . $business : $title;
+		$title   = $service !== '' ? $service : 'Booking';
+		$summary = $business !== '' ? $title . ' - ' . $business : $title;
 
 		$lines = [
 			'BEGIN:VCALENDAR',
@@ -52,7 +52,7 @@ final class Ics {
 			'DTSTART:' . $start->format( 'Ymd\THis\Z' ),
 			'DTEND:' . $end->format( 'Ymd\THis\Z' ),
 			'SUMMARY:' . self::escape( $summary ),
-			'' !== $description ? 'DESCRIPTION:' . self::escape( $description ) : null,
+			$description !== '' ? 'DESCRIPTION:' . self::escape( $description ) : null,
 			'ORGANIZER;CN=' . self::escape( $business ) . ':mailto:' . $organizerEmail,
 			'STATUS:CONFIRMED',
 			'END:VEVENT',

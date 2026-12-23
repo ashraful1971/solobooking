@@ -414,7 +414,7 @@ class BookingMailer {
 		$format   = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 		$timeOnly = (string) get_option( 'time_format' );
 		$business = $this->zone( $booking->business_tz );
-		$customer = '' !== (string) $booking->customer_tz ? $this->zone( (string) $booking->customer_tz ) : null;
+		$customer = (string) $booking->customer_tz !== '' ? $this->zone( (string) $booking->customer_tz ) : null;
 
 		$rows = [
 			__( 'Date & Time', 'solo-booking' ) => sprintf( '%s - %s (%s)', wp_date( $format, $start, $business ), wp_date( $timeOnly, $end, $business ), $business->getName() ),
@@ -509,7 +509,7 @@ class BookingMailer {
 	 */
 	private function sendUpdate( BookingUpdateEmail $email, Booking $booking, string $service ): void {
 		$rows = [];
-		if ( '' !== $service ) {
+		if ( $service !== '' ) {
 			$rows[ __( 'Service', 'solo-booking' ) ] = $service;
 		}
 

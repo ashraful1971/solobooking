@@ -31,11 +31,11 @@ final class TileColor {
 	public static function initial( string $name ): string {
 		$name = trim( $name );
 
-		if ( '' === $name ) {
+		if ( $name === '' ) {
 			return '?';
 		}
 
-		$first = 1 === preg_match( '/^\X/u', $name, $match ) ? $match[0] : substr( $name, 0, 1 );
+		$first = preg_match( '/^\X/u', $name, $match ) === 1 ? $match[0] : substr( $name, 0, 1 );
 
 		return function_exists( 'mb_strtoupper' ) ? mb_strtoupper( $first, 'UTF-8' ) : strtoupper( $first );
 	}

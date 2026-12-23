@@ -34,7 +34,7 @@ class PaymentSettings {
 	 * @return bool
 	 */
 	public function acceptsCash(): bool {
-		return '0' !== (string) Option::get( OptionName::ACCEPT_CASH );
+		return (string) Option::get( OptionName::ACCEPT_CASH ) !== '0';
 	}
 
 	/**
@@ -51,9 +51,9 @@ class PaymentSettings {
 		$publishable = (string) Option::get( OptionName::STRIPE_PUBLISHABLE_KEY );
 		$secret      = (string) Option::get( OptionName::STRIPE_SECRET_KEY );
 
-		return '' !== $publishable
-			&& '' !== $secret
-			&& '' !== (string) Option::get( OptionName::STRIPE_WEBHOOK_SECRET )
+		return $publishable !== ''
+			&& $secret !== ''
+			&& (string) Option::get( OptionName::STRIPE_WEBHOOK_SECRET ) !== ''
 			&& ! StripeKeys::modesDiffer( $publishable, $secret );
 	}
 

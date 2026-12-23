@@ -58,7 +58,7 @@ trait QueriesClients {
 	private static function slotDate( string $which, string $now ): array {
 		$holding = BookingStatus::HOLDING_SLOT;
 		$in      = implode( ',', array_fill( 0, count( $holding ), '%s' ) );
-		$sql     = 'last' === $which
+		$sql     = $which === 'last'
 			? "MAX(CASE WHEN start_utc < %s AND status IN ({$in}) THEN start_local END)"
 			: "MIN(CASE WHEN start_utc >= %s AND status IN ({$in}) THEN start_local END)";
 
@@ -102,7 +102,7 @@ trait QueriesClients {
 	public static function scopeClientMatching( QueryBuilder $query, string $term ): QueryBuilder {
 		$term = trim( $term );
 
-		if ( '' === $term ) {
+		if ( $term === '' ) {
 			return $query;
 		}
 
@@ -111,7 +111,7 @@ trait QueriesClients {
 		$bindings = [ $like, $like, $like ];
 		$phone    = '';
 
-		if ( '' !== $digits && ! preg_match( '/\p{L}/u', $term ) ) {
+		if ( $digits !== '' && ! preg_match( '/\p{L}/u', $term ) ) {
 			$phone      = " OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '(', ''), ')', ''), '+', ''), '.', '') LIKE %s";
 			$bindings[] = '%' . $digits . '%';
 		}
@@ -140,16 +140,16 @@ trait QueriesClients {
 		$now = $now ?? gmdate( 'Y-m-d H:i:s' );
 		$query->clients( $now )->clientMatching( $search );
 
-		if ( 'returning' === $filter ) {
+		if ( $filter === 'returning' ) {
 			$query->returning();
-		} elseif ( 'unbooked' === $filter ) {
+		} elseif ( $filter === 'unbooked' ) {
 			$query->withoutNextBooking();
 		}
 
 		$sort      = isset( self::CLIENT_SORTABLE[ $sort ] ) ? $sort : 'next';
-		$direction = 'desc' === strtolower( $direction ) ? 'desc' : 'asc';
+		$direction = strtolower( $direction ) === 'desc' ? 'desc' : 'asc';
 
-		if ( 'last' === $sort || 'next' === $sort ) {
+		if ( $sort === 'last' || $sort === 'next' ) {
 			// MySQL cannot order by an expression over an aggregate alias, so the NULL flag is its own column.
 			[ $date, $bindings ] = self::slotDate( $sort, $now );
 			$query->selectRaw( "{$date} IS NULL AS sort_missing", $bindings )

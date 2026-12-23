@@ -164,6 +164,6 @@ final class EmailTemplates {
 	private static function text( string $kind, string $field ): string {
 		$saved = trim( (string) Option::get( "email_{$kind}_{$field}" ) );
 
-		return '' !== $saved ? $saved : self::defaults()[ $kind ][ $field ];
+		return $saved !== '' ? $saved : self::defaults()[ $kind ][ $field ];
 	}
 }

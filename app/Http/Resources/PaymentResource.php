@@ -46,7 +46,7 @@ class PaymentResource extends JsonResource {
 			'occurred_local'  => app( TimezoneService::class )->utcToLocal( $payment->occurredAt() ),
 			'is_deposit'      => $payment->isDeposit(),
 			'can_mark_paid'   => $payment->canBeMarkedPaid(),
-			'booking'         => null === $booking ? null : [
+			'booking'         => $booking === null ? null : [
 				'id'              => $booking->id,
 				'name'            => $booking->name,
 				'email'           => $booking->email,

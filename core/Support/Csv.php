@@ -49,7 +49,7 @@ final class Csv {
 	private static function cell( $value ): string {
 		$text = (string) $value;
 
-		if ( '' !== $text && false !== strpos( "=+-@\t\r", $text[0] ) ) {
+		if ( $text !== '' && strpos( "=+-@\t\r", $text[0] ) !== false ) {
 			$text = "'" . $text;
 		}
 

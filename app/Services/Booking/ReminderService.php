@@ -61,7 +61,7 @@ class ReminderService {
 	public function sendDue(): int {
 		$hours = $this->settings->reminderHours();
 
-		if ( 0 === $hours ) {
+		if ( $hours === 0 ) {
 			return 0;
 		}
 

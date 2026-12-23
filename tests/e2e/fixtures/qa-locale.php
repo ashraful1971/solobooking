@@ -16,7 +16,7 @@ function solo_qa_locale_mode(): string {
 
 /** "Settings" → "Śëttïñgś ÄÖÜß": accents on letters outside placeholders and tags, then padding. */
 function solo_qa_pseudo( string $text ): string {
-	if ( '' === $text ) {
+	if ( $text === '' ) {
 		return $text;
 	}
 	$map   = [
@@ -35,7 +35,7 @@ function solo_qa_pseudo( string $text ): string {
 	$parts = preg_split( '/(%(?:\d+\$)?[sdf%]|<[^>]*>|\{[^}]*\}|&[a-z]+;)/', $text, -1, PREG_SPLIT_DELIM_CAPTURE );
 	$out   = '';
 	foreach ( $parts as $index => $part ) {
-		$out .= 1 === $index % 2 ? $part : strtr( $part, $map );
+		$out .= $index % 2 === 1 ? $part : strtr( $part, $map );
 	}
 	$letters = (int) ceil( mb_strlen( wp_strip_all_tags( $text ) ) * 0.4 );
 	$pad     = mb_substr( str_repeat( 'ßüöä', 50 ), 0, max( 1, $letters ) );
@@ -46,7 +46,7 @@ function solo_qa_pseudo( string $text ): string {
 add_action(
 	'init',
 	static function () {
-		if ( 'rtl' === solo_qa_locale_mode() ) {
+		if ( solo_qa_locale_mode() === 'rtl' ) {
 			$GLOBALS['wp_locale']->text_direction = 'rtl';
 		}
 	}
@@ -56,8 +56,8 @@ foreach ( [ 'gettext', 'gettext_with_context' ] as $solo_qa_hook ) {
 	add_filter(
 		$solo_qa_hook,
 		static function ( $translation, $text, $context, $domain = null ) {
-			$domain = null === $domain ? $context : $domain;
-			return 'solo-booking' === $domain && 'pseudo' === solo_qa_locale_mode() ? solo_qa_pseudo( (string) $translation ) : $translation;
+			$domain = $domain === null ? $context : $domain;
+			return $domain === 'solo-booking' && solo_qa_locale_mode() === 'pseudo' ? solo_qa_pseudo( (string) $translation ) : $translation;
 		},
 		10,
 		4
@@ -68,8 +68,8 @@ foreach ( [ 'ngettext', 'ngettext_with_context' ] as $solo_qa_hook ) {
 	add_filter(
 		$solo_qa_hook,
 		static function ( $translation, $single, $plural, $number, $context, $domain = null ) {
-			$domain = null === $domain ? $context : $domain;
-			return 'solo-booking' === $domain && 'pseudo' === solo_qa_locale_mode() ? solo_qa_pseudo( (string) $translation ) : $translation;
+			$domain = $domain === null ? $context : $domain;
+			return $domain === 'solo-booking' && solo_qa_locale_mode() === 'pseudo' ? solo_qa_pseudo( (string) $translation ) : $translation;
 		},
 		10,
 		6
@@ -80,7 +80,7 @@ foreach ( [ 'ngettext', 'ngettext_with_context' ] as $solo_qa_hook ) {
 add_filter(
 	'pre_load_script_translations',
 	static function ( $translations, $file, $handle, $domain ) {
-		if ( 'solo-booking' !== $domain || 'pseudo' !== solo_qa_locale_mode() ) {
+		if ( $domain !== 'solo-booking' || solo_qa_locale_mode() !== 'pseudo' ) {
 			return $translations;
 		}
 		$pot      = (string) file_get_contents( WP_PLUGIN_DIR . '/solo-booking/languages/solo-booking.pot' );
@@ -100,7 +100,7 @@ add_filter(
 				continue;
 			}
 			$msgid = $unquote( $id[1] );
-			if ( '' === $msgid ) {
+			if ( $msgid === '' ) {
 				continue;
 			}
 			$key = preg_match( '/^msgctxt ((?:"(?:[^"\\\\]|\\\\.)*"\s*)+)/m', $entry, $ctx ) ? $unquote( $ctx[1] ) . "\u{0004}" . $msgid : $msgid;

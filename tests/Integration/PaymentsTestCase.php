@@ -50,7 +50,7 @@ abstract class PaymentsTestCase extends IntegrationTestCase {
 		);
 		$this->setTimestamp( 'sb_payments', $payment->id, 'created_at', $created );
 
-		if ( null !== $booking ) {
+		if ( $booking !== null ) {
 			$start = $booking['start_utc'] ?? gmdate( 'Y-m-d H:i:s', time() + 2 * DAY_IN_SECONDS );
 			$end   = gmdate( 'Y-m-d H:i:s', strtotime( $start ) + HOUR_IN_SECONDS );
 			unset( $booking['start_utc'] );
@@ -84,7 +84,7 @@ abstract class PaymentsTestCase extends IntegrationTestCase {
 		$response = $this->dispatch( 'GET', $route, $query );
 		$this->assertSame( $status, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
 
-		return 200 === $status ? $response->get_data()['data'] : $response->get_data();
+		return $status === 200 ? $response->get_data()['data'] : $response->get_data();
 	}
 
 	protected function ids( array $page ): array {

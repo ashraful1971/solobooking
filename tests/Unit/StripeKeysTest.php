@@ -33,7 +33,7 @@ class StripeKeysTest extends TestCase {
 	public function test_shape_errors( string $field, string $value, ?string $expected ): void {
 		$error = StripeKeys::shapeError( $field, $value );
 
-		if ( null === $expected ) {
+		if ( $expected === null ) {
 			$this->assertNull( $error );
 			return;
 		}

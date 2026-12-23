@@ -30,9 +30,9 @@ class CalendarInvite {
 		$path = $this->write( $booking, $service );
 
 		try {
-			$send( null === $path ? [] : [ $path ] );
+			$send( $path === null ? [] : [ $path ] );
 		} finally {
-			if ( null !== $path && file_exists( $path ) ) {
+			if ( $path !== null && file_exists( $path ) ) {
 				wp_delete_file( $path );
 			}
 		}
@@ -62,6 +62,6 @@ class CalendarInvite {
 		$path = trailingslashit( get_temp_dir() ) . 'solo-booking-' . $booking->id . '-' . wp_generate_password( 8, false ) . '.ics';
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- transient .ics in the system temp dir
-		return false !== file_put_contents( $path, $ics ) ? $path : null;
+		return file_put_contents( $path, $ics ) !== false ? $path : null;
 	}
 }

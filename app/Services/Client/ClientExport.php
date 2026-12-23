@@ -89,7 +89,7 @@ class ClientExport {
 	 * @return string
 	 */
 	private function date( ?string $local ): string {
-		return null === $local ? '' : substr( $local, 0, 16 );
+		return $local === null ? '' : substr( $local, 0, 16 );
 	}
 
 	/**

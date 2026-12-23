@@ -31,7 +31,7 @@ class DashboardSummaryResource extends JsonResource {
 		$summary['upcoming_bookings']  = DashboardBookingResource::collection( $summary['upcoming_bookings'] );
 		$summary['attention']['items'] = array_map(
 			static fn ( Booking $booking ) => DashboardBookingResource::make( $booking )->toArray()
-				+ [ 'reason' => BookingStatus::PENDING === $booking->status ? 'pending' : 'cash_due' ],
+				+ [ 'reason' => $booking->status === BookingStatus::PENDING ? 'pending' : 'cash_due' ],
 			$summary['attention']['items']
 		);
 
