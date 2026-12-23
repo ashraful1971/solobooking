@@ -9,6 +9,7 @@ use DateTimeZone;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
+use Techimium\SoloBooking\App\Http\Resources\DashboardSummaryResource;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Payment;
@@ -30,7 +31,7 @@ abstract class DashboardTestCase extends IntegrationTestCase {
 	}
 
 	protected function summary( ?DateTimeImmutable $now = null ): array {
-		return app( DashboardService::class )->summary( $now ?? $this->now() );
+		return DashboardSummaryResource::make( app( DashboardService::class )->summary( $now ?? $this->now() ) )->toArray();
 	}
 
 	/** A slot-holding booking at UTC wall times (business zone is UTC unless a test changes it). */

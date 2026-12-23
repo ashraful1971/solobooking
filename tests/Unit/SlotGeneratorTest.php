@@ -34,7 +34,14 @@ final class SlotGeneratorTest extends TestCase {
 
 	public function test_generates_expected_slots_for_a_normal_day(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( [ [ 'start' => '09:00:00', 'end' => '11:00:00' ] ] ),
+			$this->weekly(
+				[
+					[
+						'start' => '09:00:00',
+						'end'   => '11:00:00',
+					],
+				]
+			),
 			[],
 			30,
 			0,
@@ -56,7 +63,14 @@ final class SlotGeneratorTest extends TestCase {
 
 	public function test_buffer_is_applied_between_slots(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( [ [ 'start' => '09:00:00', 'end' => '11:00:00' ] ] ),
+			$this->weekly(
+				[
+					[
+						'start' => '09:00:00',
+						'end'   => '11:00:00',
+					],
+				]
+			),
 			[],
 			30,
 			15,
@@ -79,7 +93,14 @@ final class SlotGeneratorTest extends TestCase {
 
 	public function test_spring_forward_gap_slots_are_skipped(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( [ [ 'start' => '01:00:00', 'end' => '04:00:00' ] ] ),
+			$this->weekly(
+				[
+					[
+						'start' => '01:00:00',
+						'end'   => '04:00:00',
+					],
+				]
+			),
 			[],
 			30,
 			0,
@@ -109,8 +130,21 @@ final class SlotGeneratorTest extends TestCase {
 
 	public function test_blocked_override_produces_no_slots(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( [ [ 'start' => '09:00:00', 'end' => '11:00:00' ] ] ),
-			[ [ 'date' => '2030-06-10', 'status' => false, 'slots' => [] ] ],
+			$this->weekly(
+				[
+					[
+						'start' => '09:00:00',
+						'end'   => '11:00:00',
+					],
+				]
+			),
+			[
+				[
+					'date'   => '2030-06-10',
+					'status' => false,
+					'slots'  => [],
+				],
+			],
 			30,
 			0,
 			6,
@@ -128,12 +162,24 @@ final class SlotGeneratorTest extends TestCase {
 
 	public function test_custom_override_replaces_day_hours(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ] ),
+			$this->weekly(
+				[
+					[
+						'start' => '09:00:00',
+						'end'   => '17:00:00',
+					],
+				]
+			),
 			[
 				[
 					'date'   => '2030-06-10',
 					'status' => true,
-					'slots'  => [ [ 'start' => '13:00:00', 'end' => '14:00:00' ] ],
+					'slots'  => [
+						[
+							'start' => '13:00:00',
+							'end'   => '14:00:00',
+						],
+					],
 				],
 			],
 			30,
@@ -153,7 +199,14 @@ final class SlotGeneratorTest extends TestCase {
 
 	public function test_booked_slots_are_excluded(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( [ [ 'start' => '09:00:00', 'end' => '11:00:00' ] ] ),
+			$this->weekly(
+				[
+					[
+						'start' => '09:00:00',
+						'end'   => '11:00:00',
+					],
+				]
+			),
 			[],
 			30,
 			0,

@@ -98,7 +98,12 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 
 		$wpdb->query( "SET time_zone = '-06:00'" );
 		$payment = $this->payment( PaymentMethod::STRIPE, PaymentStatus::PENDING );
-		$fresh   = $this->booking( [ 'status' => BookingStatus::PENDING, 'payment_id' => $payment->id ] );
+		$fresh   = $this->booking(
+			[
+				'status'     => BookingStatus::PENDING,
+				'payment_id' => $payment->id,
+			]
+		);
 
 		( new ExpirePendingBookings() )->handle();
 
@@ -154,8 +159,18 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 
 	public function test_expiry_leaves_admin_pending_and_cash_bookings_alone(): void {
 		$adminPending = $this->booking( [ 'status' => BookingStatus::PENDING ] );
-		$cash         = $this->booking( [ 'status' => BookingStatus::PENDING, 'payment_id' => $this->payment( PaymentMethod::CASH, PaymentStatus::PENDING )->id ] );
-		$card         = $this->booking( [ 'status' => BookingStatus::PENDING, 'payment_id' => $this->payment( PaymentMethod::STRIPE, PaymentStatus::PENDING )->id ] );
+		$cash         = $this->booking(
+			[
+				'status'     => BookingStatus::PENDING,
+				'payment_id' => $this->payment( PaymentMethod::CASH, PaymentStatus::PENDING )->id,
+			]
+		);
+		$card         = $this->booking(
+			[
+				'status'     => BookingStatus::PENDING,
+				'payment_id' => $this->payment( PaymentMethod::STRIPE, PaymentStatus::PENDING )->id,
+			]
+		);
 		$old          = gmdate( 'Y-m-d H:i:s', time() - 3600 );
 		foreach ( [ $adminPending, $cash, $card ] as $booking ) {
 			$this->setTimestamp( 'sb_bookings', $booking->id, 'created_at', $old );
@@ -172,7 +187,12 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 
 	public function test_changing_the_service_does_not_mark_an_unpaid_booking_as_paid(): void {
 		$type    = $this->createBookingType();
-		$other   = $this->createBookingType( [ 'price' => 1000, 'deposit_amount' => 100 ] );
+		$other   = $this->createBookingType(
+			[
+				'price'          => 1000,
+				'deposit_amount' => 100,
+			]
+		);
 		$payload = [
 			'booking_type_id' => $type->id,
 			'name'            => 'Walk-in',
@@ -198,8 +218,22 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		$this->captureMail();
 		$past = gmdate( 'Y-m-d H:i:s', time() - 2 * HOUR_IN_SECONDS );
 		$end  = gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS );
-		$old  = $this->booking( [ 'start_local' => $past, 'start_utc' => $past, 'end_local' => $end, 'end_utc' => $end ] );
-		$next = $this->booking( [ 'start_local' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ), 'start_utc' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ), 'end_local' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS + 3600 ), 'end_utc' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS + 3600 ) ] );
+		$old  = $this->booking(
+			[
+				'start_local' => $past,
+				'start_utc'   => $past,
+				'end_local'   => $end,
+				'end_utc'     => $end,
+			]
+		);
+		$next = $this->booking(
+			[
+				'start_local' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
+				'start_utc'   => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
+				'end_local'   => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS + 3600 ),
+				'end_utc'     => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS + 3600 ),
+			]
+		);
 
 		app( BookingService::class )->cancel( $old->id );
 		$this->assertCount( 0, $this->mailTo( 'jane@example.com' ) );
@@ -211,8 +245,20 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 	public function test_the_owner_is_told_when_a_self_cancelled_booking_had_a_deposit_to_refund(): void {
 		$this->captureMail();
 		$payment = $this->payment( PaymentMethod::STRIPE, PaymentStatus::COMPLETED, 2000 );
-		$paid    = $this->booking( [ 'payment_id' => $payment->id, 'paid_amount' => 2000 ] );
-		$unpaid  = $this->booking( [ 'start_utc' => gmdate( 'Y-m-d 12:00:00', strtotime( '+4 days' ) ), 'start_local' => gmdate( 'Y-m-d 12:00:00', strtotime( '+4 days' ) ), 'end_utc' => gmdate( 'Y-m-d 13:00:00', strtotime( '+4 days' ) ), 'end_local' => gmdate( 'Y-m-d 13:00:00', strtotime( '+4 days' ) ) ] );
+		$paid    = $this->booking(
+			[
+				'payment_id'  => $payment->id,
+				'paid_amount' => 2000,
+			]
+		);
+		$unpaid  = $this->booking(
+			[
+				'start_utc'   => gmdate( 'Y-m-d 12:00:00', strtotime( '+4 days' ) ),
+				'start_local' => gmdate( 'Y-m-d 12:00:00', strtotime( '+4 days' ) ),
+				'end_utc'     => gmdate( 'Y-m-d 13:00:00', strtotime( '+4 days' ) ),
+				'end_local'   => gmdate( 'Y-m-d 13:00:00', strtotime( '+4 days' ) ),
+			]
+		);
 
 		app( BookingService::class )->cancel( $paid->id, true );
 		app( BookingService::class )->cancel( $unpaid->id, true );
@@ -228,7 +274,12 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 
 	public function test_a_card_payable_below_the_stripe_minimum_is_refused_cleanly_at_booking_time(): void {
 		$this->enableCard();
-		$type = $this->createBookingType( [ 'price' => 1000, 'deposit_amount' => 30 ] );
+		$type = $this->createBookingType(
+			[
+				'price'          => 1000,
+				'deposit_amount' => 30,
+			]
+		);
 
 		try {
 			$this->bookPublicly(

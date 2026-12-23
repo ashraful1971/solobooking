@@ -74,7 +74,12 @@ class AdminBookingTest extends IntegrationTestCase {
 		$this->assertSame( 'Renamed', $edited->name );
 		$this->assertSame( 5000, $edited->amount );
 
-		$other    = $this->createBookingType( [ 'price' => 1000, 'deposit_amount' => 100 ] );
+		$other    = $this->createBookingType(
+			[
+				'price'          => 1000,
+				'deposit_amount' => 100,
+			]
+		);
 		$repriced = $this->editAsAdmin( $booking->id, $this->payload( $other, '10:00' ) );
 
 		$this->assertSame( 1000, $repriced->amount );
@@ -166,7 +171,12 @@ class AdminBookingTest extends IntegrationTestCase {
 	public function test_the_service_is_locked_after_a_completed_payment(): void {
 		$this->actAsAdmin();
 		$type  = $this->createBookingType();
-		$other = $this->createBookingType( [ 'name' => 'Other', 'price' => 9000 ] );
+		$other = $this->createBookingType(
+			[
+				'name'  => 'Other',
+				'price' => 9000,
+			]
+		);
 		$id    = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00', [ 'payment_status' => 'paid' ] ) )->get_data()['data']['id'];
 
 		$locked = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $other, '10:00:00-11:00:00' ) );
@@ -215,7 +225,14 @@ class AdminBookingTest extends IntegrationTestCase {
 	public function test_a_service_change_reprices_a_pending_deposit(): void {
 		$this->actAsAdmin();
 		$type  = $this->createBookingType();
-		$other = $this->createBookingType( [ 'name' => 'Other', 'price' => 9000, 'deposit_type' => 'fixed', 'deposit_amount' => 3500 ] );
+		$other = $this->createBookingType(
+			[
+				'name'           => 'Other',
+				'price'          => 9000,
+				'deposit_type'   => 'fixed',
+				'deposit_amount' => 3500,
+			]
+		);
 		$id    = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) )->get_data()['data']['id'];
 		$this->assertSame( 2000, Booking::find( $id )->payment->amount );
 

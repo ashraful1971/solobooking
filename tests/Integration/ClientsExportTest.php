@@ -88,13 +88,24 @@ class ClientsExportTest extends IntegrationTestCase {
 	public function test_exports_the_full_match_across_pages_in_list_order(): void {
 		for ( $i = 1; $i <= 12; $i++ ) {
 			$email = sprintf( 'c%02d@example.com', $i );
-			$this->booking( $email, $this->past( $i ), [ 'name' => sprintf( 'C%02d', $i ), 'paid_amount' => $i * 100 ] );
+			$this->booking(
+				$email,
+				$this->past( $i ),
+				[
+					'name'        => sprintf( 'C%02d', $i ),
+					'paid_amount' => $i * 100,
+				]
+			);
 			if ( $i <= 5 ) {
 				$this->booking( $email, $this->past( 20 + $i ), [ 'name' => sprintf( 'C%02d', $i ) ] );
 			}
 		}
 
-		$query  = [ 'filter' => 'returning', 'sort' => 'paid', 'direction' => 'desc' ];
+		$query  = [
+			'filter'    => 'returning',
+			'sort'      => 'paid',
+			'direction' => 'desc',
+		];
 		$export = $this->export( $query );
 		$emails = array_map( static fn( $line ) => str_getcsv( $line )[1], array_slice( $export['lines'], 1 ) );
 
@@ -102,13 +113,32 @@ class ClientsExportTest extends IntegrationTestCase {
 		$this->assertSame( $this->listEmails( $query ), $emails );
 		$this->assertSame( 'c05@example.com', $emails[0] );
 
-		$search = $this->export( [ 'search' => 'c1', 'sort' => 'name' ] );
+		$search = $this->export(
+			[
+				'search' => 'c1',
+				'sort'   => 'name',
+			]
+		);
 		$this->assertSame( [ 'c10@example.com', 'c11@example.com', 'c12@example.com' ], array_map( static fn( $line ) => str_getcsv( $line )[1], array_slice( $search['lines'], 1 ) ) );
 	}
 
 	public function test_formula_cells_are_neutralised(): void {
-		$this->booking( 'x@example.com', $this->past( 1 ), [ 'name' => '=HYPERLINK("http://x")', 'phone' => '+1 555 0100' ] );
-		$this->booking( 'y@example.com', $this->past( 2 ), [ 'name' => "@SUM(A1)", 'phone' => "\t-1" ] );
+		$this->booking(
+			'x@example.com',
+			$this->past( 1 ),
+			[
+				'name'  => '=HYPERLINK("http://x")',
+				'phone' => '+1 555 0100',
+			]
+		);
+		$this->booking(
+			'y@example.com',
+			$this->past( 2 ),
+			[
+				'name'  => '@SUM(A1)',
+				'phone' => "\t-1",
+			]
+		);
 
 		$lines = $this->export()['lines'];
 		sort( $lines );

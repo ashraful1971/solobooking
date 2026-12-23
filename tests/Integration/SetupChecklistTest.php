@@ -47,7 +47,19 @@ class SetupChecklistTest extends IntegrationTestCase {
 
 		$this->setOption( 'availability', wp_json_encode( [ 'monday' => [] ] ) );
 		$this->assertFalse( $this->setupStatus()['has_availability'] );
-		$this->setOption( 'availability', wp_json_encode( [ 'monday' => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ] ] ) );
+		$this->setOption(
+			'availability',
+			wp_json_encode(
+				[
+					'monday' => [
+						[
+							'start' => '09:00:00',
+							'end'   => '17:00:00',
+						],
+					],
+				]
+			)
+		);
 		$this->assertTrue( $this->setupStatus()['has_availability'] );
 
 		$this->setOption( 'stripe_publishable_key', 'pk' );
@@ -80,7 +92,16 @@ class SetupChecklistTest extends IntegrationTestCase {
 		$this->assertSame( '<!-- wp:solo-booking/booking-form /-->', $page->post_content );
 		$this->assertSame( get_permalink( $page ), $data['url'] );
 		$this->assertStringContainsString( 'post=' . $page->ID, $data['edit_url'] );
-		$this->assertCount( 1, get_posts( [ 'post_type' => 'page', 'title' => 'Book an appointment', 'numberposts' => -1 ] ) );
+		$this->assertCount(
+			1,
+			get_posts(
+				[
+					'post_type'   => 'page',
+					'title'       => 'Book an appointment',
+					'numberposts' => -1,
+				]
+			)
+		);
 
 		$setup = $this->setupStatus();
 		$this->assertTrue( $setup['has_booking_page'] );
@@ -88,7 +109,13 @@ class SetupChecklistTest extends IntegrationTestCase {
 	}
 
 	public function test_an_existing_page_with_the_shortcode_is_reused(): void {
-		$id = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => 'Hi [solo-booking]' ] );
+		$id = self::factory()->post->create(
+			[
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_content' => 'Hi [solo-booking]',
+			]
+		);
 
 		$data = $this->dispatch( 'POST', '/setup/booking_page' )->get_data()['data'];
 
@@ -97,7 +124,13 @@ class SetupChecklistTest extends IntegrationTestCase {
 	}
 
 	public function test_an_existing_page_with_the_block_is_reused(): void {
-		$id = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<!-- wp:solo-booking/booking-form /-->' ] );
+		$id = self::factory()->post->create(
+			[
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_content' => '<!-- wp:solo-booking/booking-form /-->',
+			]
+		);
 
 		$data = $this->dispatch( 'POST', '/setup/booking_page' )->get_data()['data'];
 
@@ -116,20 +149,40 @@ class SetupChecklistTest extends IntegrationTestCase {
 	}
 
 	public function test_rendering_the_shortcode_on_a_page_records_it(): void {
-		$id = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[solo-booking]' ] );
+		$id = self::factory()->post->create(
+			[
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_content' => '[solo-booking]',
+			]
+		);
 		$this->go_to( get_permalink( $id ) );
 
 		( new BookingPage() )->recordIfMissing( (int) get_queried_object_id() );
 
 		$this->assertSame( (string) $id, Option::get( 'booking_page_id' ) );
 
-		$other = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[solo-booking]' ] );
+		$other = self::factory()->post->create(
+			[
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_content' => '[solo-booking]',
+			]
+		);
 		( new BookingPage() )->recordIfMissing( $other );
 		$this->assertSame( (string) $id, Option::get( 'booking_page_id' ), 'a published recorded page is kept' );
 	}
 
 	public function test_the_new_settings_can_be_saved_and_are_clamped(): void {
-		$this->dispatch( 'POST', '/options', [ 'reminder_hours' => 48, 'allow_customer_cancel' => '0', 'cancel_cutoff_hours' => -5 ] );
+		$this->dispatch(
+			'POST',
+			'/options',
+			[
+				'reminder_hours'        => 48,
+				'allow_customer_cancel' => '0',
+				'cancel_cutoff_hours'   => -5,
+			]
+		);
 
 		$this->assertSame( '48', Option::get( 'reminder_hours' ) );
 		$this->assertSame( '0', Option::get( 'allow_customer_cancel' ) );
@@ -146,7 +199,12 @@ class SetupChecklistTest extends IntegrationTestCase {
 		$this->setOption( 'accept_cash', '0' );
 		$this->assertFalse( $this->setupStatus()['payments_blocked'], 'no services yet' );
 
-		$this->createBookingType( [ 'price' => 0, 'deposit_amount' => 0 ] );
+		$this->createBookingType(
+			[
+				'price'          => 0,
+				'deposit_amount' => 0,
+			]
+		);
 		$this->assertFalse( $this->setupStatus()['payments_blocked'], 'free services need no payment' );
 
 		$this->createBookingType();

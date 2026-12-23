@@ -169,6 +169,30 @@ class Payment extends Model {
 		return $booking && in_array( $booking->status, BookingStatus::HOLDING_SLOT, true ) ? 'pending' : 'closed';
 	}
 
+	/** What the owner calls this payment: the gateway's id, else our own number. */
+	public function reference(): string {
+		return $this->transaction_id ? (string) $this->transaction_id : 'P-' . $this->id;
+	}
+
+	/** When the money moved, or when the payment was created while it has not. */
+	public function occurredAt(): string {
+		return (string) ( $this->paid_at ?? $this->created_at );
+	}
+
+	/** Whether this covers only part of the booking's price. */
+	public function isDeposit(): bool {
+		return null !== $this->booking && (int) $this->amount < (int) $this->booking->amount;
+	}
+
+	/** Whether the owner can still record this cash payment as collected. */
+	public function canBeMarkedPaid(): bool {
+		return null !== $this->booking
+			&& ! BookingStatus::isTerminal( (string) $this->booking->status )
+			&& PaymentStatus::PENDING === $this->status
+			&& PaymentMethod::CASH === $this->method;
+	}
+
+	/** The booking this payment is for. */
 	protected function booking(): Relation {
 		return $this->hasOne( Booking::class, 'payment_id' );
 	}

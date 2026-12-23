@@ -28,7 +28,14 @@ $wpdb->query(
 	)
 );
 
-foreach ( get_posts( [ 'post_type' => 'page', 'post_status' => 'any', 'numberposts' => -1, 's' => 'solo-booking' ] ) as $page ) {
+foreach ( get_posts(
+	[
+		'post_type'   => 'page',
+		'post_status' => 'any',
+		'numberposts' => -1,
+		's'           => 'solo-booking',
+	]
+) as $page ) {
 	if ( has_shortcode( $page->post_content, 'solo-booking' ) || has_block( 'solo-booking/booking-form', $page ) ) {
 		wp_delete_post( $page->ID, true );
 	}
@@ -54,7 +61,12 @@ Option::set( 'business_name', 'E2E Studio' );
 
 $hours = [];
 foreach ( [ 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' ] as $day ) {
-	$hours[ $day ] = [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ];
+	$hours[ $day ] = [
+		[
+			'start' => '09:00:00',
+			'end'   => '17:00:00',
+		],
+	];
 }
 Option::set( 'availability', wp_json_encode( $hours ) );
 

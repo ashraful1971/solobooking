@@ -18,7 +18,12 @@ abstract class PaymentsTestCase extends IntegrationTestCase {
 	public function set_up() {
 		parent::set_up();
 		$this->setOption( 'business_timezone', 'UTC' );
-		$this->type = $this->createBookingType( [ 'name' => 'Strategy session', 'price' => 12000 ] );
+		$this->type = $this->createBookingType(
+			[
+				'name'  => 'Strategy session',
+				'price' => 12000,
+			]
+		);
 	}
 
 	protected function ago( float $days ): string {

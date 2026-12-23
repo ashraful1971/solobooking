@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Http\Resources\ManagedBookingResource;
 use Techimium\SoloBooking\App\Services\Booking\CustomerBookingService;
 use Techimium\SoloBooking\Core\Http\Response;
 
@@ -44,7 +45,7 @@ class ManageController {
 	 * @return Response
 	 */
 	public function show( string $token ): Response {
-		return Response::success( $this->customers->view( $token ) );
+		return ManagedBookingResource::make( $this->customers->view( $token ) )->response();
 	}
 
 	/**
@@ -56,6 +57,6 @@ class ManageController {
 	 * @return Response
 	 */
 	public function cancel( string $token ): Response {
-		return Response::success( $this->customers->cancel( $token ), __( 'Your booking has been cancelled.', 'solo-booking' ) );
+		return ManagedBookingResource::make( $this->customers->cancel( $token ) )->response( __( 'Your booking has been cancelled.', 'solo-booking' ) );
 	}
 }

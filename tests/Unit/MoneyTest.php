@@ -19,15 +19,15 @@ final class MoneyTest extends TestCase {
 
 	public function centsProvider(): array {
 		return [
-			'decimal string'     => [ '19.99', 1999 ],
-			'float'              => [ 19.99, 1999 ],
-			'integer string'     => [ '5', 500 ],
-			'integer'            => [ 5, 500 ],
-			'hundred'            => [ '100.00', 10000 ],
-			'one tenth'          => [ '0.1', 10 ],
-			'one cent'           => [ '0.01', 1 ],
-			'zero'               => [ '0', 0 ],
-			'float imprecision'  => [ 0.29, 29 ],
+			'decimal string'    => [ '19.99', 1999 ],
+			'float'             => [ 19.99, 1999 ],
+			'integer string'    => [ '5', 500 ],
+			'integer'           => [ 5, 500 ],
+			'hundred'           => [ '100.00', 10000 ],
+			'one tenth'         => [ '0.1', 10 ],
+			'one cent'          => [ '0.01', 1 ],
+			'zero'              => [ '0', 0 ],
+			'float imprecision' => [ 0.29, 29 ],
 		];
 	}
 

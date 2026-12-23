@@ -45,10 +45,23 @@ class DashboardStatisticsTest extends DashboardTestCase {
 		$this->assertSame( 'last_7_days', $stats['period']['range'] );
 		$this->assertSame( [ '2026-12-10', '2026-12-16', 7 ], [ $stats['period']['start'], $stats['period']['end'], $stats['period']['days'] ] );
 		$this->assertCount( 7, $stats['days'] );
-		$this->assertSame( [ 'date' => '2026-12-10', 'bookings' => 0, 'received' => 0 ], $stats['days'][0] );
+		$this->assertSame(
+			[
+				'date'     => '2026-12-10',
+				'bookings' => 0,
+				'received' => 0,
+			],
+			$stats['days'][0]
+		);
 		$this->assertSame( 1, $stats['days'][6]['bookings'] );
 		$this->assertSame( 300, $stats['days'][5]['received'] );
-		$this->assertSame( [ 'bookings' => 1, 'received' => 300 ], $stats['totals'] );
+		$this->assertSame(
+			[
+				'bookings' => 1,
+				'received' => 300,
+			],
+			$stats['totals']
+		);
 	}
 
 	public function test_received_is_money_kept_in_the_period(): void {
@@ -77,7 +90,14 @@ class DashboardStatisticsTest extends DashboardTestCase {
 	}
 
 	public function test_a_refund_after_the_period_still_counts_on_the_completion_day(): void {
-		$this->received( 2000, '2026-12-20 09:00:00', [ 'paid_at' => '2026-12-16 09:00:00', 'refunded_amount' => 500 ] );
+		$this->received(
+			2000,
+			'2026-12-20 09:00:00',
+			[
+				'paid_at'         => '2026-12-16 09:00:00',
+				'refunded_amount' => 500,
+			]
+		);
 
 		$this->assertSame( 1500, $this->stats()['totals']['received'] );
 	}
@@ -118,12 +138,12 @@ class DashboardStatisticsTest extends DashboardTestCase {
 
 	public function invalidInput(): array {
 		return [
-			'unknown range'   => [ 'yesterday', null, null ],
-			'missing dates'   => [ 'custom', null, null ],
-			'malformed'       => [ 'custom', '2026-13-01', '2026-12-02' ],
-			'reversed'        => [ 'custom', '2026-12-05', '2026-12-01' ],
-			'too long'        => [ 'custom', '2025-01-01', '2026-12-01' ],
-			'ends in future'  => [ 'custom', '2026-12-10', '2026-12-17' ],
+			'unknown range'  => [ 'yesterday', null, null ],
+			'missing dates'  => [ 'custom', null, null ],
+			'malformed'      => [ 'custom', '2026-13-01', '2026-12-02' ],
+			'reversed'       => [ 'custom', '2026-12-05', '2026-12-01' ],
+			'too long'       => [ 'custom', '2025-01-01', '2026-12-01' ],
+			'ends in future' => [ 'custom', '2026-12-10', '2026-12-17' ],
 		];
 	}
 

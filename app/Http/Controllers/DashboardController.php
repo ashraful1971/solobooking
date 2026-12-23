@@ -6,6 +6,8 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Http\Resources\DashboardBookingResource;
+use Techimium\SoloBooking\App\Http\Resources\DashboardSummaryResource;
 use Techimium\SoloBooking\App\Services\Dashboard\DashboardService;
 use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\Core\Http\Response;
@@ -44,7 +46,7 @@ class DashboardController {
 	 * @return Response
 	 */
 	public function index(): Response {
-		return Response::success( $this->dashboard->summary() );
+		return DashboardSummaryResource::make( $this->dashboard->summary() )->response();
 	}
 
 	/**
@@ -68,7 +70,14 @@ class DashboardController {
 	 * @return Response
 	 */
 	public function day( Request $request ): Response {
-		return Response::success( $this->dashboard->day( $request->string( 'date' ) ) );
+		$date = $request->string( 'date' );
+
+		return Response::success(
+			[
+				'date'     => $date,
+				'bookings' => DashboardBookingResource::collection( $this->dashboard->bookingsOn( $date ) ),
+			]
+		);
 	}
 
 	/**

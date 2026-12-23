@@ -12,7 +12,6 @@ use InvalidArgumentException;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Schedule\BusinessHours;
-use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
 use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\App\Support\Period;
@@ -37,13 +36,10 @@ class DashboardService {
 
 	private TimezoneService $tz;
 
-	private SlotService $slots;
-
 	private BusinessHours $hours;
 
-	public function __construct( TimezoneService $tz, SlotService $slots, BusinessHours $hours ) {
+	public function __construct( TimezoneService $tz, BusinessHours $hours ) {
 		$this->tz    = $tz;
-		$this->slots = $slots;
 		$this->hours = $hours;
 	}
 
@@ -58,11 +54,11 @@ class DashboardService {
 			'business_tz'       => $this->tz->getBusinessTimezone()->getName(),
 			'today'             => $today->startDate(),
 			'owner'             => $this->owner(),
-			'today_bookings'    => $this->present( Booking::holdingSlot()->startingIn( $today )->orderBy( 'start_utc', 'ASC' )->get() ),
-			'upcoming_bookings' => $this->present( Booking::holdingSlot()->startingFrom( $today->endUtc() )->orderBy( 'start_utc', 'ASC' )->limit( self::UPCOMING_LIMIT )->get() ),
+			'today_bookings'    => $this->withDetails( Booking::holdingSlot()->startingIn( $today )->orderBy( 'start_utc', 'ASC' )->get() ),
+			'upcoming_bookings' => $this->withDetails( Booking::holdingSlot()->startingFrom( $today->endUtc() )->orderBy( 'start_utc', 'ASC' )->limit( self::UPCOMING_LIMIT )->get() ),
 			'attention'         => [
 				'total' => ( clone $attention )->count(),
-				'items' => $this->presentAttention( $attention->orderBy( 'start_utc', 'ASC' )->limit( self::ATTENTION_LIMIT )->get() ),
+				'items' => $this->withDetails( $attention->orderBy( 'start_utc', 'ASC' )->limit( self::ATTENTION_LIMIT )->get() ),
 			],
 		];
 	}
@@ -94,14 +90,16 @@ class DashboardService {
 		];
 	}
 
-	/** @throws ValidationException */
-	public function day( string $date ): array {
-		$period = $this->period( $date, $date );
-
-		return [
-			'date'     => $date,
-			'bookings' => $this->present( Booking::holdingSlot()->startingIn( $period )->orderBy( 'start_utc', 'ASC' )->limit( self::DAY_LIMIT )->get() ),
-		];
+	/**
+	 * Get the bookings of one business-local day.
+	 *
+	 * @return Booking[]
+	 * @throws ValidationException When the date is not valid.
+	 */
+	public function bookingsOn( string $date ): array {
+		return $this->withDetails(
+			Booking::holdingSlot()->startingIn( $this->period( $date, $date ) )->orderBy( 'start_utc', 'ASC' )->limit( self::DAY_LIMIT )->get()
+		);
 	}
 
 	/**
@@ -201,58 +199,14 @@ class DashboardService {
 	}
 
 	/**
+	 * Load the service and payment of bookings.
+	 *
 	 * @param Booking[] $bookings
-	 * @return array[]
+	 * @return Booking[] The same bookings.
 	 */
-	private function present( array $bookings ): array {
+	private function withDetails( array $bookings ): array {
 		Booking::loadRelations( $bookings, [ 'bookingType', 'payment' ] );
 
-		return array_map( [ $this, 'presentOne' ], $bookings );
-	}
-
-	/**
-	 * @param Booking[] $bookings
-	 * @return array[]
-	 */
-	private function presentAttention( array $bookings ): array {
-		return array_map(
-			static function ( array $item, Booking $booking ): array {
-				$item['reason'] = 'pending' === $booking->status ? 'pending' : 'cash_due';
-
-				return $item;
-			},
-			$this->present( $bookings ),
-			$bookings
-		);
-	}
-
-	private function presentOne( Booking $booking ): array {
-		$type    = $booking->bookingType;
-		$payment = $booking->payment;
-
-		return [
-			'id'              => $booking->id,
-			'booking_type_id' => $booking->booking_type_id,
-			'name'            => $booking->name,
-			'email'           => $booking->email,
-			'phone'           => $booking->phone,
-			'description'     => $booking->description,
-			'status'          => $booking->status,
-			'amount'          => $booking->amount,
-			'paid_amount'     => $booking->paid_amount,
-			'start_local'     => $booking->start_local,
-			'end_local'       => $booking->end_local,
-			'start_utc'       => $booking->start_utc,
-			'end_utc'         => $booking->end_utc,
-			'service'         => $type ? $type->name : null,
-			'duration'        => $type ? $type->duration : null,
-			'buffer_minutes'  => $type ? $this->slots->bufferMinutes( $type ) : $this->slots->defaultBufferMinutes(),
-			'payment'         => $payment ? [
-				'id'     => $payment->id,
-				'method' => $payment->method,
-				'status' => $payment->status,
-				'amount' => $payment->amount,
-			] : null,
-		];
+		return $bookings;
 	}
 }

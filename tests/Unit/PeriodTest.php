@@ -119,10 +119,10 @@ final class PeriodTest extends TestCase {
 
 	public function invalidInput(): array {
 		return [
-			'impossible date' => [ '2026-02-30', '2026-03-01' ],
+			'impossible date'  => [ '2026-02-30', '2026-03-01' ],
 			'end before start' => [ '2026-03-02', '2026-03-01' ],
-			'too long'        => [ '2025-01-01', '2026-02-05' ],
-			'malformed'       => [ '19/12/2026', '2026-12-19' ],
+			'too long'         => [ '2025-01-01', '2026-02-05' ],
+			'malformed'        => [ '19/12/2026', '2026-12-19' ],
 		];
 	}
 

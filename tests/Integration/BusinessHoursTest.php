@@ -21,7 +21,16 @@ class BusinessHoursTest extends IntegrationTestCase {
 			'availability',
 			wp_json_encode(
 				[
-					'monday'  => [ [ 'start' => '09:00:00', 'end' => '12:00:00' ], [ 'start' => '11:00:00', 'end' => '17:00:00' ] ],
+					'monday'  => [
+						[
+							'start' => '09:00:00',
+							'end'   => '12:00:00',
+						],
+						[
+							'start' => '11:00:00',
+							'end'   => '17:00:00',
+						],
+					],
 					'tuesday' => [],
 				]
 			)
@@ -48,21 +57,46 @@ class BusinessHoursTest extends IntegrationTestCase {
 	public function test_weekly_hours_are_merged_and_closed_days_are_empty(): void {
 		$windows = $this->windows();
 
-		$this->assertSame( [ [ 'start' => '09:00', 'end' => '17:00' ] ], $windows[ self::MONDAY ] );
+		$this->assertSame(
+			[
+				[
+					'start' => '09:00',
+					'end'   => '17:00',
+				],
+			],
+			$windows[ self::MONDAY ]
+		);
 		$this->assertSame( [], $windows['2026-12-15'] );
 	}
 
 	public function test_an_open_exception_replaces_the_weekly_hours(): void {
 		$this->exception( 'open', '2026-12-15 10:00:00', '2026-12-15 12:30:00' );
 
-		$this->assertSame( [ [ 'start' => '10:00', 'end' => '12:30' ] ], $this->windows()['2026-12-15'] );
+		$this->assertSame(
+			[
+				[
+					'start' => '10:00',
+					'end'   => '12:30',
+				],
+			],
+			$this->windows()['2026-12-15']
+		);
 	}
 
 	public function test_a_block_splits_the_window_and_an_all_day_block_closes_it(): void {
 		$this->exception( 'block', '2026-12-14 12:00:00', '2026-12-14 13:00:00' );
 
 		$this->assertSame(
-			[ [ 'start' => '09:00', 'end' => '12:00' ], [ 'start' => '13:00', 'end' => '17:00' ] ],
+			[
+				[
+					'start' => '09:00',
+					'end'   => '12:00',
+				],
+				[
+					'start' => '13:00',
+					'end'   => '17:00',
+				],
+			],
 			$this->windows()[ self::MONDAY ]
 		);
 
@@ -72,15 +106,43 @@ class BusinessHoursTest extends IntegrationTestCase {
 	}
 
 	public function test_midnight_is_reported_as_24_00(): void {
-		$this->setOption( 'availability', wp_json_encode( [ 'monday' => [ [ 'start' => '18:00:00', 'end' => '24:00:00' ] ] ] ) );
+		$this->setOption(
+			'availability',
+			wp_json_encode(
+				[
+					'monday' => [
+						[
+							'start' => '18:00:00',
+							'end'   => '24:00:00',
+						],
+					],
+				]
+			)
+		);
 
-		$this->assertSame( [ [ 'start' => '18:00', 'end' => '24:00' ] ], $this->windows()[ self::MONDAY ] );
+		$this->assertSame(
+			[
+				[
+					'start' => '18:00',
+					'end'   => '24:00',
+				],
+			],
+			$this->windows()[ self::MONDAY ]
+		);
 	}
 
 	public function test_a_missing_option_falls_back_to_the_default_week(): void {
 		$this->setOption( 'availability', '' );
 
-		$this->assertSame( [ [ 'start' => '09:00', 'end' => '21:00' ] ], $this->windows()[ self::MONDAY ] );
+		$this->assertSame(
+			[
+				[
+					'start' => '09:00',
+					'end'   => '21:00',
+				],
+			],
+			$this->windows()[ self::MONDAY ]
+		);
 	}
 
 	public function test_exceptions_follow_the_business_timezone(): void {
@@ -88,7 +150,16 @@ class BusinessHoursTest extends IntegrationTestCase {
 		$this->exception( 'block', '2026-12-14 17:00:00', '2026-12-14 18:00:00' );
 
 		$this->assertSame(
-			[ [ 'start' => '09:00', 'end' => '12:00' ], [ 'start' => '13:00', 'end' => '17:00' ] ],
+			[
+				[
+					'start' => '09:00',
+					'end'   => '12:00',
+				],
+				[
+					'start' => '13:00',
+					'end'   => '17:00',
+				],
+			],
 			$this->windows()[ self::MONDAY ]
 		);
 	}

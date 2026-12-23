@@ -31,7 +31,15 @@ class PaymentsListTest extends PaymentsTestCase {
 			$this->pay( [ 'status' => 0 === $i % 2 ? PaymentStatus::REJECTED : PaymentStatus::COMPLETED ], [], $this->ago( 2 ) );
 		}
 
-		$page = $this->get( '/payments', [ 'status' => 'completed', 'method' => 'cash', 'per_page' => 5, 'page' => 2 ] );
+		$page = $this->get(
+			'/payments',
+			[
+				'status'   => 'completed',
+				'method'   => 'cash',
+				'per_page' => 5,
+				'page'     => 2,
+			]
+		);
 
 		$this->assertSame( 9, $page['total'] );
 		$this->assertCount( 4, $page['results'] );
@@ -43,7 +51,14 @@ class PaymentsListTest extends PaymentsTestCase {
 
 	public function test_time_basis_is_receipt_for_paid_and_creation_for_pending(): void {
 		$paid    = $this->pay( [ 'paid_at' => $this->ago( 0.001 ) ], [], $this->ago( 3 ) );
-		$pending = $this->pay( [ 'status' => PaymentStatus::PENDING, 'method' => PaymentMethod::CASH ], [], $this->ago( 3 ) );
+		$pending = $this->pay(
+			[
+				'status' => PaymentStatus::PENDING,
+				'method' => PaymentMethod::CASH,
+			],
+			[],
+			$this->ago( 3 )
+		);
 
 		$this->assertSame( [ $paid->id ], $this->ids( $this->get( '/payments', [ 'period' => 'today' ] ) ) );
 		$this->assertSame( [ $paid->id, $pending->id ], $this->ids( $this->get( '/payments', [ 'period' => 'last_7_days' ] ) ) );
@@ -53,21 +68,68 @@ class PaymentsListTest extends PaymentsTestCase {
 		$this->setOption( 'business_timezone', 'America/New_York' );
 		$payment = $this->pay( [ 'paid_at' => '2026-12-20 02:00:00' ], [], '2026-12-20 02:00:00' );
 
-		$evening = $this->get( '/payments', [ 'from' => '2026-12-19', 'to' => '2026-12-19' ] );
+		$evening = $this->get(
+			'/payments',
+			[
+				'from' => '2026-12-19',
+				'to'   => '2026-12-19',
+			]
+		);
 		$this->assertSame( [ $payment->id ], $this->ids( $evening ) );
 		$this->assertSame( '2026-12-19 21:00:00', $evening['results'][0]['occurred_local'] );
-		$this->assertSame( [], $this->ids( $this->get( '/payments', [ 'from' => '2026-12-20', 'to' => '2026-12-20' ] ) ) );
+		$this->assertSame(
+			[],
+			$this->ids(
+				$this->get(
+					'/payments',
+					[
+						'from' => '2026-12-20',
+						'to'   => '2026-12-20',
+					]
+				)
+			)
+		);
 
 		// Spring-forward day: 03:30 UTC on 2026-03-09 is 23:30 EDT, still 2026-03-08.
 		$dst = $this->pay( [ 'paid_at' => '2026-03-09 03:30:00' ], [], '2026-03-09 03:30:00' );
-		$this->assertSame( [ $dst->id ], $this->ids( $this->get( '/payments', [ 'from' => '2026-03-08', 'to' => '2026-03-08' ] ) ) );
+		$this->assertSame(
+			[ $dst->id ],
+			$this->ids(
+				$this->get(
+					'/payments',
+					[
+						'from' => '2026-03-08',
+						'to'   => '2026-03-08',
+					]
+				)
+			)
+		);
 	}
 
 	public function test_search_matches_client_email_service_transaction_and_reference(): void {
-		$ana  = $this->pay( [ 'transaction_id' => 'pi_ana' ], [ 'name' => 'Ana Lima', 'email' => 'ana@example.com' ] );
-		$ben  = $this->pay( [ 'method' => PaymentMethod::CASH ], [ 'name' => 'Ben Ode', 'email' => 'ben@example.com' ] );
+		$ana  = $this->pay(
+			[ 'transaction_id' => 'pi_ana' ],
+			[
+				'name'  => 'Ana Lima',
+				'email' => 'ana@example.com',
+			]
+		);
+		$ben  = $this->pay(
+			[ 'method' => PaymentMethod::CASH ],
+			[
+				'name'  => 'Ben Ode',
+				'email' => 'ben@example.com',
+			]
+		);
 		$type = $this->createBookingType( [ 'name' => 'Portfolio review' ] );
-		$cy   = $this->pay( [ 'transaction_id' => 'pi_cy' ], [ 'name' => 'Cy Moss', 'email' => 'cy@example.com', 'booking_type_id' => $type->id ] );
+		$cy   = $this->pay(
+			[ 'transaction_id' => 'pi_cy' ],
+			[
+				'name'            => 'Cy Moss',
+				'email'           => 'cy@example.com',
+				'booking_type_id' => $type->id,
+			]
+		);
 		$this->pay( [], null );
 
 		$this->assertSame( [ $ana->id ], $this->ids( $this->get( '/payments', [ 'search' => 'lima' ] ) ) );
@@ -86,20 +148,71 @@ class PaymentsListTest extends PaymentsTestCase {
 		$ana = $this->pay( [ 'amount' => 1000 ], [ 'name' => 'Ana' ], $this->ago( 2 ) );
 		$ben = $this->pay( [ 'amount' => 5000 ], [ 'name' => 'Ben' ], $this->ago( 3 ) );
 
-		$this->assertSame( [ $ana->id, $ben->id, $cy->id ], $this->ids( $this->get( '/payments', [ 'sort' => 'client', 'direction' => 'asc' ] ) ) );
-		$this->assertSame( [ $ben->id, $ana->id, $cy->id ], $this->ids( $this->get( '/payments', [ 'sort' => 'amount', 'direction' => 'desc' ] ) ) );
-		$this->assertSame( [ $cy->id, $ana->id, $ben->id ], $this->ids( $this->get( '/payments', [ 'sort' => 'amount', 'direction' => 'asc' ] ) ) );
+		$this->assertSame(
+			[ $ana->id, $ben->id, $cy->id ],
+			$this->ids(
+				$this->get(
+					'/payments',
+					[
+						'sort'      => 'client',
+						'direction' => 'asc',
+					]
+				)
+			)
+		);
+		$this->assertSame(
+			[ $ben->id, $ana->id, $cy->id ],
+			$this->ids(
+				$this->get(
+					'/payments',
+					[
+						'sort'      => 'amount',
+						'direction' => 'desc',
+					]
+				)
+			)
+		);
+		$this->assertSame(
+			[ $cy->id, $ana->id, $ben->id ],
+			$this->ids(
+				$this->get(
+					'/payments',
+					[
+						'sort'      => 'amount',
+						'direction' => 'asc',
+					]
+				)
+			)
+		);
 		$this->assertSame( [ $cy->id, $ana->id, $ben->id ], $this->ids( $this->get( '/payments', [ 'sort' => 'drop table' ] ) ) );
 	}
 
 	public function test_state_mapping_and_closed_payments(): void {
-		$live      = $this->pay( [ 'status' => PaymentStatus::PENDING, 'method' => PaymentMethod::CASH ] );
-		$cancelled = $this->pay( [ 'status' => PaymentStatus::PENDING, 'method' => PaymentMethod::CASH ], [ 'status' => BookingStatus::CANCELLED ] );
+		$live      = $this->pay(
+			[
+				'status' => PaymentStatus::PENDING,
+				'method' => PaymentMethod::CASH,
+			]
+		);
+		$cancelled = $this->pay(
+			[
+				'status' => PaymentStatus::PENDING,
+				'method' => PaymentMethod::CASH,
+			],
+			[ 'status' => BookingStatus::CANCELLED ]
+		);
 		$expired   = $this->pay( [ 'status' => PaymentStatus::PENDING ], [ 'status' => BookingStatus::EXPIRED ] );
 		$orphan    = $this->pay( [ 'status' => PaymentStatus::PENDING ], null );
 
 		$this->assertSame( [ $live->id ], $this->ids( $this->get( '/payments', [ 'status' => 'pending' ] ) ) );
-		$closed = $this->get( '/payments', [ 'status' => 'closed', 'sort' => 'date', 'direction' => 'asc' ] );
+		$closed = $this->get(
+			'/payments',
+			[
+				'status'    => 'closed',
+				'sort'      => 'date',
+				'direction' => 'asc',
+			]
+		);
 		$this->assertEqualsCanonicalizing( [ $cancelled->id, $expired->id, $orphan->id ], $this->ids( $closed ) );
 		foreach ( $closed['results'] as $row ) {
 			$this->assertSame( 'closed', $row['state'] );
@@ -109,8 +222,20 @@ class PaymentsListTest extends PaymentsTestCase {
 	}
 
 	public function test_rows_carry_the_booking_and_never_the_gateway_payload(): void {
-		$deposit = $this->pay( [ 'transaction_id' => 'pi_1', 'data' => [ 'client_secret' => 'secret' ] ] );
-		$orphan  = $this->pay( [ 'method' => PaymentMethod::CASH, 'amount' => 900 ], null, $this->ago( 1 ) );
+		$deposit = $this->pay(
+			[
+				'transaction_id' => 'pi_1',
+				'data'           => [ 'client_secret' => 'secret' ],
+			]
+		);
+		$orphan  = $this->pay(
+			[
+				'method' => PaymentMethod::CASH,
+				'amount' => 900,
+			],
+			null,
+			$this->ago( 1 )
+		);
 
 		$rows = $this->get( '/payments' )['results'];
 
@@ -142,9 +267,24 @@ class PaymentsListTest extends PaymentsTestCase {
 			'method'   => [ [ 'method' => 'paypal' ] ],
 			'period'   => [ [ 'period' => 'decade' ] ],
 			'only'     => [ [ 'from' => '2026-12-01' ] ],
-			'reversed' => [ [ 'from' => '2026-12-10', 'to' => '2026-12-01' ] ],
-			'too long' => [ [ 'from' => '2025-01-01', 'to' => '2026-02-04' ] ],
-			'bad date' => [ [ 'from' => '2026-02-30', 'to' => '2026-03-01' ] ],
+			'reversed' => [
+				[
+					'from' => '2026-12-10',
+					'to'   => '2026-12-01',
+				],
+			],
+			'too long' => [
+				[
+					'from' => '2025-01-01',
+					'to'   => '2026-02-04',
+				],
+			],
+			'bad date' => [
+				[
+					'from' => '2026-02-30',
+					'to'   => '2026-03-01',
+				],
+			],
 			'search'   => [ [ 'search' => str_repeat( 'a', 101 ) ] ],
 		];
 	}

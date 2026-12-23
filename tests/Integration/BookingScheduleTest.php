@@ -19,9 +19,24 @@ class BookingScheduleTest extends IntegrationTestCase {
 			'availability',
 			wp_json_encode(
 				[
-					'monday'    => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ],
-					'tuesday'   => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ],
-					'wednesday' => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ],
+					'monday'    => [
+						[
+							'start' => '09:00:00',
+							'end'   => '17:00:00',
+						],
+					],
+					'tuesday'   => [
+						[
+							'start' => '09:00:00',
+							'end'   => '17:00:00',
+						],
+					],
+					'wednesday' => [
+						[
+							'start' => '09:00:00',
+							'end'   => '17:00:00',
+						],
+					],
 					'thursday'  => [],
 				]
 			)
@@ -30,7 +45,14 @@ class BookingScheduleTest extends IntegrationTestCase {
 
 	private function schedule( string $from, string $to, int $status = 200 ): array {
 		$this->actAsAdmin();
-		$response = $this->dispatch( 'GET', '/bookings/schedule', [ 'from' => $from, 'to' => $to ] );
+		$response = $this->dispatch(
+			'GET',
+			'/bookings/schedule',
+			[
+				'from' => $from,
+				'to'   => $to,
+			]
+		);
 		$this->assertSame( $status, $response->get_status(), wp_json_encode( $response->get_data() ) );
 
 		return $response->get_data()['data'] ?? [];
@@ -103,8 +125,22 @@ class BookingScheduleTest extends IntegrationTestCase {
 	}
 
 	public function test_days_carry_weekly_custom_and_time_off_windows(): void {
-		ScheduleException::create( [ 'type' => 'block', 'start_utc' => self::MONDAY . ' 12:00:00', 'end_utc' => self::MONDAY . ' 13:00:00', 'source' => 'manual' ] );
-		ScheduleException::create( [ 'type' => 'open', 'start_utc' => '2030-03-07 10:00:00', 'end_utc' => '2030-03-07 12:00:00', 'source' => 'manual' ] );
+		ScheduleException::create(
+			[
+				'type'      => 'block',
+				'start_utc' => self::MONDAY . ' 12:00:00',
+				'end_utc'   => self::MONDAY . ' 13:00:00',
+				'source'    => 'manual',
+			]
+		);
+		ScheduleException::create(
+			[
+				'type'      => 'open',
+				'start_utc' => '2030-03-07 10:00:00',
+				'end_utc'   => '2030-03-07 12:00:00',
+				'source'    => 'manual',
+			]
+		);
 
 		$days = array_column( $this->schedule( self::MONDAY, '2030-03-08' )['days'], 'windows', 'date' );
 
@@ -124,6 +160,16 @@ class BookingScheduleTest extends IntegrationTestCase {
 	public function test_visitors_are_refused(): void {
 		wp_set_current_user( 0 );
 
-		$this->assertContains( $this->dispatch( 'GET', '/bookings/schedule', [ 'from' => self::MONDAY, 'to' => self::MONDAY ] )->get_status(), [ 401, 403 ] );
+		$this->assertContains(
+			$this->dispatch(
+				'GET',
+				'/bookings/schedule',
+				[
+					'from' => self::MONDAY,
+					'to'   => self::MONDAY,
+				]
+			)->get_status(),
+			[ 401, 403 ]
+		);
 	}
 }

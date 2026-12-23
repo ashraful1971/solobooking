@@ -85,8 +85,20 @@ class BookingExportTest extends IntegrationTestCase {
 
 	public function test_it_honours_the_status_filter_and_search_like_the_list(): void {
 		$this->makeBooking();
-		$this->makeBooking( [ 'name' => 'Grace Hopper', 'email' => 'grace@example.com', 'status' => BookingStatus::PENDING ] );
-		$this->makeBooking( [ 'name' => 'Alan Turing', 'email' => 'alan@example.com', 'status' => BookingStatus::PENDING ] );
+		$this->makeBooking(
+			[
+				'name'   => 'Grace Hopper',
+				'email'  => 'grace@example.com',
+				'status' => BookingStatus::PENDING,
+			]
+		);
+		$this->makeBooking(
+			[
+				'name'   => 'Alan Turing',
+				'email'  => 'alan@example.com',
+				'status' => BookingStatus::PENDING,
+			]
+		);
 
 		$this->assertCount( 4, $this->export()['lines'] );
 		$this->assertCount( 4, $this->export( [ 'status' => 'all' ] )['lines'] );
@@ -95,7 +107,12 @@ class BookingExportTest extends IntegrationTestCase {
 		$this->assertCount( 3, $pending );
 		$this->assertStringNotContainsString( 'Ada', implode( '', $pending ) );
 
-		$searched = $this->export( [ 'status' => 'pending', 'search' => 'grace' ] )['lines'];
+		$searched = $this->export(
+			[
+				'status' => 'pending',
+				'search' => 'grace',
+			]
+		)['lines'];
 		$this->assertCount( 2, $searched );
 		$this->assertStringContainsString( 'Grace Hopper', $searched[1] );
 	}
@@ -125,7 +142,14 @@ class BookingExportTest extends IntegrationTestCase {
 				]
 			);
 		}
-		$this->makeBooking( [ 'name' => 'Old', 'booking_type_id' => $type->id, 'start_utc' => '2001-01-01 10:00:00', 'end_utc' => '2001-01-01 11:00:00' ] );
+		$this->makeBooking(
+			[
+				'name'            => 'Old',
+				'booking_type_id' => $type->id,
+				'start_utc'       => '2001-01-01 10:00:00',
+				'end_utc'         => '2001-01-01 11:00:00',
+			]
+		);
 
 		$query = [
 			'view'            => 'upcoming',
@@ -135,7 +159,17 @@ class BookingExportTest extends IntegrationTestCase {
 		];
 		$list  = [];
 		foreach ( [ 1, 2 ] as $page ) {
-			$response = $this->dispatch( 'GET', '/bookings', array_merge( $query, [ 'per_page' => 6, 'page' => $page ] ) );
+			$response = $this->dispatch(
+				'GET',
+				'/bookings',
+				array_merge(
+					$query,
+					[
+						'per_page' => 6,
+						'page'     => $page,
+					]
+				)
+			);
 			foreach ( $response->get_data()['data']['results'] as $row ) {
 				$list[] = $row['name'];
 			}

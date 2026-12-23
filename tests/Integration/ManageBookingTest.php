@@ -66,8 +66,19 @@ class ManageBookingTest extends IntegrationTestCase {
 		$this->assertNull( $free['payment_method'] );
 		$this->assertArrayNotHasKey( 'manage_seed', $free );
 
-		$this->type = $this->createBookingType( [ 'name' => 'Colour', 'price' => 5000, 'deposit_amount' => 2000 ] );
-		$cash       = $this->book( [ 'payment_method' => 'cash', 'date' => $this->futureDate( 6 ) ] );
+		$this->type = $this->createBookingType(
+			[
+				'name'           => 'Colour',
+				'price'          => 5000,
+				'deposit_amount' => 2000,
+			]
+		);
+		$cash       = $this->book(
+			[
+				'payment_method' => 'cash',
+				'date'           => $this->futureDate( 6 ),
+			]
+		);
 		$data       = $this->dispatch( 'GET', '/manage/' . $this->token( $cash ) )->get_data()['data'];
 
 		$this->assertSame( 5000, $data['amount'] );
@@ -171,7 +182,13 @@ class ManageBookingTest extends IntegrationTestCase {
 	}
 
 	public function test_the_confirmation_email_links_to_the_booking_page_and_shows_both_timezones(): void {
-		$page = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[solo-booking]' ] );
+		$page = self::factory()->post->create(
+			[
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_content' => '[solo-booking]',
+			]
+		);
 		$this->setOption( 'booking_page_id', (string) $page );
 
 		$booking = $this->book( [ 'customer_tz' => 'Asia/Tokyo' ] );

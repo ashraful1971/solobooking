@@ -13,9 +13,9 @@ use Techimium\SoloBooking\App\Services\Payment\PaymentSettings;
 
 class StripeConnectionTest extends IntegrationTestCase {
 
-	private const SECRET    = 'sk_test_51SecretValueAbcd';
-	private const LEAK      = 'sk_test_****abcd';
-	private const PROVIDER  = 'Invalid API Key provided: sk_test_****abcd';
+	private const SECRET   = 'sk_test_51SecretValueAbcd';
+	private const LEAK     = 'sk_test_****abcd';
+	private const PROVIDER = 'Invalid API Key provided: sk_test_****abcd';
 
 	/** @var array<int, array{string, string}> */
 	private array $calls = [];
@@ -56,7 +56,7 @@ class StripeConnectionTest extends IntegrationTestCase {
 				}
 
 				public function request( $method, $absUrl, $headers, $params, $hasFile ) {
-					$this->calls[] = [ $method, $absUrl ];
+					$this->calls[]         = [ $method, $absUrl ];
 					list( $body, $status ) = ( $this->answer )();
 
 					return [ $body, $status, [] ];
@@ -236,7 +236,17 @@ class StripeConnectionTest extends IntegrationTestCase {
 	public function failures(): array {
 		$error = static function ( int $status ): callable {
 			return static function () use ( $status ) {
-				return [ (string) wp_json_encode( [ 'error' => [ 'message' => self::PROVIDER, 'type' => 'invalid_request_error' ] ] ), $status ];
+				return [
+					(string) wp_json_encode(
+						[
+							'error' => [
+								'message' => self::PROVIDER,
+								'type'    => 'invalid_request_error',
+							],
+						]
+					),
+					$status,
+				];
 			};
 		};
 

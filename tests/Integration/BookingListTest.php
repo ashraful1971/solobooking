@@ -86,9 +86,26 @@ class BookingListTest extends IntegrationTestCase {
 	public function test_all_keeps_its_order_across_a_page_boundary(): void {
 		$this->seedViews();
 
-		$first  = $this->list( [ 'view' => 'all', 'per_page' => 3 ] );
-		$second = $this->list( [ 'view' => 'all', 'per_page' => 3, 'page' => 2 ] );
-		$third  = $this->list( [ 'view' => 'all', 'per_page' => 3, 'page' => 3 ] );
+		$first  = $this->list(
+			[
+				'view'     => 'all',
+				'per_page' => 3,
+			]
+		);
+		$second = $this->list(
+			[
+				'view'     => 'all',
+				'per_page' => 3,
+				'page'     => 2,
+			]
+		);
+		$third  = $this->list(
+			[
+				'view'     => 'all',
+				'per_page' => 3,
+				'page'     => 3,
+			]
+		);
 
 		$this->assertSame( 8, $first['total'] );
 		$this->assertSame(
@@ -117,7 +134,15 @@ class BookingListTest extends IntegrationTestCase {
 		$this->startingIn( 50, 'Alan' );
 		$this->startingIn( 60, 'Grace pending', [ 'status' => BookingStatus::PENDING ] );
 
-		$page = $this->list( [ 'view' => 'all', 'status' => 'approved', 'search' => 'grace', 'per_page' => 5, 'page' => 3 ] );
+		$page = $this->list(
+			[
+				'view'     => 'all',
+				'status'   => 'approved',
+				'search'   => 'grace',
+				'per_page' => 5,
+				'page'     => 3,
+			]
+		);
 
 		$this->assertSame( 13, $page['total'] );
 		$this->assertSame( 3, $page['count'] );
@@ -154,7 +179,12 @@ class BookingListTest extends IntegrationTestCase {
 		$this->seedViews();
 		$this->setOption( 'business_timezone', 'Pacific/Auckland' );
 
-		$data = $this->list( [ 'view' => 'past', 'search' => 'nobody' ] );
+		$data = $this->list(
+			[
+				'view'   => 'past',
+				'search' => 'nobody',
+			]
+		);
 
 		$this->assertSame( [], $data['results'] );
 		$this->assertSame( ( new \DateTimeImmutable( 'now', new \DateTimeZone( 'Pacific/Auckland' ) ) )->format( 'Y-m-d' ), $data['today'] );
@@ -184,13 +214,47 @@ class BookingListTest extends IntegrationTestCase {
 			$past[] = $this->startingIn( -200 - $i * 90, "P{$i}" )->id;
 		}
 
-		$found = $this->list( [ 'view' => 'upcoming', 'per_page' => 6, 'locate' => $ids[13] ] );
+		$found = $this->list(
+			[
+				'view'     => 'upcoming',
+				'per_page' => 6,
+				'locate'   => $ids[13],
+			]
+		);
 		$this->assertSame( 3, $found['current_page'] );
 		$this->assertContains( 'U13', $this->names( $found ) );
 
-		$this->assertSame( 2, $this->list( [ 'view' => 'past', 'per_page' => 6, 'locate' => $past[7] ] )['current_page'] );
-		$this->assertSame( 1, $this->list( [ 'view' => 'all', 'per_page' => 6, 'locate' => $ids[13] ] )['current_page'] );
-		$this->assertSame( 2, $this->list( [ 'view' => 'upcoming', 'per_page' => 6, 'page' => 2, 'locate' => $past[0] ] )['current_page'] );
+		$this->assertSame(
+			2,
+			$this->list(
+				[
+					'view'     => 'past',
+					'per_page' => 6,
+					'locate'   => $past[7],
+				]
+			)['current_page']
+		);
+		$this->assertSame(
+			1,
+			$this->list(
+				[
+					'view'     => 'all',
+					'per_page' => 6,
+					'locate'   => $ids[13],
+				]
+			)['current_page']
+		);
+		$this->assertSame(
+			2,
+			$this->list(
+				[
+					'view'     => 'upcoming',
+					'per_page' => 6,
+					'page'     => 2,
+					'locate'   => $past[0],
+				]
+			)['current_page']
+		);
 	}
 
 	public function test_every_booking_embeds_its_service(): void {

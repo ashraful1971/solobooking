@@ -26,9 +26,13 @@ class ScheduleExceptionService {
 		$this->slotService = $slotService;
 	}
 
-	/** @return array[] Business-local projections, soonest first. */
+	/**
+	 * List every exception, soonest first.
+	 *
+	 * @return ScheduleException[]
+	 */
 	public function all(): array {
-		return array_map( [ $this, 'present' ], ScheduleException::query()->orderBy( 'start_utc', 'ASC' )->get() );
+		return ScheduleException::query()->orderBy( 'start_utc', 'ASC' )->get();
 	}
 
 	/**
@@ -55,23 +59,6 @@ class ScheduleExceptionService {
 	public function delete( int $id ): void {
 		ScheduleException::findOrFail( $id )->delete();
 		$this->slotService->flushCache();
-	}
-
-	private function present( ScheduleException $exception ): array {
-		$utc   = new DateTimeZone( 'UTC' );
-		$tz    = $this->tz->getBusinessTimezone();
-		$start = ( new DateTimeImmutable( $exception->start_utc, $utc ) )->setTimezone( $tz );
-		$end   = ( new DateTimeImmutable( $exception->end_utc, $utc ) )->setTimezone( $tz );
-
-		return [
-			'id'      => $exception->id,
-			'type'    => $exception->type,
-			'title'   => $exception->title,
-			'date'    => $start->format( 'Y-m-d' ),
-			'start'   => $start->format( 'H:i' ),
-			'end'     => $end->format( 'H:i' ),
-			'all_day' => $start->format( 'H:i' ) === '00:00' && $end->format( 'H:i' ) === '00:00',
-		];
 	}
 
 	/**

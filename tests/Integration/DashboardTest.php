@@ -26,7 +26,14 @@ class DashboardTest extends DashboardTestCase {
 
 	public function test_booking_fields(): void {
 		$payment = $this->payment( PaymentMethod::CASH, PaymentStatus::PENDING, 1500 );
-		$this->bookingAt( '2026-12-16 16:00:00', '2026-12-16 17:00:00', [ 'payment_id' => $payment->id, 'description' => 'Notes' ] );
+		$this->bookingAt(
+			'2026-12-16 16:00:00',
+			'2026-12-16 17:00:00',
+			[
+				'payment_id'  => $payment->id,
+				'description' => 'Notes',
+			]
+		);
 
 		$booking = $this->summary()['today_bookings'][0];
 
@@ -35,12 +42,25 @@ class DashboardTest extends DashboardTestCase {
 		$this->assertSame( 'jane@example.com', $booking['email'] );
 		$this->assertSame( 'Notes', $booking['description'] );
 		$this->assertSame( '2026-12-16 16:00:00', $booking['start_utc'] );
-		$this->assertSame( [ 'id' => $payment->id, 'method' => 'cash', 'status' => 'pending', 'amount' => 1500 ], $booking['payment'] );
+		$this->assertSame(
+			[
+				'id'     => $payment->id,
+				'method' => 'cash',
+				'status' => 'pending',
+				'amount' => 1500,
+			],
+			$booking['payment']
+		);
 	}
 
 	public function test_buffer_minutes_use_the_type_buffer_else_the_default(): void {
 		$this->setOption( 'buffer_after', '10' );
-		$buffered = $this->createBookingType( [ 'name' => 'Long', 'buffer_time' => 25 ] );
+		$buffered = $this->createBookingType(
+			[
+				'name'        => 'Long',
+				'buffer_time' => 25,
+			]
+		);
 		$this->bookingAt( '2026-12-16 15:00:00', '2026-12-16 16:00:00' );
 		$this->bookingAt( '2026-12-16 17:00:00', '2026-12-16 18:00:00', [ 'booking_type_id' => $buffered->id ] );
 
@@ -90,8 +110,24 @@ class DashboardTest extends DashboardTestCase {
 		$this->setOption( 'business_timezone', 'America/New_York' );
 		// 2026-12-20 03:00 UTC is 22:00 on the 19th in New York.
 		$now = $this->now( '2026-12-20 03:00:00' );
-		$this->bookingAt( '2026-12-19 20:00:00', '2026-12-19 21:00:00', [ 'name' => 'Local today', 'start_local' => '2026-12-19 15:00:00', 'end_local' => '2026-12-19 16:00:00' ] );
-		$this->bookingAt( '2026-12-20 15:00:00', '2026-12-20 16:00:00', [ 'name' => 'Local tomorrow', 'start_local' => '2026-12-20 10:00:00', 'end_local' => '2026-12-20 11:00:00' ] );
+		$this->bookingAt(
+			'2026-12-19 20:00:00',
+			'2026-12-19 21:00:00',
+			[
+				'name'        => 'Local today',
+				'start_local' => '2026-12-19 15:00:00',
+				'end_local'   => '2026-12-19 16:00:00',
+			]
+		);
+		$this->bookingAt(
+			'2026-12-20 15:00:00',
+			'2026-12-20 16:00:00',
+			[
+				'name'        => 'Local tomorrow',
+				'start_local' => '2026-12-20 10:00:00',
+				'end_local'   => '2026-12-20 11:00:00',
+			]
+		);
 
 		$data = $this->summary( $now );
 
@@ -118,7 +154,13 @@ class DashboardTest extends DashboardTestCase {
 		$this->actAsAdmin();
 		$this->setOption( 'name', 'Maya Bennett' );
 		$this->setOption( 'business_name', 'Bennett Studio' );
-		$this->assertSame( [ 'name' => 'Maya Bennett', 'business_name' => 'Bennett Studio' ], $this->summary()['owner'] );
+		$this->assertSame(
+			[
+				'name'          => 'Maya Bennett',
+				'business_name' => 'Bennett Studio',
+			],
+			$this->summary()['owner']
+		);
 
 		$this->setOption( 'name', '' );
 		$this->assertSame( wp_get_current_user()->display_name, $this->summary()['owner']['name'] );

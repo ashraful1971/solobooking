@@ -46,7 +46,10 @@ switch ( $action ) {
 				]
 			)
 		);
-		$out     = [ 'id' => $booking->id, 'manage_url' => app( ManageLinks::class )->url( $booking ) ];
+		$out     = [
+			'id'         => $booking->id,
+			'manage_url' => app( ManageLinks::class )->url( $booking ),
+		];
 		break;
 
 	case 'seed-at':
@@ -57,9 +60,9 @@ switch ( $action ) {
 		if ( in_array( $args[3] ?? '-', [ 'cash', 'paid' ], true ) ) {
 			$payment = Payment::create(
 				[
-					'amount' => 1000,
-					'method' => 'cash' === $args[3] ? PaymentMethod::CASH : PaymentMethod::STRIPE,
-					'status' => 'cash' === $args[3] ? PaymentStatus::PENDING : PaymentStatus::COMPLETED,
+					'amount'  => 1000,
+					'method'  => 'cash' === $args[3] ? PaymentMethod::CASH : PaymentMethod::STRIPE,
+					'status'  => 'cash' === $args[3] ? PaymentStatus::PENDING : PaymentStatus::COMPLETED,
 					'paid_at' => 'cash' === $args[3] ? null : gmdate( 'Y-m-d H:i:s' ),
 				]
 			);
@@ -119,12 +122,20 @@ switch ( $action ) {
 			]
 		);
 		app( SlotService::class )->flushCache();
-		$out = [ 'id' => $booking->id, 'booking_type_id' => $type->id ];
+		$out = [
+			'id'              => $booking->id,
+			'booking_type_id' => $type->id,
+		];
 		break;
 
 	case 'find':
 		$booking = $byEmail( $args[1] );
-		$out     = $booking ? [ 'id' => $booking->id, 'status' => $booking->status, 'payment_id' => $booking->payment_id, 'start_local' => $booking->start_local ] : null;
+		$out     = $booking ? [
+			'id'          => $booking->id,
+			'status'      => $booking->status,
+			'payment_id'  => $booking->payment_id,
+			'start_local' => $booking->start_local,
+		] : null;
 		break;
 
 	case 'manage-url':

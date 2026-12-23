@@ -22,7 +22,12 @@ class EmailContentTest extends IntegrationTestCase {
 	}
 
 	private function booking( string $name = 'Ana' ): Booking {
-		$type  = $this->createBookingType( [ 'name' => 'Haircut', 'price' => 0 ] );
+		$type  = $this->createBookingType(
+			[
+				'name'  => 'Haircut',
+				'price' => 0,
+			]
+		);
 		$start = gmdate( 'Y-m-d H:i:s', time() + 2 * DAY_IN_SECONDS );
 		$end   = gmdate( 'Y-m-d H:i:s', time() + 2 * DAY_IN_SECONDS + HOUR_IN_SECONDS );
 

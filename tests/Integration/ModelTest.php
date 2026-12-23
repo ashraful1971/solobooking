@@ -75,7 +75,13 @@ class ModelTest extends IntegrationTestCase {
 	public function test_create_ignores_columns_that_are_not_fillable(): void {
 		$type = $this->createBookingType();
 
-		$booking = $this->booking( $type, [ 'id' => 999999, 'created_at' => '2001-01-01 00:00:00' ] );
+		$booking = $this->booking(
+			$type,
+			[
+				'id'         => 999999,
+				'created_at' => '2001-01-01 00:00:00',
+			]
+		);
 
 		$this->assertNotSame( 999999, $booking->id );
 		$this->assertNotSame( '2001-01-01 00:00:00', $booking->created_at );

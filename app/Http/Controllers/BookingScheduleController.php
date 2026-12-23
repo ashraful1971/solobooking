@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Http\Requests\BookingScheduleRequest;
+use Techimium\SoloBooking\App\Http\Resources\ScheduleBookingResource;
 use Techimium\SoloBooking\App\Services\Booking\BookingScheduleService;
 use Techimium\SoloBooking\Core\Http\Response;
 
@@ -45,6 +46,10 @@ class BookingScheduleController {
 	 * @return Response
 	 */
 	public function show( BookingScheduleRequest $request ): Response {
-		return Response::success( $this->schedule->forPeriod( $request->period() ) );
+		$schedule = $this->schedule->forPeriod( $request->period() );
+
+		$schedule['bookings'] = ScheduleBookingResource::collection( $schedule['bookings'] );
+
+		return Response::success( $schedule );
 	}
 }

@@ -15,7 +15,15 @@ class SetupEndpointTest extends DashboardTestCase {
 	}
 
 	private function pageCount(): int {
-		return count( get_posts( [ 'post_type' => 'page', 'post_status' => 'any', 'numberposts' => -1 ] ) );
+		return count(
+			get_posts(
+				[
+					'post_type'   => 'page',
+					'post_status' => 'any',
+					'numberposts' => -1,
+				]
+			)
+		);
 	}
 
 	public function test_it_is_admin_only(): void {
@@ -36,7 +44,14 @@ class SetupEndpointTest extends DashboardTestCase {
 		);
 		$this->assertNull( $data['booking_page'] );
 		$this->assertSame( 0, $data['hours']['weekdays'] );
-		$this->assertSame( [ 'total_count' => 0, 'active_count' => 0, 'preview' => [] ], $data['services'] );
+		$this->assertSame(
+			[
+				'total_count'  => 0,
+				'active_count' => 0,
+				'preview'      => [],
+			],
+			$data['services']
+		);
 		$this->assertArrayNotHasKey( 'setup', $this->dispatch( 'GET', '/dashboard' )->get_data()['data'] );
 	}
 
@@ -53,17 +68,42 @@ class SetupEndpointTest extends DashboardTestCase {
 	public function test_services_summary_and_hours(): void {
 		$this->actAsAdmin();
 		$this->setOption( 'business_timezone', 'America/New_York' );
-		$ranges = [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ];
-		$this->setOption( 'availability', wp_json_encode( [ 'monday' => $ranges, 'tuesday' => $ranges, 'friday' => [] ] ) );
+		$ranges = [
+			[
+				'start' => '09:00:00',
+				'end'   => '17:00:00',
+			],
+		];
+		$this->setOption(
+			'availability',
+			wp_json_encode(
+				[
+					'monday'  => $ranges,
+					'tuesday' => $ranges,
+					'friday'  => [],
+				]
+			)
+		);
 
 		foreach ( [ 'A', 'B', 'C', 'D' ] as $name ) {
 			$this->createBookingType( [ 'name' => $name ] );
 		}
-		$this->createBookingType( [ 'name' => 'Hidden', 'active' => false ] );
+		$this->createBookingType(
+			[
+				'name'   => 'Hidden',
+				'active' => false,
+			]
+		);
 
 		$data = $this->setup_();
 
-		$this->assertSame( [ 'weekdays' => 2, 'timezone' => 'America/New_York' ], $data['hours'] );
+		$this->assertSame(
+			[
+				'weekdays' => 2,
+				'timezone' => 'America/New_York',
+			],
+			$data['hours']
+		);
 		$this->assertSame( 5, $data['services']['total_count'] );
 		$this->assertSame( 4, $data['services']['active_count'] );
 		$this->assertSame( [ 'A', 'B', 'C' ], array_column( $data['services']['preview'], 'name' ) );
@@ -78,7 +118,14 @@ class SetupEndpointTest extends DashboardTestCase {
 		$this->assertNull( $this->setup_()['booking_page'] );
 		$this->assertSame( $before, $this->pageCount() );
 
-		$id = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Book', 'post_content' => '[solo-booking]' ] );
+		$id   = self::factory()->post->create(
+			[
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_title'   => 'Book',
+				'post_content' => '[solo-booking]',
+			]
+		);
 		$page = $this->setup_()['booking_page'];
 
 		$this->assertSame( $id, $page['id'] );
@@ -95,7 +142,13 @@ class SetupEndpointTest extends DashboardTestCase {
 
 	public function test_a_trashed_page_is_gone(): void {
 		$this->actAsAdmin();
-		$id = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[solo-booking]' ] );
+		$id = self::factory()->post->create(
+			[
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_content' => '[solo-booking]',
+			]
+		);
 		$this->assertTrue( $this->setup_()['has_booking_page'] );
 
 		wp_trash_post( $id );
@@ -135,7 +188,13 @@ class SetupEndpointTest extends DashboardTestCase {
 
 	public function test_an_existing_unrecorded_page_is_reused_not_duplicated(): void {
 		$this->actAsAdmin();
-		$id     = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[solo-booking]' ] );
+		$id     = self::factory()->post->create(
+			[
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_content' => '[solo-booking]',
+			]
+		);
 		$before = $this->pageCount();
 
 		$data = $this->dispatch( 'POST', '/setup/booking_page' )->get_data()['data'];

@@ -177,7 +177,12 @@ class QueryBuilderTest extends IntegrationTestCase {
 
 	public function test_order_by_raw_orders_rows_and_is_ignored_by_pagination_totals(): void {
 		foreach ( [ 'b', 'a', 'c', 'a' ] as $i => $value ) {
-			\Techimium\SoloBooking\App\Models\Option::create( [ 'name' => "raw_{$i}", 'value' => $value ] );
+			\Techimium\SoloBooking\App\Models\Option::create(
+				[
+					'name'  => "raw_{$i}",
+					'value' => $value,
+				]
+			);
 		}
 
 		$query = $this->builder()->where( 'name', 'LIKE', 'raw_%' )->orderByRaw( 'value = %s DESC', [ 'a' ] )->orderBy( 'name', 'ASC' );

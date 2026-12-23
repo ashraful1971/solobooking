@@ -9,9 +9,9 @@ defined( 'ABSPATH' ) || exit;
 use DateTimeImmutable;
 use DateTimeZone;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\DTOs\ManagedBooking;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Services\Settings\SelfServiceSettings;
-use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\Core\Exceptions\ModelNotFoundException;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 
@@ -31,15 +31,15 @@ class CustomerBookingService {
 	}
 
 	/** @throws ModelNotFoundException */
-	public function view( string $token ): array {
-		return $this->present( $this->findOrFail( $token ) );
+	public function view( string $token ): ManagedBooking {
+		return $this->describe( $this->findOrFail( $token ) );
 	}
 
 	/**
 	 * @throws ModelNotFoundException
 	 * @throws ValidationException
 	 */
-	public function cancel( string $token ): array {
+	public function cancel( string $token ): ManagedBooking {
 		$booking = $this->findOrFail( $token );
 
 		if ( ! $this->settings->allowCustomerCancel() ) {
@@ -63,7 +63,7 @@ class CustomerBookingService {
 
 		$this->bookings->cancel( (int) $booking->id, true );
 
-		return $this->present( Booking::findOrFail( $booking->id ) );
+		return $this->describe( Booking::findOrFail( $booking->id ) );
 	}
 
 	private function findOrFail( string $token ): Booking {
@@ -83,28 +83,12 @@ class CustomerBookingService {
 		return new DateTimeImmutable( 'now', $utc ) < $latest;
 	}
 
-	private function present( Booking $booking ): array {
-		$type = $booking->bookingType;
-
-		$canCancel = $this->settings->allowCustomerCancel()
-			&& BookingStatus::holdsSlot( $booking->status )
-			&& $this->beforeCutoff( $booking );
-
-		return [
-			'id'                  => $booking->id,
-			'service_name'        => $type ? $type->name : '',
-			'start_local'         => $booking->start_local,
-			'end_local'           => $booking->end_local,
-			'business_tz'         => $booking->business_tz,
-			'customer_tz'         => $booking->customer_tz,
-			'status'              => $booking->status,
-			'can_cancel'          => $canCancel,
-			'cancel_cutoff_hours' => $this->settings->cancelCutoffHours(),
-			'business_name'       => BusinessProfile::name(),
-			'business_email'      => BusinessProfile::email(),
-			'amount'              => (int) $booking->amount,
-			'paid_amount'         => (int) $booking->paid_amount,
-			'payment_method'      => $booking->payment ? $booking->payment->method : null,
-		];
+	/** Add what the customer may still do to a booking. */
+	private function describe( Booking $booking ): ManagedBooking {
+		return new ManagedBooking(
+			$booking,
+			$this->settings->allowCustomerCancel() && BookingStatus::holdsSlot( $booking->status ) && $this->beforeCutoff( $booking ),
+			$this->settings->cancelCutoffHours()
+		);
 	}
 }

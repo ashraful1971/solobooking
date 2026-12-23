@@ -26,13 +26,23 @@ class TileColorTest extends TestCase {
 	}
 
 	public function test_a_colour_used_by_the_same_initial_is_skipped(): void {
-		$others = [ [ 'name' => 'Strategy session', 'tile_color' => 'peach' ] ];
+		$others = [
+			[
+				'name'       => 'Strategy session',
+				'tile_color' => 'peach',
+			],
+		];
 
 		$this->assertSame( 'lilac', TileColor::pick( 9, 'strategy copy', $others ) );
 	}
 
 	public function test_other_initials_do_not_block_a_colour(): void {
-		$others = [ [ 'name' => 'Discovery', 'tile_color' => 'peach' ] ];
+		$others = [
+			[
+				'name'       => 'Discovery',
+				'tile_color' => 'peach',
+			],
+		];
 
 		$this->assertSame( 'peach', TileColor::pick( 1, 'Strategy', $others ) );
 	}
@@ -40,14 +50,22 @@ class TileColorTest extends TestCase {
 	public function test_a_full_palette_of_the_same_initial_falls_back_to_the_start_colour(): void {
 		$others = [];
 		foreach ( TileColor::PALETTE as $color ) {
-			$others[] = [ 'name' => 'Sun', 'tile_color' => $color ];
+			$others[] = [
+				'name'       => 'Sun',
+				'tile_color' => $color,
+			];
 		}
 
 		$this->assertSame( 'aqua', TileColor::pick( 3, 'Sea', $others ) );
 	}
 
 	public function test_services_without_a_colour_yet_are_ignored(): void {
-		$others = [ [ 'name' => 'Sun', 'tile_color' => null ] ];
+		$others = [
+			[
+				'name'       => 'Sun',
+				'tile_color' => null,
+			],
+		];
 
 		$this->assertSame( 'peach', TileColor::pick( 1, 'Sea', $others ) );
 	}
@@ -66,7 +84,7 @@ class TileColorTest extends TestCase {
 		return [
 			'plain'     => [ '  strategy', 'S' ],
 			'accent'    => [ 'élan', 'É' ],
-			'emoji zwj' => [ "👩‍💻 Studio", "👩‍💻" ],
+			'emoji zwj' => [ '👩‍💻 Studio', '👩‍💻' ],
 			'empty'     => [ '   ', '?' ],
 		];
 	}

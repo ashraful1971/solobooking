@@ -25,7 +25,7 @@ $state = isset( $args[0] ) ? $args[0] : 'start';
 $mode = 'fresh';
 ob_start();
 $args = [ 'fresh' ];
-include __DIR__ . '/reset.php';
+require __DIR__ . '/reset.php';
 ob_end_clean();
 
 Option::set( 'business_timezone', 'UTC' );
@@ -34,7 +34,12 @@ Option::set( 'business_name', 'E2E Studio' );
 
 $hours = [];
 foreach ( [ 'monday', 'tuesday', 'wednesday', 'thursday', 'friday' ] as $day ) {
-	$hours[ $day ] = [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ];
+	$hours[ $day ] = [
+		[
+			'start' => '09:00:00',
+			'end'   => '17:00:00',
+		],
+	];
 }
 
 $service = static function ( array $overrides = [] ) {

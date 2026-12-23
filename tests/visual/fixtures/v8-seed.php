@@ -59,7 +59,12 @@ foreach ( $options as $name => $value ) {
 
 $hours = [];
 foreach ( [ 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' ] as $i => $day ) {
-	$hours[ $day ] = $i < 5 ? [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ] : [];
+	$hours[ $day ] = $i < 5 ? [
+		[
+			'start' => '09:00:00',
+			'end'   => '17:00:00',
+		],
+	] : [];
 }
 Option::set( 'availability', wp_json_encode( $hours ) );
 
@@ -73,7 +78,13 @@ $catalog = [
 	5 => [ 'Brand workshop', 'Define your audience and map out the voice, colors and visual direction of your brand.', 90, 24000, 30, DepositType::PERCENT, 50, 0 ],
 ];
 // V8 lists newest first, so the catalogue is created last-to-first; tile colours follow the concept.
-$tile_colors = [ 1 => 'peach', 2 => 'lilac', 3 => 'aqua', 4 => 'honey', 5 => 'blue' ];
+$tile_colors = [
+	1 => 'peach',
+	2 => 'lilac',
+	3 => 'aqua',
+	4 => 'honey',
+	5 => 'blue',
+];
 $types       = [];
 foreach ( array_reverse( $catalog, true ) as $key => list( $name, $description, $duration, $price, $buffer, $depositType, $depositAmount, $active ) ) {
 	$types[ $key ] = BookingType::create(
@@ -156,14 +167,50 @@ foreach ( $schedule as $i => list( $day, $minute, $typeKey, $name, $status, $pay
 
 // Payments screen sample (schedule.js fixturePayments / earlierVisits): 18 payments in the last
 // 30 days — 14 paid, 2 pending cash, 1 refunded, 1 failed — dated by receipt, not by appointment.
-$at = static fn ( int $day, int $minute ) => $today->modify( ( $day - 16 ) . ' days' )->setTime( intdiv( $minute, 60 ), $minute % 60 )->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+$at    = static fn ( int $day, int $minute ) => $today->modify( ( $day - 16 ) . ' days' )->setTime( intdiv( $minute, 60 ), $minute % 60 )->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
 $stamp = static function ( int $paymentId, string $when, bool $paid ) use ( $wpdb ) {
-	$wpdb->update( Payment::tableName(), [ 'created_at' => $when, 'updated_at' => $when, 'paid_at' => $paid ? $when : null ], [ 'id' => $paymentId ] );
+	$wpdb->update(
+		Payment::tableName(),
+		[
+			'created_at' => $when,
+			'updated_at' => $when,
+			'paid_at'    => $paid ? $when : null,
+		],
+		[ 'id' => $paymentId ]
+	);
 };
-foreach ( [ 1 => [ 16, 520 ], 3 => [ 16, 493 ], 5 => [ 15, 846 ], 8 => [ 15, 940 ], 11 => [ 13, 674 ], 13 => [ 11, 1025 ], 15 => [ 14, 716 ], 16 => [ 12, 858 ], 18 => [ 10, 719 ], 20 => [ 9, 635 ] ] as $id => list( $day, $minute ) ) {
+foreach ( [
+	1  => [ 16, 520 ],
+	3  => [ 16, 493 ],
+	5  => [ 15, 846 ],
+	8  => [ 15, 940 ],
+	11 => [ 13, 674 ],
+	13 => [ 11, 1025 ],
+	15 => [ 14, 716 ],
+	16 => [ 12, 858 ],
+	18 => [ 10, 719 ],
+	20 => [ 9, 635 ],
+] as $id => list( $day, $minute ) ) {
 	$booking = Booking::find( $bookingIds[ $id ] );
 	if ( ! $booking->payment_id ) {
-		$booking->update( [ 'payment_id' => Payment::create( 16 === $id ? [ 'amount' => (int) $booking->amount, 'method' => PaymentMethod::STRIPE, 'status' => PaymentStatus::REFUNDED, 'refunded_amount' => (int) $booking->amount, 'transaction_id' => 'pi_demo_108216' ] : [ 'amount' => 3000, 'method' => PaymentMethod::STRIPE, 'status' => PaymentStatus::REJECTED, 'transaction_id' => 'pi_demo_108218' ] )->id ] );
+		$booking->update(
+			[
+				'payment_id' => Payment::create(
+					16 === $id ? [
+						'amount'          => (int) $booking->amount,
+						'method'          => PaymentMethod::STRIPE,
+						'status'          => PaymentStatus::REFUNDED,
+						'refunded_amount' => (int) $booking->amount,
+						'transaction_id'  => 'pi_demo_108216',
+					] : [
+						'amount'         => 3000,
+						'method'         => PaymentMethod::STRIPE,
+						'status'         => PaymentStatus::REJECTED,
+						'transaction_id' => 'pi_demo_108218',
+					]
+				)->id,
+			]
+		);
 	}
 	$payment = Payment::find( $booking->payment_id );
 	if ( 13 === $id ) {
@@ -184,7 +231,13 @@ foreach ( [ [ 1, 7, 1 ], [ 3, 8, 3 ], [ 4, 4, 4 ], [ 6, 3, 1 ], [ 8, 2, 3 ], [ 1
 	}
 	$paymentId = null;
 	if ( (int) $type->price > 0 ) {
-		$paymentId = Payment::create( [ 'amount' => (int) $type->price, 'method' => $i % 2 ? PaymentMethod::CASH : PaymentMethod::STRIPE, 'status' => PaymentStatus::COMPLETED ] )->id;
+		$paymentId = Payment::create(
+			[
+				'amount' => (int) $type->price,
+				'method' => $i % 2 ? PaymentMethod::CASH : PaymentMethod::STRIPE,
+				'status' => PaymentStatus::COMPLETED,
+			]
+		)->id;
 		if ( 0 === $i % 2 ) {
 			Payment::find( $paymentId )->update( [ 'transaction_id' => 'pi_demo_' . ( 108200 - $i - 1 ) ] );
 		}
@@ -266,8 +319,10 @@ foreach ( $earlier as $i => list( $client, $day, $typeKey ) ) {
 Option::written();
 app( SlotService::class )->flushCache();
 
-echo '@@' . wp_json_encode( [
+echo '@@' . wp_json_encode(
+	[
 		'timezone' => $timezone,
 		'today'    => $today->format( 'Y-m-d' ),
 		'clock'    => $today->setTime( 9, 15 )->format( DATE_ATOM ),
-	] ) . '@@';
+	]
+) . '@@';

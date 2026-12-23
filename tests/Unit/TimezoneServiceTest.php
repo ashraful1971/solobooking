@@ -73,19 +73,19 @@ final class TimezoneServiceTest extends TestCase {
 
 	public function splitProvider(): array {
 		return [
-			'same day'                => [
+			'same day'                   => [
 				'UTC',
 				'2024-06-15 14:00:00',
 				'2024-06-15 18:00:00',
 				[ '2024-06-15' => [ [ '14:00:00', '18:00:00' ] ] ],
 			],
-			'full day to 24:00'       => [
+			'full day to 24:00'          => [
 				'UTC',
 				'2024-06-10 00:00:00',
 				'2024-06-11 00:00:00',
 				[ '2024-06-10' => [ [ '00:00:00', '24:00:00' ] ] ],
 			],
-			'spans three days'        => [
+			'spans three days'           => [
 				'UTC',
 				'2024-06-10 12:00:00',
 				'2024-06-12 06:00:00',

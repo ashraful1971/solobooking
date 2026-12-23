@@ -42,7 +42,12 @@ class PublicBookingResponseTest extends IntegrationTestCase {
 	}
 
 	public function test_the_returned_token_equals_the_emailed_manage_link(): void {
-		$type = $this->createBookingType( [ 'price' => 0, 'deposit_amount' => 0 ] );
+		$type = $this->createBookingType(
+			[
+				'price'          => 0,
+				'deposit_amount' => 0,
+			]
+		);
 		$data = $this->book( $this->publicPayload( $type, '10:00:00-11:00:00' ) );
 
 		$mail = $this->mailTo( 'jane@example.com' );
@@ -70,7 +75,12 @@ class PublicBookingResponseTest extends IntegrationTestCase {
 	}
 
 	public function test_a_conflict_returns_no_token(): void {
-		$type    = $this->createBookingType( [ 'price' => 0, 'deposit_amount' => 0 ] );
+		$type    = $this->createBookingType(
+			[
+				'price'          => 0,
+				'deposit_amount' => 0,
+			]
+		);
 		$payload = $this->publicPayload( $type, '10:00:00-11:00:00' );
 		$this->book( $payload );
 
@@ -85,7 +95,13 @@ class PublicBookingResponseTest extends IntegrationTestCase {
 		$year = (int) gmdate( 'Y' ) + 1;
 		$day  = gmdate( 'Y-m-d', strtotime( "first sunday of november {$year}" ) );
 		$this->setOption( 'max_advance', '366' );
-		$type = $this->createBookingType( [ 'price' => 0, 'deposit_amount' => 0, 'duration' => 60 ] );
+		$type = $this->createBookingType(
+			[
+				'price'          => 0,
+				'deposit_amount' => 0,
+				'duration'       => 60,
+			]
+		);
 
 		$response = $this->dispatch( 'POST', '/bookings/book', $this->publicPayload( $type, '10:00:00-11:00:00', [ 'date' => $day ] ), $this->publicNonce() );
 		if ( 201 !== $response->get_status() ) {
@@ -100,7 +116,12 @@ class PublicBookingResponseTest extends IntegrationTestCase {
 	}
 
 	public function test_admin_list_and_detail_never_expose_a_manage_token(): void {
-		$type = $this->createBookingType( [ 'price' => 0, 'deposit_amount' => 0 ] );
+		$type = $this->createBookingType(
+			[
+				'price'          => 0,
+				'deposit_amount' => 0,
+			]
+		);
 		$data = $this->book( $this->publicPayload( $type, '10:00:00-11:00:00' ) );
 		$this->actAsAdmin();
 
@@ -118,12 +139,31 @@ class PublicBookingResponseTest extends IntegrationTestCase {
 		$day   = $this->futureDate();
 		$hours = [];
 		foreach ( [ 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' ] as $name ) {
-			$hours[ $name ] = [ [ 'start' => '22:00:00', 'end' => '23:59:59' ] ];
+			$hours[ $name ] = [
+				[
+					'start' => '22:00:00',
+					'end'   => '23:59:59',
+				],
+			];
 		}
 		$this->setOption( 'availability', (string) wp_json_encode( $hours ) );
-		$type = $this->createBookingType( [ 'duration' => 30, 'price' => 0, 'deposit_amount' => 0 ] );
+		$type = $this->createBookingType(
+			[
+				'duration'       => 30,
+				'price'          => 0,
+				'deposit_amount' => 0,
+			]
+		);
 
-		$slots = $this->dispatch( 'GET', '/bookings/slots', [ 'type' => $type->id, 'month' => (int) substr( $day, 5, 2 ), 'year' => (int) substr( $day, 0, 4 ) ] )->get_data()['data'];
+		$slots = $this->dispatch(
+			'GET',
+			'/bookings/slots',
+			[
+				'type'  => $type->id,
+				'month' => (int) substr( $day, 5, 2 ),
+				'year'  => (int) substr( $day, 0, 4 ),
+			]
+		)->get_data()['data'];
 		$this->assertContains( '23:30:00-00:00:00', (array) ( $slots[ $day ] ?? [] ) );
 
 		$data = $this->book( $this->publicPayload( $type, '23:30:00-00:00:00' ) );

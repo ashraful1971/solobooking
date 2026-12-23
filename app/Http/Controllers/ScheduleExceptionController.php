@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Http\Requests\ScheduleExceptionRequest;
+use Techimium\SoloBooking\App\Http\Resources\ScheduleExceptionResource;
 use Techimium\SoloBooking\App\Services\Schedule\ScheduleExceptionService;
 use Techimium\SoloBooking\Core\Http\Response;
 
@@ -44,7 +45,7 @@ class ScheduleExceptionController {
 	 * @return Response
 	 */
 	public function index(): Response {
-		return Response::success( $this->exceptions->all() );
+		return Response::success( ScheduleExceptionResource::collection( $this->exceptions->all() ) );
 	}
 
 	/**

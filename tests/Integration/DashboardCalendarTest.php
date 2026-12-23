@@ -30,11 +30,56 @@ class DashboardCalendarTest extends DashboardTestCase {
 	}
 
 	public function test_range_validation(): void {
-		$this->assertSame( 200, $this->get( '/dashboard/calendar', [ 'from' => '2026-12-01', 'to' => '2026-12-31' ] )->get_status() );
-		$this->assertSame( 200, $this->get( '/dashboard/calendar', [ 'from' => '2026-12-01', 'to' => '2027-01-11' ] )->get_status() );
-		$this->assertSame( 422, $this->get( '/dashboard/calendar', [ 'from' => '2026-12-01', 'to' => '2027-01-12' ] )->get_status() );
-		$this->assertSame( 422, $this->get( '/dashboard/calendar', [ 'from' => '2026-12-05', 'to' => '2026-12-01' ] )->get_status() );
-		$this->assertSame( 422, $this->get( '/dashboard/calendar', [ 'from' => 'nope', 'to' => '2026-12-01' ] )->get_status() );
+		$this->assertSame(
+			200,
+			$this->get(
+				'/dashboard/calendar',
+				[
+					'from' => '2026-12-01',
+					'to'   => '2026-12-31',
+				]
+			)->get_status()
+		);
+		$this->assertSame(
+			200,
+			$this->get(
+				'/dashboard/calendar',
+				[
+					'from' => '2026-12-01',
+					'to'   => '2027-01-11',
+				]
+			)->get_status()
+		);
+		$this->assertSame(
+			422,
+			$this->get(
+				'/dashboard/calendar',
+				[
+					'from' => '2026-12-01',
+					'to'   => '2027-01-12',
+				]
+			)->get_status()
+		);
+		$this->assertSame(
+			422,
+			$this->get(
+				'/dashboard/calendar',
+				[
+					'from' => '2026-12-05',
+					'to'   => '2026-12-01',
+				]
+			)->get_status()
+		);
+		$this->assertSame(
+			422,
+			$this->get(
+				'/dashboard/calendar',
+				[
+					'from' => 'nope',
+					'to'   => '2026-12-01',
+				]
+			)->get_status()
+		);
 		$this->assertSame( 422, $this->get( '/dashboard/calendar' )->get_status() );
 	}
 
@@ -58,7 +103,17 @@ class DashboardCalendarTest extends DashboardTestCase {
 	public function test_non_admins_are_forbidden(): void {
 		wp_set_current_user( 0 );
 
-		$this->assertSame( 403, $this->dispatch( 'GET', '/dashboard/calendar', [ 'from' => '2026-12-01', 'to' => '2026-12-02' ] )->get_status() );
+		$this->assertSame(
+			403,
+			$this->dispatch(
+				'GET',
+				'/dashboard/calendar',
+				[
+					'from' => '2026-12-01',
+					'to'   => '2026-12-02',
+				]
+			)->get_status()
+		);
 		$this->assertSame( 403, $this->dispatch( 'GET', '/dashboard/day', [ 'date' => '2026-12-01' ] )->get_status() );
 	}
 }

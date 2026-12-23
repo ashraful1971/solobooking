@@ -45,7 +45,13 @@ class PolishQaFindingsTest extends IntegrationTestCase {
 
 	public function test_search_matches_customer_email_and_phone(): void {
 		$match = $this->booking();
-		$this->booking( [ 'name' => 'Other', 'email' => 'zed@example.com', 'phone' => '999' ] );
+		$this->booking(
+			[
+				'name'  => 'Other',
+				'email' => 'zed@example.com',
+				'phone' => '999',
+			]
+		);
 
 		$this->assertSame( [ $match->id ], Booking::search( 'jane@example' ) );
 		$this->assertSame( [ $match->id ], Booking::search( '555 0100' ) );

@@ -68,12 +68,29 @@ class OptionsTest extends IntegrationTestCase {
 		$this->store(
 			[
 				'success_message' => '<b>Thanks</b>',
-				'availability'    => [ 'monday' => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ] ],
+				'availability'    => [
+					'monday' => [
+						[
+							'start' => '09:00:00',
+							'end'   => '17:00:00',
+						],
+					],
+				],
 			]
 		);
 
 		$this->assertSame( 'Thanks', Option::get( 'success_message' ) );
-		$this->assertSame( [ 'monday' => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ] ], json_decode( Option::get( 'availability' ), true ) );
+		$this->assertSame(
+			[
+				'monday' => [
+					[
+						'start' => '09:00:00',
+						'end'   => '17:00:00',
+					],
+				],
+			],
+			json_decode( Option::get( 'availability' ), true )
+		);
 	}
 
 	public function test_secrets_are_never_returned_and_an_empty_value_keeps_the_stored_secret(): void {
@@ -82,7 +99,7 @@ class OptionsTest extends IntegrationTestCase {
 
 		$this->assertSame( 'sk_test_123', Option::get( 'stripe_secret_key' ) );
 
-		$data = $this->callAction( OptionController::class, 'index' )->get_data();
+		$data   = $this->callAction( OptionController::class, 'index' )->get_data();
 		$byName = array_column( $data['data'], 'value', 'name' );
 
 		$this->assertSame( '', $byName['stripe_secret_key'] );

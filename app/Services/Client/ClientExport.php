@@ -36,13 +36,13 @@ class ClientExport {
 		foreach ( array_chunk( $groups, self::CHUNK ) as $batch ) {
 			foreach ( $this->clients->rows( $batch ) as $client ) {
 				$rows[] = [
-					$client['name'],
-					$client['email'],
-					$client['phone'],
-					$client['bookings_count'],
-					$this->date( $client['last_booking'] ),
-					$this->date( $client['next_booking'] ),
-					Money::toDecimal( $client['total_paid'] ),
+					$client->name,
+					$client->email,
+					$client->phone,
+					$client->bookingsCount,
+					$this->date( $client->lastBooking ),
+					$this->date( $client->nextBooking ),
+					Money::toDecimal( $client->totalPaid ),
 				];
 			}
 		}

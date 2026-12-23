@@ -92,7 +92,14 @@ class SettingsApiTest extends IntegrationTestCase {
 	}
 
 	public function test_other_validation_errors_keep_an_empty_errors_map(): void {
-		$response = $this->dispatch( 'POST', '/schedule_exceptions', [ 'type' => 'nope', 'date' => '2026-12-24' ] );
+		$response = $this->dispatch(
+			'POST',
+			'/schedule_exceptions',
+			[
+				'type' => 'nope',
+				'date' => '2026-12-24',
+			]
+		);
 
 		$this->assertSame( 422, $response->get_status() );
 		$this->assertSame( [], $response->get_data()['errors'] );
@@ -107,11 +114,18 @@ class SettingsApiTest extends IntegrationTestCase {
 				'source'    => 'manual',
 			]
 		);
-		$calls = [
+		$calls     = [
 			[ 'GET', '/options', [] ],
 			[ 'POST', '/options', [ 'bio' => 'Hacked' ] ],
 			[ 'GET', '/schedule_exceptions', [] ],
-			[ 'POST', '/schedule_exceptions', [ 'type' => 'block', 'date' => '2026-12-26' ] ],
+			[
+				'POST',
+				'/schedule_exceptions',
+				[
+					'type' => 'block',
+					'date' => '2026-12-26',
+				],
+			],
 			[ 'DELETE', '/schedule_exceptions/' . $exception->id, [] ],
 			[ 'POST', '/hours_preview', [ 'dates' => [ '2026-12-24' ] ] ],
 		];
@@ -150,13 +164,38 @@ class SettingsApiTest extends IntegrationTestCase {
 			'/hours_preview',
 			[
 				'availability' => [
-					'monday'    => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ],
-					'tuesday'   => [ [ 'start' => '09:00:00', 'end' => '23:59:59' ] ],
-					'wednesday' => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ],
+					'monday'    => [
+						[
+							'start' => '09:00:00',
+							'end'   => '17:00:00',
+						],
+					],
+					'tuesday'   => [
+						[
+							'start' => '09:00:00',
+							'end'   => '23:59:59',
+						],
+					],
+					'wednesday' => [
+						[
+							'start' => '09:00:00',
+							'end'   => '17:00:00',
+						],
+					],
 				],
 				'creates'      => [
-					[ 'type' => 'open', 'date' => '2026-12-23', 'start' => '10:00', 'end' => '12:00' ],
-					[ 'type' => 'block', 'date' => '2026-12-24', 'start' => '00:00', 'end' => '24:00' ],
+					[
+						'type'  => 'open',
+						'date'  => '2026-12-23',
+						'start' => '10:00',
+						'end'   => '12:00',
+					],
+					[
+						'type'  => 'block',
+						'date'  => '2026-12-24',
+						'start' => '00:00',
+						'end'   => '24:00',
+					],
 				],
 				'deletes'      => [ $saved->id ],
 				'dates'        => [ '2026-12-22', '2026-12-21', '2026-12-23', '2026-12-24', '2026-12-26' ],
@@ -166,9 +205,28 @@ class SettingsApiTest extends IntegrationTestCase {
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame(
 			[
-				'2026-12-21' => [ [ 'start' => '09:00', 'end' => '17:00' ] ],
-				'2026-12-22' => [ [ 'start' => '09:00', 'end' => '12:00' ], [ 'start' => '13:00', 'end' => '24:00' ] ],
-				'2026-12-23' => [ [ 'start' => '10:00', 'end' => '12:00' ] ],
+				'2026-12-21' => [
+					[
+						'start' => '09:00',
+						'end'   => '17:00',
+					],
+				],
+				'2026-12-22' => [
+					[
+						'start' => '09:00',
+						'end'   => '12:00',
+					],
+					[
+						'start' => '13:00',
+						'end'   => '24:00',
+					],
+				],
+				'2026-12-23' => [
+					[
+						'start' => '10:00',
+						'end'   => '12:00',
+					],
+				],
 				'2026-12-24' => [],
 				'2026-12-26' => [],
 			],
@@ -183,11 +241,25 @@ class SettingsApiTest extends IntegrationTestCase {
 			[ 'dates' => [ '2026-01-01', '2028-01-01' ] ],
 			[
 				'dates'        => [ '2026-12-21' ],
-				'availability' => [ 'monday' => [ [ 'start' => '17:00', 'end' => '09:00' ] ] ],
+				'availability' => [
+					'monday' => [
+						[
+							'start' => '17:00',
+							'end'   => '09:00',
+						],
+					],
+				],
 			],
 			[
 				'dates'   => [ '2026-12-21' ],
-				'creates' => [ [ 'type' => 'party', 'date' => '2026-12-21', 'start' => '09:00', 'end' => '10:00' ] ],
+				'creates' => [
+					[
+						'type'  => 'party',
+						'date'  => '2026-12-21',
+						'start' => '09:00',
+						'end'   => '10:00',
+					],
+				],
 			],
 		];
 
@@ -217,7 +289,12 @@ class SettingsApiTest extends IntegrationTestCase {
 					'availability' => (string) wp_json_encode(
 						array_fill_keys(
 							[ 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ],
-							[ [ 'start' => '22:00:00', 'end' => '23:59:59' ] ]
+							[
+								[
+									'start' => '22:00:00',
+									'end'   => '23:59:59',
+								],
+							]
 						)
 					),
 					'min_notice'   => '0',
@@ -225,10 +302,18 @@ class SettingsApiTest extends IntegrationTestCase {
 			)->get_status()
 		);
 		$hour = $this->createBookingType();
-		$half = $this->createBookingType( [ 'name' => 'Short', 'duration' => 30 ] );
+		$half = $this->createBookingType(
+			[
+				'name'     => 'Short',
+				'duration' => 30,
+			]
+		);
 		$date = $this->futureDate();
 		$time = strtotime( $date );
-		$args = [ 'month' => (int) gmdate( 'n', $time ), 'year' => (int) gmdate( 'Y', $time ) ];
+		$args = [
+			'month' => (int) gmdate( 'n', $time ),
+			'year'  => (int) gmdate( 'Y', $time ),
+		];
 
 		$hourly = $this->dispatch( 'GET', '/bookings/slots', $args + [ 'type' => $hour->id ] )->get_data()['data'][ $date ];
 		$this->assertSame( [ '22:00:00-23:00:00', '23:00:00-00:00:00' ], $hourly );
@@ -257,7 +342,14 @@ class SettingsApiTest extends IntegrationTestCase {
 		];
 
 		foreach ( $bad as $value ) {
-			$response = $this->dispatch( 'POST', '/options', [ 'availability' => $value, 'bio' => 'Changed' ] );
+			$response = $this->dispatch(
+				'POST',
+				'/options',
+				[
+					'availability' => $value,
+					'bio'          => 'Changed',
+				]
+			);
 			$this->assertSame( 422, $response->get_status(), $value );
 			$this->assertArrayHasKey( 'availability', $response->get_data()['errors'], $value );
 		}

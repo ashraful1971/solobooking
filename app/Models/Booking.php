@@ -459,6 +459,11 @@ class Booking extends Model {
 		return false;
 	}
 
+	/** Whether this holds a time that has not started yet. */
+	public function isUpcoming(): bool {
+		return BookingStatus::holdsSlot( $this->status ) && $this->start_utc >= gmdate( 'Y-m-d H:i:s' );
+	}
+
 	/** The booking type's own buffer after a booking; 0 when it has none (or the type is gone). */
 	public function ownBufferMinutes(): int {
 		$type = $this->bookingType;

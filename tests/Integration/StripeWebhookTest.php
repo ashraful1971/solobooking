@@ -201,7 +201,14 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$booking = $this->pendingStripeBooking();
 		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
 
-		$this->sendCharge( $this->charge( [ 'amount_refunded' => 500, 'refunded' => false ] ) );
+		$this->sendCharge(
+			$this->charge(
+				[
+					'amount_refunded' => 500,
+					'refunded'        => false,
+				]
+			)
+		);
 
 		$payment = Payment::query()->find( (int) Booking::query()->find( (int) $booking->id )->payment_id );
 		$this->assertSame( PaymentStatus::COMPLETED, $payment->status );
@@ -209,7 +216,14 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$this->assertSame( 'pi_123', $payment->data['id'] );
 		$this->assertArrayNotHasKey( 'paid_at', $payment->data );
 
-		$this->sendCharge( $this->charge( [ 'amount_refunded' => 300, 'refunded' => false ] ) );
+		$this->sendCharge(
+			$this->charge(
+				[
+					'amount_refunded' => 300,
+					'refunded'        => false,
+				]
+			)
+		);
 		$this->assertSame( 500, Payment::find( $payment->id )->refunded_amount, 'a late, smaller cumulative amount never lowers it' );
 
 		$this->sendCharge( $this->charge() );
@@ -218,7 +232,14 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$this->assertSame( 2000, $payment->refunded_amount );
 		$this->assertNotNull( $payment->paid_at, 'a full refund keeps the receipt time' );
 
-		$this->sendCharge( $this->charge( [ 'amount_refunded' => 500, 'refunded' => false ] ) );
+		$this->sendCharge(
+			$this->charge(
+				[
+					'amount_refunded' => 500,
+					'refunded'        => false,
+				]
+			)
+		);
 		$this->assertSame( PaymentStatus::REFUNDED, Payment::find( $payment->id )->status, 'a late partial event does not reopen a full refund' );
 	}
 
@@ -304,7 +325,13 @@ class StripeWebhookTest extends IntegrationTestCase {
 	}
 
 	public function test_a_refund_without_a_payment_intent_touches_nothing(): void {
-		$cash = Payment::create( [ 'amount' => 1000, 'method' => PaymentMethod::CASH, 'status' => PaymentStatus::COMPLETED ] );
+		$cash = Payment::create(
+			[
+				'amount' => 1000,
+				'method' => PaymentMethod::CASH,
+				'status' => PaymentStatus::COMPLETED,
+			]
+		);
 
 		$this->sendCharge( $this->charge( [ 'payment_intent' => null ] ) );
 
@@ -319,7 +346,14 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$payment   = Payment::find( $paymentId );
 		$payment->update( [ 'paid_at' => $paidAt ] );
 
-		$this->sendCharge( $this->charge( [ 'amount_refunded' => 500, 'refunded' => false ] ) );
+		$this->sendCharge(
+			$this->charge(
+				[
+					'amount_refunded' => 500,
+					'refunded'        => false,
+				]
+			)
+		);
 
 		$revenue = app( \Techimium\SoloBooking\App\Services\Dashboard\DashboardService::class )->statistics( 'last_7_days', null, null )['days'];
 		$revenue = array_column( $revenue, 'received' );
@@ -328,7 +362,14 @@ class StripeWebhookTest extends IntegrationTestCase {
 	}
 
 	public function test_marking_cash_paid_stamps_the_completion_time_and_keeps_data(): void {
-		$payment = Payment::create( [ 'amount' => 700, 'method' => PaymentMethod::CASH, 'status' => PaymentStatus::PENDING, 'data' => [ 'note' => 'kept' ] ] );
+		$payment = Payment::create(
+			[
+				'amount' => 700,
+				'method' => PaymentMethod::CASH,
+				'status' => PaymentStatus::PENDING,
+				'data'   => [ 'note' => 'kept' ],
+			]
+		);
 		$booking = Booking::find( (int) $this->pendingStripeBooking()->id );
 		$booking->update( [ 'payment_id' => $payment->id ] );
 
@@ -363,13 +404,27 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$paid = static fn () => (int) Booking::query()->find( (int) $booking->id )->paid_amount;
 		$this->assertSame( 2000, $paid() );
 
-		$this->sendCharge( $this->charge( [ 'amount_refunded' => 500, 'refunded' => false ] ) );
+		$this->sendCharge(
+			$this->charge(
+				[
+					'amount_refunded' => 500,
+					'refunded'        => false,
+				]
+			)
+		);
 		$this->assertSame( 1500, $paid(), 'a partial refund leaves the net amount' );
 
 		$this->sendCharge( $this->charge() );
 		$this->assertSame( 0, $paid(), 'a full refund leaves nothing paid' );
 
-		$this->sendCharge( $this->charge( [ 'amount_refunded' => 500, 'refunded' => false ] ) );
+		$this->sendCharge(
+			$this->charge(
+				[
+					'amount_refunded' => 500,
+					'refunded'        => false,
+				]
+			)
+		);
 		$this->assertSame( 0, $paid(), 'a late partial event after a full refund keeps it at 0' );
 	}
 }

@@ -109,9 +109,28 @@ class QueryLayerTest extends IntegrationTestCase {
 
 	public function test_search_is_grouped_and_cannot_escape_other_filters(): void {
 		$type = $this->createBookingType();
-		$ok   = $this->booking( $type, [ 'name' => 'Ana', 'email' => 'x@example.com', 'phone' => '1' ] );
-		$this->booking( $type, [ 'name' => 'Ana', 'status' => BookingStatus::PENDING ] );
-		$byEmail = $this->booking( $type, [ 'name' => 'Zed', 'email' => 'ana@elsewhere.com' ] );
+		$ok   = $this->booking(
+			$type,
+			[
+				'name'  => 'Ana',
+				'email' => 'x@example.com',
+				'phone' => '1',
+			]
+		);
+		$this->booking(
+			$type,
+			[
+				'name'   => 'Ana',
+				'status' => BookingStatus::PENDING,
+			]
+		);
+		$byEmail = $this->booking(
+			$type,
+			[
+				'name'  => 'Zed',
+				'email' => 'ana@elsewhere.com',
+			]
+		);
 
 		$query = Booking::query()->where( 'status', 'approved' )->search( [ 'name', 'email', 'phone' ], 'ana' );
 
@@ -136,9 +155,27 @@ class QueryLayerTest extends IntegrationTestCase {
 
 	public function test_nested_and_or_groups(): void {
 		$type = $this->createBookingType();
-		$a    = $this->booking( $type, [ 'name' => 'A', 'status' => BookingStatus::PENDING ] );
-		$b    = $this->booking( $type, [ 'name' => 'B', 'status' => BookingStatus::CANCELLED ] );
-		$this->booking( $type, [ 'name' => 'C', 'status' => BookingStatus::PENDING ] );
+		$a    = $this->booking(
+			$type,
+			[
+				'name'   => 'A',
+				'status' => BookingStatus::PENDING,
+			]
+		);
+		$b    = $this->booking(
+			$type,
+			[
+				'name'   => 'B',
+				'status' => BookingStatus::CANCELLED,
+			]
+		);
+		$this->booking(
+			$type,
+			[
+				'name'   => 'C',
+				'status' => BookingStatus::PENDING,
+			]
+		);
 
 		$found = Booking::query()
 			->where( 'status', 'pending' )
@@ -280,15 +317,25 @@ class QueryLayerTest extends IntegrationTestCase {
 			}
 		);
 
-		$this->assertSame( [ 1 => 10, 2 => 10, 3 => 3 ], $sizes );
+		$this->assertSame(
+			[
+				1 => 10,
+				2 => 10,
+				3 => 3,
+			],
+			$sizes
+		);
 		$this->assertSame( $this->ids( $query->get() ), $ids );
 
 		$calls = 0;
-		$query->chunk( 10, function () use ( &$calls ) {
-			++$calls;
+		$query->chunk(
+			10,
+			function () use ( &$calls ) {
+				++$calls;
 
-			return false;
-		} );
+				return false;
+			}
+		);
 		$this->assertSame( 1, $calls );
 	}
 
@@ -298,9 +345,12 @@ class QueryLayerTest extends IntegrationTestCase {
 		$b    = $this->booking( $type );
 		$seen = [];
 
-		Booking::query()->chunk( 1, function ( array $rows ) use ( &$seen ) {
-			$seen[] = $rows[0]->id;
-		} );
+		Booking::query()->chunk(
+			1,
+			function ( array $rows ) use ( &$seen ) {
+				$seen[] = $rows[0]->id;
+			}
+		);
 
 		$this->assertSame( [ $a->id, $b->id ], $seen );
 	}
@@ -333,9 +383,12 @@ class QueryLayerTest extends IntegrationTestCase {
 		}
 
 		$seen = [];
-		Booking::query()->sortBy( 'status' )->chunk( 4, function ( array $rows ) use ( &$seen ) {
-			$seen = array_merge( $seen, $this->ids( $rows ) );
-		} );
+		Booking::query()->sortBy( 'status' )->chunk(
+			4,
+			function ( array $rows ) use ( &$seen ) {
+				$seen = array_merge( $seen, $this->ids( $rows ) );
+			}
+		);
 
 		$this->assertCount( 10, array_unique( $seen ) );
 		$this->assertCount( 10, $seen );
@@ -346,9 +399,12 @@ class QueryLayerTest extends IntegrationTestCase {
 
 		foreach ( [ Booking::query()->limit( 3 ), Booking::query()->offset( 1 ) ] as $query ) {
 			try {
-				$query->chunk( 2, function () use ( &$calls ) {
-					++$calls;
-				} );
+				$query->chunk(
+					2,
+					function () use ( &$calls ) {
+						++$calls;
+					}
+				);
 				$this->fail( 'Expected an exception' );
 			} catch ( Exception $e ) {
 				$this->assertSame( 0, $calls );
@@ -444,7 +500,13 @@ class QueryLayerTest extends IntegrationTestCase {
 		$type = $this->createBookingType();
 		$this->booking( $type, [ 'email' => 'a@x.com' ] );
 		$this->booking( $type, [ 'email' => 'a@x.com' ] );
-		$this->booking( $type, [ 'email' => 'b@x.com', 'reminder_sent_at' => '2026-01-01 00:00:00' ] );
+		$this->booking(
+			$type,
+			[
+				'email'            => 'b@x.com',
+				'reminder_sent_at' => '2026-01-01 00:00:00',
+			]
+		);
 		$groups = static fn () => Booking::query()->selectRaw( 'email AS client_key, COUNT(*) AS n, MAX(reminder_sent_at) AS reminded' )->groupBy( 'client_key' );
 
 		$this->assertSame( [ 'a@x.com' ], array_map( static fn ( $g ) => $g->client_key, $groups()->having( 'n', '>=', 2 )->get() ) );
@@ -454,11 +516,41 @@ class QueryLayerTest extends IntegrationTestCase {
 
 	public function test_select_where_and_having_values_bind_in_sql_order(): void {
 		$type = $this->createBookingType();
-		$this->booking( $type, [ 'email' => 'a@x.com', 'status' => BookingStatus::APPROVED ] );
-		$this->booking( $type, [ 'email' => 'a@x.com', 'status' => BookingStatus::APPROVED ] );
-		$this->booking( $type, [ 'email' => 'a@x.com', 'status' => BookingStatus::PENDING ] );
-		$this->booking( $type, [ 'email' => 'b@x.com', 'status' => BookingStatus::APPROVED ] );
-		$this->booking( $type, [ 'email' => 'c@x.com', 'status' => BookingStatus::CANCELLED ] );
+		$this->booking(
+			$type,
+			[
+				'email'  => 'a@x.com',
+				'status' => BookingStatus::APPROVED,
+			]
+		);
+		$this->booking(
+			$type,
+			[
+				'email'  => 'a@x.com',
+				'status' => BookingStatus::APPROVED,
+			]
+		);
+		$this->booking(
+			$type,
+			[
+				'email'  => 'a@x.com',
+				'status' => BookingStatus::PENDING,
+			]
+		);
+		$this->booking(
+			$type,
+			[
+				'email'  => 'b@x.com',
+				'status' => BookingStatus::APPROVED,
+			]
+		);
+		$this->booking(
+			$type,
+			[
+				'email'  => 'c@x.com',
+				'status' => BookingStatus::CANCELLED,
+			]
+		);
 
 		$rows = Booking::query()
 			->selectRaw( 'email AS client_key' )
@@ -484,9 +576,27 @@ class QueryLayerTest extends IntegrationTestCase {
 	public function test_matching_and_status_scopes_combine(): void {
 		$massage = $this->createBookingType( [ 'name' => 'Massage' ] );
 		$other   = $this->createBookingType( [ 'name' => 'Other' ] );
-		$byType  = $this->booking( $massage, [ 'name' => 'Zed', 'email' => 'z@x.com' ] );
-		$byName  = $this->booking( $other, [ 'name' => 'Massimo', 'email' => 'm@x.com' ] );
-		$this->booking( $massage, [ 'name' => 'Pending Pat', 'status' => BookingStatus::PENDING ] );
+		$byType  = $this->booking(
+			$massage,
+			[
+				'name'  => 'Zed',
+				'email' => 'z@x.com',
+			]
+		);
+		$byName  = $this->booking(
+			$other,
+			[
+				'name'  => 'Massimo',
+				'email' => 'm@x.com',
+			]
+		);
+		$this->booking(
+			$massage,
+			[
+				'name'   => 'Pending Pat',
+				'status' => BookingStatus::PENDING,
+			]
+		);
 
 		$found = Booking::query()->status( 'approved' )->matching( 'mass' )->paginate();
 
@@ -498,10 +608,39 @@ class QueryLayerTest extends IntegrationTestCase {
 
 	public function test_clients_scope_supports_returning_and_no_next_booking_filters(): void {
 		$type = $this->createBookingType();
-		$this->booking( $type, [ 'email' => 'ana@x.com', 'name' => 'Ana', 'date' => gmdate( 'Y-m-d', strtotime( '-5 days' ) ) ] );
-		$this->booking( $type, [ 'email' => 'ANA@x.com', 'name' => 'Ana', 'date' => $this->futureDate( 4 ) ] );
-		$this->booking( $type, [ 'email' => 'ben@x.com', 'name' => 'Ben', 'date' => gmdate( 'Y-m-d', strtotime( '-3 days' ) ) ] );
-		$this->booking( $type, [ 'email' => 'ben@x.com', 'name' => 'Ben', 'date' => gmdate( 'Y-m-d', strtotime( '-2 days' ) ), 'status' => BookingStatus::CANCELLED ] );
+		$this->booking(
+			$type,
+			[
+				'email' => 'ana@x.com',
+				'name'  => 'Ana',
+				'date'  => gmdate( 'Y-m-d', strtotime( '-5 days' ) ),
+			]
+		);
+		$this->booking(
+			$type,
+			[
+				'email' => 'ANA@x.com',
+				'name'  => 'Ana',
+				'date'  => $this->futureDate( 4 ),
+			]
+		);
+		$this->booking(
+			$type,
+			[
+				'email' => 'ben@x.com',
+				'name'  => 'Ben',
+				'date'  => gmdate( 'Y-m-d', strtotime( '-3 days' ) ),
+			]
+		);
+		$this->booking(
+			$type,
+			[
+				'email'  => 'ben@x.com',
+				'name'   => 'Ben',
+				'date'   => gmdate( 'Y-m-d', strtotime( '-2 days' ) ),
+				'status' => BookingStatus::CANCELLED,
+			]
+		);
 
 		$returning = Booking::query()->clients()->having( 'confirmed_count', '>=', 2 )->paginate();
 		$this->assertSame( 1, $returning['total'] );
@@ -514,7 +653,12 @@ class QueryLayerTest extends IntegrationTestCase {
 
 	public function test_offered_scope_still_works_statically(): void {
 		$this->createBookingType( [ 'name' => 'Live' ] );
-		$this->createBookingType( [ 'name' => 'Archived', 'active' => false ] );
+		$this->createBookingType(
+			[
+				'name'   => 'Archived',
+				'active' => false,
+			]
+		);
 
 		$this->assertSame( [ 'Live' ], array_map( static fn ( $t ) => $t->name, BookingType::offered()->get() ) );
 	}
@@ -526,11 +670,35 @@ class QueryLayerTest extends IntegrationTestCase {
 		$type     = $this->createBookingType();
 		$payments = [];
 		for ( $i = 0; $i < 3; $i++ ) {
-			$payments[] = Payment::create( [ 'amount' => 100, 'method' => 'cash', 'status' => 'pending' ] );
+			$payments[] = Payment::create(
+				[
+					'amount' => 100,
+					'method' => 'cash',
+					'status' => 'pending',
+				]
+			);
 		}
-		$first = $this->booking( $type, [ 'payment_id' => $payments[0]->id, 'name' => 'First' ] );
-		$this->booking( $type, [ 'payment_id' => $payments[0]->id, 'name' => 'Second' ] );
-		$this->booking( $type, [ 'payment_id' => $payments[1]->id, 'name' => 'Other' ] );
+		$first = $this->booking(
+			$type,
+			[
+				'payment_id' => $payments[0]->id,
+				'name'       => 'First',
+			]
+		);
+		$this->booking(
+			$type,
+			[
+				'payment_id' => $payments[0]->id,
+				'name'       => 'Second',
+			]
+		);
+		$this->booking(
+			$type,
+			[
+				'payment_id' => $payments[1]->id,
+				'name'       => 'Other',
+			]
+		);
 
 		$before = $wpdb->num_queries;
 		$loaded = Payment::query()->with( 'booking' )->orderBy( 'id', 'ASC' )->get();
@@ -545,10 +713,28 @@ class QueryLayerTest extends IntegrationTestCase {
 
 	public function test_where_has_over_has_one_and_with_count_refuses_it(): void {
 		$type = $this->createBookingType();
-		$live = Payment::create( [ 'amount' => 100, 'method' => 'cash', 'status' => 'pending' ] );
-		$gone = Payment::create( [ 'amount' => 100, 'method' => 'cash', 'status' => 'pending' ] );
+		$live = Payment::create(
+			[
+				'amount' => 100,
+				'method' => 'cash',
+				'status' => 'pending',
+			]
+		);
+		$gone = Payment::create(
+			[
+				'amount' => 100,
+				'method' => 'cash',
+				'status' => 'pending',
+			]
+		);
 		$this->booking( $type, [ 'payment_id' => $live->id ] );
-		$this->booking( $type, [ 'payment_id' => $gone->id, 'status' => BookingStatus::CANCELLED ] );
+		$this->booking(
+			$type,
+			[
+				'payment_id' => $gone->id,
+				'status'     => BookingStatus::CANCELLED,
+			]
+		);
 
 		$this->assertSame( [ $live->id ], $this->ids( Payment::query()->whereHas( 'booking', static fn ( $q ) => $q->holdingSlot() )->get() ) );
 		$this->assertSame( [ $gone->id ], $this->ids( Payment::query()->whereDoesntHave( 'booking', static fn ( $q ) => $q->holdingSlot() )->get() ) );

@@ -49,12 +49,15 @@ class BookingTypeRequestTest extends IntegrationTestCase {
 	}
 
 	public function test_zero_price_and_deposit_pass(): void {
-		$this->assertSame( 0, (int) $this->validate(
-			[
-				'price'          => 0,
-				'deposit_amount' => 0,
-			]
-		)['price'] );
+		$this->assertSame(
+			0,
+			(int) $this->validate(
+				[
+					'price'          => 0,
+					'deposit_amount' => 0,
+				]
+			)['price']
+		);
 	}
 
 	public function test_price_must_be_a_non_negative_integer(): void {
@@ -68,7 +71,15 @@ class BookingTypeRequestTest extends IntegrationTestCase {
 		$this->assertInvalid( [ 'price' => 100000001 ] );
 		$this->assertInvalid( [ 'price' => '1e400' ] );
 		$this->assertInvalid( [ 'deposit_amount' => '1e4' ] );
-		$this->assertSame( 100000000, (int) $this->validate( [ 'price' => 100000000, 'deposit_amount' => 0 ] )['price'] );
+		$this->assertSame(
+			100000000,
+			(int) $this->validate(
+				[
+					'price'          => 100000000,
+					'deposit_amount' => 0,
+				]
+			)['price']
+		);
 	}
 
 	public function test_messages_use_human_field_labels(): void {
@@ -138,7 +149,13 @@ class BookingTypeRequestTest extends IntegrationTestCase {
 		$this->setOption( 'stripe_webhook_secret', 'whsec' );
 
 		$this->assertInvalid( [ 'deposit_amount' => 30 ] );
-		$this->assertInvalid( [ 'deposit_type' => 'percent', 'price' => 1000, 'deposit_amount' => 3 ] );
+		$this->assertInvalid(
+			[
+				'deposit_type'   => 'percent',
+				'price'          => 1000,
+				'deposit_amount' => 3,
+			]
+		);
 		$this->assertSame( 50, (int) $this->validate( [ 'deposit_amount' => 50 ] )['deposit_amount'] );
 		$this->assertSame( 0, (int) $this->validate( [ 'deposit_amount' => 0 ] )['deposit_amount'] );
 	}

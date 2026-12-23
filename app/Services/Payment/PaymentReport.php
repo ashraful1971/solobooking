@@ -7,7 +7,6 @@ namespace Techimium\SoloBooking\App\Services\Payment;
 defined( 'ABSPATH' ) || exit;
 
 use InvalidArgumentException;
-use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\DTOs\Pagination;
@@ -15,21 +14,16 @@ use Techimium\SoloBooking\App\DTOs\PaymentFilters;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
-use Techimium\SoloBooking\App\Support\BusinessProfile;
-use Techimium\SoloBooking\App\Support\Money;
 use Techimium\SoloBooking\App\Support\Period;
 use Techimium\SoloBooking\App\Support\Series;
 use Techimium\SoloBooking\Core\Database\QueryBuilder;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
-use Techimium\SoloBooking\Core\Support\Csv;
 
 /**
  * The Payments screen: one filtered query shared by the list and its export, and whole-period
  * figures for the summary. Filters come from PaymentFiltersRequest.
  */
 class PaymentReport {
-
-	private const CHUNK = 500;
 
 	private const CASH_ITEMS = 2;
 
@@ -77,7 +71,7 @@ class PaymentReport {
 		$page   = $this->query( $filters, $period )
 			->paginate( $pagination->page, $pagination->perPage );
 
-		$page['results'] = $this->present( $page['results'] );
+		$page['results'] = $this->withServices( $page['results'] );
 		$page['today']   = Period::preset( 'today', $this->tz )->startDate();
 
 		return $page;
@@ -146,142 +140,21 @@ class PaymentReport {
 			'cash_to_collect' => [
 				'amount' => array_sum( array_map( static fn ( Payment $payment ) => (int) $payment->amount, $cash ) ),
 				'count'  => count( $cash ),
-				'items'  => $this->present( array_slice( $cash, 0, self::CASH_ITEMS ) ),
+				'items'  => $this->withServices( array_slice( $cash, 0, self::CASH_ITEMS ) ),
 			],
 		];
 	}
 
 	/**
-	 * Every matching payment in the list's order, spreadsheet-safe.
-	 *
-	 * @return array{filename:string, csv:string, count:int}
-	 * @throws ValidationException
-	 */
-	public function export( PaymentFilters $filters ): array {
-		$period   = $this->period( $filters );
-		$currency = BusinessProfile::currency();
-		$rows     = [];
-
-		$this->query( $filters, $period )->chunk(
-			self::CHUNK,
-			function ( array $payments ) use ( &$rows, $currency ) {
-				foreach ( $this->present( $payments ) as $payment ) {
-					$rows[] = $this->csvRow( $payment, $currency );
-				}
-			}
-		);
-
-		return [
-			'filename' => 'solo-booking-payments-' . gmdate( 'Y-m-d' ) . '.csv',
-			'csv'      => Csv::build( $this->csvHeader(), $rows ),
-			'count'    => count( $rows ),
-		];
-	}
-
-	/**
-	 * Rows as the screen shows them; never the gateway payload in `data`.
+	 * Load what a row shows from each payment's booking.
 	 *
 	 * @param Payment[] $payments
-	 * @return array[]
+	 * @return Payment[] The same payments.
 	 */
-	public function present( array $payments ): array {
+	public function withServices( array $payments ): array {
 		$bookings = array_values( array_filter( array_map( static fn ( Payment $payment ) => $payment->booking, $payments ) ) );
 		Booking::loadRelations( $bookings, [ 'bookingType' ] );
 
-		return array_map( [ $this, 'presentOne' ], $payments );
-	}
-
-	private function presentOne( Payment $payment ): array {
-		$booking  = $payment->booking;
-		$occurred = (string) ( $payment->paid_at ?? $payment->created_at );
-
-		return [
-			'id'              => $payment->id,
-			'amount'          => (int) $payment->amount,
-			'refunded_amount' => (int) $payment->refunded_amount,
-			'received_amount' => $payment->netAmount(),
-			'method'          => $payment->method,
-			'status'          => $payment->status,
-			'state'           => $payment->displayState(),
-			'transaction_id'  => $payment->transaction_id,
-			'reference'       => $payment->transaction_id ? (string) $payment->transaction_id : 'P-' . $payment->id,
-			'paid_at'         => $payment->paid_at,
-			'created_at'      => $payment->created_at,
-			'occurred_at'     => $occurred,
-			'occurred_local'  => $this->tz->utcToLocal( $occurred ),
-			'is_deposit'      => null !== $booking && (int) $payment->amount < (int) $booking->amount,
-			'can_mark_paid'   => null !== $booking
-				&& ! BookingStatus::isTerminal( (string) $booking->status )
-				&& PaymentStatus::PENDING === $payment->status
-				&& PaymentMethod::CASH === $payment->method,
-			'booking'         => null === $booking ? null : [
-				'id'              => $booking->id,
-				'name'            => $booking->name,
-				'email'           => $booking->email,
-				'phone'           => $booking->phone,
-				'status'          => $booking->status,
-				'amount'          => (int) $booking->amount,
-				'paid_amount'     => (int) $booking->paid_amount,
-				'start_local'     => $booking->start_local,
-				'end_local'       => $booking->end_local,
-				'booking_type_id' => $booking->booking_type_id,
-				'service'         => $booking->bookingType ? $booking->bookingType->name : null,
-			],
-		];
-	}
-
-	/** @return array<int,int|string|null> */
-	private function csvRow( array $payment, string $currency ): array {
-		$booking = $payment['booking'];
-
-		return [
-			$payment['reference'],
-			(string) $payment['transaction_id'],
-			$booking ? $booking['name'] : '',
-			$booking ? $booking['email'] : '',
-			$booking ? (string) $booking['service'] : '',
-			substr( (string) $payment['occurred_local'], 0, 10 ),
-			PaymentMethod::STRIPE === $payment['method'] ? __( 'Card', 'solo-booking' ) : __( 'Cash', 'solo-booking' ),
-			$payment['is_deposit'] ? __( 'Deposit', 'solo-booking' ) : __( 'Full payment', 'solo-booking' ),
-			self::stateLabel( $payment['state'] ),
-			$currency,
-			Money::toDecimal( $payment['amount'] ),
-			Money::toDecimal( $payment['refunded_amount'] ),
-			Money::toDecimal( $payment['received_amount'] ),
-		];
-	}
-
-	/** @return string[] */
-	private function csvHeader(): array {
-		return [
-			__( 'Reference', 'solo-booking' ),
-			__( 'Transaction ID', 'solo-booking' ),
-			__( 'Client', 'solo-booking' ),
-			__( 'Email', 'solo-booking' ),
-			__( 'Service', 'solo-booking' ),
-			__( 'Payment date', 'solo-booking' ),
-			__( 'Method', 'solo-booking' ),
-			__( 'Type', 'solo-booking' ),
-			__( 'Status', 'solo-booking' ),
-			__( 'Currency', 'solo-booking' ),
-			__( 'Amount', 'solo-booking' ),
-			__( 'Refunded', 'solo-booking' ),
-			__( 'Received', 'solo-booking' ),
-		];
-	}
-
-	private static function stateLabel( string $state ): string {
-		switch ( $state ) {
-			case PaymentStatus::COMPLETED:
-				return __( 'Paid', 'solo-booking' );
-			case PaymentStatus::PENDING:
-				return __( 'Pending', 'solo-booking' );
-			case PaymentStatus::REFUNDED:
-				return __( 'Refunded', 'solo-booking' );
-			case PaymentStatus::REJECTED:
-				return __( 'Failed', 'solo-booking' );
-			default:
-				return __( 'Closed', 'solo-booking' );
-		}
+		return $payments;
 	}
 }

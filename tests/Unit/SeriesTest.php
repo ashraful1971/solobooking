@@ -34,8 +34,16 @@ final class SeriesTest extends TestCase {
 	public function test_net_receipts_sum_values_as_integers(): void {
 		$period   = $this->period( 'UTC', '2026-12-13', '2026-12-19' );
 		$payments = [
-			[ 'at' => '2026-12-15 09:00:00', 'amount' => 5000, 'refunded' => 1000 ],
-			[ 'at' => '2026-12-17 09:00:00', 'amount' => 2000, 'refunded' => 0 ],
+			[
+				'at'       => '2026-12-15 09:00:00',
+				'amount'   => 5000,
+				'refunded' => 1000,
+			],
+			[
+				'at'       => '2026-12-17 09:00:00',
+				'amount'   => 2000,
+				'refunded' => 0,
+			],
 		];
 		$series   = Series::byDay( $period, $payments, static fn ( $p ) => $p['at'], static fn ( $p ) => $p['amount'] - $p['refunded'] );
 
@@ -56,7 +64,14 @@ final class SeriesTest extends TestCase {
 
 		$this->assertSame( 2, $folded['step'] );
 		$this->assertCount( 15, $folded['buckets'] );
-		$this->assertSame( [ 'start' => '2026-01-01', 'end' => '2026-01-02', 'amount' => 3 ], $folded['buckets'][0] );
+		$this->assertSame(
+			[
+				'start'  => '2026-01-01',
+				'end'    => '2026-01-02',
+				'amount' => 3,
+			],
+			$folded['buckets'][0]
+		);
 	}
 
 	public function test_buckets_short_uneven_and_long_series(): void {

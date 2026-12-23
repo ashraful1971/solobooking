@@ -8,6 +8,8 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Http\Requests\ClientListRequest;
 use Techimium\SoloBooking\App\Http\Requests\ClientProfileRequest;
+use Techimium\SoloBooking\App\Http\Resources\ClientProfileResource;
+use Techimium\SoloBooking\App\Http\Resources\ClientResource;
 use Techimium\SoloBooking\App\Services\Client\ClientExport;
 use Techimium\SoloBooking\App\Services\Client\ClientService;
 use Techimium\SoloBooking\Core\Http\Response;
@@ -57,7 +59,7 @@ class ClientController {
 	 * @return Response
 	 */
 	public function index( ClientListRequest $request ): Response {
-		return Response::success( $this->clients->list( $request->toDto(), $request->pagination() ) );
+		return Response::success( ClientResource::page( $this->clients->list( $request->toDto(), $request->pagination() ) ) );
 	}
 
 	/**
@@ -81,6 +83,6 @@ class ClientController {
 	 * @return Response
 	 */
 	public function profile( ClientProfileRequest $request ): Response {
-		return Response::success( $this->clients->profile( $request->string( 'email' ) ) );
+		return ClientProfileResource::make( $this->clients->profile( $request->string( 'email' ) ) )->response();
 	}
 }

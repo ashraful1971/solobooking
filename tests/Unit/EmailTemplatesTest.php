@@ -10,11 +10,14 @@ use Techimium\SoloBooking\App\Support\EmailTemplates;
 final class EmailTemplatesTest extends TestCase {
 
 	public function test_replaces_known_placeholders(): void {
-		$text = EmailTemplates::replace( 'Hi {customer_name}, see you at {business_name} for {service}', [
-			'customer_name' => 'Ana',
-			'business_name' => 'Sunny Studio',
-			'service'       => 'Haircut',
-		] );
+		$text = EmailTemplates::replace(
+			'Hi {customer_name}, see you at {business_name} for {service}',
+			[
+				'customer_name' => 'Ana',
+				'business_name' => 'Sunny Studio',
+				'service'       => 'Haircut',
+			]
+		);
 
 		$this->assertSame( 'Hi Ana, see you at Sunny Studio for Haircut', $text );
 	}
@@ -24,7 +27,16 @@ final class EmailTemplatesTest extends TestCase {
 	}
 
 	public function test_replaced_values_are_not_expanded_again(): void {
-		$this->assertSame( 'Ana {service}', EmailTemplates::replace( '{customer_name}', [ 'customer_name' => 'Ana {service}', 'service' => 'X' ] ) );
+		$this->assertSame(
+			'Ana {service}',
+			EmailTemplates::replace(
+				'{customer_name}',
+				[
+					'customer_name' => 'Ana {service}',
+					'service'       => 'X',
+				]
+			)
+		);
 	}
 
 	public function test_every_kind_has_a_default_subject_and_message(): void {

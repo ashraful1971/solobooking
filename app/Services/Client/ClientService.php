@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Services\Client;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\DTOs\Client;
 use Techimium\SoloBooking\App\DTOs\ClientFilters;
 use Techimium\SoloBooking\App\DTOs\Pagination;
 use Techimium\SoloBooking\App\Models\Booking;
@@ -45,9 +46,10 @@ class ClientService {
 	}
 
 	/**
-	 * Client rows from scopeClients() groups, with the contact details of each newest record.
+	 * Turn scopeClients() groups into clients, with the contact details of each newest record.
 	 *
 	 * @param Booking[] $groups
+	 * @return Client[]
 	 */
 	public function rows( array $groups ): array {
 		$ids    = array_map( static fn ( $group ) => (int) $group->latest_id, $groups );
@@ -64,14 +66,19 @@ class ClientService {
 			$booking = $latest[ (int) $group->latest_id ] ?? null;
 
 			if ( null !== $booking ) {
-				$rows[] = $this->row( $group, $booking );
+				$rows[] = new Client( $group, $booking );
 			}
 		}
 
 		return $rows;
 	}
 
-	/** @throws ModelNotFoundException When the email has no non-expired booking. */
+	/**
+	 * Get a client and their history, newest first.
+	 *
+	 * @return array{client: Client, bookings: Booking[], truncated: bool, today: string}
+	 * @throws ModelNotFoundException When the email has no non-expired booking.
+	 */
 	public function profile( string $email ): array {
 		$now   = gmdate( 'Y-m-d H:i:s' );
 		$group = Booking::query()->clients( $now )->whereLower( 'email', $email )->first();
@@ -94,26 +101,8 @@ class ClientService {
 		$newest    = Booking::query()->find( (int) $group->latest_id );
 
 		return [
-			'client'    => array_merge(
-				$this->row( $group, $newest ?? $bookings[0] ),
-				[
-					'first_booking'          => $group->first_booking,
-					'rebook_booking_type_id' => $this->rebookTypeId( $bookings, $now ),
-				]
-			),
-			'bookings'  => array_map(
-				static fn ( Booking $booking ) => array_merge(
-					$booking->toArray(),
-					[
-						'service_name' => $booking->bookingType
-							? $booking->bookingType->name
-							/* translators: %d: service id, shown when the service no longer exists */
-							: sprintf( __( 'Service #%d', 'solo-booking' ), $booking->booking_type_id ),
-						'upcoming'     => BookingStatus::holdsSlot( $booking->status ) && $booking->start_utc >= $now,
-					]
-				),
-				$bookings
-			),
+			'client'    => new Client( $group, $newest ?? $bookings[0], $this->rebookTypeId( $bookings, $now ) ),
+			'bookings'  => $bookings,
 			'truncated' => $truncated,
 			'today'     => $this->today(),
 		];
@@ -147,19 +136,6 @@ class ClientService {
 		$pick = $last ?? $next ?? $latest;
 
 		return $pick ? (int) $pick->booking_type_id : null;
-	}
-
-	private function row( Booking $group, Booking $newest ): array {
-		return [
-			'name'           => $newest->name,
-			'email'          => $newest->email,
-			'phone'          => '' === (string) $newest->phone ? null : $newest->phone,
-			'bookings_count' => (int) $group->bookings_count,
-			'total_paid'     => (int) $group->total_paid,
-			'returning'      => (int) $group->confirmed_count >= 2,
-			'last_booking'   => $group->last_booking,
-			'next_booking'   => $group->next_booking,
-		];
 	}
 
 	private function today(): string {

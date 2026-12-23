@@ -19,12 +19,27 @@ class DashboardAttentionTest extends DashboardTestCase {
 	private function cashDue( string $start, string $end, string $name = 'Cash', string $status = BookingStatus::APPROVED ) {
 		$payment = $this->payment( PaymentMethod::CASH, PaymentStatus::PENDING );
 
-		return $this->bookingAt( $start, $end, [ 'name' => $name, 'payment_id' => $payment->id, 'status' => $status ] );
+		return $this->bookingAt(
+			$start,
+			$end,
+			[
+				'name'       => $name,
+				'payment_id' => $payment->id,
+				'status'     => $status,
+			]
+		);
 	}
 
 	public function test_pending_checkouts_and_finished_unpaid_cash_are_listed_oldest_first(): void {
 		$this->cashDue( '2026-12-15 09:00:00', '2026-12-15 10:00:00', 'Yesterday cash' );
-		$this->bookingAt( '2026-12-17 10:00:00', '2026-12-17 11:00:00', [ 'name' => 'Checkout', 'status' => BookingStatus::PENDING ] );
+		$this->bookingAt(
+			'2026-12-17 10:00:00',
+			'2026-12-17 11:00:00',
+			[
+				'name'   => 'Checkout',
+				'status' => BookingStatus::PENDING,
+			]
+		);
 		$this->cashDue( '2026-12-16 09:00:00', '2026-12-16 10:00:00', 'Today cash' );
 
 		$attention = $this->attention();
@@ -40,9 +55,23 @@ class DashboardAttentionTest extends DashboardTestCase {
 		$this->cashDue( '2026-12-14 09:00:00', '2026-12-14 10:00:00', 'Cancelled', BookingStatus::CANCELLED );
 		$this->cashDue( '2026-12-14 11:00:00', '2026-12-14 12:00:00', 'Expired', BookingStatus::EXPIRED );
 		$card = $this->payment( PaymentMethod::STRIPE, PaymentStatus::PENDING );
-		$this->bookingAt( '2026-12-14 13:00:00', '2026-12-14 14:00:00', [ 'name' => 'Card approved', 'payment_id' => $card->id ] );
+		$this->bookingAt(
+			'2026-12-14 13:00:00',
+			'2026-12-14 14:00:00',
+			[
+				'name'       => 'Card approved',
+				'payment_id' => $card->id,
+			]
+		);
 		$paid = $this->payment( PaymentMethod::CASH, PaymentStatus::COMPLETED );
-		$this->bookingAt( '2026-12-14 15:00:00', '2026-12-14 16:00:00', [ 'name' => 'Paid', 'payment_id' => $paid->id ] );
+		$this->bookingAt(
+			'2026-12-14 15:00:00',
+			'2026-12-14 16:00:00',
+			[
+				'name'       => 'Paid',
+				'payment_id' => $paid->id,
+			]
+		);
 
 		$this->assertSame( 0, $this->attention()['total'] );
 		$this->assertSame( [], $this->attention()['items'] );
@@ -53,7 +82,14 @@ class DashboardAttentionTest extends DashboardTestCase {
 			$day = sprintf( '2026-12-%02d', $i );
 			$this->cashDue( "$day 09:00:00", "$day 10:00:00", "Cash $i" );
 		}
-		$this->bookingAt( '2026-12-20 09:00:00', '2026-12-20 10:00:00', [ 'status' => BookingStatus::PENDING, 'name' => 'Checkout' ] );
+		$this->bookingAt(
+			'2026-12-20 09:00:00',
+			'2026-12-20 10:00:00',
+			[
+				'status' => BookingStatus::PENDING,
+				'name'   => 'Checkout',
+			]
+		);
 
 		$attention = $this->attention();
 

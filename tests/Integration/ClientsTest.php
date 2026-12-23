@@ -63,7 +63,14 @@ class ClientsTest extends IntegrationTestCase {
 	/** Twelve clients c01…c12 with 1…12 € paid and no upcoming booking. */
 	private function twelveClients(): void {
 		for ( $i = 1; $i <= 12; $i++ ) {
-			$this->booking( sprintf( 'c%02d@example.com', $i ), (string) -$i, [ 'name' => sprintf( 'C%02d', $i ), 'paid_amount' => $i * 100 ] );
+			$this->booking(
+				sprintf( 'c%02d@example.com', $i ),
+				(string) -$i,
+				[
+					'name'        => sprintf( 'C%02d', $i ),
+					'paid_amount' => $i * 100,
+				]
+			);
 		}
 	}
 
@@ -83,8 +90,22 @@ class ClientsTest extends IntegrationTestCase {
 	}
 
 	public function test_name_and_phone_come_from_the_latest_booking(): void {
-		$this->booking( 'ana@example.com', '-10', [ 'name' => 'Ana Old', 'phone' => '111' ] );
-		$this->booking( 'ana@example.com', '-5', [ 'name' => 'Ana New', 'phone' => '222' ] );
+		$this->booking(
+			'ana@example.com',
+			'-10',
+			[
+				'name'  => 'Ana Old',
+				'phone' => '111',
+			]
+		);
+		$this->booking(
+			'ana@example.com',
+			'-5',
+			[
+				'name'  => 'Ana New',
+				'phone' => '222',
+			]
+		);
 
 		$row = $this->clients()['results'][0];
 
@@ -108,14 +129,28 @@ class ClientsTest extends IntegrationTestCase {
 	}
 
 	public function test_paid_is_what_was_received_not_the_price(): void {
-		$this->booking( 'ana@example.com', '-2', [ 'amount' => 12000, 'paid_amount' => 3000 ] );
+		$this->booking(
+			'ana@example.com',
+			'-2',
+			[
+				'amount'      => 12000,
+				'paid_amount' => 3000,
+			]
+		);
 
 		$this->assertSame( 3000, $this->clients()['results'][0]['total_paid'] );
 	}
 
 	public function test_expired_bookings_are_not_counted_and_do_not_make_a_client(): void {
 		$this->booking( 'ana@example.com', '-5', [ 'paid_amount' => 1000 ] );
-		$this->booking( 'ana@example.com', '-30', [ 'status' => BookingStatus::EXPIRED, 'paid_amount' => 500 ] );
+		$this->booking(
+			'ana@example.com',
+			'-30',
+			[
+				'status'      => BookingStatus::EXPIRED,
+				'paid_amount' => 500,
+			]
+		);
 		$this->booking( 'ghost@example.com', '-2', [ 'status' => BookingStatus::EXPIRED ] );
 
 		$data    = $this->clients();
@@ -134,7 +169,14 @@ class ClientsTest extends IntegrationTestCase {
 		$this->booking( 'ana@example.com', '-5' );
 		$this->booking( 'ana@example.com', '-3' );
 		$this->booking( 'bob@example.com', '-5', [ 'name' => 'Bob' ] );
-		$this->booking( 'bob@example.com', '-3', [ 'name' => 'Bob', 'status' => BookingStatus::CANCELLED ] );
+		$this->booking(
+			'bob@example.com',
+			'-3',
+			[
+				'name'   => 'Bob',
+				'status' => BookingStatus::CANCELLED,
+			]
+		);
 
 		$data = $this->clients( [ 'filter' => 'returning' ] );
 
@@ -147,10 +189,29 @@ class ClientsTest extends IntegrationTestCase {
 	public function test_no_next_booking_ignores_cancelled_future_bookings_and_counts_pending(): void {
 		$this->booking( 'ana@example.com', '3' );
 		$this->booking( 'bob@example.com', '-3', [ 'name' => 'Bob' ] );
-		$this->booking( 'cy@example.com', '3', [ 'name' => 'Cy', 'status' => BookingStatus::CANCELLED ] );
-		$this->booking( 'dee@example.com', '3', [ 'name' => 'Dee', 'status' => BookingStatus::PENDING ] );
+		$this->booking(
+			'cy@example.com',
+			'3',
+			[
+				'name'   => 'Cy',
+				'status' => BookingStatus::CANCELLED,
+			]
+		);
+		$this->booking(
+			'dee@example.com',
+			'3',
+			[
+				'name'   => 'Dee',
+				'status' => BookingStatus::PENDING,
+			]
+		);
 
-		$data = $this->clients( [ 'filter' => 'unbooked', 'sort' => 'name' ] );
+		$data = $this->clients(
+			[
+				'filter' => 'unbooked',
+				'sort'   => 'name',
+			]
+		);
 
 		$this->assertSame( [ 'bob@example.com', 'cy@example.com' ], $this->emails( $data ) );
 	}
@@ -164,8 +225,21 @@ class ClientsTest extends IntegrationTestCase {
 		}
 		$this->booking( 'solo-an@example.com', '-2', [ 'name' => 'Solo An' ] );
 
-		$first  = $this->clients( [ 'filter' => 'returning', 'search' => 'an', 'per_page' => 7 ] );
-		$second = $this->clients( [ 'filter' => 'returning', 'search' => 'an', 'per_page' => 7, 'page' => 2 ] );
+		$first  = $this->clients(
+			[
+				'filter'   => 'returning',
+				'search'   => 'an',
+				'per_page' => 7,
+			]
+		);
+		$second = $this->clients(
+			[
+				'filter'   => 'returning',
+				'search'   => 'an',
+				'per_page' => 7,
+				'page'     => 2,
+			]
+		);
 
 		$this->assertSame( 9, $first['total'] );
 		$this->assertSame( 7, $first['count'] );
@@ -190,28 +264,126 @@ class ClientsTest extends IntegrationTestCase {
 	}
 
 	public function test_last_and_next_keep_clients_without_a_date_last_in_both_directions(): void {
-		$this->booking( 'none@example.com', '-1', [ 'name' => 'None', 'status' => BookingStatus::CANCELLED ] );
+		$this->booking(
+			'none@example.com',
+			'-1',
+			[
+				'name'   => 'None',
+				'status' => BookingStatus::CANCELLED,
+			]
+		);
 		$this->booking( 'near@example.com', '1', [ 'name' => 'Near' ] );
 		$this->booking( 'far@example.com', '9', [ 'name' => 'Far' ] );
 
-		$this->assertSame( [ 'far@example.com', 'near@example.com', 'none@example.com' ], $this->emails( $this->clients( [ 'sort' => 'next', 'direction' => 'desc' ] ) ) );
-		$this->assertSame( 'none@example.com', $this->emails( $this->clients( [ 'sort' => 'last', 'direction' => 'asc' ] ) )[2] );
-		$this->assertSame( 'none@example.com', $this->emails( $this->clients( [ 'sort' => 'last', 'direction' => 'desc' ] ) )[2] );
+		$this->assertSame(
+			[ 'far@example.com', 'near@example.com', 'none@example.com' ],
+			$this->emails(
+				$this->clients(
+					[
+						'sort'      => 'next',
+						'direction' => 'desc',
+					]
+				)
+			)
+		);
+		$this->assertSame(
+			'none@example.com',
+			$this->emails(
+				$this->clients(
+					[
+						'sort'      => 'last',
+						'direction' => 'asc',
+					]
+				)
+			)[2]
+		);
+		$this->assertSame(
+			'none@example.com',
+			$this->emails(
+				$this->clients(
+					[
+						'sort'      => 'last',
+						'direction' => 'desc',
+					]
+				)
+			)[2]
+		);
 	}
 
 	public function test_each_sort_key_in_both_directions(): void {
-		$this->booking( 'amy@example.com', '-9', [ 'name' => 'Amy', 'paid_amount' => 300 ] );
-		$this->booking( 'bea@example.com', '-1', [ 'name' => 'Bea', 'paid_amount' => 100 ] );
+		$this->booking(
+			'amy@example.com',
+			'-9',
+			[
+				'name'        => 'Amy',
+				'paid_amount' => 300,
+			]
+		);
+		$this->booking(
+			'bea@example.com',
+			'-1',
+			[
+				'name'        => 'Bea',
+				'paid_amount' => 100,
+			]
+		);
 		$this->booking( 'bea@example.com', '-2', [ 'name' => 'Bea' ] );
-		$this->booking( 'cat@example.com', '-5', [ 'name' => 'Cat', 'paid_amount' => 200 ] );
+		$this->booking(
+			'cat@example.com',
+			'-5',
+			[
+				'name'        => 'Cat',
+				'paid_amount' => 200,
+			]
+		);
 
 		$this->assertSame( [ 'amy@example.com', 'bea@example.com', 'cat@example.com' ], $this->emails( $this->clients( [ 'sort' => 'name' ] ) ) );
-		$this->assertSame( [ 'cat@example.com', 'bea@example.com', 'amy@example.com' ], $this->emails( $this->clients( [ 'sort' => 'name', 'direction' => 'desc' ] ) ) );
-		$this->assertSame( [ 'bea@example.com', 'amy@example.com', 'cat@example.com' ], $this->emails( $this->clients( [ 'sort' => 'count', 'direction' => 'desc' ] ) ) );
+		$this->assertSame(
+			[ 'cat@example.com', 'bea@example.com', 'amy@example.com' ],
+			$this->emails(
+				$this->clients(
+					[
+						'sort'      => 'name',
+						'direction' => 'desc',
+					]
+				)
+			)
+		);
+		$this->assertSame(
+			[ 'bea@example.com', 'amy@example.com', 'cat@example.com' ],
+			$this->emails(
+				$this->clients(
+					[
+						'sort'      => 'count',
+						'direction' => 'desc',
+					]
+				)
+			)
+		);
 		$this->assertSame( [ 'amy@example.com', 'cat@example.com', 'bea@example.com' ], $this->emails( $this->clients( [ 'sort' => 'count' ] ) ) );
-		$this->assertSame( [ 'amy@example.com', 'cat@example.com', 'bea@example.com' ], $this->emails( $this->clients( [ 'sort' => 'paid', 'direction' => 'desc' ] ) ) );
+		$this->assertSame(
+			[ 'amy@example.com', 'cat@example.com', 'bea@example.com' ],
+			$this->emails(
+				$this->clients(
+					[
+						'sort'      => 'paid',
+						'direction' => 'desc',
+					]
+				)
+			)
+		);
 		$this->assertSame( [ 'bea@example.com', 'cat@example.com', 'amy@example.com' ], $this->emails( $this->clients( [ 'sort' => 'paid' ] ) ) );
-		$this->assertSame( [ 'bea@example.com', 'cat@example.com', 'amy@example.com' ], $this->emails( $this->clients( [ 'sort' => 'last', 'direction' => 'desc' ] ) ) );
+		$this->assertSame(
+			[ 'bea@example.com', 'cat@example.com', 'amy@example.com' ],
+			$this->emails(
+				$this->clients(
+					[
+						'sort'      => 'last',
+						'direction' => 'desc',
+					]
+				)
+			)
+		);
 		$this->assertSame( [ 'amy@example.com', 'cat@example.com', 'bea@example.com' ], $this->emails( $this->clients( [ 'sort' => 'last' ] ) ) );
 	}
 
@@ -231,7 +403,14 @@ class ClientsTest extends IntegrationTestCase {
 		$seen = [];
 
 		foreach ( [ 1, 2, 3 ] as $page ) {
-			$data = $this->clients( [ 'sort' => 'count', 'direction' => 'desc', 'per_page' => 5, 'page' => $page ] );
+			$data = $this->clients(
+				[
+					'sort'      => 'count',
+					'direction' => 'desc',
+					'per_page'  => 5,
+					'page'      => $page,
+				]
+			);
 			$seen = array_merge( $seen, $this->emails( $data ) );
 		}
 
@@ -241,8 +420,22 @@ class ClientsTest extends IntegrationTestCase {
 	public function test_sort_and_total_apply_before_pagination(): void {
 		$this->twelveClients();
 
-		$page2 = $this->clients( [ 'sort' => 'paid', 'direction' => 'desc', 'per_page' => 7, 'page' => 2 ] );
-		$page3 = $this->clients( [ 'sort' => 'paid', 'direction' => 'desc', 'per_page' => 5, 'page' => 3 ] );
+		$page2 = $this->clients(
+			[
+				'sort'      => 'paid',
+				'direction' => 'desc',
+				'per_page'  => 7,
+				'page'      => 2,
+			]
+		);
+		$page3 = $this->clients(
+			[
+				'sort'      => 'paid',
+				'direction' => 'desc',
+				'per_page'  => 5,
+				'page'      => 3,
+			]
+		);
 
 		$this->assertSame( 'c05@example.com', $page2['results'][0]['email'] );
 		$this->assertSame( 12, $page3['total'] );
@@ -256,7 +449,14 @@ class ClientsTest extends IntegrationTestCase {
 	public function test_search_matches_name_email_or_phone_of_any_booking(): void {
 		$this->booking( 'ana@example.com', '-10', [ 'phone' => '555-0111' ] );
 		$this->booking( 'ana@example.com', '-5', [ 'phone' => '999' ] );
-		$this->booking( 'bob@example.com', '-1', [ 'name' => 'Bob', 'phone' => '777' ] );
+		$this->booking(
+			'bob@example.com',
+			'-1',
+			[
+				'name'  => 'Bob',
+				'phone' => '777',
+			]
+		);
 
 		$byPhone = $this->clients( [ 'search' => '555-01' ] );
 		$this->assertSame( 1, $byPhone['total'] );
@@ -269,7 +469,14 @@ class ClientsTest extends IntegrationTestCase {
 
 	public function test_digits_only_search_matches_formatted_phones(): void {
 		$this->booking( 'ana@example.com', '-1', [ 'phone' => '(555) 010-1' ] );
-		$this->booking( 'bob@example.com', '-1', [ 'name' => 'Bob', 'phone' => '+1.555.999' ] );
+		$this->booking(
+			'bob@example.com',
+			'-1',
+			[
+				'name'  => 'Bob',
+				'phone' => '+1.555.999',
+			]
+		);
 
 		$this->assertSame( [ 'ana@example.com' ], $this->emails( $this->clients( [ 'search' => '5550101' ] ) ) );
 		$this->assertSame( [ 'bob@example.com' ], $this->emails( $this->clients( [ 'search' => '1555999' ] ) ) );
@@ -293,7 +500,12 @@ class ClientsTest extends IntegrationTestCase {
 		$this->assertSame( 12, $this->clients( [ 'per_page' => 100 ] )['count'] );
 		$this->assertSame( 10, $this->clients()['limit'] );
 
-		$past = $this->clients( [ 'page' => 9, 'per_page' => 7 ] );
+		$past = $this->clients(
+			[
+				'page'     => 9,
+				'per_page' => 7,
+			]
+		);
 		$this->assertSame( [], $past['results'] );
 		$this->assertSame( 12, $past['total'] );
 	}
@@ -394,15 +606,36 @@ class ClientsTest extends IntegrationTestCase {
 		$review    = $this->createBookingType( [ 'name' => 'Review' ] );
 
 		$this->booking( 'ana@example.com', '-5', [ 'booking_type_id' => $strategy->id ] );
-		$this->booking( 'ana@example.com', '-1', [ 'booking_type_id' => $discovery->id, 'status' => BookingStatus::CANCELLED ] );
+		$this->booking(
+			'ana@example.com',
+			'-1',
+			[
+				'booking_type_id' => $discovery->id,
+				'status'          => BookingStatus::CANCELLED,
+			]
+		);
 		$this->assertSame( $strategy->id, $this->profile( 'ana@example.com' )['client']['rebook_booking_type_id'] );
 
 		$this->booking( 'bob@example.com', '9', [ 'booking_type_id' => $review->id ] );
 		$this->booking( 'bob@example.com', '3', [ 'booking_type_id' => $discovery->id ] );
 		$this->assertSame( $discovery->id, $this->profile( 'bob@example.com' )['client']['rebook_booking_type_id'] );
 
-		$this->booking( 'cy@example.com', '-3', [ 'booking_type_id' => $strategy->id, 'status' => BookingStatus::REJECTED ] );
-		$this->booking( 'cy@example.com', '-9', [ 'booking_type_id' => $review->id, 'status' => BookingStatus::CANCELLED ] );
+		$this->booking(
+			'cy@example.com',
+			'-3',
+			[
+				'booking_type_id' => $strategy->id,
+				'status'          => BookingStatus::REJECTED,
+			]
+		);
+		$this->booking(
+			'cy@example.com',
+			'-9',
+			[
+				'booking_type_id' => $review->id,
+				'status'          => BookingStatus::CANCELLED,
+			]
+		);
 		$this->assertSame( $review->id, $this->profile( 'cy@example.com' )['client']['rebook_booking_type_id'] );
 	}
 
