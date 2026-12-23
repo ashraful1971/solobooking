@@ -13,7 +13,7 @@ use function Techimium\SoloBooking\app;
 class OptionsTest extends IntegrationTestCase {
 
 	private function store( array $body ): void {
-		app( OptionController::class )->store( $this->request( $body ) );
+		$this->callAction( OptionController::class, 'store', $body );
 	}
 
 	public function test_options_are_loaded_once_per_request(): void {
@@ -82,15 +82,15 @@ class OptionsTest extends IntegrationTestCase {
 
 		$this->assertSame( 'sk_test_123', Option::get( 'stripe_secret_key' ) );
 
-		$data = app( OptionController::class )->index( $this->request() )->get_data();
-		$byName = array_column( array_map( static fn ( $option ) => $option->toArray(), $data['data'] ), 'value', 'name' );
+		$data = $this->callAction( OptionController::class, 'index' )->get_data();
+		$byName = array_column( $data['data'], 'value', 'name' );
 
 		$this->assertSame( '', $byName['stripe_secret_key'] );
 		$this->assertTrue( $data['has_stripe_secret'] );
 		$this->assertFalse( $data['has_stripe_webhook_secret'] );
 
 		$this->store( [ 'stripe_webhook_secret' => 'whsec_1' ] );
-		$this->assertTrue( app( OptionController::class )->index( $this->request() )->get_data()['has_stripe_webhook_secret'] );
+		$this->assertTrue( $this->callAction( OptionController::class, 'index' )->get_data()['has_stripe_webhook_secret'] );
 	}
 
 	public function test_a_redirect_url_must_be_a_link_on_this_site(): void {
@@ -122,6 +122,6 @@ class OptionsTest extends IntegrationTestCase {
 
 	public function test_a_missing_option_is_a_404(): void {
 		$this->expectException( ModelNotFoundException::class );
-		app( OptionController::class )->show( $this->request( [], [ 'id' => 99999 ] ) );
+		$this->callAction( OptionController::class, 'show', [], [ 'id' => 99999 ] );
 	}
 }

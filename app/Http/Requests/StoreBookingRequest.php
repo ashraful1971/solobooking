@@ -6,24 +6,46 @@ namespace Techimium\SoloBooking\App\Http\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\DTOs\AdminBookingData;
 use Techimium\SoloBooking\Core\Http\FormRequest;
 
+/**
+ * A booking the owner creates or edits.
+ *
+ * @since 1.0.0
+ */
 class StoreBookingRequest extends FormRequest {
 
+	/**
+	 * Get the translated field names used in validation messages.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string,string>
+	 */
 	public function labels(): array {
 		return [
 			'booking_type_id' => __( 'Service', 'solo-booking' ),
 			'name'            => __( 'Name', 'solo-booking' ),
 			'phone'           => __( 'Phone', 'solo-booking' ),
 			'email'           => __( 'Email', 'solo-booking' ),
+			'description'     => __( 'Notes', 'solo-booking' ),
 			'date'            => __( 'Date', 'solo-booking' ),
 			'start_time'      => __( 'Time', 'solo-booking' ),
-			'description'     => __( 'Notes', 'solo-booking' ),
 			'status'          => __( 'Status', 'solo-booking' ),
 			'payment_status'  => __( 'Payment status', 'solo-booking' ),
+			'notify_customer' => __( 'Notify customer', 'solo-booking' ),
 		];
 	}
 
+	/**
+	 * Get the validation rules.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string,string[]>
+	 */
 	public function rules(): array {
 		return [
 			'booking_type_id' => [ 'required', 'integer', 'exists:sb_booking_types,id' ],
@@ -33,19 +55,31 @@ class StoreBookingRequest extends FormRequest {
 			'description'     => [ 'nullable', 'max:2000' ],
 			'date'            => [ 'required', 'date' ],
 			'start_time'      => [ 'required', 'slot_start' ],
-			'status'          => [ 'nullable', 'in:pending,approved,rejected,cancelled,expired' ],
+			'status'          => [ 'nullable', 'in:' . implode( ',', BookingStatus::ALL ) ],
 			'payment_status'  => [ 'nullable', 'in:unpaid,paid' ],
+			'notify_customer' => [ 'nullable', 'boolean' ],
 		];
 	}
 
-	public function validate( array $data ): array {
-		if ( isset( $data['message'] ) && ! isset( $data['description'] ) ) {
-			$data['description'] = $data['message'];
-		}
+	/**
+	 * Get the booking to store.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return AdminBookingData
+	 */
+	public function toDto(): AdminBookingData {
+		return AdminBookingData::fromArray( $this->validated() );
+	}
 
-		$validated                    = parent::validate( $data );
-		$validated['notify_customer'] = ! empty( $data['notify_customer'] ) && 'false' !== $data['notify_customer'];
-
-		return $validated;
+	/**
+	 * Accept the notes under the booking form's name for them.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
+	protected function prepareForValidation(): void {
+		$this->input['description'] = $this->input( 'description', $this->input( 'message' ) );
 	}
 }

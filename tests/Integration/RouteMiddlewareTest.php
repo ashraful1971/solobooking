@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use ReflectionMethod;
 use Techimium\SoloBooking\Core\Contracts\Middleware;
+use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\Core\Routing\Route;
 use WP_Error;
 use WP_REST_Request;
@@ -14,7 +15,7 @@ class AllowMiddleware implements Middleware {
 
 	public static $calls = [];
 
-	public function handle( $request ) {
+	public function handle( Request $request, string ...$parameters ) {
 		self::$calls[] = 'allow';
 
 		return true;
@@ -23,7 +24,7 @@ class AllowMiddleware implements Middleware {
 
 class SecondAllowMiddleware implements Middleware {
 
-	public function handle( $request ) {
+	public function handle( Request $request, string ...$parameters ) {
 		AllowMiddleware::$calls[] = 'second';
 
 		return true;
@@ -32,7 +33,7 @@ class SecondAllowMiddleware implements Middleware {
 
 class DenyMiddleware implements Middleware {
 
-	public function handle( $request ) {
+	public function handle( Request $request, string ...$parameters ) {
 		AllowMiddleware::$calls[] = 'deny';
 
 		return new WP_Error( 'denied', 'No.', [ 'status' => 403 ] );
@@ -47,7 +48,7 @@ class RouteMiddlewareTest extends IntegrationTestCase {
 			$route->middleware( $middleware );
 		}
 
-		$resolver = new ReflectionMethod( $route, 'resolveMiddleware' );
+		$resolver = new ReflectionMethod( $route, 'permissionCallback' );
 		$resolver->setAccessible( true );
 
 		return $resolver->invoke( $route );

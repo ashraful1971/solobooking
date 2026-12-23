@@ -8,6 +8,7 @@ use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Http\Middleware\RateLimitMiddleware;
+use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Payment;
@@ -187,12 +188,12 @@ class AdminBookingFlowTest extends IntegrationTestCase {
 		$limit = new RateLimitMiddleware();
 
 		for ( $i = 0; $i < 5; $i++ ) {
-			$this->assertTrue( $limit->handle( null ) );
+			$this->assertTrue( $limit->handle( new Request(), 'test', '5' ) );
 		}
-		$this->assertInstanceOf( \WP_Error::class, $limit->handle( null ) );
+		$this->assertInstanceOf( \WP_Error::class, $limit->handle( new Request(), 'test', '5' ) );
 
 		$this->actAsAdmin();
-		$this->assertTrue( $limit->handle( null ) );
+		$this->assertTrue( $limit->handle( new Request(), 'test', '5' ) );
 	}
 
 	public function test_a_normal_visitor_can_browse_without_hitting_a_limit(): void {

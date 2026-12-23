@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\App\Hooks\Actions;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\HookName;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Services\Booking\BookingMailer;
 use Techimium\SoloBooking\Core\WordPress\Hook;
@@ -18,7 +19,7 @@ use function Techimium\SoloBooking\app;
 class SendPaymentConfirmation extends Hook {
 
 	public function getName() {
-		return 'solo_booking/payment_completed';
+		return HookName::PAYMENT_COMPLETED;
 	}
 
 	public function getType() {

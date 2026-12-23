@@ -6,6 +6,8 @@ namespace Techimium\SoloBooking\App\Services\BookingType;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\DTOs\BookingTypeFilters;
+use Techimium\SoloBooking\App\DTOs\Pagination;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
@@ -17,6 +19,47 @@ class BookingTypeService {
 
 	public function __construct( SlotService $slotService ) {
 		$this->slotService = $slotService;
+	}
+
+	/**
+	 * Get a page of services with their number of bookings.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param BookingTypeFilters $filters    Which services, and in what order.
+	 * @param Pagination         $pagination The page.
+	 * @return array<string,mixed> Page envelope.
+	 */
+	public function list( BookingTypeFilters $filters, Pagination $pagination ): array {
+		return BookingType::query()
+			->status( $filters->status )
+			->matching( $filters->search )
+			->withCount( 'bookings' )
+			->sortBy( 'created', $filters->direction )
+			->paginate( $pagination->page, $pagination->perPage );
+	}
+
+	/**
+	 * Get the services visitors can book.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return BookingType[]
+	 */
+	public function offered(): array {
+		return BookingType::offered()->get();
+	}
+
+	/**
+	 * Get a service.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $id Service id.
+	 * @return BookingType
+	 */
+	public function find( int $id ): BookingType {
+		return BookingType::findOrFail( $id );
 	}
 
 	public function create( array $data ): BookingType {

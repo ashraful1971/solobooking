@@ -10,41 +10,77 @@ use Techimium\SoloBooking\App\Http\Requests\ClientListRequest;
 use Techimium\SoloBooking\App\Http\Requests\ClientProfileRequest;
 use Techimium\SoloBooking\App\Services\Client\ClientExport;
 use Techimium\SoloBooking\App\Services\Client\ClientService;
-use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\Core\Http\Response;
 
+/**
+ * Clients, derived from bookings.
+ *
+ * @since 1.0.0
+ */
 class ClientController {
 
+	/**
+	 * Reads clients.
+	 *
+	 * @since 1.0.0
+	 * @var ClientService
+	 */
 	private ClientService $clients;
 
-	private ClientExport $clientExport;
+	/**
+	 * Builds the CSV.
+	 *
+	 * @since 1.0.0
+	 * @var ClientExport
+	 */
+	private ClientExport $export;
 
-	public function __construct( ClientService $clients, ClientExport $clientExport ) {
-		$this->clients      = $clients;
-		$this->clientExport = $clientExport;
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param ClientService $clients Reads clients.
+	 * @param ClientExport  $export  Builds the CSV.
+	 */
+	public function __construct( ClientService $clients, ClientExport $export ) {
+		$this->clients = $clients;
+		$this->export  = $export;
 	}
 
-	public function index( Request $request ): Response {
-		return $this->ok( $this->clients->list( ( new ClientListRequest() )->validate( $request->all() ) ) );
+	/**
+	 * List clients.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param ClientListRequest $request The request.
+	 * @return Response
+	 */
+	public function index( ClientListRequest $request ): Response {
+		return Response::success( $this->clients->list( $request->toDto(), $request->pagination() ) );
 	}
 
-	public function export( Request $request ): Response {
-		return $this->ok( $this->clientExport->csv( ( new ClientListRequest() )->validate( $request->all() ) ) );
+	/**
+	 * Get the CSV.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param ClientListRequest $request The request.
+	 * @return Response
+	 */
+	public function export( ClientListRequest $request ): Response {
+		return Response::success( $this->export->csv( $request->toDto() ) );
 	}
 
-	public function profile( Request $request ): Response {
-		$valid = ( new ClientProfileRequest() )->validate( $request->all() );
-
-		return $this->ok( $this->clients->profile( (string) $valid['email'] ) );
-	}
-
-	private function ok( array $data ): Response {
-		return Response::create()->json(
-			[
-				'success' => true,
-				'data'    => $data,
-			],
-			Response::OK
-		);
+	/**
+	 * Show a client and their history.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param ClientProfileRequest $request The request.
+	 * @return Response
+	 */
+	public function profile( ClientProfileRequest $request ): Response {
+		return Response::success( $this->clients->profile( $request->string( 'email' ) ) );
 	}
 }

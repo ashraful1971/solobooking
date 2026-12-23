@@ -9,14 +9,13 @@ use DateTimeZone;
 use Exception;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\App\Services\Booking\BookingService;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use function Techimium\SoloBooking\app;
 
 class BufferTimeTest extends IntegrationTestCase {
 
 	private function book( object $type, string $slot ): int {
-		$result = app( BookingService::class )->createFromPublic(
+		$result = $this->bookPublicly(
 			$this->publicPayload( $type, $slot, [ 'payment_method' => PaymentMethod::CASH ] )
 		);
 

@@ -7,423 +7,334 @@ namespace Techimium\SoloBooking\Core\Routing;
 defined( 'ABSPATH' ) || exit;
 
 use Closure;
+use SplObjectStorage;
 use Techimium\SoloBooking\Core\Exceptions\ApiExceptionHandler;
 use Techimium\SoloBooking\Core\Exceptions\InvalidMiddlewareException;
-use Techimium\SoloBooking\Core\Exceptions\InvalidRouteActionException;
 use Techimium\SoloBooking\Core\Http\Request;
+use Throwable;
+use WP_Error;
+use WP_REST_Request;
 use function Techimium\SoloBooking\app;
 
 /**
- * Handles route registration and middleware for the Solo Booking REST API.
+ * Declares the plugin's REST routes and registers them with WordPress.
  *
- * @since 3.0.0
+ * @since 1.0.0
  */
 class Route {
 
 	/**
-	 * REST API namespace.
+	 * REST namespace shared by every route.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 * @var string
 	 */
-	protected static $namespace = '';
+	protected static string $namespace = '';
 
 	/**
-	 * Array of registered routes.
+	 * Every declared route.
 	 *
-	 * @since 3.0.0
-	 * @var array
+	 * @since 1.0.0
+	 * @var self[]
 	 */
-	protected static $routes = [];
+	protected static array $routes = [];
 
 	/**
-	 * Group stack to hold the group options.
+	 * Options of the groups being declared, innermost last.
 	 *
-	 * @since 3.0.0
-	 * @var array
+	 * @since 1.0.0
+	 * @var array<int,array<string,mixed>>
 	 */
-	protected static $groupStack = [];
+	protected static array $groupStack = [];
 
 	/**
-	 * HTTP method for the route.
+	 * HTTP method.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 * @var string
 	 */
-	protected $method;
+	protected string $method = 'GET';
 
 	/**
-	 * The endpoint path for the route.
+	 * Path with `{parameter}` placeholders.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 * @var string
 	 */
-	protected $endpoint;
+	protected string $endpoint = '';
 
 	/**
-	 * Controller class and method for handling the route.
+	 * Controller class and method.
 	 *
-	 * @since 3.0.0
-	 * @var array
+	 * @since 1.0.0
+	 * @var array{0: string, 1: string}
 	 */
-	protected $action;
+	protected array $action = [ '', '' ];
 
 	/**
-	 * Middleware classes, run in order; the first to return anything but true stops the request.
+	 * Middleware to run in order; the first to return anything but true stops the request.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 * @var string[]
 	 */
-	protected $middleware = [];
+	protected array $middleware = [];
 
 	/**
-	 * Regex patterns.
+	 * Pattern per path parameter.
 	 *
-	 * @since 3.0.0
-	 * @var array
+	 * @since 1.0.0
+	 * @var array<string,string>
 	 */
-	protected $patterns = [];
+	protected array $patterns = [];
 
 	/**
-	 * Set the API namespace for all registered routes.
+	 * Set the REST namespace, e.g. `solo-booking/v1`.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @param string $namespace The namespace for REST API routes.
+	 * @param string $namespace The namespace.
 	 * @return void
 	 */
-	public static function setNamespace( string $namespace ) {
+	public static function setNamespace( string $namespace ): void {
 		static::$namespace = $namespace;
 	}
 
 	/**
-	 * Attach middleware to the current route.
+	 * Declare a GET route.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @param string|string[] $middleware Fully qualified middleware class name(s).
-	 * @return $this
+	 * @param string                      $endpoint Path.
+	 * @param array{0: string, 1: string} $action   Controller class and method.
+	 * @return self
 	 */
-	public function middleware( $middleware ) {
+	public static function get( string $endpoint, array $action ): self {
+		return static::add( 'GET', $endpoint, $action );
+	}
+
+	/**
+	 * Declare a POST route.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string                      $endpoint Path.
+	 * @param array{0: string, 1: string} $action   Controller class and method.
+	 * @return self
+	 */
+	public static function post( string $endpoint, array $action ): self {
+		return static::add( 'POST', $endpoint, $action );
+	}
+
+	/**
+	 * Declare a PUT route.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string                      $endpoint Path.
+	 * @param array{0: string, 1: string} $action   Controller class and method.
+	 * @return self
+	 */
+	public static function put( string $endpoint, array $action ): self {
+		return static::add( 'PUT', $endpoint, $action );
+	}
+
+	/**
+	 * Declare a PATCH route.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string                      $endpoint Path.
+	 * @param array{0: string, 1: string} $action   Controller class and method.
+	 * @return self
+	 */
+	public static function patch( string $endpoint, array $action ): self {
+		return static::add( 'PATCH', $endpoint, $action );
+	}
+
+	/**
+	 * Declare a DELETE route.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string                      $endpoint Path.
+	 * @param array{0: string, 1: string} $action   Controller class and method.
+	 * @return self
+	 */
+	public static function delete( string $endpoint, array $action ): self {
+		return static::add( 'DELETE', $endpoint, $action );
+	}
+
+	/**
+	 * Declare index, store, show, update and destroy routes for a controller.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $name       Base path, e.g. `bookings`.
+	 * @param string $controller Controller class.
+	 * @return void
+	 */
+	public static function resource( string $name, string $controller ): void {
+		static::get( "/{$name}", [ $controller, 'index' ] );
+		static::post( "/{$name}", [ $controller, 'store' ] );
+		static::get( "/{$name}/{id}", [ $controller, 'show' ] )->where( 'id', '\d+' );
+		static::put( "/{$name}/{id}", [ $controller, 'update' ] )->where( 'id', '\d+' );
+		static::delete( "/{$name}/{id}", [ $controller, 'destroy' ] )->where( 'id', '\d+' );
+	}
+
+	/**
+	 * Declare routes that share a prefix or middleware.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array{prefix?: string, middleware?: string|string[]} $options Shared options.
+	 * @param Closure                                              $routes  Declares the routes.
+	 * @return void
+	 */
+	public static function group( array $options, Closure $routes ): void {
+		static::$groupStack[] = $options;
+
+		$routes();
+
+		array_pop( static::$groupStack );
+	}
+
+	/**
+	 * Get every declared route.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return self[]
+	 */
+	public static function getRoutes(): array {
+		return static::$routes;
+	}
+
+	/**
+	 * Add middleware to this route.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string|string[] $middleware Class name(s), optionally with `:parameter,parameter`.
+	 * @return self
+	 */
+	public function middleware( $middleware ): self {
 		$this->middleware = array_values( array_unique( array_merge( $this->middleware, (array) $middleware ) ) );
 
 		return $this;
 	}
 
 	/**
-	 * Set a regex pattern for the specific route param.
+	 * Restrict a path parameter to a pattern.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @param string $name
-	 * @param string $regex
-	 * @return static
+	 * @param string $parameter Parameter name.
+	 * @param string $pattern   Regular expression without delimiters.
+	 * @return self
 	 */
-	public function where( string $name, string $regex ) {
-		$this->patterns[ $name ] = $regex;
+	public function where( string $parameter, string $pattern ): self {
+		$this->patterns[ $parameter ] = $pattern;
 
 		return $this;
 	}
 
 	/**
-	 * Get the endpoint in proper format that register_rest_route() expects.
-	 *
-	 * @return void
-	 */
-	protected function getFormattedEndpoint() {
-		return preg_replace_callback(
-			'/\{(\w+)\}/',
-			function ( $matches ) {
-				$param   = $matches[1];
-				$pattern = isset( $this->patterns[ $param ] ) ? $this->patterns[ $param ] : '[^/]+';
-				return '(?P<' . $param . '>' . $pattern . ')';
-			},
-			$this->endpoint
-		);
-	}
-
-	/**
-	 * Register a GET route.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param string $endpoint The route endpoint.
-	 * @param array  $action   The controller and method to handle the route.
-	 * @return static
-	 */
-	public static function get( string $endpoint, array $action ) {
-		$instance           = new static();
-		$instance->method   = 'get';
-		$instance->endpoint = $endpoint;
-		$instance->action   = $action;
-
-		$instance->applyGroupOptions();
-
-		static::$routes[] = $instance;
-
-		return $instance;
-	}
-
-	/**
-	 * Register a POST route.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param string      $endpoint   The route endpoint.
-	 * @param array       $action     The controller and method to handle the route.
-	 * @return static
-	 */
-	public static function post( string $endpoint, array $action ) {
-		$instance           = new static();
-		$instance->method   = 'post';
-		$instance->endpoint = $endpoint;
-		$instance->action   = $action;
-
-		$instance->applyGroupOptions();
-
-		static::$routes[] = $instance;
-
-		return $instance;
-	}
-
-	/**
-	 * Register a PUT route.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param string      $endpoint   The route endpoint.
-	 * @param array       $action     The controller and method to handle the route.
-	 * @return static
-	 */
-	public static function put( string $endpoint, array $action ) {
-		$instance           = new static();
-		$instance->method   = 'put';
-		$instance->endpoint = $endpoint;
-		$instance->action   = $action;
-
-		$instance->applyGroupOptions();
-
-		static::$routes[] = $instance;
-
-		return $instance;
-	}
-
-	/**
-	 * Register a PATCH route.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param string      $endpoint   The route endpoint.
-	 * @param array       $action     The controller and method to handle the route.
-	 * @return static
-	 */
-	public static function patch( string $endpoint, array $action ) {
-		$instance           = new static();
-		$instance->method   = 'patch';
-		$instance->endpoint = $endpoint;
-		$instance->action   = $action;
-
-		$instance->applyGroupOptions();
-
-		static::$routes[] = $instance;
-
-		return $instance;
-	}
-
-	/**
-	 * Register a DELETE route.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param string      $endpoint   The route endpoint.
-	 * @param array       $action     The controller and method to handle the route.
-	 * @return static
-	 */
-	public static function delete( string $endpoint, array $action ) {
-		$instance           = new static();
-		$instance->method   = 'delete';
-		$instance->endpoint = $endpoint;
-		$instance->action   = $action;
-
-		$instance->applyGroupOptions();
-
-		static::$routes[] = $instance;
-
-		return $instance;
-	}
-
-	/**
-	 * Register a RESTful resource controller with optional middleware.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param string $name The base URI for the resource (e.g., 'bookings').
-	 * @param string $controller The controller class.
-	 * @param string|string[] $middleware Optional middleware.
-	 * @return void
-	 */
-	public static function resource( string $name, string $controller, $middleware = [] ) {
-		// Index - GET /resource
-		static::get( "/{$name}", [ $controller, 'index' ] )->middleware( $middleware );
-
-		// Store - POST /resource
-		static::post( "/{$name}", [ $controller, 'store' ] )->middleware( $middleware );
-
-		// Show - GET /resource/{id}
-		static::get( "/{$name}/{id}", [ $controller, 'show' ] )
-			->where( 'id', '\d+' )
-			->middleware( $middleware );
-
-		// Update - PUT /resource/{id}
-		static::put( "/{$name}/{id}", [ $controller, 'update' ] )
-			->where( 'id', '\d+' )
-			->middleware( $middleware );
-
-		// Destroy - DELETE /resource/{id}
-		static::delete( "/{$name}/{id}", [ $controller, 'destroy' ] )
-			->where( 'id', '\d+' )
-			->middleware( $middleware );
-	}
-
-
-	/**
-	 * Register a group of routes with shared options.
-	 *
-	 * This method allows grouping routes under common configuration options
-	 * like middleware, or prefix. The closure receives the context
-	 * of the group and defines the routes within it.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param array    $options  The shared configuration options for the group.
-	 * @param \Closure $closure The callback that defines the grouped routes.
-	 *
-	 * @return void
-	 */
-	public static function group( array $options, Closure $closure ) {
-		static::$groupStack[] = $options;
-
-		$closure();
-
-		array_pop( static::$groupStack );
-	}
-
-	/**
-	 * Get all registered routes.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @return array
-	 */
-	public static function getRoutes() {
-		return static::$routes;
-	}
-
-	/**
-	 * Apply route group options like prefix and middleware to the route.
-	 *
-	 * This method is typically called when a route is defined within a group,
-	 * applying any shared prefix or middleware from the group stack.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @return void
-	 */
-	public function applyGroupOptions() {
-		if ( ! empty( static::$groupStack ) ) {
-			$group = end( static::$groupStack );
-
-			if ( ! empty( $group['prefix'] ) ) {
-				$this->endpoint = rtrim( $group['prefix'], '/' ) . '/' . ltrim( $this->endpoint, '/' );
-			}
-
-			if ( ! empty( $group['middleware'] ) ) {
-				$this->middleware( $group['middleware'] );
-			}
-		}
-	}
-
-	/**
 	 * Register the route with WordPress.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
-	public function register() {
+	public function register(): void {
 		register_rest_route(
 			static::$namespace,
-			$this->getFormattedEndpoint(),
+			$this->pattern(),
 			[
-				'methods'             => strtoupper( $this->method ),
-				'callback'            => $this->resolveRoute(),
-				'permission_callback' => $this->resolveMiddleware(),
+				'methods'             => $this->method,
+				'callback'            => $this->callback(),
+				'permission_callback' => $this->permissionCallback(),
 			]
 		);
 	}
 
 	/**
-	 * Resolve the route handler.
+	 * Declare a route and apply the options of the group it is in.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @return callable
-	 * @throws InvalidRouteActionException
+	 * @param string                      $method   HTTP method.
+	 * @param string                      $endpoint Path.
+	 * @param array{0: string, 1: string} $action   Controller class and method.
+	 * @return self
 	 */
-	protected function resolveRoute(): callable {
-		return function ( $restRequest ) {
-			$request = Request::fromWpRestRequest( $restRequest );
+	protected static function add( string $method, string $endpoint, array $action ): self {
+		$route           = new static();
+		$route->method   = $method;
+		$route->endpoint = $endpoint;
+		$route->action   = $action;
 
-			if ( ! is_array( $this->action ) || count( $this->action ) !== 2 ) {
-				throw new InvalidRouteActionException(
-					/* translators: %s = route endpoint path */
-					esc_html( sprintf( __( 'Invalid action for route %s', 'solo-booking' ), $this->endpoint ) )
-				);
+		foreach ( array_reverse( static::$groupStack ) as $group ) {
+			if ( ! empty( $group['prefix'] ) ) {
+				$route->endpoint = '/' . trim( $group['prefix'], '/' ) . $route->endpoint;
 			}
+		}
 
-			[$controller, $method] = $this->action;
+		foreach ( static::$groupStack as $group ) {
+			$route->middleware( $group['middleware'] ?? [] );
+		}
 
-			if ( ! class_exists( $controller ) ) {
-				throw new InvalidRouteActionException(
-					/* translators: %s = controller class name */
-					esc_html( sprintf( __( 'Controller %s not found', 'solo-booking' ), $controller ) )
-				);
-			}
+		static::$routes[] = $route;
 
-			$controllerInstance = app()->make( $controller );
+		return $route;
+	}
 
-			if ( ! method_exists( $controllerInstance, $method ) ) {
-				throw new InvalidRouteActionException(
-					/* translators: 1: method name, 2: controller class name */
-					esc_html( sprintf( __( 'Method %1$s not found on %2$s', 'solo-booking' ), $method, $controller ) )
-				);
-			}
+	/**
+	 * Get the path as the regular expression register_rest_route() expects.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
+	protected function pattern(): string {
+		return (string) preg_replace_callback(
+			'/\{(\w+)\}/',
+			fn ( array $matches ) => '(?P<' . $matches[1] . '>' . ( $this->patterns[ $matches[1] ] ?? '[^/]+' ) . ')',
+			$this->endpoint
+		);
+	}
 
+	/**
+	 * Get the callback that runs the controller and turns exceptions into error responses.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return Closure
+	 */
+	protected function callback(): Closure {
+		return function ( WP_REST_Request $request ) {
 			try {
-				return $controllerInstance->$method( $request );
-			} catch ( \Throwable $exception ) {
+				return app( ControllerDispatcher::class )->dispatch( $this->action[0], $this->action[1], $request );
+			} catch ( Throwable $exception ) {
 				return ApiExceptionHandler::getResponse( $exception );
 			}
 		};
 	}
 
 	/**
-	 * Resolve the middleware handler.
+	 * Get the permission callback that runs the middleware.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
 	 * @return callable
-	 * @throws InvalidMiddlewareException
+	 * @throws InvalidMiddlewareException When a middleware class does not exist.
 	 */
-	protected function resolveMiddleware() {
-		if ( empty( $this->middleware ) ) {
-			// Public route. WP requires an explicit permission_callback since 5.5;
-			// null triggers a _doing_it_wrong notice on every REST bootstrap.
+	protected function permissionCallback(): callable {
+		if ( ! $this->middleware ) {
 			return '__return_true';
 		}
 
 		foreach ( $this->middleware as $middleware ) {
-			if ( ! class_exists( $middleware ) ) {
+			if ( ! class_exists( explode( ':', $middleware, 2 )[0] ) ) {
 				throw new InvalidMiddlewareException(
 					/* translators: %s = middleware class name */
 					esc_html( sprintf( __( 'Middleware %s not found', 'solo-booking' ), $middleware ) )
@@ -433,29 +344,37 @@ class Route {
 
 		// WordPress calls a permission callback again for the Allow header (rest_send_allow_header),
 		// so each request runs the middleware once and reuses the result; rate limits count it once.
-		$checked = new \SplObjectStorage();
+		$checked = new SplObjectStorage();
 
-		return function ( $restRequest ) use ( $checked ) {
-			if ( is_object( $restRequest ) && $checked->contains( $restRequest ) ) {
-				return $checked[ $restRequest ];
+		return function ( WP_REST_Request $request ) use ( $checked ) {
+			if ( ! isset( $checked[ $request ] ) ) {
+				$checked[ $request ] = $this->runMiddleware( Request::fromWordPress( $request ) );
 			}
 
-			$result  = true;
-			$request = Request::fromWpRestRequest( $restRequest );
-
-			foreach ( $this->middleware as $middleware ) {
-				$result = ( new $middleware() )->handle( $request );
-
-				if ( true !== $result ) {
-					break;
-				}
-			}
-
-			if ( is_object( $restRequest ) ) {
-				$checked[ $restRequest ] = $result;
-			}
-
-			return $result;
+			return $checked[ $request ];
 		};
+	}
+
+	/**
+	 * Run the middleware in order until one refuses the request.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Request $request The request.
+	 * @return true|WP_Error
+	 */
+	private function runMiddleware( Request $request ) {
+		foreach ( $this->middleware as $middleware ) {
+			[ $class, $parameters ] = array_pad( explode( ':', $middleware, 2 ), 2, '' );
+
+			$parameters = '' === $parameters ? [] : explode( ',', $parameters );
+			$result     = app( $class )->handle( $request, ...$parameters );
+
+			if ( true !== $result ) {
+				return $result;
+			}
+		}
+
+		return true;
 	}
 }

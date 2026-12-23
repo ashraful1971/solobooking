@@ -8,96 +8,116 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Http\Requests\BookingTypeListRequest;
 use Techimium\SoloBooking\App\Http\Requests\BookingTypeRequest;
-use Techimium\SoloBooking\App\Models\BookingType;
+use Techimium\SoloBooking\App\Http\Resources\BookingTypeResource;
 use Techimium\SoloBooking\App\Services\BookingType\BookingTypeService;
-use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\Core\Http\Response;
 
+/**
+ * Services.
+ *
+ * @since 1.0.0
+ */
 class BookingTypeController {
 
+	/**
+	 * Reads and changes services.
+	 *
+	 * @since 1.0.0
+	 * @var BookingTypeService
+	 */
 	private BookingTypeService $bookingTypes;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param BookingTypeService $bookingTypes Reads and changes services.
+	 */
 	public function __construct( BookingTypeService $bookingTypes ) {
 		$this->bookingTypes = $bookingTypes;
 	}
 
-	public function allBookingTypes( Request $request ): Response {
-		return Response::create()->json(
-			[
-				'success' => true,
-				'data'    => BookingType::offered()->all(),
-			],
-			Response::OK
-		);
+	/**
+	 * List the services visitors can book.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return Response
+	 */
+	public function offered(): Response {
+		return Response::success( BookingTypeResource::collection( $this->bookingTypes->offered() ) );
 	}
 
-	public function index( Request $request ): Response {
-		$list = ( new BookingTypeListRequest() )->validate( $request->all() );
+	/**
+	 * List services.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param BookingTypeListRequest $request The request.
+	 * @return Response
+	 */
+	public function index( BookingTypeListRequest $request ): Response {
+		$page = $this->bookingTypes->list( $request->toDto(), $request->pagination() );
 
-		$page = BookingType::query()
-			->status( $list['status'] )
-			->matching( $list['search'] )
-			->withCount( 'bookings' )
-			->sortBy( $list['sort'], $list['direction'] )
-			->paginate( $list['page'], $list['per_page'] );
-
-		return Response::create()->json(
-			[
-				'success' => true,
-				'data'    => array_merge( $page, $this->bookingTypes->listContext() ),
-			],
-			Response::OK
-		);
+		return Response::success( array_merge( BookingTypeResource::page( $page ), $this->bookingTypes->listContext() ) );
 	}
 
-	public function store( Request $request ): Response {
-		$data = ( new BookingTypeRequest() )->validate( $request->get_body() );
-
-		return Response::create()->json(
-			[
-				'success' => true,
-				'message' => __( 'Service has been created', 'solo-booking' ),
-				'data'    => $this->bookingTypes->create( $data ),
-			],
-			Response::CREATED
-		);
+	/**
+	 * Show a service.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $id Taken from the URL.
+	 * @return Response
+	 */
+	public function show( int $id ): Response {
+		return BookingTypeResource::make( $this->bookingTypes->find( $id ) )->response();
 	}
 
-	public function show( Request $request ): Response {
-		return Response::create()->json(
-			[
-				'success' => true,
-				'data'    => BookingType::findOrFail( (int) $request->id ),
-			],
-			Response::OK
-		);
+	/**
+	 * Create a service.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param BookingTypeRequest $request The request.
+	 * @return Response
+	 */
+	public function store( BookingTypeRequest $request ): Response {
+		$bookingType = $this->bookingTypes->create( $request->validated() );
+
+		return BookingTypeResource::make( $bookingType )->response( __( 'Service has been created', 'solo-booking' ), Response::CREATED );
 	}
 
-	public function update( Request $request ): Response {
-		$data = ( new BookingTypeRequest() )->validate( $request->get_body() );
+	/**
+	 * Edit a service.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int                $id      Taken from the URL.
+	 * @param BookingTypeRequest $request The request.
+	 * @return Response
+	 */
+	public function update( int $id, BookingTypeRequest $request ): Response {
+		$bookingType = $this->bookingTypes->update( $id, $request->validated() );
 
-		return Response::create()->json(
-			[
-				'success' => true,
-				'message' => __( 'Service has been updated', 'solo-booking' ),
-				'data'    => $this->bookingTypes->update( (int) $request->id, $data ),
-			],
-			Response::OK
-		);
+		return BookingTypeResource::make( $bookingType )->response( __( 'Service has been updated', 'solo-booking' ) );
 	}
 
-	public function destroy( Request $request ): Response {
-		$archived = $this->bookingTypes->delete( (int) $request->id );
+	/**
+	 * Delete a service, or archive it when it has bookings.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $id Taken from the URL.
+	 * @return Response
+	 */
+	public function destroy( int $id ): Response {
+		$archived = $this->bookingTypes->delete( $id );
+		$message  = $archived
+			? __( 'Service archived — it has existing bookings.', 'solo-booking' )
+			: __( 'Service has been deleted', 'solo-booking' );
 
-		return Response::create()->json(
-			[
-				'success' => true,
-				'message' => $archived
-					? __( 'Service archived — it has existing bookings.', 'solo-booking' )
-					: __( 'Service has been deleted', 'solo-booking' ),
-				'data'    => [ 'archived' => $archived ],
-			],
-			Response::OK
-		);
+		return Response::success( [ 'archived' => $archived ], $message );
 	}
 }

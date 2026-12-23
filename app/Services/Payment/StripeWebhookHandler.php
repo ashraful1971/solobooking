@@ -12,12 +12,14 @@ use DomainException;
 use Exception;
 use Stripe\Webhook;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\HookName;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
+use Techimium\SoloBooking\App\DTOs\TimeSlot;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\App\Services\Booking\BookingService;
+use Techimium\SoloBooking\App\Services\Booking\SlotGuard;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use Techimium\SoloBooking\Core\Support\Log;
 
@@ -30,12 +32,12 @@ class StripeWebhookHandler {
 	private const RECORDED = 'recorded';
 	private const CONFLICT = 'conflict';
 
-	private BookingService $bookingService;
+	private SlotGuard $guard;
 	private SlotService $slotService;
 	private PaymentSettings $paymentSettings;
 
-	public function __construct( BookingService $bookingService, SlotService $slotService, PaymentSettings $paymentSettings ) {
-		$this->bookingService  = $bookingService;
+	public function __construct( SlotGuard $guard, SlotService $slotService, PaymentSettings $paymentSettings ) {
+		$this->guard           = $guard;
 		$this->slotService     = $slotService;
 		$this->paymentSettings = $paymentSettings;
 	}
@@ -73,11 +75,7 @@ class StripeWebhookHandler {
 			return;
 		}
 
-		$this->bookingService->withSlotGuard(
-			null,
-			null,
-			null,
-			0,
+		$this->guard->run(
 			static function () use ( $charge ) {
 				$payment = Payment::query()->where( 'transaction_id', $charge['payment_intent'] )->first();
 
@@ -117,20 +115,16 @@ class StripeWebhookHandler {
 		}
 
 		$utc    = new DateTimeZone( 'UTC' );
-		$start  = new DateTimeImmutable( (string) $booking->start_utc, $utc );
-		$end    = new DateTimeImmutable( (string) $booking->end_utc, $utc );
+		$slot   = new TimeSlot( new DateTimeImmutable( $booking->start_utc, $utc ), new DateTimeImmutable( $booking->end_utc, $utc ) );
 		$type   = $booking->bookingType;
 		$buffer = $type ? $this->slotService->bufferMinutes( $type ) : 0;
 
 		try {
-			$outcome = $this->bookingService->withSlotGuard(
-				$start,
-				$end,
-				$booking->id,
+			$outcome = $this->guard->claim(
+				$slot,
 				$buffer,
-				function () use ( $booking, $intent ) {
-					return $this->applyIntent( $booking->id, $intent, true );
-				}
+				fn () => $this->applyIntent( $booking->id, $intent, true ),
+				$booking->id
 			);
 		} catch ( Exception $e ) {
 			if ( ! $e instanceof DomainException && 409 !== $e->getCode() ) {
@@ -141,15 +135,7 @@ class StripeWebhookHandler {
 			// cancelled before the webhook arrived. The charge already succeeded on
 			// Stripe's side, so the payment is still recorded — the booking is rejected
 			// instead of approved into a conflict, and the owner is notified to refund it.
-			$outcome = $this->bookingService->withSlotGuard(
-				null,
-				null,
-				null,
-				0,
-				function () use ( $booking, $intent ) {
-					return $this->applyIntent( $booking->id, $intent, false );
-				}
-			);
+			$outcome = $this->guard->run( fn () => $this->applyIntent( $booking->id, $intent, false ) );
 		}
 
 		if ( null === $outcome ) {
@@ -164,9 +150,9 @@ class StripeWebhookHandler {
 			// Fired instead of `solo_booking/payment_completed` when a paid booking cannot be
 			// approved. Payload: the (now rejected) booking and the id of the payment recorded
 			// against it, for manual reconciliation.
-			do_action( 'solo_booking/payment_conflict', $fresh, $outcome['payment_id'] );
+			do_action( HookName::PAYMENT_CONFLICT, $fresh, $outcome['payment_id'] );
 		} elseif ( self::APPROVED === $outcome['result'] || self::RECORDED === $outcome['result'] ) {
-			do_action( 'solo_booking/payment_completed', $fresh, $outcome['payment_id'] );
+			do_action( HookName::PAYMENT_COMPLETED, $fresh, $outcome['payment_id'] );
 		}
 	}
 

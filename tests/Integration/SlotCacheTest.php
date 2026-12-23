@@ -8,6 +8,8 @@ use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Hooks\Actions\ExpirePendingBookings;
 use Techimium\SoloBooking\App\Models\Booking;
+use Techimium\SoloBooking\App\Http\Controllers\BookingTypeController;
+use Techimium\SoloBooking\App\Http\Controllers\OptionController;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Services\Booking\BookingService;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
@@ -30,7 +32,7 @@ class SlotCacheTest extends IntegrationTestCase {
 		$this->assertContains( '10:00:00-11:00:00', $this->slotsFor( $a, $date ) );
 		$this->assertContains( '10:00:00-11:00:00', $this->slotsFor( $b, $date ) );
 
-		app( BookingService::class )->createFromPublic(
+		$this->bookPublicly(
 			$this->publicPayload( $a, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::CASH ] )
 		);
 
@@ -38,7 +40,7 @@ class SlotCacheTest extends IntegrationTestCase {
 	}
 
 	private function approvedBooking( object $type, string $date ): int {
-		$result = app( BookingService::class )->createFromPublic(
+		$result = $this->bookPublicly(
 			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::CASH ] )
 		);
 
@@ -96,8 +98,7 @@ class SlotCacheTest extends IntegrationTestCase {
 		$this->slotsFor( $a, $date );
 		$before = (int) get_option( 'sb_slots_version', 0 );
 
-		$controller = app( \Techimium\SoloBooking\App\Http\Controllers\OptionController::class );
-		$controller->store( $this->request( [ 'buffer_after' => '15' ] ) );
+		$this->callAction( OptionController::class, 'store', [ 'buffer_after' => '15' ] );
 
 		$this->assertGreaterThan( $before, (int) get_option( 'sb_slots_version', 0 ) );
 	}
@@ -107,15 +108,14 @@ class SlotCacheTest extends IntegrationTestCase {
 		$this->slotsFor( $a, $this->futureDate() );
 		$before = (int) get_option( 'sb_slots_version', 0 );
 
-		$controller = app( \Techimium\SoloBooking\App\Http\Controllers\BookingTypeController::class );
-		$controller->update(
-			$this->request(
-				[
-					'name'     => 'A',
-					'duration' => 30,
-				],
-				[ 'id' => (int) $a->id ]
-			)
+		$this->callAction(
+			BookingTypeController::class,
+			'update',
+			[
+				'name'     => 'A',
+				'duration' => 30,
+			],
+			[ 'id' => $a->id ]
 		);
 
 		$this->assertGreaterThan( $before, (int) get_option( 'sb_slots_version', 0 ) );

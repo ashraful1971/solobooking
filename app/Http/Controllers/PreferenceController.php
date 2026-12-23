@@ -6,34 +6,45 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Http\Requests\PreferenceRequest;
 use Techimium\SoloBooking\App\Services\Settings\LayoutPreferences;
-use Techimium\SoloBooking\Core\Exceptions\ValidationException;
-use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\Core\Http\Response;
 
+/**
+ * The signed-in user's layout preferences.
+ *
+ * @since 1.0.0
+ */
 class PreferenceController {
 
+	/**
+	 * Stores preferences per user.
+	 *
+	 * @since 1.0.0
+	 * @var LayoutPreferences
+	 */
 	private LayoutPreferences $preferences;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param LayoutPreferences $preferences Stores preferences per user.
+	 */
 	public function __construct( LayoutPreferences $preferences ) {
 		$this->preferences = $preferences;
 	}
 
-	public function update( Request $request ): Response {
-		$changes = array_intersect_key( (array) $request->get_body(), LayoutPreferences::DEFAULTS );
-
-		foreach ( $changes as $value ) {
-			if ( ! is_bool( $value ) ) {
-				throw new ValidationException( esc_html__( 'Layout preferences must be true or false.', 'solo-booking' ) );
-			}
-		}
-
-		return Response::create()->json(
-			[
-				'success' => true,
-				'data'    => $this->preferences->update( get_current_user_id(), $changes ),
-			],
-			Response::OK
-		);
+	/**
+	 * Change preferences.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param PreferenceRequest $request The request.
+	 * @return Response
+	 */
+	public function update( PreferenceRequest $request ): Response {
+		return Response::success( $this->preferences->update( get_current_user_id(), $request->validated() ) );
 	}
 }

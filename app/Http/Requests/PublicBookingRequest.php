@@ -6,10 +6,24 @@ namespace Techimium\SoloBooking\App\Http\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\DTOs\PublicBookingData;
 use Techimium\SoloBooking\Core\Http\FormRequest;
 
+/**
+ * A booking sent from the booking form.
+ *
+ * @since 1.0.0
+ */
 class PublicBookingRequest extends FormRequest {
 
+	/**
+	 * Get the translated field names used in validation messages.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string,string>
+	 */
 	public function labels(): array {
 		return [
 			'booking_type_id' => __( 'Service', 'solo-booking' ),
@@ -23,21 +37,34 @@ class PublicBookingRequest extends FormRequest {
 		];
 	}
 
+	/**
+	 * Get the validation rules.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string,string[]>
+	 */
 	public function rules(): array {
 		return [
-			'booking_type_id' => [
-				'required',
-				'integer',
-				'exists:sb_booking_types,id',
-				'active:sb_booking_types',
-			],
+			'booking_type_id' => [ 'required', 'integer', 'exists:sb_booking_types,id', 'active:sb_booking_types' ],
 			'name'            => [ 'required', 'max:150' ],
 			'phone'           => [ 'required', 'max:30' ],
 			'email'           => [ 'required', 'email', 'max:254' ],
 			'date'            => [ 'required', 'date' ],
 			'start_time'      => [ 'required', 'time_range' ],
-			'payment_method'  => [ 'nullable', 'in:stripe,cash' ],
+			'payment_method'  => [ 'nullable', 'in:' . PaymentMethod::STRIPE . ',' . PaymentMethod::CASH ],
 			'customer_tz'     => [ 'nullable', 'timezone' ],
 		];
+	}
+
+	/**
+	 * Get the booking to make.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return PublicBookingData
+	 */
+	public function toDto(): PublicBookingData {
+		return PublicBookingData::fromArray( $this->validated() );
 	}
 }

@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Services\Schedule;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\ExceptionType;
+use Techimium\SoloBooking\App\DTOs\HoursPreviewData;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\ScheduleException;
 use Techimium\SoloBooking\App\Support\Period;
@@ -49,6 +50,20 @@ class BusinessHours {
 	 */
 	public function preview( Period $range, array $weekly, array $staged, array $skip ): array {
 		return $this->project( $range, $weekly, $this->sources( $range, $skip ), $staged );
+	}
+
+	/**
+	 * Get the previewed hours of the requested days only.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param HoursPreviewData $data Unsaved hours and the days to show.
+	 * @return array<string,array<int,array{start: string, end: string}>>
+	 */
+	public function previewDates( HoursPreviewData $data ): array {
+		$range = Period::between( $data->dates[0], $data->dates[ count( $data->dates ) - 1 ], $this->tz );
+
+		return array_intersect_key( $this->preview( $range, $data->weekly, $data->staged, $data->skip ), array_flip( $data->dates ) );
 	}
 
 	/**

@@ -9,244 +9,176 @@ defined( 'ABSPATH' ) || exit;
 use WP_REST_Request;
 
 /**
- * Handles REST API request data abstraction.
+ * Read access to a REST request's input, headers and route parameters.
  *
- * @since 3.0.0
+ * @since 1.0.0
  */
 class Request {
 
 	/**
-	 * The request's input attributes.
+	 * Query, body, file and route parameters, merged by WordPress.
 	 *
-	 * @since 3.0.0
-	 * @var array
+	 * @since 1.0.0
+	 * @var array<string,mixed>
 	 */
-	protected $attributes = [];
+	protected array $input = [];
 
 	/**
-	 * The HTTP method used for the request (e.g. GET, POST).
+	 * Parameters taken from the route's path, e.g. `id`.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
+	 * @var array<string,string>
+	 */
+	protected array $routeParameters = [];
+
+	/**
+	 * Headers keyed by WordPress' canonical name (lowercase, underscores).
+	 *
+	 * @since 1.0.0
+	 * @var array<string,string[]>
+	 */
+	protected array $headers = [];
+
+	/**
+	 * The unparsed request body.
+	 *
+	 * @since 1.0.0
 	 * @var string
 	 */
-	protected $method;
+	protected string $rawBody = '';
 
 	/**
-	 * The route URI for the request.
+	 * Create an instance from the request WordPress dispatches.
 	 *
-	 * @since 3.0.0
-	 * @var string
+	 * @since 1.0.0
+	 *
+	 * @param WP_REST_Request $request The WordPress REST request.
+	 * @return static
 	 */
-	protected $route;
-
-	/**
-	 * The headers associated with the request.
-	 *
-	 * @since 3.0.0
-	 * @var array
-	 */
-	protected $headers;
-
-	/**
-	 * The body associated with the request.
-	 *
-	 * @since 3.0.0
-	 * @var array
-	 */
-	protected $body;
-
-	/**
-	 * Magic getter to retrieve request attributes.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param string $name The name of the attribute.
-	 * @return mixed|null The attribute value or null if not set.
-	 */
-	public function __get( string $name ) {
-		return $this->attributes[ $name ] ?? null;
-	}
-
-	/**
-	 * Magic setter to set request attributes.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param string $name  The name of the attribute.
-	 * @param mixed  $value The value to assign.
-	 * @return void
-	 */
-	public function __set( string $name, $value ) {
-		$this->attributes[ $name ] = $value;
-	}
-
-	/**
-	 * Create a new Request instance from a WP_REST_Request.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param WP_REST_Request $request The WordPress REST request object.
-	 * @return self
-	 */
-	public static function fromWpRestRequest( WP_REST_Request $request ) {
+	public static function fromWordPress( WP_REST_Request $request ): self {
 		$instance = new static();
 
-		$instance->attributes = array_merge( $instance->attributes, $request->get_params(), $request->get_file_params() );
-		$instance->method     = $request->get_method();
-		$instance->route      = $request->get_route();
-		$instance->headers    = $request->get_headers();
-		$instance->body       = json_decode( (string) $request->get_body(), true );
+		$instance->input           = array_merge( $request->get_params(), $request->get_file_params() );
+		$instance->routeParameters = $request->get_url_params();
+		$instance->headers         = $request->get_headers();
+		$instance->rawBody         = (string) $request->get_body();
 
 		return $instance;
 	}
 
 	/**
-	 * Get the HTTP method used in the request.
+	 * Get every input value.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @return string
+	 * @return array<string,mixed>
 	 */
-	public function get_method() {
-		return $this->method;
+	public function all(): array {
+		return $this->input;
 	}
 
 	/**
-	 * Get the route URI of the request.
+	 * Get one input value.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @return string
+	 * @param string $key      Input name.
+	 * @param mixed  $fallback Returned when the input is missing or null.
+	 * @return mixed
 	 */
-	public function get_route() {
-		return $this->route;
+	public function input( string $key, $fallback = null ) {
+		return $this->input[ $key ] ?? $fallback;
 	}
 
 	/**
-	 * Get the headers associated with the request.
+	 * Tell whether an input value is present and not null.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @return array
-	 */
-	public function get_headers() {
-		return $this->headers;
-	}
-
-	/**
-	 * Get the headers associated with the request.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @return array
-	 */
-	public function get_body() {
-		return $this->body;
-	}
-
-	/**
-	 * Get a header associated with the request. Accepts any casing/dashes —
-	 * WP_REST_Request::get_headers() canonicalizes names to lowercase with
-	 * underscores (X-SB-Nonce is stored as x_sb_nonce), so we canonicalize the
-	 * lookup key the same way.
-	 *
-	 * @param string $key
-	 *
-	 * @return array|null
-	 */
-	public function header( $key ) {
-		$canonical = str_replace( '-', '_', strtolower( $key ) );
-
-		return $this->headers[ $canonical ] ?? null;
-	}
-
-	/**
-	 * Get all input attributes.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @return array
-	 */
-	public function all() {
-		if ( $this->has( '_method' ) ) {
-			$this->remove( '_method' );
-		}
-
-		return $this->attributes;
-	}
-
-	/**
-	 * Check if an attribute exists.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param string $key The key of the attribute.
+	 * @param string $key Input name.
 	 * @return bool
 	 */
-	public function has( string $key ) {
-		return isset( $this->attributes[ $key ] );
+	public function has( string $key ): bool {
+		return isset( $this->input[ $key ] );
 	}
 
 	/**
-	 * Remove an attribute.
+	 * Get an input value as a trimmed string.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @param string $key The key of the attribute.
-	 * @return void
+	 * @param string $key      Input name.
+	 * @param string $fallback Returned when the input is missing, blank or not a scalar.
+	 * @return string
 	 */
-	public function remove( string $key ) {
-		unset( $this->attributes[ $key ] );
+	public function string( string $key, string $fallback = '' ): string {
+		$value = $this->input( $key );
+		$value = is_scalar( $value ) ? trim( (string) $value ) : '';
+
+		return '' === $value ? $fallback : $value;
 	}
 
 	/**
-	 * Get all input attributes except the specified keys.
+	 * Get an input value as an integer.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @param array $attributes The attribute keys to exclude.
-	 * @return array
+	 * @param string $key      Input name.
+	 * @param int    $fallback Returned when the input is missing or not numeric.
+	 * @return int
 	 */
-	public function except( array $attributes ) {
-		return array_diff_key( $this->attributes, array_flip( $attributes ) );
+	public function integer( string $key, int $fallback = 0 ): int {
+		$value = $this->input( $key );
+
+		return is_numeric( $value ) ? (int) $value : $fallback;
 	}
 
 	/**
-	 * Get a single input attribute by key.
+	 * Get an input value as a boolean: true for 1, "1", true, "true", "on" and "yes".
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @param string $key The key of the attribute.
-	 * @return mixed|null
+	 * @param string $key Input name.
+	 * @return bool
 	 */
-	public function only( string $key ) {
-		return $this->attributes[ $key ] ?? null;
+	public function boolean( string $key ): bool {
+		return filter_var( $this->input( $key ), FILTER_VALIDATE_BOOLEAN );
 	}
 
 	/**
-	 * Alias for the `only()` method.
+	 * Get a parameter from the route's path.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @param string $key The key of the attribute.
-	 * @return mixed|null
+	 * @param string $key Parameter name.
+	 * @return string|null
 	 */
-	public function input( string $key ) {
-		return $this->only( $key );
+	public function route( string $key ): ?string {
+		return $this->routeParameters[ $key ] ?? null;
 	}
 
 	/**
-	 * Get a value from the request with optional default.
+	 * Get a header's first value. Any casing works, with dashes or underscores.
 	 *
-	 * @since 3.0.0
+	 * @since 1.0.0
 	 *
-	 * @param string $key The key to retrieve.
-	 * @param mixed  $default Default value if the key doesn't exist.
-	 * @return mixed|null
+	 * @param string $name Header name, e.g. `X-SB-Nonce`.
+	 * @return string|null
 	 */
-	public function get( string $key, $default = null ) {
-		$value = isset( $this->attributes[ $key ] ) ? $this->attributes[ $key ] : $default;
+	public function header( string $name ): ?string {
+		$value = $this->headers[ str_replace( '-', '_', strtolower( $name ) ) ] ?? null;
 
-		return $value;
+		return is_array( $value ) ? ( $value[0] ?? null ) : $value;
+	}
+
+	/**
+	 * Get the unparsed request body, e.g. to verify a webhook signature.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
+	public function rawBody(): string {
+		return $this->rawBody;
 	}
 }

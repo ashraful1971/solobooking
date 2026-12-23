@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\App\Services\Client;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\DTOs\ClientFilters;
 use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\App\Support\Money;
 use Techimium\SoloBooking\Core\Support\Csv;
@@ -23,15 +24,14 @@ class ClientExport {
 	/**
 	 * Every client the directory matches, in its order.
 	 *
-	 * @param array{search:string, filter:string, sort:string, direction:string} $params
 	 * @return array{filename: string, csv: string, count: int}
 	 */
-	public function csv( array $params ): array {
+	public function csv( ClientFilters $filters ): array {
 		$rows = [];
 
 		// One pass over the grouped query (OFFSET paging re-groups the table per chunk), then
 		// the newest records' contact details in batches.
-		$groups = $this->clients->directory( $params, gmdate( 'Y-m-d H:i:s' ) )->get();
+		$groups = $this->clients->directory( $filters, gmdate( 'Y-m-d H:i:s' ) )->get();
 
 		foreach ( array_chunk( $groups, self::CHUNK ) as $batch ) {
 			foreach ( $this->clients->rows( $batch ) as $client ) {

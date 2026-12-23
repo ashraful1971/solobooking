@@ -25,6 +25,12 @@ class StripeConnection {
 
 	public const WEBHOOK_EVENTS = [ 'payment_intent.succeeded', 'charge.refunded' ];
 
+	private PaymentSettings $settings;
+
+	public function __construct( PaymentSettings $settings ) {
+		$this->settings = $settings;
+	}
+
 	public function status(): array {
 		$publishable = (string) Option::get( StripeKeys::PUBLISHABLE );
 		$secret      = (string) Option::get( StripeKeys::SECRET );
@@ -36,7 +42,7 @@ class StripeConnection {
 			'webhook_secret_set'  => '' !== (string) Option::get( StripeKeys::WEBHOOK ),
 			'mode'                => StripeKeys::mode( $secret ) ?? StripeKeys::mode( $publishable ),
 			'mode_mismatch'       => StripeKeys::modesDiffer( $publishable, $secret ),
-			'ready'               => ( new PaymentSettings() )->acceptsCard(),
+			'ready'               => $this->settings->acceptsCard(),
 			'webhook_url'         => $webhookUrl,
 			'webhook_events'      => self::WEBHOOK_EVENTS,
 			'webhook_url_secure'  => 'https' === wp_parse_url( $webhookUrl, PHP_URL_SCHEME ),

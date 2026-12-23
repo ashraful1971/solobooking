@@ -8,59 +8,97 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
 use Techimium\SoloBooking\App\Constants\ExceptionType;
+use Techimium\SoloBooking\App\DTOs\HoursPreviewData;
 use Techimium\SoloBooking\App\Support\Period;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
+use Techimium\SoloBooking\Core\Http\FormRequest;
 use Techimium\SoloBooking\Core\Support\WallClock;
 
 /**
  * Unsaved hours from the Settings draft: weekly ranges, staged date entries, saved
  * entries being removed and the local dates to show.
  */
-class HoursPreviewRequest {
+class HoursPreviewRequest extends FormRequest {
 
 	public const MAX_DATES = 31;
 
 	private const DAYS = [ 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ];
 
 	/**
-	 * @return array{weekly: array, staged: array, skip: int[], dates: string[]}
-	 * @throws ValidationException
+	 * The checked and converted input.
+	 *
+	 * @since 1.0.0
+	 * @var HoursPreviewData
 	 */
-	public function validate( array $data ): array {
+	private HoursPreviewData $preview;
+
+	/**
+	 * Get the validation rules. The nested values are checked while they are converted.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string,string[]>
+	 */
+	public function rules(): array {
+		return [
+			'availability' => [ 'nullable', 'array' ],
+			'creates'      => [ 'nullable', 'array' ],
+			'deletes'      => [ 'nullable', 'array' ],
+			'dates'        => [ 'nullable', 'array' ],
+		];
+	}
+
+	/**
+	 * Get the hours to preview.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return HoursPreviewData
+	 */
+	public function toDto(): HoursPreviewData {
+		return $this->preview;
+	}
+
+	/**
+	 * Convert the nested values, rejecting any that is malformed.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 * @throws ValidationException When a range, exception or date is malformed.
+	 */
+	protected function passedValidation(): void {
 		$weekly = [];
 		foreach ( self::DAYS as $day ) {
 			// Overlaps are merged by the projection: a draft with an error can still be previewed.
-			foreach ( (array) ( $data['availability'][ $day ] ?? [] ) as $range ) {
+			foreach ( (array) ( $this->input( 'availability', [] )[ $day ] ?? [] ) as $range ) {
 				$weekly[ $day ][] = $this->range( $range );
 			}
 		}
 
 		$staged = [];
-		foreach ( (array) ( $data['creates'] ?? [] ) as $entry ) {
+		foreach ( $this->input( 'creates', [] ) as $entry ) {
 			if ( ! is_array( $entry ) || ! ExceptionType::isValid( (string) ( $entry['type'] ?? '' ) ) ) {
 				$this->fail();
 			}
+
 			[ $start, $end ] = $this->range( $entry );
 			$staged[]        = [
-				'type'  => (string) $entry['type'],
+				'type'  => $entry['type'],
 				'date'  => $this->date( $entry['date'] ?? null ),
 				'start' => $start,
 				'end'   => $end,
 			];
 		}
 
-		$dates = array_values( array_unique( array_map( [ $this, 'date' ], (array) ( $data['dates'] ?? [] ) ) ) );
+		$dates = array_values( array_unique( array_map( [ $this, 'date' ], $this->input( 'dates', [] ) ) ) );
 		sort( $dates );
+
 		if ( ! $dates || count( $dates ) > self::MAX_DATES || $this->spanDays( $dates ) > Period::MAX_DAYS ) {
 			$this->fail();
 		}
 
-		return [
-			'weekly' => $weekly,
-			'staged' => $staged,
-			'skip'   => array_map( 'intval', (array) ( $data['deletes'] ?? [] ) ),
-			'dates'  => $dates,
-		];
+		$this->preview = new HoursPreviewData( $weekly, $staged, array_map( 'intval', $this->input( 'deletes', [] ) ), $dates );
 	}
 
 	/**

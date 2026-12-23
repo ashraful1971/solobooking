@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Techimium\SoloBooking\App\DTOs\ScheduleExceptionData;
 use Techimium\SoloBooking\App\Models\ScheduleException;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 
@@ -31,19 +32,18 @@ class ScheduleExceptionService {
 	}
 
 	/**
-	 * @param array $data Validated: type, date, optional start_time/end_time/title.
 	 * @throws ValidationException
 	 */
-	public function create( array $data ): ScheduleException {
+	public function create( ScheduleExceptionData $data ): ScheduleException {
 		[$startUtc, $endUtc] = $this->resolveInterval( $data );
 
 		$exception = ScheduleException::create(
 			[
-				'type'      => $data['type'],
+				'type'      => $data->type,
 				'start_utc' => $startUtc,
 				'end_utc'   => $endUtc,
 				'source'    => 'manual',
-				'title'     => $data['title'] ?? null,
+				'title'     => $data->title,
 			]
 		);
 
@@ -81,10 +81,10 @@ class ScheduleExceptionService {
 	 * @return array{0: string, 1: string}
 	 * @throws ValidationException
 	 */
-	private function resolveInterval( array $data ): array {
-		$date      = $data['date'];
-		$startTime = $data['start_time'] ?? null;
-		$endTime   = $data['end_time'] ?? null;
+	private function resolveInterval( ScheduleExceptionData $data ): array {
+		$date      = $data->date;
+		$startTime = $data->startTime;
+		$endTime   = $data->endTime;
 		$utc       = new DateTimeZone( 'UTC' );
 
 		if ( $startTime && $endTime ) {

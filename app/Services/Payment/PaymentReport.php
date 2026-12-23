@@ -10,6 +10,8 @@ use InvalidArgumentException;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
+use Techimium\SoloBooking\App\DTOs\Pagination;
+use Techimium\SoloBooking\App\DTOs\PaymentFilters;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
@@ -42,9 +44,9 @@ class PaymentReport {
 	 *
 	 * @throws ValidationException
 	 */
-	public function period( array $filters ): Period {
+	public function period( PaymentFilters $filters ): Period {
 		try {
-			if ( 'all' === $filters['period'] ) {
+			if ( 'all' === $filters->period ) {
 				$today = Period::preset( 'today', $this->tz )->startDate();
 				$first = Payment::query()->selectRaw( 'MIN(COALESCE(paid_at, created_at)) AS first_at' )->first();
 				$start = $first && $first->first_at ? $this->tz->utcToLocal( (string) $first->first_at, 'Y-m-d' ) : null;
@@ -52,28 +54,28 @@ class PaymentReport {
 				return Period::between( null === $start || $start > $today ? $today : $start, $today, $this->tz, PHP_INT_MAX );
 			}
 
-			return Period::fromInput( $filters['period'], $filters['from'], $filters['to'], $this->tz );
+			return Period::fromInput( $filters->period, $filters->from, $filters->to, $this->tz );
 		} catch ( InvalidArgumentException $e ) {
 			throw new ValidationException( esc_html__( 'Choose a valid date range.', 'solo-booking' ) );
 		}
 	}
 
 	/** The list's match, in its order; the export walks the same query. */
-	public function query( array $filters, Period $period, string $sort, string $direction ): QueryBuilder {
+	public function query( PaymentFilters $filters, Period $period ): QueryBuilder {
 		return Payment::query()
 			->forList()
 			->inPeriod( $period )
-			->state( $filters['status'] )
-			->method( $filters['method'] )
-			->matching( $filters['search'] )
-			->sortBy( $sort, $direction );
+			->state( $filters->status )
+			->method( $filters->method )
+			->matching( $filters->search )
+			->sortBy( $filters->sort, $filters->direction );
 	}
 
 	/** @throws ValidationException */
-	public function list( array $filters, array $listing ): array {
+	public function list( PaymentFilters $filters, Pagination $pagination ): array {
 		$period = $this->period( $filters );
-		$page   = $this->query( $filters, $period, $listing['sort'], $listing['direction'] )
-			->paginate( $listing['page'], $listing['per_page'] );
+		$page   = $this->query( $filters, $period )
+			->paginate( $pagination->page, $pagination->perPage );
 
 		$page['results'] = $this->present( $page['results'] );
 		$page['today']   = Period::preset( 'today', $this->tz )->startDate();
@@ -86,7 +88,7 @@ class PaymentReport {
 	 *
 	 * @throws ValidationException
 	 */
-	public function summary( array $filters ): array {
+	public function summary( PaymentFilters $filters ): array {
 		$period   = $this->period( $filters );
 		$received = Payment::query()->receivedIn( $period )
 			->select( [ 'method', 'status', 'amount', 'refunded_amount', 'paid_at', 'created_at' ] )
@@ -155,12 +157,12 @@ class PaymentReport {
 	 * @return array{filename:string, csv:string, count:int}
 	 * @throws ValidationException
 	 */
-	public function export( array $filters, array $listing ): array {
+	public function export( PaymentFilters $filters ): array {
 		$period   = $this->period( $filters );
 		$currency = BusinessProfile::currency();
 		$rows     = [];
 
-		$this->query( $filters, $period, $listing['sort'], $listing['direction'] )->chunk(
+		$this->query( $filters, $period )->chunk(
 			self::CHUNK,
 			function ( array $payments ) use ( &$rows, $currency ) {
 				foreach ( $this->present( $payments ) as $payment ) {

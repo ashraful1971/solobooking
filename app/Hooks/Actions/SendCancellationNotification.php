@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\App\Hooks\Actions;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\HookName;
 use Techimium\SoloBooking\App\Services\Booking\BookingMailer;
 use Techimium\SoloBooking\Core\WordPress\Hook;
 use function Techimium\SoloBooking\app;
@@ -14,7 +15,7 @@ use function Techimium\SoloBooking\app;
 class SendCancellationNotification extends Hook {
 
 	public function getName() {
-		return 'solo_booking/booking_cancelled';
+		return HookName::BOOKING_CANCELLED;
 	}
 
 	public function getType() {

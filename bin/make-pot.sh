@@ -28,7 +28,7 @@ fi
 mkdir "$STAGE/solo-booking"
 
 rsync -a \
-	--include='/solo-booking.php' --include='/app/***' --include='/core/***' --include='/database/***' --include='/config/***' --include='/routes/***' --include='/resources/***' --include='/ui/' --include='/ui/src/***' \
+	--include='/solo-booking.php' --include='/bootstrap/***' --include='/app/***' --include='/core/***' --include='/database/***' --include='/config/***' --include='/routes/***' --include='/resources/***' --include='/ui/' --include='/ui/src/***' \
 	--exclude='*' "$ROOT/" "$STAGE/solo-booking/"
 
 NODE_PATH="$ROOT/ui/node_modules" node - "$STAGE/solo-booking/ui/src" <<'JS'

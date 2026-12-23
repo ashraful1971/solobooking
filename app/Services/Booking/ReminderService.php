@@ -10,6 +10,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use RuntimeException;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\HookName;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Services\Settings\SelfServiceSettings;
 use Techimium\SoloBooking\Core\Database\DB;
@@ -74,7 +75,7 @@ class ReminderService {
 			$booking->update( [ 'reminder_sent_at' => $now->format( 'Y-m-d H:i:s' ) ] );
 
 			$this->mailer->sendReminder( $booking );
-			do_action( 'solo_booking/reminder_sent', $booking );
+			do_action( HookName::REMINDER_SENT, $booking );
 			++$sent;
 		}
 

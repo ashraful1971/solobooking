@@ -9,7 +9,6 @@ defined( 'ABSPATH' ) || exit;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Support\BusinessProfile;
-use Techimium\SoloBooking\App\Support\Pricing;
 use Techimium\SoloBooking\App\Support\StripeKeys;
 
 /**
@@ -48,7 +47,7 @@ class PaymentSettings {
 		}
 
 		foreach ( BookingType::offered()->get() as $type ) {
-			if ( Pricing::deposit( (int) $type->price, (string) $type->deposit_type, (int) $type->deposit_amount ) > 0 ) {
+			if ( $type->deposit() > 0 ) {
 				return true;
 			}
 		}

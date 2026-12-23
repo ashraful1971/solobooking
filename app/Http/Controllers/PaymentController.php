@@ -8,41 +8,67 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Http\Requests\PaymentFiltersRequest;
 use Techimium\SoloBooking\App\Services\Payment\PaymentReport;
-use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\Core\Http\Response;
 
-/** Read-only: payments are an audit trail; the owner's only action is the booking's Mark as paid. */
+/**
+ * The Payments screen. Payments are an audit trail, so they are read-only.
+ *
+ * @since 1.0.0
+ */
 class PaymentController {
 
+	/**
+	 * Reads payments.
+	 *
+	 * @since 1.0.0
+	 * @var PaymentReport
+	 */
 	private PaymentReport $report;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param PaymentReport $report Reads payments.
+	 */
 	public function __construct( PaymentReport $report ) {
 		$this->report = $report;
 	}
 
-	public function index( Request $request ): Response {
-		$filters = new PaymentFiltersRequest();
-
-		return $this->ok( $this->report->list( $filters->filters( $request->all() ), $filters->listing( $request->all() ) ) );
+	/**
+	 * List payments.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param PaymentFiltersRequest $request The request.
+	 * @return Response
+	 */
+	public function index( PaymentFiltersRequest $request ): Response {
+		return Response::success( $this->report->list( $request->toDto(), $request->pagination() ) );
 	}
 
-	public function summary( Request $request ): Response {
-		return $this->ok( $this->report->summary( ( new PaymentFiltersRequest() )->filters( $request->all() ) ) );
+	/**
+	 * Get the figures for the whole period.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param PaymentFiltersRequest $request The request.
+	 * @return Response
+	 */
+	public function summary( PaymentFiltersRequest $request ): Response {
+		return Response::success( $this->report->summary( $request->toDto() ) );
 	}
 
-	public function export( Request $request ): Response {
-		$filters = new PaymentFiltersRequest();
-
-		return $this->ok( $this->report->export( $filters->filters( $request->all() ), $filters->listing( $request->all() ) ) );
-	}
-
-	private function ok( array $data ): Response {
-		return Response::create()->json(
-			[
-				'success' => true,
-				'data'    => $data,
-			],
-			Response::OK
-		);
+	/**
+	 * Get the CSV.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param PaymentFiltersRequest $request The request.
+	 * @return Response
+	 */
+	public function export( PaymentFiltersRequest $request ): Response {
+		return Response::success( $this->report->export( $request->toDto() ) );
 	}
 }

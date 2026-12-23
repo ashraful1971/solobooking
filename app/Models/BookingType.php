@@ -6,10 +6,12 @@ namespace Techimium\SoloBooking\App\Models;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Support\Pricing;
 use Techimium\SoloBooking\App\Support\TileColor;
 use Techimium\SoloBooking\Core\Database\Model;
 use Techimium\SoloBooking\Core\Database\QueryBuilder;
 use Techimium\SoloBooking\Core\Database\Relation;
+use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 
 /**
  * @method static QueryBuilder offered()
@@ -35,6 +37,36 @@ class BookingType extends Model {
 
 	public static function notFoundMessage(): string {
 		return __( 'Service not found.', 'solo-booking' );
+	}
+
+	/**
+	 * Find the service a booking names. Requests check it first; this covers one deleted since.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $id Service id.
+	 * @return self
+	 * @throws ValidationException When it does not exist.
+	 */
+	public static function findOrInvalid( int $id ): self {
+		$bookingType = static::find( $id );
+
+		if ( null === $bookingType ) {
+			throw new ValidationException( esc_html( static::notFoundMessage() ) );
+		}
+
+		return $bookingType;
+	}
+
+	/**
+	 * Get the amount due when booking, in minor units.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return int
+	 */
+	public function deposit(): int {
+		return Pricing::deposit( $this->price, $this->deposit_type, $this->deposit_amount );
 	}
 
 	/** Types still offered to customers (archived ones have active = 0). */

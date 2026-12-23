@@ -5,6 +5,8 @@ declare(strict_types=1);
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Http\Controllers\BookingController;
+use Techimium\SoloBooking\App\Http\Controllers\BookingExportController;
+use Techimium\SoloBooking\App\Http\Controllers\BookingScheduleController;
 use Techimium\SoloBooking\App\Http\Controllers\BookingTypeController;
 use Techimium\SoloBooking\App\Http\Controllers\ClientController;
 use Techimium\SoloBooking\App\Http\Controllers\DashboardController;
@@ -13,16 +15,15 @@ use Techimium\SoloBooking\App\Http\Controllers\ManageController;
 use Techimium\SoloBooking\App\Http\Controllers\OptionController;
 use Techimium\SoloBooking\App\Http\Controllers\PaymentController;
 use Techimium\SoloBooking\App\Http\Controllers\PreferenceController;
+use Techimium\SoloBooking\App\Http\Controllers\PublicBookingController;
 use Techimium\SoloBooking\App\Http\Controllers\ScheduleExceptionController;
 use Techimium\SoloBooking\App\Http\Controllers\SetupController;
+use Techimium\SoloBooking\App\Http\Controllers\SlotController;
 use Techimium\SoloBooking\App\Http\Controllers\StripeController;
+use Techimium\SoloBooking\App\Http\Controllers\StripeWebhookController;
 use Techimium\SoloBooking\App\Http\Middleware\AuthMiddleware;
-use Techimium\SoloBooking\App\Http\Middleware\BookingTypesRateLimitMiddleware;
-use Techimium\SoloBooking\App\Http\Middleware\ManageCancelMiddleware;
-use Techimium\SoloBooking\App\Http\Middleware\ManageRateLimitMiddleware;
-use Techimium\SoloBooking\App\Http\Middleware\NonceRateLimitMiddleware;
-use Techimium\SoloBooking\App\Http\Middleware\PublicBookingMiddleware;
-use Techimium\SoloBooking\App\Http\Middleware\SlotsRateLimitMiddleware;
+use Techimium\SoloBooking\App\Http\Middleware\PublicNonceMiddleware;
+use Techimium\SoloBooking\App\Http\Middleware\RateLimitMiddleware;
 use Techimium\SoloBooking\App\Http\Middleware\StripeCheckThrottleMiddleware;
 use Techimium\SoloBooking\Core\Routing\Route;
 
@@ -38,12 +39,12 @@ Route::group(
 		Route::get( '/dashboard/statistics', [ DashboardController::class, 'statistics' ] );
 
 		Route::resource( 'booking_types', BookingTypeController::class );
-		Route::get( '/bookings/export', [ BookingController::class, 'export' ] );
-		Route::get( '/bookings/schedule', [ BookingController::class, 'schedule' ] );
+		Route::get( '/bookings/export', [ BookingExportController::class, 'show' ] );
+		Route::get( '/bookings/schedule', [ BookingScheduleController::class, 'show' ] );
 		Route::resource( 'bookings', BookingController::class );
 		Route::post( '/bookings/{id}/mark_paid', [ BookingController::class, 'markPaid' ] )->where( 'id', '\d+' );
-		Route::get( '/admin/slots/next', [ BookingController::class, 'nextSlot' ] );
-		Route::get( '/admin/slots', [ BookingController::class, 'adminSlots' ] );
+		Route::get( '/admin/slots/next', [ SlotController::class, 'next' ] );
+		Route::get( '/admin/slots', [ SlotController::class, 'admin' ] );
 		Route::get( '/setup', [ SetupController::class, 'show' ] );
 		Route::post( '/setup/booking_page', [ SetupController::class, 'bookingPage' ] );
 		Route::patch( '/bookings/{id}/cancel', [ BookingController::class, 'cancel' ] )->where( 'id', '\d+' );
@@ -73,11 +74,11 @@ Route::group(
 	}
 );
 
-// Public routes
-Route::get( '/nonce', [ BookingController::class, 'nonce' ] )->middleware( NonceRateLimitMiddleware::class );
-Route::get( '/all_booking_types', [ BookingTypeController::class, 'allBookingTypes' ] )->middleware( BookingTypesRateLimitMiddleware::class );
-Route::get( '/bookings/slots', [ BookingController::class, 'availabilitySlots' ] )->middleware( SlotsRateLimitMiddleware::class );
-Route::post( '/bookings/book', [ BookingController::class, 'book' ] )->middleware( PublicBookingMiddleware::class );
-Route::post( '/stripe/webhook', [ BookingController::class, 'webhook' ] );
-Route::get( '/manage/{token}', [ ManageController::class, 'show' ] )->where( 'token', '[A-Za-z0-9_-]+' )->middleware( ManageRateLimitMiddleware::class );
-Route::post( '/manage/{token}/cancel', [ ManageController::class, 'cancel' ] )->where( 'token', '[A-Za-z0-9_-]+' )->middleware( ManageCancelMiddleware::class );
+// Public routes. Rate limits are requests per minute and visitor, counted per bucket.
+Route::get( '/nonce', [ PublicBookingController::class, 'nonce' ] )->middleware( RateLimitMiddleware::class . ':nonce,60' );
+Route::get( '/all_booking_types', [ BookingTypeController::class, 'offered' ] )->middleware( RateLimitMiddleware::class . ':types,60' );
+Route::get( '/bookings/slots', [ SlotController::class, 'index' ] )->middleware( RateLimitMiddleware::class . ':slots,60' );
+Route::post( '/bookings/book', [ PublicBookingController::class, 'store' ] )->middleware( [ PublicNonceMiddleware::class, RateLimitMiddleware::class . ':book,5' ] );
+Route::post( '/stripe/webhook', [ StripeWebhookController::class, 'store' ] );
+Route::get( '/manage/{token}', [ ManageController::class, 'show' ] )->where( 'token', '[A-Za-z0-9_-]+' )->middleware( RateLimitMiddleware::class . ':manage,60' );
+Route::post( '/manage/{token}/cancel', [ ManageController::class, 'cancel' ] )->where( 'token', '[A-Za-z0-9_-]+' )->middleware( [ PublicNonceMiddleware::class, RateLimitMiddleware::class . ':cancel,10' ] );

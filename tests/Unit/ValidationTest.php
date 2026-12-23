@@ -19,7 +19,7 @@ class ValidationTest extends TestCase {
 			[ 'phone' => [ 'required', 'max:30' ] ]
 		);
 
-		$this->assertFalse( $v->failed(), 'An all-digit phone within the length limit must pass: ' . $v->getMessage() );
+		$this->assertFalse( $v->failed(), 'An all-digit phone within the length limit must pass: ' . $v->message() );
 	}
 
 	public function test_max_still_rejects_an_over_length_numeric_string(): void {
@@ -51,7 +51,7 @@ class ValidationTest extends TestCase {
 			[ 'duration' => '30' ],
 			[ 'duration' => [ 'required', 'integer', 'min:1' ] ]
 		);
-		$this->assertFalse( $ok->failed(), 'duration 30 must pass min:1: ' . $ok->getMessage() );
+		$this->assertFalse( $ok->failed(), 'duration 30 must pass min:1: ' . $ok->message() );
 	}
 
 	public function test_max_compares_value_when_the_field_is_declared_numeric(): void {
@@ -65,9 +65,9 @@ class ValidationTest extends TestCase {
 
 	public function test_messages_use_the_supplied_label_and_fall_back_to_a_humanised_key(): void {
 		$labelled = Validator::make( [ 'start_time' => '' ], [ 'start_time' => [ 'required' ] ], [ 'start_time' => 'Time' ] );
-		$this->assertSame( 'Time is required.', $labelled->getMessage() );
+		$this->assertSame( 'Time is required.', $labelled->message() );
 
 		$fallback = Validator::make( [ 'customer_tz' => '' ], [ 'customer_tz' => [ 'required' ] ] );
-		$this->assertSame( 'Customer tz is required.', $fallback->getMessage() );
+		$this->assertSame( 'Customer tz is required.', $fallback->message() );
 	}
 }

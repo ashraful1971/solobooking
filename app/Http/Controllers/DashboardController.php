@@ -10,43 +10,76 @@ use Techimium\SoloBooking\App\Services\Dashboard\DashboardService;
 use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\Core\Http\Response;
 
+/**
+ * The dashboard.
+ *
+ * @since 1.0.0
+ */
 class DashboardController {
 
+	/**
+	 * Computes the figures.
+	 *
+	 * @since 1.0.0
+	 * @var DashboardService
+	 */
 	private DashboardService $dashboard;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param DashboardService $dashboard Computes the figures.
+	 */
 	public function __construct( DashboardService $dashboard ) {
 		$this->dashboard = $dashboard;
 	}
 
-	public function index( Request $request ): Response {
-		return $this->respond( $this->dashboard->summary() );
+	/**
+	 * Get today's and upcoming bookings.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return Response
+	 */
+	public function index(): Response {
+		return Response::success( $this->dashboard->summary() );
 	}
 
+	/**
+	 * Get bookings and hours per day.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Request $request The request.
+	 * @return Response
+	 */
 	public function calendar( Request $request ): Response {
-		return $this->respond( $this->dashboard->calendar( (string) ( $request->from ?? '' ), (string) ( $request->to ?? '' ) ) );
+		return Response::success( $this->dashboard->calendar( $request->string( 'from' ), $request->string( 'to' ) ) );
 	}
 
+	/**
+	 * Get the bookings of one day.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Request $request The request.
+	 * @return Response
+	 */
 	public function day( Request $request ): Response {
-		return $this->respond( $this->dashboard->day( (string) ( $request->date ?? '' ) ) );
+		return Response::success( $this->dashboard->day( $request->string( 'date' ) ) );
 	}
 
+	/**
+	 * Get new bookings and money received per day.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Request $request The request.
+	 * @return Response
+	 */
 	public function statistics( Request $request ): Response {
-		return $this->respond(
-			$this->dashboard->statistics(
-				null !== $request->range ? (string) $request->range : null,
-				null !== $request->from ? (string) $request->from : null,
-				null !== $request->to ? (string) $request->to : null
-			)
-		);
-	}
-
-	private function respond( array $data ): Response {
-		return Response::create()->json(
-			[
-				'success' => true,
-				'data'    => $data,
-			],
-			Response::OK
-		);
+		return Response::success( $this->dashboard->statistics( $request->string( 'range' ), $request->string( 'from' ), $request->string( 'to' ) ) );
 	}
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\App\Services\Booking\BookingService;
 use function Techimium\SoloBooking\app;
 
 class AdminSlotsTest extends IntegrationTestCase {
@@ -22,7 +21,7 @@ class AdminSlotsTest extends IntegrationTestCase {
 	}
 
 	private function book( object $type, string $date, string $time ): int {
-		return app( BookingService::class )->createFromAdmin(
+		return $this->bookAsAdmin(
 			[
 				'booking_type_id' => $type->id,
 				'name'            => 'Taken',

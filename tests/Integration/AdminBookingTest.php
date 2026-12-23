@@ -40,7 +40,7 @@ class AdminBookingTest extends IntegrationTestCase {
 	public function test_admin_create_returns_the_stored_booking_priced_from_its_type(): void {
 		$type = $this->createBookingType();
 
-		$booking = $this->service()->createFromAdmin( $this->payload( $type, '10:00:00-11:00:00' ) );
+		$booking = $this->bookAsAdmin( $this->payload( $type, '10:00:00-11:00:00' ) );
 
 		$this->assertInstanceOf( Booking::class, $booking );
 		$this->assertSame( 5000, $booking->amount );
@@ -52,10 +52,10 @@ class AdminBookingTest extends IntegrationTestCase {
 
 	public function test_admin_create_refuses_a_taken_slot(): void {
 		$type = $this->createBookingType();
-		$this->service()->createFromAdmin( $this->payload( $type, '10:00:00-11:00:00' ) );
+		$this->bookAsAdmin( $this->payload( $type, '10:00:00-11:00:00' ) );
 
 		try {
-			$this->service()->createFromAdmin( $this->payload( $type, '10:00:00-11:00:00' ) );
+			$this->bookAsAdmin( $this->payload( $type, '10:00:00-11:00:00' ) );
 			$this->fail( 'Expected a conflict.' );
 		} catch ( Exception $e ) {
 			$this->assertSame( 409, $e->getCode() );
@@ -66,16 +66,16 @@ class AdminBookingTest extends IntegrationTestCase {
 
 	public function test_an_ordinary_edit_keeps_the_financial_record_but_a_service_change_reprices(): void {
 		$type    = $this->createBookingType();
-		$booking = $this->service()->createFromAdmin( $this->payload( $type, '10:00:00-11:00:00' ) );
+		$booking = $this->bookAsAdmin( $this->payload( $type, '10:00:00-11:00:00' ) );
 		BookingType::query()->where( 'id', $type->id )->update( [ 'price' => 9999 ] );
 
-		$edited = $this->service()->updateFromAdmin( $booking->id, $this->payload( $type, '10:00', [ 'name' => 'Renamed' ] ) );
+		$edited = $this->editAsAdmin( $booking->id, $this->payload( $type, '10:00', [ 'name' => 'Renamed' ] ) );
 
 		$this->assertSame( 'Renamed', $edited->name );
 		$this->assertSame( 5000, $edited->amount );
 
 		$other    = $this->createBookingType( [ 'price' => 1000, 'deposit_amount' => 100 ] );
-		$repriced = $this->service()->updateFromAdmin( $booking->id, $this->payload( $other, '10:00' ) );
+		$repriced = $this->editAsAdmin( $booking->id, $this->payload( $other, '10:00' ) );
 
 		$this->assertSame( 1000, $repriced->amount );
 		$this->assertSame( 0, $repriced->paid_amount );
@@ -94,11 +94,11 @@ class AdminBookingTest extends IntegrationTestCase {
 		}
 
 		$this->expectException( ModelNotFoundException::class );
-		$this->service()->updateFromAdmin( 424242, $this->payload( $type, '10:00' ) );
+		$this->editAsAdmin( 424242, $this->payload( $type, '10:00' ) );
 	}
 
 	public function test_cancelling_twice_is_a_conflict(): void {
-		$booking = $this->service()->createFromAdmin( $this->payload( $this->createBookingType(), '10:00:00-11:00:00' ) );
+		$booking = $this->bookAsAdmin( $this->payload( $this->createBookingType(), '10:00:00-11:00:00' ) );
 
 		$this->service()->cancel( $booking->id );
 		$this->assertSame( BookingStatus::CANCELLED, Booking::find( $booking->id )->status );

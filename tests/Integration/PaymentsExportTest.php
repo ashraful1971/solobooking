@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
+use Techimium\SoloBooking\App\DTOs\PaymentFilters;
 use Techimium\SoloBooking\App\Services\Payment\PaymentReport;
 use Techimium\SoloBooking\Core\Support\Csv;
 use function Techimium\SoloBooking\app;
@@ -44,7 +45,7 @@ class PaymentsExportTest extends PaymentsTestCase {
 		$values = implode( ',', array_fill( 0, 501, $wpdb->prepare( '(%d, %s, %s, %s, %s, %s)', 1000, PaymentMethod::CASH, PaymentStatus::COMPLETED, $now, $now, $now ) ) );
 		$wpdb->query( "INSERT INTO {$wpdb->prefix}sb_payments (amount, method, status, paid_at, created_at, updated_at) VALUES {$values}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-		$export = app( PaymentReport::class )->export( $this->filters(), $this->listing() );
+		$export = app( PaymentReport::class )->export( new PaymentFilters( null, null, null, '', '', '', 'date', 'desc' ) );
 
 		$this->assertSame( 501, $export['count'] );
 		$this->assertCount( 502, array_unique( array_column( $this->lines( $export ), 0 ) ) );
@@ -59,25 +60,5 @@ class PaymentsExportTest extends PaymentsTestCase {
 		$this->assertSame( "'=HYPERLINK(\"x\")", $lines[1][2] );
 		$this->assertSame( '2026-12-19', $lines[1][5] );
 		$this->assertSame( [ 'Refunded', 'USD', '40.00', '40.00', '0.00' ], array_slice( $lines[1], 8 ) );
-	}
-
-	private function filters(): array {
-		return [
-			'period' => null,
-			'from'   => null,
-			'to'     => null,
-			'status' => '',
-			'method' => '',
-			'search' => '',
-		];
-	}
-
-	private function listing(): array {
-		return [
-			'page'      => 1,
-			'per_page'  => 10,
-			'sort'      => 'date',
-			'direction' => 'desc',
-		];
 	}
 }

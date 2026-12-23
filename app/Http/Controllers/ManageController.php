@@ -7,35 +7,55 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Services\Booking\CustomerBookingService;
-use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\Core\Http\Response;
 
+/**
+ * The client's own booking, opened with the link from their email.
+ *
+ * @since 1.0.0
+ */
 class ManageController {
 
+	/**
+	 * Shows and cancels the booking behind a link.
+	 *
+	 * @since 1.0.0
+	 * @var CustomerBookingService
+	 */
 	private CustomerBookingService $customers;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param CustomerBookingService $customers Shows and cancels the booking behind a link.
+	 */
 	public function __construct( CustomerBookingService $customers ) {
 		$this->customers = $customers;
 	}
 
-	public function show( Request $request ): Response {
-		return Response::create()->json(
-			[
-				'success' => true,
-				'data'    => $this->customers->view( (string) $request->token ),
-			],
-			Response::OK
-		);
+	/**
+	 * Show the booking.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $token Taken from the URL.
+	 * @return Response
+	 */
+	public function show( string $token ): Response {
+		return Response::success( $this->customers->view( $token ) );
 	}
 
-	public function cancel( Request $request ): Response {
-		return Response::create()->json(
-			[
-				'success' => true,
-				'message' => __( 'Your booking has been cancelled.', 'solo-booking' ),
-				'data'    => $this->customers->cancel( (string) $request->token ),
-			],
-			Response::OK
-		);
+	/**
+	 * Cancel the booking.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $token Taken from the URL.
+	 * @return Response
+	 */
+	public function cancel( string $token ): Response {
+		return Response::success( $this->customers->cancel( $token ), __( 'Your booking has been cancelled.', 'solo-booking' ) );
 	}
 }

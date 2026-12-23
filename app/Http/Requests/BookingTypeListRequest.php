@@ -6,43 +6,74 @@ namespace Techimium\SoloBooking\App\Http\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\DTOs\BookingTypeFilters;
+use Techimium\SoloBooking\App\DTOs\Pagination;
 use Techimium\SoloBooking\Core\Http\FormRequest;
 
+/**
+ * The service list's filters and page. An unknown order or page falls back instead of failing.
+ *
+ * @since 1.0.0
+ */
 class BookingTypeListRequest extends FormRequest {
 
-	public const DEFAULT_PER_PAGE = 10;
-	public const MAX_PER_PAGE     = 100;
-
+	/**
+	 * Get the translated field names used in validation messages.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string,string>
+	 */
 	public function labels(): array {
 		return [
-			'status' => __( 'Status', 'solo-booking' ),
-			'search' => __( 'Search', 'solo-booking' ),
-		];
-	}
-
-	public function rules(): array {
-		return [
-			'status' => [ 'nullable', 'in:all,active,hidden' ],
-			'search' => [ 'nullable', 'max:100' ],
+			'status'    => __( 'Status', 'solo-booking' ),
+			'search'    => __( 'Search', 'solo-booking' ),
+			'direction' => __( 'Direction', 'solo-booking' ),
+			'page'      => __( 'Page', 'solo-booking' ),
+			'per_page'  => __( 'Per page', 'solo-booking' ),
 		];
 	}
 
 	/**
-	 * @return array{status:string,search:string,sort:string,direction:string,page:int,per_page:int}
-	 * @throws \Techimium\SoloBooking\Core\Exceptions\ValidationException
+	 * Get the validation rules.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string,string[]>
 	 */
-	public function validate( array $data ): array {
-		$valid = parent::validate( $data );
-
-		$perPage = (int) ( $data['per_page'] ?? 0 );
-
+	public function rules(): array {
 		return [
-			'status'    => (string) ( $valid['status'] ?? 'all' ) ?: 'all',
-			'search'    => trim( (string) ( $valid['search'] ?? '' ) ),
-			'sort'      => 'created',
-			'direction' => 'desc' === strtolower( (string) ( $data['direction'] ?? '' ) ) ? 'desc' : 'asc',
-			'page'      => max( 1, (int) ( $data['page'] ?? 1 ) ),
-			'per_page'  => $perPage < 1 ? self::DEFAULT_PER_PAGE : min( self::MAX_PER_PAGE, $perPage ),
+			'status'    => [ 'nullable', 'in:all,active,hidden' ],
+			'search'    => [ 'nullable', 'max:100' ],
+			'direction' => [ 'nullable' ],
+			'page'      => [ 'nullable' ],
+			'per_page'  => [ 'nullable' ],
 		];
+	}
+
+	/**
+	 * Get the filters.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return BookingTypeFilters
+	 */
+	public function toDto(): BookingTypeFilters {
+		return new BookingTypeFilters(
+			$this->string( 'status', 'all' ),
+			$this->string( 'search' ),
+			'desc' === strtolower( $this->string( 'direction' ) ) ? 'desc' : 'asc'
+		);
+	}
+
+	/**
+	 * Get the page to show.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return Pagination
+	 */
+	public function pagination(): Pagination {
+		return new Pagination( $this->integer( 'page', 1 ), $this->integer( 'per_page' ) );
 	}
 }

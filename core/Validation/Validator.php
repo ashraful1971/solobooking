@@ -4,379 +4,321 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Core\Validation;
 
+defined( 'ABSPATH' ) || exit;
+
 use Techimium\SoloBooking\Core\Database\QueryBuilder;
 use Techimium\SoloBooking\Core\Support\WallClock;
 
-defined( 'ABSPATH' ) || exit;
-
+/**
+ * Checks input against rules and stops at the first one that fails.
+ *
+ * Rules: nullable, required, array, boolean, email, integer, numeric, date (Y-m-d),
+ * time_range (HH:MM:SS-HH:MM:SS), slot_start (a time or a time_range), timezone (IANA name),
+ * min:n and max:n (value for integer/numeric fields, else length), in:a,b,c,
+ * exists:table,column and active:table (unprefixed table names).
+ *
+ * @since 1.0.0
+ */
 class Validator {
 
-	private bool $isValid = true;
-	private string $error = '';
+	/**
+	 * Input to check.
+	 *
+	 * @since 1.0.0
+	 * @var array<string,mixed>
+	 */
 	private array $data;
-	private array $options;
+
+	/**
+	 * Rules per field.
+	 *
+	 * @since 1.0.0
+	 * @var array<string,string[]>
+	 */
+	private array $rules;
+
+	/**
+	 * Translated field names for messages.
+	 *
+	 * @since 1.0.0
+	 * @var array<string,string>
+	 */
 	private array $labels;
 
-	public function __construct( array $data, array $options, array $labels = [] ) {
-		$this->data    = $data;
-		$this->options = $options;
-		$this->labels  = $labels;
+	/**
+	 * The first failure's message, or null while everything passes.
+	 *
+	 * @since 1.0.0
+	 * @var string|null
+	 */
+	private ?string $message = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array<string,mixed>    $data   Input to check.
+	 * @param array<string,string[]> $rules  Rules per field.
+	 * @param array<string,string>   $labels Translated field names for messages.
+	 */
+	public function __construct( array $data, array $rules, array $labels = [] ) {
+		$this->data   = $data;
+		$this->rules  = $rules;
+		$this->labels = $labels;
 	}
 
-	/** @param array<string,string> $labels Human field names for messages, keyed by field. */
-	public static function make( array $data, array $options, array $labels = [] ): self {
-		$instance = new self( $data, $options, $labels );
-		$instance->preprocessData();
-		$instance->validate();
+	/**
+	 * Create a validator and run it.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array<string,mixed>    $data   Input to check.
+	 * @param array<string,string[]> $rules  Rules per field.
+	 * @param array<string,string>   $labels Translated field names for messages.
+	 * @return self
+	 */
+	public static function make( array $data, array $rules, array $labels = [] ): self {
+		$validator = new self( $data, $rules, $labels );
+		$validator->validate();
 
-		return $instance;
+		return $validator;
 	}
 
+	/**
+	 * Tell whether a rule failed.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
 	public function failed(): bool {
-		return ! $this->isValid;
+		return null !== $this->message;
 	}
 
-	public function getMessage(): string {
-		return $this->error;
+	/**
+	 * Get the first failure's translated message.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string Empty when everything passed.
+	 */
+	public function message(): string {
+		return (string) $this->message;
 	}
 
-	public function validatedData(): array {
-		$validated = array_intersect_key( $this->data, $this->options );
+	/**
+	 * Check every field until a rule fails.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
+	private function validate(): void {
+		foreach ( $this->rules as $field => $rules ) {
+			$value   = $this->data[ $field ] ?? null;
+			$missing = null === $value || '' === $value;
 
-		foreach ( $validated as $key => $value ) {
-			if ( ! is_string( $value ) ) {
+			if ( $missing && in_array( 'nullable', $rules, true ) ) {
 				continue;
 			}
 
-			$validated[ $key ] = in_array( 'email', $this->options[ $key ], true )
-				? sanitize_email( $value )
-				: sanitize_text_field( $value );
-		}
-
-		return $validated;
-	}
-
-	// ── Core ────────────────────────────────────────────────────────────────
-
-	private function validate(): bool {
-		foreach ( $this->options as $key => $rules ) {
-			// If the field is nullable and absent/empty, skip all its rules
-			$nullable = in_array( 'nullable', $rules, true );
-			$missing  = ! isset( $this->data[ $key ] )
-				|| $this->data[ $key ] === ''
-				|| $this->data[ $key ] === null;
-
-			if ( $nullable && $missing ) {
-				continue;
+			if ( null !== $value && is_array( $value ) !== in_array( 'array', $rules, true ) ) {
+				/* translators: %s: field name. */
+				$this->fail( __( '%s is not valid.', 'solo-booking' ), $field );
+				return;
 			}
 
 			foreach ( $rules as $rule ) {
-				if ( $rule === 'nullable' ) {
-					continue;
-				}
-
-				$this->checkValidationRule( $key, $rule );
+				$this->check( $field, $value, $rule );
 
 				if ( $this->failed() ) {
-					return false;
+					return;
 				}
 			}
 		}
-
-		return true;
 	}
 
-	private function checkValidationRule( string $key, string $rule ): void {
-		// Split parametric rules like "min:5" or "in:a,b,c"
-		[$name, $param] = array_pad( explode( ':', $rule, 2 ), 2, null );
+	/**
+	 * Check one field against one rule.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $field Field name.
+	 * @param mixed  $value Field value; a scalar unless the field has the `array` rule.
+	 * @param string $rule  Rule with optional parameters, e.g. `max:100`.
+	 * @return void
+	 */
+	private function check( string $field, $value, string $rule ): void {
+		[ $name, $parameter ] = array_pad( explode( ':', $rule, 2 ), 2, '' );
+
+		if ( 'required' === $name ) {
+			if ( empty( $value ) ) {
+				/* translators: %s: field name. */
+				$this->fail( __( '%s is required.', 'solo-booking' ), $field );
+			}
+			return;
+		}
+
+		if ( null === $value ) {
+			return;
+		}
 
 		switch ( $name ) {
-			case 'required':
-				$this->isRequired( $key );
+			case 'boolean':
+				if ( null === filter_var( $value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE ) ) {
+					/* translators: %s: field name. */
+					$this->fail( __( '%s must be true or false.', 'solo-booking' ), $field );
+				}
 				break;
 			case 'email':
-				$this->isEmail( $key );
+				if ( ! filter_var( $value, FILTER_VALIDATE_EMAIL ) || sanitize_email( $value ) !== $value ) {
+					/* translators: %s: field name. */
+					$this->fail( __( '%s must be a valid email address.', 'solo-booking' ), $field );
+				}
 				break;
 			case 'integer':
-				$this->isInteger( $key );
+				if ( false === filter_var( $value, FILTER_VALIDATE_INT ) ) {
+					/* translators: %s: field name. */
+					$this->fail( __( '%s must be an integer.', 'solo-booking' ), $field );
+				}
 				break;
 			case 'numeric':
-				$this->isNumeric( $key );
+				if ( ! is_numeric( $value ) ) {
+					/* translators: %s: field name. */
+					$this->fail( __( '%s must be a number.', 'solo-booking' ), $field );
+				}
 				break;
 			case 'date':
-				$this->isDate( $key );
+				$this->checkDate( $field, (string) $value );
 				break;
 			case 'time_range':
-				$this->isTimeRange( $key );
+				$this->checkTimeRange( $field, (string) $value );
 				break;
 			case 'slot_start':
-				$this->isSlotStart( $key );
+				if ( ! preg_match( '/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', (string) $value ) ) {
+					$this->checkTimeRange( $field, (string) $value );
+				}
 				break;
 			case 'timezone':
-				$this->isTimezone( $key );
+				if ( ! in_array( $value, timezone_identifiers_list(), true ) ) {
+					/* translators: %s: field name. */
+					$this->fail( __( '%s must be a valid IANA timezone.', 'solo-booking' ), $field );
+				}
 				break;
 			case 'min':
-				$this->hasMin( $key, (int) $param );
+				if ( $this->measure( $field, $value ) < (int) $parameter ) {
+					/* translators: 1: field name, 2: minimum value. */
+					$this->fail( __( '%1$s must be at least %2$s.', 'solo-booking' ), $field, $parameter );
+				}
 				break;
 			case 'max':
-				$this->hasMax( $key, (int) $param );
+				if ( $this->measure( $field, $value ) > (int) $parameter ) {
+					/* translators: 1: field name, 2: maximum value. */
+					$this->fail( __( '%1$s must not exceed %2$s.', 'solo-booking' ), $field, $parameter );
+				}
 				break;
 			case 'in':
-				$this->isIn( $key, explode( ',', $param ?? '' ) );
+				if ( ! in_array( (string) $value, explode( ',', $parameter ), true ) ) {
+					/* translators: 1: field name, 2: allowed values. */
+					$this->fail( __( '%1$s must be one of: %2$s.', 'solo-booking' ), $field, str_replace( ',', ', ', $parameter ) );
+				}
 				break;
 			case 'exists':
-				[$table, $column] = array_pad( explode( ',', $param ?? '', 2 ), 2, 'id' );
-				$this->existsInTable( $key, $table, $column );
+				[ $table, $column ] = array_pad( explode( ',', $parameter, 2 ), 2, 'id' );
+				if ( ! QueryBuilder::query()->table( $table )->where( $column, $value )->exists() ) {
+					/* translators: %s: field name. */
+					$this->fail( __( '%s does not exist.', 'solo-booking' ), $field );
+				}
 				break;
 			case 'active':
-				$this->isActiveInTable( $key, $param ?? '' );
+				if ( ! QueryBuilder::query()->table( $parameter )->where( 'id', $value )->where( 'active', 1 )->exists() ) {
+					/* translators: %s: field name. */
+					$this->fail( __( '%s is not currently available.', 'solo-booking' ), $field );
+				}
 				break;
 		}
 	}
 
-	private function preprocessData(): void {
-		foreach ( $this->data as $key => $value ) {
-			if ( is_string( $value ) ) {
-				$this->data[ $key ] = trim( $value );
-			}
-		}
-	}
-
-	// ── Rules ────────────────────────────────────────────────────────────────
-
-	private function isRequired( string $key ): void {
-		if ( empty( $this->data[ $key ] ) ) {
-			$this->fail(
-				sprintf(
-					/* translators: %s: field name. */
-					__( '%s is required.', 'solo-booking' ),
-					$this->label( $key )
-				)
-			);
-		}
-	}
-
-	private function isEmail( string $key ): void {
-		if ( ! filter_var( $this->data[ $key ] ?? '', FILTER_VALIDATE_EMAIL ) ) {
-			$this->fail(
-				sprintf(
-					/* translators: %s: field name. */
-					__( '%s must be a valid email address.', 'solo-booking' ),
-					$this->label( $key )
-				)
-			);
-		}
-	}
-
-	private function isInteger( string $key ): void {
-		if ( isset( $this->data[ $key ] ) && filter_var( $this->data[ $key ], FILTER_VALIDATE_INT ) === false ) {
-			$this->fail(
-				sprintf(
-					/* translators: %s: field name. */
-					__( '%s must be an integer.', 'solo-booking' ),
-					$this->label( $key )
-				)
-			);
-		}
-	}
-
-	private function isNumeric( string $key ): void {
-		if ( isset( $this->data[ $key ] ) && ! is_numeric( $this->data[ $key ] ) ) {
-			$this->fail(
-				sprintf(
-					/* translators: %s: field name. */
-					__( '%s must be a number.', 'solo-booking' ),
-					$this->label( $key )
-				)
-			);
-		}
-	}
-
-	private function isDate( string $key ): void {
-		$value = $this->data[ $key ] ?? '';
-		if ( ! preg_match( '/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', $value ) ) {
-			$this->fail(
-				sprintf(
-					/* translators: %s: field name. */
-					__( '%s must be a valid date in YYYY-MM-DD format.', 'solo-booking' ),
-					$this->label( $key )
-				)
-			);
-			return;
-		}
-		if ( ! checkdate( (int) substr( $value, 5, 2 ), (int) substr( $value, 8, 2 ), (int) substr( $value, 0, 4 ) ) ) {
-			$this->fail(
-				sprintf(
-					/* translators: %s: field name. */
-					__( '%s is not a valid calendar date.', 'solo-booking' ),
-					$this->label( $key )
-				)
-			);
-		}
-	}
-
-	private function isTimeRange( string $key ): void {
-		$value = $this->data[ $key ] ?? '';
-		if ( ! preg_match( '/^\d{2}:\d{2}:\d{2}-\d{2}:\d{2}:\d{2}$/', $value ) ) {
-			$this->fail(
-				sprintf(
-					/* translators: %s: field name. */
-					__( '%s must be in HH:MM:SS-HH:MM:SS format.', 'solo-booking' ),
-					$this->label( $key )
-				)
-			);
-			return;
-		}
-		[ $start, $end ] = explode( '-', $value, 2 );
-		// A slot ending at midnight reads "23:30:00-00:00:00"; that end is the day's minute 1440.
-		$from = WallClock::minutes( $start );
-		$to   = '00:00:00' === $end ? WallClock::MIDNIGHT : WallClock::minutes( $end );
-		if ( null === $from || null === $to || $from >= $to ) {
-			$this->fail(
-				sprintf(
-					/* translators: %s: field name. */
-					__( '%s start time must be before end time.', 'solo-booking' ),
-					$this->label( $key )
-				)
-			);
-		}
-	}
-
-	/** A slot's start: "HH:MM", "HH:MM:SS", or a "HH:MM:SS-HH:MM:SS" range. */
-	private function isSlotStart( string $key ): void {
-		$value = $this->data[ $key ] ?? '';
-		if ( preg_match( '/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $value ) ) {
+	/**
+	 * Check for a Y-m-d date that exists in the calendar.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $field Field name.
+	 * @param string $value Field value.
+	 * @return void
+	 */
+	private function checkDate( string $field, string $value ): void {
+		if ( ! preg_match( '/^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', $value, $parts ) ) {
+			/* translators: %s: field name. */
+			$this->fail( __( '%s must be a valid date in YYYY-MM-DD format.', 'solo-booking' ), $field );
 			return;
 		}
 
-		$this->isTimeRange( $key );
-	}
-
-	private function isTimezone( string $key ): void {
-		$value = $this->data[ $key ] ?? '';
-		if ( $value !== '' && ! in_array( $value, timezone_identifiers_list(), true ) ) {
-			$this->fail(
-				sprintf(
-					/* translators: %s: field name. */
-					__( '%s must be a valid IANA timezone.', 'solo-booking' ),
-					$this->label( $key )
-				)
-			);
-		}
-	}
-
-	private function hasMin( string $key, int $min ): void {
-		$value = $this->data[ $key ] ?? null;
-		if ( $value === null ) {
-			return;
-		}
-		if ( $this->measure( $key, $value ) < $min ) {
-			$this->fail(
-				sprintf(
-					/* translators: 1: field name, 2: minimum value. */
-					__( '%1$s must be at least %2$s.', 'solo-booking' ),
-					$this->label( $key ),
-					$min
-				)
-			);
-		}
-	}
-
-	private function hasMax( string $key, int $max ): void {
-		$value = $this->data[ $key ] ?? null;
-		if ( $value === null ) {
-			return;
-		}
-		if ( $this->measure( $key, $value ) > $max ) {
-			$this->fail(
-				sprintf(
-					/* translators: 1: field name, 2: maximum value. */
-					__( '%1$s must not exceed %2$s.', 'solo-booking' ),
-					$this->label( $key ),
-					$max
-				)
-			);
+		if ( ! checkdate( (int) $parts[2], (int) $parts[3], (int) $parts[1] ) ) {
+			/* translators: %s: field name. */
+			$this->fail( __( '%s is not a valid calendar date.', 'solo-booking' ), $field );
 		}
 	}
 
 	/**
-	 * What min:/max: compare against: the numeric value for fields declared
-	 * `integer`/`numeric`, otherwise the string length. Keyed off the field's
-	 * declared rules, not the value's shape — an all-digit phone number is
-	 * still a string whose max: is a length limit.
+	 * Check for a HH:MM:SS-HH:MM:SS range that ends after it starts.
 	 *
-	 * @param mixed $value
+	 * @since 1.0.0
+	 *
+	 * @param string $field Field name.
+	 * @param string $value Field value.
+	 * @return void
+	 */
+	private function checkTimeRange( string $field, string $value ): void {
+		if ( ! preg_match( '/^(\d{2}:\d{2}:\d{2})-(\d{2}:\d{2}:\d{2})$/', $value, $parts ) ) {
+			/* translators: %s: field name. */
+			$this->fail( __( '%s must be in HH:MM:SS-HH:MM:SS format.', 'solo-booking' ), $field );
+			return;
+		}
+
+		// A slot ending at midnight reads "23:30:00-00:00:00"; that end is the day's minute 1440.
+		$start = WallClock::minutes( $parts[1] );
+		$end   = '00:00:00' === $parts[2] ? WallClock::MIDNIGHT : WallClock::minutes( $parts[2] );
+
+		if ( null === $start || null === $end || $start >= $end ) {
+			/* translators: %s: field name. */
+			$this->fail( __( '%s start time must be before end time.', 'solo-booking' ), $field );
+		}
+	}
+
+	/**
+	 * Get what min and max compare against: the value of an integer or numeric field, else the
+	 * length. An all-digit phone number is still text, so the rules decide, not the value.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $field Field name.
+	 * @param mixed  $value Field value.
 	 * @return float|int
 	 */
-	private function measure( string $key, $value ) {
-		$rules     = $this->options[ $key ] ?? [];
-		$isNumeric = in_array( 'integer', $rules, true ) || in_array( 'numeric', $rules, true );
-
-		return $isNumeric ? (float) $value : mb_strlen( (string) $value );
-	}
-
-	private function isIn( string $key, array $allowed ): void {
-		if ( isset( $this->data[ $key ] ) && ! in_array( (string) $this->data[ $key ], $allowed, true ) ) {
-			$this->fail(
-				sprintf(
-					/* translators: 1: field name, 2: allowed values. */
-					__( '%1$s must be one of: %2$s.', 'solo-booking' ),
-					$this->label( $key ),
-					implode( ', ', $allowed )
-				)
-			);
+	private function measure( string $field, $value ) {
+		if ( array_intersect( [ 'integer', 'numeric' ], $this->rules[ $field ] ) ) {
+			return (float) $value;
 		}
+
+		return mb_strlen( (string) $value );
 	}
 
 	/**
-	 * "exists:table,column" — the field's value must match a row in $table's $column.
-	 * $table is the unprefixed table name (e.g. "sb_booking_types"), always supplied by
-	 * the rule definition in code, never by request input.
+	 * Record the failure.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $template  Translated message with a placeholder for the field name.
+	 * @param string $field     Field name.
+	 * @param string $parameter Value for the message's second placeholder.
+	 * @return void
 	 */
-	private function existsInTable( string $key, string $table, string $column ): void {
-		$value = $this->data[ $key ] ?? null;
-		if ( $value === null ) {
-			return;
-		}
+	private function fail( string $template, string $field, string $parameter = '' ): void {
+		$label = $this->labels[ $field ] ?? ucfirst( str_replace( '_', ' ', $field ) );
 
-		if ( ! QueryBuilder::query()->table( $table )->where( $column, $value )->exists() ) {
-			$this->fail(
-				sprintf(
-					/* translators: %s: field name. */
-					__( '%s does not exist.', 'solo-booking' ),
-					$this->label( $key )
-				)
-			);
-		}
-	}
-
-	/**
-	 * "active:table" — the field's value must reference a row in $table (unprefixed name)
-	 * whose `active` column is truthy. Assumes $table has an `active` tinyint(1) column.
-	 */
-	private function isActiveInTable( string $key, string $table ): void {
-		$value = $this->data[ $key ] ?? null;
-		if ( $value === null ) {
-			return;
-		}
-
-		if ( ! QueryBuilder::query()->table( $table )->where( 'id', $value )->where( 'active', 1 )->exists() ) {
-			$this->fail(
-				sprintf(
-					/* translators: %s: field name. */
-					__( '%s is not currently available.', 'solo-booking' ),
-					$this->label( $key )
-				)
-			);
-		}
-	}
-
-	private function label( string $key ): string {
-		return $this->labels[ $key ] ?? ucfirst( str_replace( '_', ' ', $key ) );
-	}
-
-	private function fail( string $message ): void {
-		$this->isValid = false;
-		$this->error   = $message;
+		$this->message = sprintf( $template, $label, $parameter );
 	}
 }

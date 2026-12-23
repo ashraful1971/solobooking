@@ -18,7 +18,7 @@ class ScheduleExceptionTest extends IntegrationTestCase {
 	}
 
 	private function store( array $body ) {
-		return app( ScheduleExceptionController::class )->store( $this->request( $body ) );
+		return $this->callAction( ScheduleExceptionController::class, 'store', $body );
 	}
 
 	public function test_a_date_without_times_blocks_the_whole_local_day(): void {
@@ -49,7 +49,7 @@ class ScheduleExceptionTest extends IntegrationTestCase {
 			]
 		);
 
-		$listed = app( ScheduleExceptionController::class )->index( $this->request() )->get_data()['data'][0];
+		$listed = $this->callAction( ScheduleExceptionController::class, 'index' )->get_data()['data'][0];
 
 		$this->assertSame( 'open', $listed['type'] );
 		$this->assertSame( [ '10:00', '12:30', false ], [ $listed['start'], $listed['end'], $listed['all_day'] ] );
@@ -78,10 +78,10 @@ class ScheduleExceptionTest extends IntegrationTestCase {
 		);
 		$id = ScheduleException::query()->first()->id;
 
-		app( ScheduleExceptionController::class )->destroy( $this->request( [], [ 'id' => $id ] ) );
+		$this->callAction( ScheduleExceptionController::class, 'destroy', [], [ 'id' => $id ] );
 		$this->assertSame( 0, ScheduleException::query()->count() );
 
 		$this->expectException( ModelNotFoundException::class );
-		app( ScheduleExceptionController::class )->destroy( $this->request( [], [ 'id' => $id ] ) );
+		$this->callAction( ScheduleExceptionController::class, 'destroy', [], [ 'id' => $id ] );
 	}
 }

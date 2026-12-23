@@ -130,7 +130,7 @@ class ReminderTest extends IntegrationTestCase {
 		$this->sentMail = [];
 
 		$date = $this->futureDate();
-		app( BookingService::class )->updateFromAdmin(
+		$this->editAsAdmin(
 			$booking->id,
 			[
 				'booking_type_id' => $booking->booking_type_id,
@@ -155,7 +155,7 @@ class ReminderTest extends IntegrationTestCase {
 	public function test_editing_without_changing_the_time_sends_no_reschedule_email(): void {
 		$booking = $this->bookingStartingIn( 20 );
 
-		app( BookingService::class )->updateFromAdmin(
+		$this->editAsAdmin(
 			$booking->id,
 			[
 				'booking_type_id' => $booking->booking_type_id,

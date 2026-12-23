@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\DTOs\AdminBookingData;
+use Techimium\SoloBooking\App\DTOs\PublicBookingData;
+use Techimium\SoloBooking\App\Http\Resources\BookingConfirmationResource;
+use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
-use Techimium\SoloBooking\Core\Http\Request;
+use Techimium\SoloBooking\App\Services\Booking\BookingService;
+use Techimium\SoloBooking\App\Services\Booking\PublicBookingService;
+use Techimium\SoloBooking\Core\Routing\ControllerDispatcher;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_UnitTestCase;
+use function Techimium\SoloBooking\app;
 
 /**
  * The plugin opens its own transactions (DB::transaction), which implicitly commit
@@ -87,8 +94,7 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		$response = rest_get_server()->dispatch( $request );
 		$response->set_data( json_decode( (string) wp_json_encode( $response->get_data() ), true ) );
 
-		// Response::create() reuses one instance, so later calls would rewrite this one.
-		return clone $response;
+		return $response;
 	}
 
 	protected function actAsAdmin(): void {
@@ -144,23 +150,27 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		);
 	}
 
-	protected function request( array $body = [], array $attributes = [] ): Request {
-		$request = new class( $body ) extends Request {
-			private array $payload;
+	/** Book through the public service; the result is what the endpoint would send. */
+	protected function bookPublicly( array $data ): array {
+		$confirmation = app( PublicBookingService::class )->book( PublicBookingData::fromArray( $data ) );
 
-			public function __construct( array $payload ) {
-				$this->payload = $payload;
-			}
+		return BookingConfirmationResource::make( $confirmation )->toArray();
+	}
 
-			public function get_body() {
-				return $this->payload;
-			}
-		};
+	protected function bookAsAdmin( array $data ): Booking {
+		return app( BookingService::class )->createFromAdmin( AdminBookingData::fromArray( $data ) );
+	}
 
-		foreach ( $attributes as $name => $value ) {
-			$request->$name = $value;
-		}
+	protected function editAsAdmin( int $id, array $data ): Booking {
+		return app( BookingService::class )->updateFromAdmin( $id, AdminBookingData::fromArray( $data ) );
+	}
 
-		return $request;
+	/** Run a controller method the way the router does, without middleware; exceptions reach the test. */
+	protected function callAction( string $controller, string $method, array $body = [], array $urlParams = [] ): WP_REST_Response {
+		$request = new WP_REST_Request( 'POST' );
+		$request->set_body_params( $body );
+		$request->set_url_params( array_map( 'strval', $urlParams ) );
+
+		return app( ControllerDispatcher::class )->dispatch( $controller, $method, $request );
 	}
 }

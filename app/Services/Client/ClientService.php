@@ -7,6 +7,8 @@ namespace Techimium\SoloBooking\App\Services\Client;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\DTOs\ClientFilters;
+use Techimium\SoloBooking\App\DTOs\Pagination;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
 use Techimium\SoloBooking\App\Support\Period;
@@ -24,15 +26,13 @@ class ClientService {
 		$this->tz = $tz;
 	}
 
-	/** @param array{search:string, filter:string, sort:string, direction:string} $params */
-	public function directory( array $params, string $now ): QueryBuilder {
-		return Booking::query()->clientDirectory( $params['search'], $params['filter'], $params['sort'], $params['direction'], $now );
+	public function directory( ClientFilters $filters, string $now ): QueryBuilder {
+		return Booking::query()->clientDirectory( $filters->search, $filters->filter, $filters->sort, $filters->direction, $now );
 	}
 
-	/** @param array{page:int, per_page:int, search:string, filter:string, sort:string, direction:string} $params */
-	public function list( array $params ): array {
+	public function list( ClientFilters $filters, Pagination $pagination ): array {
 		$now  = gmdate( 'Y-m-d H:i:s' );
-		$page = $this->directory( $params, $now )->paginate( $params['page'], $params['per_page'] );
+		$page = $this->directory( $filters, $now )->paginate( $pagination->page, $pagination->perPage );
 
 		$page['results'] = $this->rows( $page['results'] );
 		$page['meta']    = [

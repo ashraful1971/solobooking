@@ -60,13 +60,12 @@ class Application extends Container {
 	/**
 	 * Constructor.
 	 *
-	 * Sets the timezone according to the option in WordPress
-	 *
-	 * @return void
+	 * @since 1.0.0
 	 */
 	public function __construct() {
 		// Make the application itself resolvable from the container
 		$this->instance( self::class, $this );
+		$this->instance( Container::class, $this );
 	}
 
 	/**

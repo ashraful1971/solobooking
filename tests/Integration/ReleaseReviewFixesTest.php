@@ -183,10 +183,10 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		];
 
 		$service = app( BookingService::class );
-		$booking = $service->createFromAdmin( array_merge( $payload, [ 'payment_status' => 'unpaid' ] ) );
+		$booking = $this->bookAsAdmin( array_merge( $payload, [ 'payment_status' => 'unpaid' ] ) );
 		$this->assertSame( 0, $booking->paid_amount );
 
-		$repriced = $service->updateFromAdmin( $booking->id, array_merge( $payload, [ 'booking_type_id' => $other->id ] ) );
+		$repriced = $this->editAsAdmin( $booking->id, array_merge( $payload, [ 'booking_type_id' => $other->id ] ) );
 
 		$this->assertSame( 1000, $repriced->amount );
 		$this->assertSame( 0, $repriced->paid_amount );
@@ -231,7 +231,7 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		$type = $this->createBookingType( [ 'price' => 1000, 'deposit_amount' => 30 ] );
 
 		try {
-			app( BookingService::class )->createFromPublic(
+			$this->bookPublicly(
 				[
 					'booking_type_id' => $type->id,
 					'name'            => 'Jane',
@@ -270,7 +270,7 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		);
 		$type = $this->createBookingType();
 
-		$result = app( BookingService::class )->createFromPublic(
+		$result = $this->bookPublicly(
 			[
 				'booking_type_id' => $type->id,
 				'name'            => 'Jane',

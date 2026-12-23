@@ -6,11 +6,13 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Techimium\SoloBooking\App\Http\Requests\BookingTypeRequest;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
+use WP_REST_Request;
 
 class BookingTypeRequestTest extends IntegrationTestCase {
 
 	private function validate( array $overrides ): array {
-		return ( new BookingTypeRequest() )->validate(
+		$request = new WP_REST_Request( 'POST' );
+		$request->set_body_params(
 			array_merge(
 				[
 					'name'           => 'Cut',
@@ -22,6 +24,11 @@ class BookingTypeRequestTest extends IntegrationTestCase {
 				$overrides
 			)
 		);
+
+		$form = BookingTypeRequest::fromWordPress( $request );
+		$form->validateResolved();
+
+		return $form->validated();
 	}
 
 	private function assertInvalid( array $overrides ): void {

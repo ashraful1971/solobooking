@@ -43,37 +43,6 @@ require_once __DIR__ . '/vendor/autoload.php';
 // Namespaced helper functions
 require_once __DIR__ . '/core/helpers.php';
 
-// Routes
-require_once __DIR__ . '/routes/api.php';
-
-// Imports
-
-use Techimium\SoloBooking\App\Hooks\Actions\EnqueueScriptsAdmin;
-use Techimium\SoloBooking\App\Hooks\Actions\ExpirePendingBookings;
-use Techimium\SoloBooking\App\Hooks\Actions\RegisterAdminMenu;
-use Techimium\SoloBooking\App\Hooks\Actions\RegisterBlocks;
-use Techimium\SoloBooking\App\Hooks\Actions\RegisterPrivacyHooks;
-use Techimium\SoloBooking\App\Hooks\Actions\RegisterRestApi;
-use Techimium\SoloBooking\App\Hooks\Actions\SendBookingNotification;
-use Techimium\SoloBooking\App\Hooks\Actions\SendBookingReminders;
-use Techimium\SoloBooking\App\Hooks\Actions\SendCancellationNotification;
-use Techimium\SoloBooking\App\Hooks\Actions\SendPaymentConfirmation;
-use Techimium\SoloBooking\App\Hooks\Actions\SendPaymentConflictNotification;
-use Techimium\SoloBooking\App\Hooks\Actions\SendRescheduleNotification;
-use Techimium\SoloBooking\App\Hooks\Activation\ScheduleCronJobs;
-use Techimium\SoloBooking\App\Hooks\Activation\SeedDefaultOptions;
-use Techimium\SoloBooking\App\Hooks\Deactivation\FlushRewriteRules;
-use Techimium\SoloBooking\App\Hooks\Deactivation\UnscheduleCronJobs;
-use Techimium\SoloBooking\App\Hooks\Filters\AddAdminBodyClass;
-use Techimium\SoloBooking\App\Shortcodes\BookingForm;
-use Techimium\SoloBooking\Core\Foundation\Application;
-use Techimium\SoloBooking\Core\View\View;
-use Techimium\SoloBooking\Database\Migrations\CreateBookingsTable;
-use Techimium\SoloBooking\Database\Migrations\CreateBookingTypesTable;
-use Techimium\SoloBooking\Database\Migrations\CreateOptionsTable;
-use Techimium\SoloBooking\Database\Migrations\CreatePaymentsTable;
-use Techimium\SoloBooking\Database\Migrations\CreateScheduleExceptionsTable;
-
 // Constants
 define( 'SOLO_BOOKING_VERSION', '1.0.0' );
 define( 'SOLO_BOOKING_PLUGIN_FILE', __FILE__ );
@@ -81,54 +50,5 @@ define( 'SOLO_BOOKING_WORKING_DIRECTORY', dirname( SOLO_BOOKING_PLUGIN_FILE ) );
 define( 'SOLO_BOOKING_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SOLO_BOOKING_PLUGIN_URL', plugins_url( '', __FILE__ ) );
 
-View::setPluginPath( __DIR__ . '/resources/views' );
-View::setThemePath( get_stylesheet_directory() . '/solo-booking' );
-
-
-// App Class
-Application::getInstance()
-	->withActivationActions(
-		[
-			SeedDefaultOptions::class,
-			ScheduleCronJobs::class,
-		]
-	)
-	->withDeactivationActions(
-		[
-			FlushRewriteRules::class,
-			UnscheduleCronJobs::class,
-		]
-	)
-	->withMigrations(
-		[
-			// Bookings come last: their foreign keys point at booking types and payments.
-			CreateBookingTypesTable::class,
-			CreatePaymentsTable::class,
-			CreateOptionsTable::class,
-			CreateScheduleExceptionsTable::class,
-			CreateBookingsTable::class,
-		]
-	)
-	->withHooks(
-		[
-			RegisterAdminMenu::class,
-			RegisterRestApi::class,
-			EnqueueScriptsAdmin::class,
-			AddAdminBodyClass::class,
-			ExpirePendingBookings::class,
-			SendBookingNotification::class,
-			SendCancellationNotification::class,
-			SendRescheduleNotification::class,
-			SendBookingReminders::class,
-			SendPaymentConfirmation::class,
-			SendPaymentConflictNotification::class,
-			RegisterPrivacyHooks::class,
-			RegisterBlocks::class,
-		]
-	)
-	->withShortcodes(
-		[
-			BookingForm::class,
-		]
-	)
-	->boot();
+// Application
+( require __DIR__ . '/bootstrap/app.php' )->boot();

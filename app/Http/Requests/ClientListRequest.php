@@ -6,14 +6,25 @@ namespace Techimium\SoloBooking\App\Http\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\DTOs\ClientFilters;
+use Techimium\SoloBooking\App\DTOs\Pagination;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\Core\Http\FormRequest;
 
+/**
+ * The client directory's filters, order and page.
+ *
+ * @since 1.0.0
+ */
 class ClientListRequest extends FormRequest {
 
-	public const DEFAULT_PER_PAGE = 10;
-	public const MAX_PER_PAGE     = 100;
-
+	/**
+	 * Get the translated field names used in validation messages.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string,string>
+	 */
 	public function labels(): array {
 		return [
 			'page'      => __( 'Page', 'solo-booking' ),
@@ -25,10 +36,17 @@ class ClientListRequest extends FormRequest {
 		];
 	}
 
+	/**
+	 * Get the validation rules.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string,string[]>
+	 */
 	public function rules(): array {
 		return [
 			'page'      => [ 'nullable', 'integer', 'min:1' ],
-			'per_page'  => [ 'nullable', 'integer', 'min:1', 'max:' . self::MAX_PER_PAGE ],
+			'per_page'  => [ 'nullable', 'integer', 'min:1', 'max:' . Pagination::MAX_PER_PAGE ],
 			'search'    => [ 'nullable', 'max:100' ],
 			'filter'    => [ 'nullable', 'in:all,returning,unbooked' ],
 			'sort'      => [ 'nullable', 'in:' . implode( ',', array_keys( Booking::CLIENT_SORTABLE ) ) ],
@@ -37,19 +55,29 @@ class ClientListRequest extends FormRequest {
 	}
 
 	/**
-	 * @return array{page:int, per_page:int, search:string, filter:string, sort:string, direction:string}
-	 * @throws \Techimium\SoloBooking\Core\Exceptions\ValidationException
+	 * Get the filters.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return ClientFilters
 	 */
-	public function validate( array $data ): array {
-		$valid = parent::validate( $data );
+	public function toDto(): ClientFilters {
+		return new ClientFilters(
+			$this->string( 'search' ),
+			$this->string( 'filter', 'all' ),
+			$this->string( 'sort', 'next' ),
+			$this->string( 'direction', 'asc' )
+		);
+	}
 
-		return [
-			'page'      => max( 1, (int) ( $valid['page'] ?? 1 ) ),
-			'per_page'  => (int) ( $valid['per_page'] ?? 0 ) ?: self::DEFAULT_PER_PAGE,
-			'search'    => trim( (string) ( $valid['search'] ?? '' ) ),
-			'filter'    => (string) ( $valid['filter'] ?? '' ) ?: 'all',
-			'sort'      => (string) ( $valid['sort'] ?? '' ) ?: 'next',
-			'direction' => (string) ( $valid['direction'] ?? '' ) ?: 'asc',
-		];
+	/**
+	 * Get the page to show.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return Pagination
+	 */
+	public function pagination(): Pagination {
+		return new Pagination( $this->integer( 'page', 1 ), $this->integer( 'per_page' ) );
 	}
 }

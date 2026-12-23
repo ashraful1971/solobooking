@@ -9,7 +9,6 @@ use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\ScheduleException;
-use Techimium\SoloBooking\App\Services\Booking\BookingService;
 use Techimium\SoloBooking\Core\Support\WallClock;
 use function Techimium\SoloBooking\app;
 
@@ -236,7 +235,7 @@ class SettingsApiTest extends IntegrationTestCase {
 		$short = $this->dispatch( 'GET', '/bookings/slots', $args + [ 'type' => $half->id ] )->get_data()['data'][ $date ];
 		$this->assertContains( '23:30:00-00:00:00', $short );
 
-		$result  = app( BookingService::class )->createFromPublic(
+		$result  = $this->bookPublicly(
 			$this->publicPayload( $half, '23:30:00-00:00:00', [ 'payment_method' => PaymentMethod::CASH ] )
 		);
 		$booking = Booking::findOrFail( (int) $result['booking_id'] );

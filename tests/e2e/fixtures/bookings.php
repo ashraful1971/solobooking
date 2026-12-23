@@ -13,6 +13,7 @@
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
+use Techimium\SoloBooking\App\DTOs\AdminBookingData;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Payment;
@@ -33,15 +34,17 @@ switch ( $action ) {
 	case 'seed':
 		$type    = BookingType::offered()->first();
 		$booking = app( BookingService::class )->createFromAdmin(
-			[
-				'booking_type_id' => $type->id,
-				'name'            => 'E2E Seeded',
-				'phone'           => '5550100',
-				'email'           => $args[1],
-				'date'            => $args[2],
-				'start_time'      => $args[3],
-				'payment_status'  => isset( $args[4] ) && 'paid' === $args[4] ? 'paid' : 'unpaid',
-			]
+			AdminBookingData::fromArray(
+				[
+					'booking_type_id' => $type->id,
+					'name'            => 'E2E Seeded',
+					'phone'           => '5550100',
+					'email'           => $args[1],
+					'date'            => $args[2],
+					'start_time'      => $args[3],
+					'payment_status'  => isset( $args[4] ) && 'paid' === $args[4] ? 'paid' : 'unpaid',
+				]
+			)
 		);
 		$out     = [ 'id' => $booking->id, 'manage_url' => app( ManageLinks::class )->url( $booking ) ];
 		break;

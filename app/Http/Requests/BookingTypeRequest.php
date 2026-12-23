@@ -13,6 +13,7 @@ use Techimium\SoloBooking\App\Support\Money;
 use Techimium\SoloBooking\App\Support\Pricing;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use Techimium\SoloBooking\Core\Http\FormRequest;
+use function Techimium\SoloBooking\app;
 
 class BookingTypeRequest extends FormRequest {
 
@@ -45,32 +46,32 @@ class BookingTypeRequest extends FormRequest {
 	}
 
 	/**
-	 * Price and fixed deposit are integer cents; a percent deposit is a whole
-	 * percentage. The cross-field limits can't be expressed as single-field rules.
+	 * Check the deposit against the price. Price and fixed deposit are in minor units; a percent
+	 * deposit is a whole percentage.
 	 *
-	 * @throws ValidationException
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 * @throws ValidationException When the deposit is too high, or too low to charge a card.
 	 */
-	public function validate( array $data ): array {
-		$validated = parent::validate( $data );
-
-		$type    = $validated['deposit_type'] ?? DepositType::FIXED;
-		$deposit = (int) ( $validated['deposit_amount'] ?? 0 );
+	protected function passedValidation(): void {
+		$type    = $this->string( 'deposit_type', DepositType::FIXED );
+		$price   = $this->integer( 'price' );
+		$deposit = $this->integer( 'deposit_amount' );
 
 		if ( DepositType::PERCENT === $type && $deposit > 100 ) {
 			throw new ValidationException( esc_html__( 'A percentage deposit must be between 0 and 100.', 'solo-booking' ) );
 		}
 
-		if ( DepositType::FIXED === $type && $deposit > (int) ( $validated['price'] ?? 0 ) ) {
+		if ( DepositType::FIXED === $type && $deposit > $price ) {
 			throw new ValidationException( esc_html__( 'The deposit cannot be more than the price.', 'solo-booking' ) );
 		}
 
-		$payable = Pricing::deposit( (int) ( $validated['price'] ?? 0 ), (string) $type, $deposit );
+		$payable = Pricing::deposit( $price, $type, $deposit );
 
-		if ( $payable > 0 && $payable < PaymentSettings::MIN_CARD_CHARGE && ( new PaymentSettings() )->acceptsCard() ) {
+		if ( $payable > 0 && $payable < PaymentSettings::MIN_CARD_CHARGE && app( PaymentSettings::class )->acceptsCard() ) {
 			/* translators: %s: formatted minimum charge */
 			throw new ValidationException( esc_html( sprintf( __( 'Card payments need a deposit of at least %s. Raise the deposit, or set it to zero.', 'solo-booking' ), Money::format( PaymentSettings::MIN_CARD_CHARGE, BusinessProfile::currency() ) ) ) );
 		}
-
-		return $validated;
 	}
 }

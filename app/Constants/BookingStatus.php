@@ -14,6 +14,9 @@ final class BookingStatus {
 	const CANCELLED = 'cancelled';
 	const EXPIRED   = 'expired';
 
+	/** Every status. */
+	const ALL = [ self::PENDING, self::APPROVED, self::REJECTED, self::CANCELLED, self::EXPIRED ];
+
 	/** Statuses whose booking keeps its time slot. */
 	const HOLDING_SLOT = [ self::APPROVED, self::PENDING ];
 

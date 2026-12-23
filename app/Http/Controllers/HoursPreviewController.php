@@ -8,34 +8,43 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Http\Requests\HoursPreviewRequest;
 use Techimium\SoloBooking\App\Services\Schedule\BusinessHours;
-use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
-use Techimium\SoloBooking\App\Support\Period;
-use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\Core\Http\Response;
 
+/**
+ * Preview of unsaved business hours.
+ *
+ * @since 1.0.0
+ */
 class HoursPreviewController {
 
+	/**
+	 * Projects hours onto dates.
+	 *
+	 * @since 1.0.0
+	 * @var BusinessHours
+	 */
 	private BusinessHours $hours;
 
-	private TimezoneService $tz;
-
-	public function __construct( BusinessHours $hours, TimezoneService $tz ) {
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param BusinessHours $hours Projects hours onto dates.
+	 */
+	public function __construct( BusinessHours $hours ) {
 		$this->hours = $hours;
-		$this->tz    = $tz;
 	}
 
-	public function store( Request $request ): Response {
-		$body  = $request->get_body();
-		$input = ( new HoursPreviewRequest() )->validate( is_array( $body ) ? $body : [] );
-		$range = Period::between( $input['dates'][0], end( $input['dates'] ), $this->tz );
-		$all   = $this->hours->preview( $range, $input['weekly'], $input['staged'], $input['skip'] );
-
-		return Response::create()->json(
-			[
-				'success' => true,
-				'data'    => array_intersect_key( $all, array_flip( $input['dates'] ) ),
-			],
-			Response::OK
-		);
+	/**
+	 * Get the open hours of each requested day.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param HoursPreviewRequest $request The request.
+	 * @return Response
+	 */
+	public function store( HoursPreviewRequest $request ): Response {
+		return Response::success( $this->hours->previewDates( $request->toDto() ) );
 	}
 }

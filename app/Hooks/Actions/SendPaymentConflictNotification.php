@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\App\Hooks\Actions;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\HookName;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Booking\BookingMailer;
 use Techimium\SoloBooking\Core\WordPress\Hook;
@@ -15,7 +16,7 @@ use function Techimium\SoloBooking\app;
 class SendPaymentConflictNotification extends Hook {
 
 	public function getName() {
-		return 'solo_booking/payment_conflict';
+		return HookName::PAYMENT_CONFLICT;
 	}
 
 	public function getType() {

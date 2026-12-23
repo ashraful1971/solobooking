@@ -12,20 +12,21 @@ use Techimium\SoloBooking\App\Models\Option;
 
 class Stripe implements PaymentGateway {
 
-	private StripeClient $client;
+	private PaymentSettings $settings;
 
-	public function __construct() {
-		$this->client = new StripeClient( Option::get( 'stripe_secret_key' ) );
+	public function __construct( PaymentSettings $settings ) {
+		$this->settings = $settings;
 	}
 
 	/** @return array{id: string, client_secret: string} */
 	public function create( int $amount, string $orderId ): array {
-		$site = substr( hash( 'sha256', home_url() ), 0, 12 );
+		$site   = substr( hash( 'sha256', home_url() ), 0, 12 );
+		$client = new StripeClient( Option::get( 'stripe_secret_key' ) );
 
-		$response = $this->client->paymentIntents->create(
+		$response = $client->paymentIntents->create(
 			[
 				'amount'               => $amount,
-				'currency'             => ( new PaymentSettings() )->currency(),
+				'currency'             => $this->settings->currency(),
 				'payment_method_types' => [ 'card' ],
 				'metadata'             => [
 					'sb_booking_id' => $orderId,

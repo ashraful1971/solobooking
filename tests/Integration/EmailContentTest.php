@@ -111,14 +111,14 @@ class EmailContentTest extends IntegrationTestCase {
 	}
 
 	public function test_saving_sanitizes_and_limits_email_content(): void {
-		app( OptionController::class )->store(
-			$this->request(
-				[
-					'email_reminder_subject' => "<b>Hello</b>\nthere " . str_repeat( 'a', 300 ),
-					'email_reminder_message' => "<b>Line one</b>\nLine two " . str_repeat( 'b', 2100 ),
-					'email_unknown_subject'  => 'nope',
-				]
-			)
+		$this->callAction(
+			OptionController::class,
+			'store',
+			[
+				'email_reminder_subject' => "<b>Hello</b>\nthere " . str_repeat( 'a', 300 ),
+				'email_reminder_message' => "<b>Line one</b>\nLine two " . str_repeat( 'b', 2100 ),
+				'email_unknown_subject'  => 'nope',
+			]
 		);
 
 		$subject = Option::get( 'email_reminder_subject' );
@@ -131,14 +131,14 @@ class EmailContentTest extends IntegrationTestCase {
 	}
 
 	public function test_options_response_exposes_the_defaults(): void {
-		$data = app( OptionController::class )->index( $this->request( [] ) )->get_data();
+		$data = $this->callAction( OptionController::class, 'index', [] )->get_data();
 
 		$this->assertSame( 'Your booking is confirmed', $data['email_defaults']['confirmation']['subject'] );
 		$this->assertArrayHasKey( 'message', $data['email_defaults']['cancellation'] );
 	}
 
 	public function test_options_response_lists_the_placeholders_the_mailer_fills(): void {
-		$data = app( OptionController::class )->index( $this->request( [] ) )->get_data();
+		$data = $this->callAction( OptionController::class, 'index', [] )->get_data();
 		$this->assertSame( EmailTemplates::PLACEHOLDERS, $data['email_placeholders'] );
 
 		$method = new \ReflectionMethod( BookingMailer::class, 'placeholders' );

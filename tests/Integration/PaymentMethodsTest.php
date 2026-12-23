@@ -9,7 +9,6 @@ use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\App\Services\Booking\BookingService;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use function Techimium\SoloBooking\app;
 
@@ -17,7 +16,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 
 	public function test_cash_booking_is_approved_with_a_pending_payment_and_nothing_received(): void {
 		$type   = $this->createBookingType();
-		$result = app( BookingService::class )->createFromPublic(
+		$result = $this->bookPublicly(
 			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::CASH ] )
 		);
 
@@ -34,7 +33,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 	public function test_cash_is_accepted_by_default_when_the_option_is_unset(): void {
 		$type = $this->createBookingType();
 
-		$result = app( BookingService::class )->createFromPublic(
+		$result = $this->bookPublicly(
 			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::CASH ] )
 		);
 
@@ -47,7 +46,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 
 		$this->expectException( ValidationException::class );
 
-		app( BookingService::class )->createFromPublic(
+		$this->bookPublicly(
 			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::CASH ] )
 		);
 	}
@@ -57,7 +56,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 		$type = $this->createBookingType();
 
 		try {
-			app( BookingService::class )->createFromPublic(
+			$this->bookPublicly(
 				$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::CASH ] )
 			);
 		} catch ( ValidationException $e ) {
@@ -73,7 +72,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 
 		$this->expectException( ValidationException::class );
 
-		app( BookingService::class )->createFromPublic(
+		$this->bookPublicly(
 			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::STRIPE ] )
 		);
 	}
@@ -84,7 +83,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 
 		$this->expectException( ValidationException::class );
 
-		app( BookingService::class )->createFromPublic(
+		$this->bookPublicly(
 			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::STRIPE ] )
 		);
 	}
@@ -113,7 +112,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 
 		$this->expectException( ValidationException::class );
 
-		app( BookingService::class )->createFromPublic(
+		$this->bookPublicly(
 			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::STRIPE ] )
 		);
 	}

@@ -7,11 +7,15 @@ namespace Techimium\SoloBooking\App\Services\Schedule;
 defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
+use Techimium\SoloBooking\App\DTOs\TimeSlot;
 use Techimium\SoloBooking\App\Exceptions\SlotUnavailableException;
 use Techimium\SoloBooking\App\Models\Booking;
+use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Support\Period;
+use Techimium\SoloBooking\Core\Exceptions\ModelNotFoundException;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
+use Techimium\SoloBooking\Core\Http\Response;
 
 /**
  * Owns availability/slot generation: building the configured SlotGenerator,
@@ -31,8 +35,72 @@ class SlotService {
 		$this->hours = $hours;
 	}
 
+	/**
+	 * Get a month of offered times for a service picked by id.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int         $bookingTypeId    The service.
+	 * @param string|null $month            Month as Y-m (brought into range), or null for the current one.
+	 * @param int|null    $excludeBookingId Booking whose own time counts as free.
+	 * @return array<string,string[]> Date => slots.
+	 * @throws ModelNotFoundException When the service does not exist.
+	 */
+	public function month( int $bookingTypeId, ?string $month = null, ?int $excludeBookingId = null ): array {
+		$bookingType = $this->findService( $bookingTypeId );
+
+		[ $year, $number ] = array_map( 'intval', explode( '-', $month ?? $this->currentMonth() ) );
+
+		return $this->getMonthlySlots( $bookingType, max( 1, min( 12, $number ) ), max( 2020, min( 2100, $year ) ), $excludeBookingId );
+	}
+
+	/**
+	 * Get the next day with an open time for a service picked by id.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int      $bookingTypeId    The service.
+	 * @param string   $afterDate        Day to search from, not included, Y-m-d.
+	 * @param int|null $excludeBookingId Booking whose own time counts as free.
+	 * @return string|null Y-m-d, or null when nothing is open.
+	 * @throws ModelNotFoundException When the service does not exist.
+	 */
+	public function nextDate( int $bookingTypeId, string $afterDate, ?int $excludeBookingId = null ): ?string {
+		return $this->nextAvailableDate( $this->findService( $bookingTypeId ), $afterDate, $excludeBookingId );
+	}
+
+	/**
+	 * Get the current business-local month.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string Y-m.
+	 */
+	public function currentMonth(): string {
+		return ( new DateTimeImmutable( 'now', $this->tz->getBusinessTimezone() ) )->format( 'Y-m' );
+	}
+
+	/**
+	 * Get the service times are asked for.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $id Service id.
+	 * @return BookingType
+	 * @throws ModelNotFoundException When it does not exist.
+	 */
+	private function findService( int $id ): BookingType {
+		$bookingType = BookingType::find( $id );
+
+		if ( null === $bookingType ) {
+			throw new ModelNotFoundException( esc_html__( 'Unknown service.', 'solo-booking' ) );
+		}
+
+		return $bookingType;
+	}
+
 	/** A month of offered slots; $excludeBookingId (admin edits) frees that booking's own time. */
-	public function getMonthlySlots( object $bookingType, int $month, int $year, ?int $excludeBookingId = null ): array {
+	public function getMonthlySlots( BookingType $bookingType, int $month, int $year, ?int $excludeBookingId = null ): array {
 		$cacheKey = sprintf( 'sb_slots_%s_%d_%d_%d', $this->cacheVersion(), $bookingType->id, $year, $month )
 			. ( null === $excludeBookingId ? '' : '_x' . $excludeBookingId );
 		$cached   = get_transient( $cacheKey );
@@ -53,7 +121,7 @@ class SlotService {
 	 * The first local date after $afterDate with at least one open slot, walking months while
 	 * they start inside the booking window (today + max_advance days); null when none is left.
 	 */
-	public function nextAvailableDate( object $bookingType, string $afterDate, ?int $excludeBookingId = null ): ?string {
+	public function nextAvailableDate( BookingType $bookingType, string $afterDate, ?int $excludeBookingId = null ): ?string {
 		$tz     = $this->tz->getBusinessTimezone();
 		$limit  = ( new DateTimeImmutable( 'now', $tz ) )
 			->modify( '+' . max( 0, (int) ( Option::get( 'max_advance' ) ?? 30 ) ) . ' days' )
@@ -90,7 +158,7 @@ class SlotService {
 	 * Minutes to keep free after a booking of this type: the per-service buffer,
 	 * falling back to the global buffer_after option.
 	 */
-	public function bufferMinutes( object $bookingType ): int {
+	public function bufferMinutes( BookingType $bookingType ): int {
 		$buffer = (int) ( $bookingType->buffer_time ?? 0 );
 
 		return $buffer > 0 ? $buffer : $this->defaultBufferMinutes();
@@ -133,39 +201,58 @@ class SlotService {
 	}
 
 	/**
-	 * Verify a requested slot is genuinely offered — correct hours, duration, an
-	 * open (non-blocked) day, and within the notice/advance window. This is the
-	 * server-side guard against crafted requests; it deliberately ignores existing
-	 * bookings, since slot conflicts are resolved separately under the booking lock.
+	 * Turn a requested date and start time into the appointment's exact time. The end comes from the
+	 * service's duration, never from the client.
 	 *
-	 * @throws ValidationException
+	 * @since 1.0.0
+	 *
+	 * @param BookingType $bookingType The service.
+	 * @param string      $date        Business-local date, Y-m-d.
+	 * @param string      $startTime   Start as H:i, H:i:s or a slot range.
+	 * @return TimeSlot
+	 * @throws ValidationException When that time does not exist, e.g. in a spring-forward gap.
 	 */
-	public function assertBookable( object $bookingType, string $date, string $startTime, ?int $excludeBookingId = null ): void {
-		$parsed = $this->tz->parseWallTime( $date, explode( '-', $startTime, 2 )[0] );
+	public function resolve( BookingType $bookingType, string $date, string $startTime ): TimeSlot {
+		$time  = explode( '-', $startTime, 2 )[0];
+		$start = $this->tz->parseWallTime( $date, 5 === strlen( $time ) ? $time . ':00' : $time );
 
-		if ( $parsed === null ) {
+		if ( null === $start ) {
 			throw new ValidationException( esc_html__( 'Invalid or unavailable time slot.', 'solo-booking' ) );
 		}
 
-		$month = (int) $parsed->format( 'n' );
-		$year  = (int) $parsed->format( 'Y' );
-		// A reschedule checks against the other bookings too, as the admin picker offers them.
+		return new TimeSlot( $start, $start->modify( "+{$bookingType->duration} minute" ) );
+	}
+
+	/**
+	 * Check that the business offers this time: its hours, an open day, and the notice and advance
+	 * limits. Other bookings count only when moving one; a new booking's conflicts are settled by
+	 * SlotGuard, under the lock.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param BookingType $bookingType      The service.
+	 * @param TimeSlot    $slot             The time.
+	 * @param int|null    $excludeBookingId Booking being moved.
+	 * @return void
+	 * @throws SlotUnavailableException When the time is not offered.
+	 */
+	public function assertBookable( BookingType $bookingType, TimeSlot $slot, ?int $excludeBookingId = null ): void {
+		$month  = (int) $slot->start->format( 'n' );
+		$year   = (int) $slot->start->format( 'Y' );
 		$booked = null === $excludeBookingId ? [] : $this->bookedRanges( $this->bufferMinutes( $bookingType ), $month, $year, $excludeBookingId );
 		$slots  = $this->buildGenerator( $bookingType, $month, $year, $booked )->generateMonthlySlots();
 
 		$offeredStarts = array_map(
-			static function ( string $slot ): string {
-				return explode( '-', $slot, 2 )[0];
-			},
-			$slots[ $date ] ?? []
+			static fn ( string $offered ) => explode( '-', $offered, 2 )[0],
+			$slots[ $slot->start->format( 'Y-m-d' ) ] ?? []
 		);
 
-		if ( ! in_array( $parsed->format( 'H:i:s' ), $offeredStarts, true ) ) {
-			throw new SlotUnavailableException( esc_html__( 'The selected time is no longer available.', 'solo-booking' ), null === $excludeBookingId ? 422 : 409 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- status code.
+		if ( ! in_array( $slot->start->format( 'H:i:s' ), $offeredStarts, true ) ) {
+			throw new SlotUnavailableException( esc_html__( 'The selected time is no longer available.', 'solo-booking' ), null === $excludeBookingId ? Response::UNPROCESSABLE_ENTITY : Response::CONFLICT ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- status code.
 		}
 	}
 
-	private function buildGenerator( object $bookingType, int $month, int $year, array $booked ): SlotGenerator {
+	private function buildGenerator( BookingType $bookingType, int $month, int $year, array $booked ): SlotGenerator {
 		$first   = sprintf( '%04d-%02d-01', $year, $month );
 		$period  = Period::between( $first, gmdate( 'Y-m-t', (int) strtotime( $first . ' UTC' ) ), $this->tz );
 		$sources = $this->hours->sources( $period );
