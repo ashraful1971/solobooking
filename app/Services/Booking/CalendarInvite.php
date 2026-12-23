@@ -56,10 +56,10 @@ class CalendarInvite {
 			is_string( $host ) ? $host : 'solo-booking',
 			(string) get_option( 'admin_email' ),
 			/* translators: 1: customer name, 2: business name */
-			sprintf( __( 'Booking for %1$s with %2$s.', 'solo-booking' ), (string) $booking->name, (string) get_bloginfo( 'name' ) )
+			sprintf( __( 'Booking for %1$s with %2$s.', 'solo-booking' ), $booking->name, (string) get_bloginfo( 'name' ) )
 		);
 
-		$path = trailingslashit( get_temp_dir() ) . 'solo-booking-' . (int) $booking->id . '-' . wp_generate_password( 8, false ) . '.ics';
+		$path = trailingslashit( get_temp_dir() ) . 'solo-booking-' . $booking->id . '-' . wp_generate_password( 8, false ) . '.ics';
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- transient .ics in the system temp dir
 		return false !== file_put_contents( $path, $ics ) ? $path : null;

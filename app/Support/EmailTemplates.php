@@ -158,7 +158,7 @@ final class EmailTemplates {
 	 * @since 1.0.0
 	 *
 	 * @param string $kind  One of EmailTemplates::KINDS.
-	 * @param string $field Name of the setting.
+	 * @param string $field `subject` or `message`.
 	 * @return string
 	 */
 	private static function text( string $kind, string $field ): string {

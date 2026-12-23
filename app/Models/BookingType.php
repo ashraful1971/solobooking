@@ -170,13 +170,13 @@ class BookingType extends Model {
 	public function assignTileColor(): self {
 		$others = array_map(
 			static fn ( self $other ) => [
-				'name'       => (string) $other->name,
+				'name'       => $other->name,
 				'tile_color' => $other->tile_color,
 			],
 			static::query()->where( 'id', '!=', $this->id )->get()
 		);
 
-		return $this->update( [ 'tile_color' => TileColor::pick( (int) $this->id, (string) $this->name, $others ) ] );
+		return $this->update( [ 'tile_color' => TileColor::pick( $this->id, $this->name, $others ) ] );
 	}
 
 	/**

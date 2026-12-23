@@ -28,7 +28,7 @@ abstract class Shortcode {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @return void
+	 * @return string
 	 * @throws Exception
 	 */
 	public function getName(): string {

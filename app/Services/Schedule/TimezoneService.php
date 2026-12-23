@@ -82,7 +82,7 @@ class TimezoneService {
 	 * @since 1.0.0
 	 *
 	 * @param string $date Business-local date, Y-m-d.
-	 * @param string $time Time of day, H:i or H:i:s.
+	 * @param string $time Time of day, H:i:s.
 	 * @return DateTimeImmutable|null
 	 */
 	public function parseWallTime( string $date, string $time ): ?DateTimeImmutable {
@@ -122,7 +122,7 @@ class TimezoneService {
 	 * @since 1.0.0
 	 *
 	 * @param string $date Business-local date, Y-m-d.
-	 * @param string $time Time of day, H:i or H:i:s.
+	 * @param string $time Time of day, H:i:s.
 	 * @return DateTimeImmutable|null
 	 */
 	public function toUtc( string $date, string $time ): ?DateTimeImmutable {

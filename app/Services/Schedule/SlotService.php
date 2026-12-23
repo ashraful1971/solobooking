@@ -377,7 +377,7 @@ class SlotService {
 		return new SlotGenerator(
 			$sources['weekly'],
 			$customAvailability,
-			(int) $bookingType->duration,
+			$bookingType->duration,
 			$this->bufferMinutes( $bookingType ),
 			$month,
 			$year,

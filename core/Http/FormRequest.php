@@ -136,4 +136,17 @@ abstract class FormRequest extends Request {
 	public function sanitizeLeaf( $value ) {
 		return is_string( $value ) ? sanitize_text_field( $value ) : $value;
 	}
+
+	/**
+	 * Filter for an email field that has the `email` rule: trims it and changes nothing else, because
+	 * sanitize_text_field() can turn one valid address into another ("a%ab@b.co" into "a@b.co").
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $value Value as it was sent.
+	 * @return mixed
+	 */
+	public function trimEmail( $value ) {
+		return is_string( $value ) ? trim( $value ) : $value;
+	}
 }

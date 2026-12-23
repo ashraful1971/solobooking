@@ -183,7 +183,7 @@ class PaymentReport {
 				'closed'    => ( $statuses[ PaymentStatus::PENDING ] ?? 0 ) - $pending,
 			],
 			'cash_to_collect' => [
-				'amount' => array_sum( array_map( static fn ( Payment $payment ) => (int) $payment->amount, $cash ) ),
+				'amount' => array_sum( array_map( static fn ( Payment $payment ) => $payment->amount, $cash ) ),
 				'count'  => count( $cash ),
 				'items'  => $this->withServices( array_slice( $cash, 0, self::CASH_ITEMS ) ),
 			],

@@ -57,7 +57,7 @@ class SetupService {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param BookingPage     $page     Page number, starting at 1.
+	 * @param BookingPage     $page     Finds the page with the booking form.
 	 * @param PaymentSettings $payments The payments.
 	 * @param TimezoneService $tz       Knows the business timezone.
 	 */
@@ -114,10 +114,10 @@ class SetupService {
 			'active_count' => BookingType::offered()->count(),
 			'preview'      => array_map(
 				static fn ( BookingType $type ) => [
-					'id'       => (int) $type->id,
-					'name'     => (string) $type->name,
-					'duration' => (int) $type->duration,
-					'price'    => (int) $type->price,
+					'id'       => $type->id,
+					'name'     => $type->name,
+					'duration' => $type->duration,
+					'price'    => $type->price,
 				],
 				$preview
 			),

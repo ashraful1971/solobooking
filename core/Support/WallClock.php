@@ -50,7 +50,7 @@ final class WallClock {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param mixed $ranges Ranges of [start, end] in minutes.
+	 * @param mixed $ranges List of ranges, each with `start` and `end` as H:i.
 	 * @return array<int, array{0:int,1:int}>|null
 	 */
 	public static function ranges( $ranges ): ?array {

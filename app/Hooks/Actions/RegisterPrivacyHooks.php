@@ -131,27 +131,27 @@ class RegisterPrivacyHooks extends Hook {
 					],
 					[
 						'name'  => __( 'Date', 'solo-booking' ),
-						'value' => substr( (string) $booking->start_local, 0, 10 ),
+						'value' => substr( $booking->start_local, 0, 10 ),
 					],
 					[
 						'name'  => __( 'Time', 'solo-booking' ),
-						'value' => substr( (string) $booking->start_local, 11 ),
+						'value' => substr( $booking->start_local, 11 ),
 					],
 					[
 						'name'  => __( 'Status', 'solo-booking' ),
-						'value' => (string) $booking->status,
+						'value' => $booking->status,
 					],
 					[
 						'name'  => __( 'Name', 'solo-booking' ),
-						'value' => (string) $booking->name,
+						'value' => $booking->name,
 					],
 					[
 						'name'  => __( 'Phone', 'solo-booking' ),
-						'value' => (string) $booking->phone,
+						'value' => $booking->phone,
 					],
 					[
 						'name'  => __( 'Email', 'solo-booking' ),
-						'value' => (string) $booking->email,
+						'value' => $booking->email,
 					],
 					[
 						'name'  => __( 'Message', 'solo-booking' ),

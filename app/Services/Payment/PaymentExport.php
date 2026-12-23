@@ -111,8 +111,8 @@ class PaymentExport {
 			$payment->isDeposit() ? __( 'Deposit', 'solo-booking' ) : __( 'Full payment', 'solo-booking' ),
 			$this->stateLabel( $payment->displayState() ),
 			$currency,
-			Money::toDecimal( (int) $payment->amount ),
-			Money::toDecimal( (int) $payment->refunded_amount ),
+			Money::toDecimal( $payment->amount ),
+			Money::toDecimal( $payment->refunded_amount ),
 			Money::toDecimal( $payment->netAmount() ),
 		];
 	}

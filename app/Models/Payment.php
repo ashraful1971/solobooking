@@ -261,7 +261,7 @@ class Payment extends Model {
 	 * @return int
 	 */
 	public function netAmount(): int {
-		return PaymentStatus::COMPLETED === $this->status ? max( 0, (int) $this->amount - (int) $this->refunded_amount ) : 0;
+		return PaymentStatus::COMPLETED === $this->status ? max( 0, $this->amount - $this->refunded_amount ) : 0;
 	}
 
 	/**
@@ -273,7 +273,7 @@ class Payment extends Model {
 	 */
 	public function displayState(): string {
 		if ( PaymentStatus::PENDING !== $this->status ) {
-			return (string) $this->status;
+			return $this->status;
 		}
 
 		$booking = $this->booking;
@@ -311,7 +311,7 @@ class Payment extends Model {
 	 * @return bool
 	 */
 	public function isDeposit(): bool {
-		return null !== $this->booking && (int) $this->amount < (int) $this->booking->amount;
+		return null !== $this->booking && $this->amount < $this->booking->amount;
 	}
 
 	/**
@@ -323,7 +323,7 @@ class Payment extends Model {
 	 */
 	public function canBeMarkedPaid(): bool {
 		return null !== $this->booking
-			&& ! BookingStatus::isTerminal( (string) $this->booking->status )
+			&& ! BookingStatus::isTerminal( $this->booking->status )
 			&& PaymentStatus::PENDING === $this->status
 			&& PaymentMethod::CASH === $this->method;
 	}

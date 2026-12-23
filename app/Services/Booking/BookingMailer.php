@@ -67,7 +67,7 @@ class BookingMailer {
 	 * @since 1.0.0
 	 *
 	 * @param ManageLinks    $links  Creates and reads manage links.
-	 * @param BookingPage    $page   Page number, starting at 1.
+	 * @param BookingPage    $page   Finds the page with the booking form.
 	 * @param CalendarInvite $invite Attaches the calendar file.
 	 * @param Mailer         $mailer Sends the email.
 	 */
@@ -92,7 +92,7 @@ class BookingMailer {
 		}
 
 		$service = $this->serviceName( $booking );
-		$amount  = $this->money( (int) $booking->amount );
+		$amount  = $this->money( $booking->amount );
 
 		$this->invite->attach(
 			$booking,
@@ -134,7 +134,7 @@ class BookingMailer {
 			/* translators: %s: customer name */
 			sprintf( __( '[Solo Booking] New booking from %s', 'solo-booking' ), $booking->name ),
 			$body,
-			(string) $booking->email,
+			$booking->email,
 			$attachments
 		);
 	}
@@ -185,7 +185,7 @@ class BookingMailer {
 	 */
 	public function notifyCustomerOnly( Booking $booking ): void {
 		$service = $this->serviceName( $booking );
-		$amount  = $this->money( (int) $booking->amount );
+		$amount  = $this->money( $booking->amount );
 
 		$this->invite->attach(
 			$booking,
@@ -228,10 +228,10 @@ class BookingMailer {
 				/* translators: %s: customer name */
 				sprintf( __( '%s cancelled their booking. The time is free again.', 'solo-booking' ), $booking->name ),
 			];
-			$rows  = [ __( 'Email', 'solo-booking' ) => (string) $booking->email ];
+			$rows  = [ __( 'Email', 'solo-booking' ) => $booking->email ];
 
-			if ( (int) $booking->paid_amount > 0 ) {
-				$paid = $this->money( (int) $booking->paid_amount );
+			if ( $booking->paid_amount > 0 ) {
+				$paid = $this->money( $booking->paid_amount );
 				$rows[ __( 'Deposit paid', 'solo-booking' ) ] = $paid;
 				/* translators: %s: formatted amount */
 				$intro[] = sprintf( __( 'They had paid a deposit of %s, which needs to be refunded if you are refunding it.', 'solo-booking' ), $paid );
@@ -243,7 +243,7 @@ class BookingMailer {
 				sprintf( __( '[Solo Booking] %s cancelled their booking', 'solo-booking' ), $booking->name ),
 				__( 'Booking cancelled by customer', 'solo-booking' ),
 				$intro,
-				(string) $booking->email
+				$booking->email
 			);
 
 			$email->rows = $rows;
@@ -277,13 +277,13 @@ class BookingMailer {
 				sprintf( __( '%1$s paid %2$s by card, but the booking could not be confirmed: its time was no longer available, or the booking had been cancelled or expired.', 'solo-booking' ), $booking->name, $amount ),
 				__( 'Please refund the payment in your Stripe dashboard and contact the customer.', 'solo-booking' ),
 			],
-			(string) $booking->email
+			$booking->email
 		);
 
 		$email->rows = [
-			__( 'Customer', 'solo-booking' ) => (string) $booking->name,
-			__( 'Email', 'solo-booking' )    => (string) $booking->email,
-			__( 'Phone', 'solo-booking' )    => (string) $booking->phone,
+			__( 'Customer', 'solo-booking' ) => $booking->name,
+			__( 'Email', 'solo-booking' )    => $booking->email,
+			__( 'Phone', 'solo-booking' )    => $booking->phone,
 			__( 'Paid', 'solo-booking' )     => $amount,
 		];
 
@@ -392,7 +392,7 @@ class BookingMailer {
 	 */
 	private function placeholders( Booking $booking, string $service ): array {
 		return [
-			'customer_name' => (string) $booking->name,
+			'customer_name' => $booking->name,
 			'service'       => $service,
 			'business_name' => BusinessProfile::name(),
 			'date_time'     => (string) current( $this->whenRows( $booking ) ),
@@ -409,11 +409,11 @@ class BookingMailer {
 	 */
 	private function whenRows( Booking $booking ): array {
 		$utc      = new DateTimeZone( 'UTC' );
-		$start    = ( new DateTimeImmutable( (string) $booking->start_utc, $utc ) )->getTimestamp();
-		$end      = ( new DateTimeImmutable( (string) $booking->end_utc, $utc ) )->getTimestamp();
+		$start    = ( new DateTimeImmutable( $booking->start_utc, $utc ) )->getTimestamp();
+		$end      = ( new DateTimeImmutable( $booking->end_utc, $utc ) )->getTimestamp();
 		$format   = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 		$timeOnly = (string) get_option( 'time_format' );
-		$business = $this->zone( (string) $booking->business_tz );
+		$business = $this->zone( $booking->business_tz );
 		$customer = '' !== (string) $booking->customer_tz ? $this->zone( (string) $booking->customer_tz ) : null;
 
 		$rows = [
@@ -436,7 +436,7 @@ class BookingMailer {
 	 * @return bool
 	 */
 	private function hasStarted( Booking $booking ): bool {
-		return strtotime( (string) $booking->start_utc . ' UTC' ) < time();
+		return strtotime( $booking->start_utc . ' UTC' ) < time();
 	}
 
 	/**
@@ -480,9 +480,9 @@ class BookingMailer {
 			return '';
 		}
 
-		$type = BookingType::query()->find( (int) $booking->booking_type_id );
+		$type = BookingType::query()->find( $booking->booking_type_id );
 
-		return $type ? (string) $type->name : '';
+		return $type ? $type->name : '';
 	}
 
 	/**
@@ -502,7 +502,7 @@ class BookingMailer {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param BookingUpdateEmail $email   Email address.
+	 * @param BookingUpdateEmail $email   What the email says.
 	 * @param Booking            $booking The booking.
 	 * @param string             $service Name of the booked service, '' when it no longer exists.
 	 * @return void

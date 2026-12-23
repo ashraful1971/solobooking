@@ -148,15 +148,15 @@ class StripeWebhookHandler {
 					$payment->update(
 						[
 							'status'          => PaymentStatus::REFUNDED,
-							'refunded_amount' => (int) $payment->amount,
+							'refunded_amount' => $payment->amount,
 						]
 					);
 				} else {
-					$payment->update( [ 'refunded_amount' => max( (int) $payment->refunded_amount, min( (int) $payment->amount, (int) $charge['amount_refunded'] ) ) ] );
+					$payment->update( [ 'refunded_amount' => max( $payment->refunded_amount, min( $payment->amount, (int) $charge['amount_refunded'] ) ) ] );
 				}
 
 				// bookings.paid_amount is always net of refunds; refunded_amount is the one record of the refund.
-				Booking::query()->where( 'payment_id', $payment->id )->update( [ 'paid_amount' => Payment::findOrFail( (int) $payment->id )->netAmount() ] );
+				Booking::query()->where( 'payment_id', $payment->id )->update( [ 'paid_amount' => Payment::findOrFail( $payment->id )->netAmount() ] );
 			}
 		);
 	}

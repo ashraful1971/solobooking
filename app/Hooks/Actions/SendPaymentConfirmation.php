@@ -57,7 +57,7 @@ class SendPaymentConfirmation extends Hook {
 		}
 
 		// Re-fetch so the email reflects the now-approved status.
-		$fresh = Booking::query()->find( (int) $booking->id );
+		$fresh = Booking::query()->find( $booking->id );
 		if ( $fresh ) {
 			app( BookingMailer::class )->notify( $fresh );
 		}

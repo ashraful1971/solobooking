@@ -64,7 +64,7 @@ class ScheduleExceptionRequest extends FormRequest {
 			$this->string( 'date' ),
 			$this->string( 'start_time' ) ?: null,
 			$this->string( 'end_time' ) ?: null,
-			$this->input( 'title' )
+			$this->has( 'title' ) ? $this->string( 'title' ) : null
 		);
 	}
 }

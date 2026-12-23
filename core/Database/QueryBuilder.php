@@ -541,7 +541,7 @@ class QueryBuilder {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $method One of the PaymentMethod constants.
+	 * @param string $method Method of wpdb, such as get_results.
 	 * @param string $sql    SQL with placeholders.
 	 * @return mixed
 	 */

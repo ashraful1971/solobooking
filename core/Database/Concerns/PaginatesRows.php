@@ -68,7 +68,7 @@ trait PaginatesRows {
 	 * @since 1.0.0
 	 *
 	 * @param int      $size     Rows per batch.
-	 * @param callable $callback Receives the query to add conditions to.
+	 * @param callable $callback Receives the models and the page number.
 	 * @return void
 	 */
 	public function chunk( int $size, callable $callback ): void {

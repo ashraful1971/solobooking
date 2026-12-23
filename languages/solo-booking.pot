@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T05:56:52+00:00\n"
+"POT-Creation-Date: 2026-12-23T06:06:21+00:00\n"
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -471,7 +471,7 @@ msgstr ""
 msgid "Sort"
 msgstr ""
 
-#: app/Http/Requests/HoursPreviewRequest.php:174
+#: app/Http/Requests/HoursPreviewRequest.php:187
 msgid "The hours to preview are not valid."
 msgstr ""
 

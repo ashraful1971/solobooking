@@ -42,8 +42,8 @@ class ManagedBookingResource extends JsonResource {
 			'cancel_cutoff_hours' => $managed->cancelCutoffHours,
 			'business_name'       => BusinessProfile::name(),
 			'business_email'      => BusinessProfile::email(),
-			'amount'              => (int) $booking->amount,
-			'paid_amount'         => (int) $booking->paid_amount,
+			'amount'              => $booking->amount,
+			'paid_amount'         => $booking->paid_amount,
 			'payment_method'      => $booking->payment ? $booking->payment->method : null,
 		];
 	}

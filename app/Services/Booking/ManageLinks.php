@@ -35,7 +35,7 @@ class ManageLinks {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param BookingPage $page Page number, starting at 1.
+	 * @param BookingPage $page Finds the page with the booking form.
 	 */
 	public function __construct( BookingPage $page ) {
 		$this->page = $page;
@@ -69,7 +69,7 @@ class ManageLinks {
 			$booking->update( [ 'manage_seed' => $seed ] );
 		}
 
-		return $booking->id . '-' . $this->mac( (int) $booking->id, $seed );
+		return $booking->id . '-' . $this->mac( $booking->id, $seed );
 	}
 
 	/**
@@ -91,7 +91,7 @@ class ManageLinks {
 			return null;
 		}
 
-		return hash_equals( $this->mac( (int) $booking->id, (string) $booking->manage_seed ), $parts[2] ) ? $booking : null;
+		return hash_equals( $this->mac( $booking->id, (string) $booking->manage_seed ), $parts[2] ) ? $booking : null;
 	}
 
 	/**

@@ -106,7 +106,7 @@ class CustomerBookingService {
 			);
 		}
 
-		$this->bookings->cancel( (int) $booking->id, true );
+		$this->bookings->cancel( $booking->id, true );
 
 		return $this->describe( Booking::findOrFail( $booking->id ) );
 	}
@@ -139,7 +139,7 @@ class CustomerBookingService {
 	 */
 	private function beforeCutoff( Booking $booking ): bool {
 		$utc    = new DateTimeZone( 'UTC' );
-		$latest = ( new DateTimeImmutable( (string) $booking->start_utc, $utc ) )->modify( '-' . $this->settings->cancelCutoffHours() . ' hours' );
+		$latest = ( new DateTimeImmutable( $booking->start_utc, $utc ) )->modify( '-' . $this->settings->cancelCutoffHours() . ' hours' );
 
 		return new DateTimeImmutable( 'now', $utc ) < $latest;
 	}

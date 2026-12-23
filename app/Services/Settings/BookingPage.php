@@ -91,7 +91,7 @@ class BookingPage {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param WP_Post|null $page Page number, starting at 1.
+	 * @param WP_Post|null $page The page, null when there is none.
 	 * @return array{id: int, title: string, url: string, edit_url: ?string}|null
 	 */
 	public function summary( ?WP_Post $page ): ?array {

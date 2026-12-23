@@ -77,7 +77,7 @@ final class OptionName {
 	public const MAX_ADVANCE = 'max_advance';
 
 	/**
-	 * Minutes kept free before each booking.
+	 * Stored and validated, but not used when working out slots.
 	 *
 	 * @since 1.0.0
 	 */

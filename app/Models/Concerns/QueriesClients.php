@@ -52,7 +52,7 @@ trait QueriesClients {
 	 * @since 1.0.0
 	 *
 	 * @param string $which 'last' or 'next'.
-	 * @param string $now   Moment to count as now, null for the current time.
+	 * @param string $now   Moment to count as now, Y-m-d H:i:s in UTC.
 	 * @return array{0: string, 1: array} SQL and its bindings.
 	 */
 	private static function slotDate( string $which, string $now ): array {

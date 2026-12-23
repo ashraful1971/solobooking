@@ -55,7 +55,7 @@ class ClientService {
 	 * @since 1.0.0
 	 *
 	 * @param ClientFilters $filters What to include.
-	 * @param string        $now     Moment to count as now, null for the current time.
+	 * @param string        $now     Moment to count as now, Y-m-d H:i:s in UTC.
 	 * @return QueryBuilder
 	 */
 	public function directory( ClientFilters $filters, string $now ): QueryBuilder {
@@ -160,7 +160,7 @@ class ClientService {
 	 * @since 1.0.0
 	 *
 	 * @param Booking[] $bookings The bookings.
-	 * @param string    $now      Moment to count as now, null for the current time.
+	 * @param string    $now      Moment to count as now, Y-m-d H:i:s in UTC.
 	 * @return int|null
 	 */
 	private function rebookTypeId( array $bookings, string $now ): ?int {

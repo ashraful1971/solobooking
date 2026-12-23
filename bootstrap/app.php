@@ -32,12 +32,10 @@ use Techimium\SoloBooking\Database\Migrations\CreateOptionsTable;
 use Techimium\SoloBooking\Database\Migrations\CreatePaymentsTable;
 use Techimium\SoloBooking\Database\Migrations\CreateScheduleExceptionsTable;
 
-$app = Application::getInstance();
-
 // Contracts and the class that fulfils each. Everything else is resolved by its type.
-$app->bind( PaymentGateway::class, Stripe::class );
+Application::getInstance()->bind( PaymentGateway::class, Stripe::class );
 
-$app
+Application::getInstance()
 	->withActivationActions(
 		[
 			SeedDefaultOptions::class,
@@ -88,4 +86,4 @@ View::setThemePath( get_stylesheet_directory() . '/solo-booking' );
 
 require_once SOLO_BOOKING_PLUGIN_PATH . 'routes/api.php';
 
-return $app;
+return Application::getInstance();

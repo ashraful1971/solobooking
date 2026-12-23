@@ -84,7 +84,7 @@ class ReminderService {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param int $hours Computes working hours.
+	 * @param int $hours Hours before the start to remind at.
 	 * @return int
 	 */
 	private function sweep( int $hours ): int {
@@ -103,8 +103,8 @@ class ReminderService {
 
 		foreach ( $due as $booking ) {
 			// Booked inside the window: the confirmation email already said everything.
-			$start = new DateTimeImmutable( (string) $booking->start_utc, $utc );
-			if ( new DateTimeImmutable( (string) $booking->created_at, $utc ) > $start->modify( "-{$hours} hours" ) ) {
+			$start = new DateTimeImmutable( $booking->start_utc, $utc );
+			if ( new DateTimeImmutable( $booking->created_at, $utc ) > $start->modify( "-{$hours} hours" ) ) {
 				continue;
 			}
 

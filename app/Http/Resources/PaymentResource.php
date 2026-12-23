@@ -32,8 +32,8 @@ class PaymentResource extends JsonResource {
 
 		return [
 			'id'              => $payment->id,
-			'amount'          => (int) $payment->amount,
-			'refunded_amount' => (int) $payment->refunded_amount,
+			'amount'          => $payment->amount,
+			'refunded_amount' => $payment->refunded_amount,
 			'received_amount' => $payment->netAmount(),
 			'method'          => $payment->method,
 			'status'          => $payment->status,
@@ -52,8 +52,8 @@ class PaymentResource extends JsonResource {
 				'email'           => $booking->email,
 				'phone'           => $booking->phone,
 				'status'          => $booking->status,
-				'amount'          => (int) $booking->amount,
-				'paid_amount'     => (int) $booking->paid_amount,
+				'amount'          => $booking->amount,
+				'paid_amount'     => $booking->paid_amount,
 				'start_local'     => $booking->start_local,
 				'end_local'       => $booking->end_local,
 				'booking_type_id' => $booking->booking_type_id,

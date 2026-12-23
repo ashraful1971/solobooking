@@ -48,7 +48,8 @@ class Request {
 	protected string $rawBody = '';
 
 	/**
-	 * Create an instance from the request WordPress dispatches.
+	 * Create an instance from the request WordPress dispatches. A JSON body is read whatever its
+	 * Content-Type, and then the query string is not input.
 	 *
 	 * @since 1.0.0
 	 *
@@ -58,7 +59,10 @@ class Request {
 	public static function fromWordPress( WP_REST_Request $request ): self {
 		$instance = new static();
 
-		$instance->input           = array_merge( $request->get_params(), $request->get_file_params() );
+		$body   = json_decode( (string) $request->get_body(), true );
+		$params = is_array( $body ) ? array_merge( $request->get_url_params(), $body ) : $request->get_params();
+
+		$instance->input           = array_merge( $params, $request->get_file_params() );
 		$instance->routeParameters = $request->get_url_params();
 		$instance->headers         = $request->get_headers();
 		$instance->rawBody         = (string) $request->get_body();

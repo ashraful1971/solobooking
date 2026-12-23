@@ -65,7 +65,7 @@ class SendPaymentConflictNotification extends Hook {
 		$payment = isset( $args[1] ) ? Payment::find( (int) $args[1] ) : null;
 
 		if ( $booking && $payment ) {
-			app( BookingMailer::class )->sendPaymentConflict( $booking, (int) $payment->amount );
+			app( BookingMailer::class )->sendPaymentConflict( $booking, $payment->amount );
 		}
 	}
 }

@@ -36,7 +36,7 @@ class View {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $path Path of the file.
+	 * @param string $path Directory of the plugin's views.
 	 * @return void
 	 */
 	public static function setPluginPath( string $path ): void {
@@ -48,7 +48,7 @@ class View {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $path Path of the file.
+	 * @param string $path Directory of the theme's overrides.
 	 * @return void
 	 */
 	public static function setThemePath( string $path ): void {

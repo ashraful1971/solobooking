@@ -79,7 +79,7 @@ class AdminSlotsRequest extends FormRequest {
 	 * @throws ValidationException When it is not Y-m.
 	 */
 	protected function passedValidation(): void {
-		if ( null !== $this->month() && ! preg_match( '/^\d{4}-\d{2}$/', $this->month() ) ) {
+		if ( $this->has( 'month' ) && ! preg_match( '/^\d{4}-\d{2}$/', $this->string( 'month' ) ) ) {
 			throw new ValidationException( esc_html__( 'Month must be in YYYY-MM format.', 'solo-booking' ) );
 		}
 	}

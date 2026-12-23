@@ -72,6 +72,19 @@ class HoursPreviewRequest extends FormRequest {
 	}
 
 	/**
+	 * Treat a single value as a list of one.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
+	protected function prepareForValidation(): void {
+		foreach ( array_keys( $this->rules() ) as $field ) {
+			$this->input[ $field ] = (array) $this->input( $field );
+		}
+	}
+
+	/**
 	 * Convert the nested values, rejecting any that is malformed.
 	 *
 	 * @since 1.0.0

@@ -38,6 +38,17 @@ class PublicBookingRequest extends FormRequest {
 	}
 
 	/**
+	 * Get the sanitizer of the fields that need their own.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string,callable>
+	 */
+	public function filters(): array {
+		return [ 'email' => [ $this, 'trimEmail' ] ];
+	}
+
+	/**
 	 * Get the validation rules.
 	 *
 	 * @since 1.0.0

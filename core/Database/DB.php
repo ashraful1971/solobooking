@@ -26,7 +26,7 @@ final class DB {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param callable $callback Receives the query to add conditions to.
+	 * @param callable $callback The work to do; takes no arguments.
 	 * @return mixed
 	 */
 	public static function transaction( callable $callback ) {
@@ -54,7 +54,7 @@ final class DB {
 	 *
 	 * @param string   $name     Name of the lock.
 	 * @param int      $timeout  Seconds to wait.
-	 * @param callable $callback Receives the query to add conditions to.
+	 * @param callable $callback The work to do; takes no arguments.
 	 * @return mixed
 	 * @throws RuntimeException When the lock cannot be acquired within $timeout seconds.
 	 */

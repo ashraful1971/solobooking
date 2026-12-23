@@ -116,7 +116,7 @@ class BusinessHours {
 		];
 
 		foreach ( ScheduleException::overlapping( ...$range->bounds() )->get() as $exception ) {
-			if ( in_array( (int) $exception->id, $skip, true ) ) {
+			if ( in_array( $exception->id, $skip, true ) ) {
 				continue;
 			}
 
@@ -139,7 +139,7 @@ class BusinessHours {
 	 *
 	 * @param Period $range   Days to cover.
 	 * @param array  $weekly  Weekday => ranges of [start, end] in minutes.
-	 * @param array  $sources Bookings and exceptions that change the hours.
+	 * @param array  $sources Saved exceptions that change the hours.
 	 * @param array  $staged  Exceptions that are not saved yet.
 	 * @return array
 	 */

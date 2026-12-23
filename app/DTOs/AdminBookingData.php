@@ -105,10 +105,10 @@ final class AdminBookingData {
 		$dto = new self();
 
 		$dto->bookingTypeId  = (int) $data['booking_type_id'];
-		$dto->name           = $data['name'];
+		$dto->name           = (string) $data['name'];
 		$dto->phone          = (string) $data['phone'];
 		$dto->email          = $data['email'];
-		$dto->description    = $data['description'] ?? null;
+		$dto->description    = isset( $data['description'] ) ? (string) $data['description'] : null;
 		$dto->date           = $data['date'];
 		$dto->startTime      = $data['start_time'];
 		$dto->status         = ( $data['status'] ?? '' ) ?: null;

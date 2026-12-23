@@ -89,7 +89,7 @@ final class PublicBookingData {
 		$dto = new self();
 
 		$dto->bookingTypeId    = (int) $data['booking_type_id'];
-		$dto->name             = $data['name'];
+		$dto->name             = (string) $data['name'];
 		$dto->phone            = (string) $data['phone'];
 		$dto->email            = $data['email'];
 		$dto->date             = $data['date'];
