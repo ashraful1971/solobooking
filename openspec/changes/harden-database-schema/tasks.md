@@ -62,7 +62,7 @@ the UI, `npm run typecheck && npm run build && npm run lint:js && npm test` pass
 
 ## 9. Final check
 
-- [ ] 9.1 Reinstall the development site, then run all suites: unit, integration, Jest, e2e, visual
-- [ ] 9.2 `bin/make-pot.sh`, `bin/build-release.sh`, then install, use and uninstall the zip on a clean site → verify: no `sb_` table or option remains
-- [ ] 9.3 Independent code review of the whole change, findings fixed
+- [x] 9.1 Reinstall the development site, then run all suites: unit, integration, Jest, e2e, visual
+- [x] 9.2 `bin/make-pot.sh`, `bin/build-release.sh`, then install, use and uninstall the zip on a clean site → verify: no `sb_` table or option remains
+- [x] 9.3 Independent code review of the whole change, findings fixed
 - [x] 9.4 `openspec validate harden-database-schema --strict` passes
