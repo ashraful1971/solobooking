@@ -7,10 +7,11 @@ namespace Techimium\SoloBooking\Tests\Integration;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Hooks\Actions\ExpirePendingBookings;
-use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Http\Controllers\BookingTypeController;
 use Techimium\SoloBooking\App\Http\Controllers\OptionController;
+use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
+use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Booking\BookingService;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use function Techimium\SoloBooking\app;
@@ -73,22 +74,19 @@ class SlotCacheTest extends IntegrationTestCase {
 	}
 
 	public function test_expiring_pending_bookings_frees_the_slot(): void {
-		$a         = $this->createBookingType();
-		$date      = $this->futureDate();
-		$id        = $this->approvedBooking( $a, $date );
-		$paymentId = \Techimium\SoloBooking\App\Models\Payment::create(
+		$a    = $this->createBookingType();
+		$date = $this->futureDate();
+		$id   = $this->approvedBooking( $a, $date );
+		Payment::query()->where( 'booking_id', $id )->delete();
+		$this->storePayment(
+			Booking::find( $id ),
 			[
 				'amount' => 2000,
 				'method' => \Techimium\SoloBooking\App\Constants\PaymentMethod::STRIPE,
 				'status' => \Techimium\SoloBooking\App\Constants\PaymentStatus::PENDING,
 			]
-		)->id;
-		Booking::query()->where( 'id', $id )->update(
-			[
-				'status'     => BookingStatus::PENDING,
-				'payment_id' => $paymentId,
-			]
 		);
+		Booking::query()->where( 'id', $id )->update( [ 'status' => BookingStatus::PENDING ] );
 		$this->setTimestamp( 'sb_bookings', $id, 'created_at', gmdate( 'Y-m-d H:i:s', time() - 3600 ) );
 		$this->slotsFor( $a, $date );
 

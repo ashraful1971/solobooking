@@ -27,15 +27,6 @@ class ClientBookingResource extends JsonResource {
 		/** @var Booking $booking */
 		$booking = $this->resource;
 
-		return array_merge(
-			BookingResource::make( $booking )->toArray(),
-			[
-				'service_name' => $booking->bookingType
-					? $booking->bookingType->name
-					/* translators: %d: service id, shown when the service no longer exists */
-					: sprintf( __( 'Service #%d', 'solo-booking' ), $booking->booking_type_id ),
-				'upcoming'     => $booking->isUpcoming(),
-			]
-		);
+		return array_merge( BookingResource::make( $booking )->toArray(), [ 'upcoming' => $booking->isUpcoming() ] );
 	}
 }

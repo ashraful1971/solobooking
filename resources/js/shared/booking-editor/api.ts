@@ -191,3 +191,17 @@ export function useMarkPaid() {
 		},
 	} );
 }
+
+export function useRecordBalance() {
+	const queryClient = useQueryClient();
+	return useMutation( {
+		// The dialogs show failures inline.
+		meta: { inlineError: true },
+		mutationFn: async ( id: number ) =>
+			( await api.post< ApiResponse< Booking > >( `bookings/${ id }/balance` ) ).data,
+		onSuccess: async () => {
+			await invalidateBookingData( queryClient );
+			toast( { title: __( 'Balance recorded', 'solo-booking' ) } );
+		},
+	} );
+}

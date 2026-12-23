@@ -51,10 +51,11 @@ describe( 'billing', () => {
 	it( 'labels the submit button and the paid line', () => {
 		expect( submitLabel( service(), 'stripe' ) ).toBe( 'Continue to payment' );
 		expect( submitLabel( service(), 'cash' ) ).toBe( 'Confirm booking' );
-		expect( paidLine( service(), 'stripe', 5000 ) ).toBe( '$50 paid · $100 left' );
-		expect( paidLine( service(), 'stripe', 15000 ) ).toBe( '$150 paid' );
-		expect( paidLine( service(), 'cash', 0 ) ).toBe( '$150 at your appointment' );
-		expect( paidLine( service( { price: 0 } ), null, 0 ) ).toBe( 'No payment needed' );
+		expect( paidLine( service(), 5000 ) ).toBe( '$50 paid · $100 left' );
+		expect( paidLine( service(), 15000 ) ).toBe( '$150 paid' );
+		expect( paidLine( service(), 0 ) ).toBe( '$150 at your appointment' );
+		expect( paidLine( service( { price: 0 } ), 0 ) ).toBe( 'No payment needed' );
+		expect( paidLine( service( { currency: 'EUR' } ), 5000 ) ).toBe( '€50 paid · €100 left' );
 	} );
 
 	it( 'never offers card below the Stripe minimum charge', () => {

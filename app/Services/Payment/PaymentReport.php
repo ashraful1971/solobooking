@@ -14,6 +14,7 @@ use Techimium\SoloBooking\App\DTOs\PaymentFilters;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
+use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\App\Support\Period;
 use Techimium\SoloBooking\App\Support\Series;
 use Techimium\SoloBooking\Core\Database\QueryBuilder;
@@ -112,8 +113,10 @@ class PaymentReport {
 		$page   = $this->query( $filters, $period )
 			->paginate( $pagination->page, $pagination->perPage );
 
-		$page['results'] = $this->withServices( $page['results'] );
-		$page['today']   = Period::preset( 'today', $this->tz )->startDate();
+		// Each row shows what is still owed for its booking.
+		Booking::loadRelations( array_map( static fn ( Payment $payment ) => $payment->booking, $page['results'] ), [ 'payments' ] );
+
+		$page['today'] = Period::preset( 'today', $this->tz )->startDate();
 
 		return $page;
 	}
@@ -128,8 +131,9 @@ class PaymentReport {
 	 * @throws ValidationException
 	 */
 	public function summary( PaymentFilters $filters ): array {
+		$currency = BusinessProfile::currency();
 		$period   = $this->period( $filters );
-		$received = Payment::query()->receivedIn( $period )
+		$received = Payment::query()->receivedIn( $period )->inCurrency( $currency )
 			->select( [ 'method', 'status', 'amount', 'refunded_amount', 'paid_at', 'created_at' ] )
 			->get();
 		$methods  = [
@@ -157,7 +161,7 @@ class PaymentReport {
 		);
 		$statuses = Payment::query()->inPeriod( $period )->countBy( 'status' );
 		$pending  = Payment::query()->inPeriod( $period )->state( 'pending' )->count();
-		$cash     = Payment::query()->forList()->inPeriod( $period )->cashToCollect( gmdate( 'Y-m-d H:i:s' ) )
+		$cash     = Payment::query()->forList()->inPeriod( $period )->inCurrency( $currency )->cashToCollect( gmdate( 'Y-m-d H:i:s' ) )
 			->orderBy( 'appointment_utc', 'ASC' )->orderBy( 'id', 'ASC' )->get();
 
 		return [
@@ -185,23 +189,8 @@ class PaymentReport {
 			'cash_to_collect' => [
 				'amount' => array_sum( array_map( static fn ( Payment $payment ) => $payment->amount, $cash ) ),
 				'count'  => count( $cash ),
-				'items'  => $this->withServices( array_slice( $cash, 0, self::CASH_ITEMS ) ),
+				'items'  => array_slice( $cash, 0, self::CASH_ITEMS ),
 			],
 		];
-	}
-
-	/**
-	 * Load what a row shows from each payment's booking.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param Payment[] $payments The payments.
-	 * @return Payment[] The same payments.
-	 */
-	public function withServices( array $payments ): array {
-		$bookings = array_values( array_filter( array_map( static fn ( Payment $payment ) => $payment->booking, $payments ) ) );
-		Booking::loadRelations( $bookings, [ 'bookingType' ] );
-
-		return $payments;
 	}
 }

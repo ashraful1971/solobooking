@@ -31,13 +31,34 @@ abstract class PaymentsTestCase extends IntegrationTestCase {
 	}
 
 	/**
-	 * A payment created at $created (UTC) and, when completed or refunded, received at $paid.
-	 * $booking: overrides for a linked booking, or null for none.
+	 * A payment created at $created (UTC) and, when completed or refunded, received then.
+	 * $booking: overrides for its booking.
 	 */
-	protected function pay( array $attributes = [], ?array $booking = [], ?string $created = null ): Payment {
+	protected function pay( array $attributes = [], array $booking = [], ?string $created = null ): Payment {
 		$status  = $attributes['status'] ?? PaymentStatus::COMPLETED;
 		$created = $created ?? $this->ago( 0.01 );
-		$payment = Payment::create(
+		$start   = $booking['start_utc'] ?? gmdate( 'Y-m-d H:i:s', time() + 2 * DAY_IN_SECONDS );
+		$end     = gmdate( 'Y-m-d H:i:s', strtotime( $start ) + HOUR_IN_SECONDS );
+		$booking = $this->storeBooking(
+			array_merge(
+				[
+					'booking_type_id' => $this->type->id,
+					'name'            => 'Ana Lima',
+					'phone'           => '555-0100',
+					'email'           => 'ana@example.com',
+					'start_local'     => $start,
+					'end_local'       => $end,
+					'start_utc'       => $start,
+					'end_utc'         => $end,
+					'business_tz'     => 'UTC',
+					'amount'          => 12000,
+					'status'          => BookingStatus::APPROVED,
+				],
+				$booking
+			)
+		);
+		$payment = $this->storePayment(
+			$booking,
 			array_merge(
 				[
 					'amount'  => 3000,
@@ -49,32 +70,6 @@ abstract class PaymentsTestCase extends IntegrationTestCase {
 			)
 		);
 		$this->setTimestamp( 'sb_payments', $payment->id, 'created_at', $created );
-
-		if ( $booking !== null ) {
-			$start = $booking['start_utc'] ?? gmdate( 'Y-m-d H:i:s', time() + 2 * DAY_IN_SECONDS );
-			$end   = gmdate( 'Y-m-d H:i:s', strtotime( $start ) + HOUR_IN_SECONDS );
-			unset( $booking['start_utc'] );
-			Booking::create(
-				array_merge(
-					[
-						'booking_type_id' => $this->type->id,
-						'payment_id'      => $payment->id,
-						'name'            => 'Ana Lima',
-						'phone'           => '555-0100',
-						'email'           => 'ana@example.com',
-						'start_local'     => $start,
-						'end_local'       => $end,
-						'start_utc'       => $start,
-						'end_utc'         => $end,
-						'business_tz'     => 'UTC',
-						'amount'          => 12000,
-						'paid_amount'     => 0,
-						'status'          => BookingStatus::APPROVED,
-					],
-					$booking
-				)
-			);
-		}
 
 		return Payment::find( $payment->id );
 	}

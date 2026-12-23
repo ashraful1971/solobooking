@@ -4,13 +4,13 @@ import type { Booking } from '@/types/api';
 
 type Payment = NonNullable< Booking[ 'payment' ] >;
 import {
-	canDeleteBooking,
+	bookedLabel,
+	cancelledLabel,
 	canRecordCash,
 	holdsTime,
 	isUpcoming,
 	paymentLabel,
 	priceLabel,
-	remainingBalance,
 	sessionMinutes,
 } from './payment';
 
@@ -22,6 +22,9 @@ const booking = ( overrides: Partial< Booking > = {} ) =>
 		id: 1,
 		status: 'approved',
 		amount: 12000,
+		paid_amount: 0,
+		balance_due: 0,
+		currency: 'USD',
 		payment: null,
 		start_local: '2026-12-17 10:00:00',
 		end_local: '2026-12-17 11:00:00',
@@ -46,21 +49,66 @@ describe( 'paymentLabel', () => {
 		expect( paymentLabel( booking() ) ).toBe( 'No deposit required' );
 	} );
 	it( 'separates deposits from full payments', () => {
-		expect( paymentLabel( booking( { payment: pay( 'completed' ) } ) ) ).toBe( 'Deposit paid' );
-		expect( paymentLabel( booking( { payment: pay( 'completed', 'card', 12000 ) } ) ) ).toBe(
-			'Paid',
+		const deposit = { payment: pay( 'completed' ), paid_amount: 3000, balance_due: 9000 };
+		expect( paymentLabel( booking( deposit ) ) ).toBe( '$30 · Deposit paid' );
+		expect( paymentLabel( booking( { ...deposit, balance_due: undefined } ) ) ).toBe(
+			'$30 · Deposit paid',
 		);
-		expect( paymentLabel( booking( { payment: pay( 'pending' ) } ) ) ).toBe( 'Deposit unpaid' );
+		expect( paymentLabel( booking( { ...deposit, status: 'cancelled', balance_due: 0 } ) ) ).toBe(
+			'$30 · Deposit paid',
+		);
+		expect(
+			paymentLabel( booking( { payment: pay( 'completed', 'card', 12000 ), paid_amount: 12000 } ) ),
+		).toBe( '$120 · Paid' );
+		expect( paymentLabel( booking( { payment: pay( 'pending' ) } ) ) ).toBe(
+			'$30 · Deposit unpaid',
+		);
 		expect( paymentLabel( booking( { payment: pay( 'pending', 'cash', 12000 ) } ) ) ).toBe(
-			'Unpaid',
+			'$120 · Unpaid',
+		);
+	} );
+	it( 'counts the balance, also after a refund of the deposit', () => {
+		const settled = { payment: pay( 'completed' ), balance_due: 0 };
+		expect( paymentLabel( booking( { ...settled, paid_amount: 12000 } ) ) ).toBe( '$120 · Paid' );
+		expect( paymentLabel( booking( { ...settled, paid_amount: 11000 } ) ) ).toBe( '$110 · Paid' );
+		expect(
+			paymentLabel( booking( { ...settled, payment: pay( 'refunded' ), paid_amount: 9000 } ) ),
+		).toBe( '$90 · Paid' );
+	} );
+	it( 'uses the currency of the booking', () => {
+		expect( paymentLabel( booking( { payment: pay( 'pending' ), currency: 'EUR' } ) ) ).toBe(
+			'€30 · Deposit unpaid',
 		);
 	} );
 	it( 'reports failures, refunds and uncollected payments', () => {
-		expect( paymentLabel( booking( { payment: pay( 'rejected' ) } ) ) ).toBe( 'Failed' );
-		expect( paymentLabel( booking( { payment: pay( 'refunded' ) } ) ) ).toBe( 'Refunded' );
+		expect( paymentLabel( booking( { payment: pay( 'rejected' ) } ) ) ).toBe( '$30 · Failed' );
+		expect( paymentLabel( booking( { payment: pay( 'refunded' ) } ) ) ).toBe( '$30 · Refunded' );
 		expect( paymentLabel( booking( { status: 'cancelled', payment: pay( 'pending' ) } ) ) ).toBe(
-			'Not collected',
+			'$30 · Not collected',
 		);
+	} );
+} );
+
+describe( 'when it was booked and cancelled', () => {
+	it( 'names the day in the business timezone and who did it', () => {
+		( window as unknown as { soloBooking: unknown } ).soloBooking = {
+			business_tz: 'America/New_York',
+		};
+		const utc = '2026-12-03 03:00:00';
+		expect( bookedLabel( { created_at: utc, source: 'form' } ) ).toBe(
+			'Dec 2, 2026 · Booking form',
+		);
+		expect( bookedLabel( { created_at: utc, source: 'admin' } ) ).toBe(
+			'Dec 2, 2026 · Added by you',
+		);
+		expect( bookedLabel( {} ) ).toBe( '' );
+		expect( cancelledLabel( { cancelled_at: utc, cancelled_by: 'customer' } ) ).toBe(
+			'Dec 2, 2026 · By the client',
+		);
+		expect( cancelledLabel( { cancelled_at: utc, cancelled_by: 'owner' } ) ).toBe(
+			'Dec 2, 2026 · By you',
+		);
+		expect( cancelledLabel( { cancelled_at: null, cancelled_by: null } ) ).toBe( '' );
 	} );
 } );
 
@@ -73,18 +121,9 @@ describe( 'actions', () => {
 			false,
 		);
 	} );
-	it( 'refuses to delete a booking with a completed payment', () => {
-		expect( canDeleteBooking( booking() ) ).toBe( true );
-		expect( canDeleteBooking( booking( { payment: pay( 'completed' ) } ) ) ).toBe( false );
-	} );
 } );
 
 describe( 'amounts and times', () => {
-	it( 'computes the remaining balance after a paid deposit', () => {
-		expect( remainingBalance( booking( { payment: pay( 'completed' ) } ) ) ).toBe( 9000 );
-		expect( remainingBalance( booking( { payment: pay( 'pending' ) } ) ) ).toBe( 0 );
-		expect( remainingBalance( booking() ) ).toBe( 0 );
-	} );
 	it( 'labels a zero price as Free', () => {
 		expect( priceLabel( 0 ) ).toBe( 'Free' );
 	} );

@@ -10,7 +10,6 @@ use Techimium\SoloBooking\App\Constants\HookName;
 use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\DTOs\CardPayment;
-use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Booking\SlotGuard;
@@ -134,7 +133,7 @@ class StripeWebhookHandler {
 	private function reportDispute( array $dispute ): void {
 		$payment = $this->paymentOf( $dispute );
 
-		if ( $payment && $payment->booking ) {
+		if ( $payment ) {
 			do_action( HookName::PAYMENT_DISPUTED, $payment->booking, (int) $dispute['amount'] );
 		}
 	}
@@ -201,7 +200,6 @@ class StripeWebhookHandler {
 			]
 		);
 
-		// bookings.paid_amount is always net of refunds; refunded_amount is the one record of the refund.
-		Booking::query()->where( 'payment_id', $payment->id )->update( [ 'paid_amount' => $payment->netAmount() ] );
+		$payment->booking->updatePaidAmount();
 	}
 }

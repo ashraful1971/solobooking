@@ -25,15 +25,8 @@ class DashboardTest extends DashboardTestCase {
 	}
 
 	public function test_booking_fields(): void {
-		$payment = $this->payment( PaymentMethod::CASH, PaymentStatus::PENDING, 1500 );
-		$this->bookingAt(
-			'2026-12-16 16:00:00',
-			'2026-12-16 17:00:00',
-			[
-				'payment_id'  => $payment->id,
-				'description' => 'Notes',
-			]
-		);
+		$stored = $this->bookingAt( '2026-12-16 16:00:00', '2026-12-16 17:00:00', [ 'description' => 'Notes' ] );
+		$this->payment( $stored, PaymentMethod::CASH, PaymentStatus::PENDING, 1500 );
 
 		$booking = $this->summary()['today_bookings'][0];
 
@@ -44,7 +37,7 @@ class DashboardTest extends DashboardTestCase {
 		$this->assertSame( '2026-12-16 16:00:00', $booking['start_utc'] );
 		$this->assertSame(
 			[
-				'id'     => $payment->id,
+				'id'     => $stored->payment->id,
 				'method' => 'cash',
 				'status' => 'pending',
 				'amount' => 1500,

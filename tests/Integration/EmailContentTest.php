@@ -31,7 +31,7 @@ class EmailContentTest extends IntegrationTestCase {
 		$start = gmdate( 'Y-m-d H:i:s', time() + 2 * DAY_IN_SECONDS );
 		$end   = gmdate( 'Y-m-d H:i:s', time() + 2 * DAY_IN_SECONDS + HOUR_IN_SECONDS );
 
-		return Booking::create(
+		return $this->storeBooking(
 			[
 				'booking_type_id' => $type->id,
 				'name'            => $name,

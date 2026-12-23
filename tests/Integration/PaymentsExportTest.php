@@ -67,14 +67,15 @@ class PaymentsExportTest extends PaymentsTestCase {
 	public function test_export_walks_more_than_one_chunk_of_500(): void {
 		global $wpdb;
 
-		$now    = gmdate( 'Y-m-d H:i:s' );
-		$values = implode( ',', array_fill( 0, 501, $wpdb->prepare( '(%d, %s, %s, %s, %s, %s)', 1000, PaymentMethod::CASH, PaymentStatus::COMPLETED, $now, $now, $now ) ) );
-		$wpdb->query( "INSERT INTO {$wpdb->prefix}sb_payments (amount, method, status, paid_at, created_at, updated_at) VALUES {$values}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$now     = gmdate( 'Y-m-d H:i:s' );
+		$booking = $this->pay()->booking_id;
+		$values  = implode( ',', array_fill( 0, 501, $wpdb->prepare( '(%d, %d, %s, %s, %s, %s, %s)', $booking, 1000, PaymentMethod::CASH, PaymentStatus::COMPLETED, $now, $now, $now ) ) );
+		$wpdb->query( "INSERT INTO {$wpdb->prefix}sb_payments (booking_id, amount, method, status, paid_at, created_at, updated_at) VALUES {$values}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		$export = app( PaymentExport::class )->csv( new PaymentFilters( null, null, null, '', '', '', 'date', 'desc' ) );
 
-		$this->assertSame( 501, $export['count'] );
-		$this->assertCount( 502, array_unique( array_column( $this->lines( $export ), 0 ) ) );
+		$this->assertSame( 502, $export['count'] );
+		$this->assertCount( 503, array_unique( array_column( $this->lines( $export ), 0 ) ) );
 	}
 
 	public function test_cells_are_spreadsheet_safe_and_dates_business_local(): void {

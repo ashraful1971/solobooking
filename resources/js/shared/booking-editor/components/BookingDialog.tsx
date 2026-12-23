@@ -7,7 +7,13 @@ import { useAllBookingTypes } from '@/hooks/useBookingTypes';
 import { businessToday } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import type { Booking } from '@/types/api';
-import { useBooking, useCancelBooking, useDeleteBooking, useMarkPaid } from '../api';
+import {
+	useBooking,
+	useCancelBooking,
+	useDeleteBooking,
+	useMarkPaid,
+	useRecordBalance,
+} from '../api';
 import BookingDetails, { type DetailAction } from './BookingDetails';
 import BookingForm from './BookingForm';
 import ConfirmView from './ConfirmView';
@@ -35,6 +41,7 @@ const titles: Record< View, () => string > = {
 	cancel: () => __( 'Cancel booking?', 'solo-booking' ),
 	delete: () => __( 'Delete booking?', 'solo-booking' ),
 	cash: () => __( 'Record cash payment?', 'solo-booking' ),
+	balance: () => __( 'Record balance?', 'solo-booking' ),
 };
 
 const DetailsSkeleton = () => (
@@ -70,7 +77,9 @@ const BookingDialog = ( {
 	const cancel = useCancelBooking();
 	const remove = useDeleteBooking();
 	const markPaid = useMarkPaid();
-	const busy = cancel.isPending || remove.isPending || markPaid.isPending;
+	const recordBalance = useRecordBalance();
+	const busy =
+		cancel.isPending || remove.isPending || markPaid.isPending || recordBalance.isPending;
 	const current = detail.data;
 
 	useEffect( () => {
@@ -196,7 +205,30 @@ const BookingDialog = ( {
 						{ sprintf(
 							/* translators: %s: amount received in cash */
 							__( 'Record %s received in cash?', 'solo-booking' ),
-							formatMoney( current.payment?.amount ?? 0 ),
+							formatMoney( current.payment?.amount ?? 0, current.currency ),
+						) }
+					</ConfirmView>
+				);
+			case 'balance':
+				return (
+					<ConfirmView
+						booking={ current }
+						confirmLabel={ __( 'Record balance', 'solo-booking' ) }
+						tone="primary"
+						busy={ recordBalance.isPending }
+						error={ error }
+						onBack={ () => go( 'details' ) }
+						onConfirm={ () =>
+							recordBalance.mutate( current.id, {
+								onSuccess: paid => finish( { kind: 'paid', booking: paid } ),
+								onError: failure => setError( failure.message ),
+							} )
+						}
+					>
+						{ sprintf(
+							/* translators: %s: amount received in cash */
+							__( 'Record %s received in cash?', 'solo-booking' ),
+							formatMoney( current.balance_due ?? 0, current.currency ),
 						) }
 					</ConfirmView>
 				);

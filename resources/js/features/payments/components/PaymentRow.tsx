@@ -1,17 +1,10 @@
-import { __ } from '@wordpress/i18n';
 import Avatar from '@/components/atoms/Avatar';
 import Badge from '@/components/atoms/Badge';
 import Icon from '@/components/atoms/Icon';
 import { formatMoney } from '@/lib/money';
 import type { PaymentRow as Row } from '@/types/api';
 import { dateTime, relativeDay } from '../lib/dates';
-import { methodIcon, methodLabel, stateLabel, stateTone } from '../lib/state';
-
-export const clientName = ( payment: Row ): string =>
-	payment.booking?.name ?? __( 'Booking removed', 'solo-booking' );
-
-export const serviceName = ( payment: Row ): string =>
-	payment.booking?.service ?? __( 'Service removed', 'solo-booking' );
+import { methodIcon, methodLabel, purposeLabel, stateLabel, stateTone } from '../lib/state';
 
 export const StateBadge = ( { payment, className }: { payment: Row; className?: string } ) => (
 	<Badge tone={ stateTone( payment.state ) } className={ className }>
@@ -36,14 +29,11 @@ const PaymentRow = ( { payment, today, onOpen }: PaymentRowProps ) => (
 		>
 			<span className="sb-pay-client">
 				<span aria-hidden="true" className="sb-pay-avatar contents">
-					<Avatar
-						name={ clientName( payment ) }
-						seed={ ( payment.booking?.email ?? clientName( payment ) ).toLowerCase() }
-					/>
+					<Avatar name={ payment.booking.name } seed={ payment.booking.email.toLowerCase() } />
 				</span>
 				<span>
-					<b>{ clientName( payment ) }</b>
-					<small>{ serviceName( payment ) }</small>
+					<b>{ payment.booking.name }</b>
+					<small>{ payment.booking.service }</small>
 				</span>
 			</span>
 			<span className="sb-pay-date" title={ dateTime( payment.occurred_local ) }>
@@ -58,8 +48,8 @@ const PaymentRow = ( { payment, today, onOpen }: PaymentRowProps ) => (
 				className="justify-self-start max-[1250px]:gap-1 max-[1250px]:px-[7px] max-[530px]:text-[11px]"
 			/>
 			<span className="sb-pay-money">
-				{ formatMoney( payment.amount ) }
-				{ payment.is_deposit && <small>{ __( 'Deposit', 'solo-booking' ) }</small> }
+				{ formatMoney( payment.amount, payment.currency ) }
+				{ payment.purpose !== 'full' && <small>{ purposeLabel( payment.purpose ) }</small> }
 			</span>
 			<Icon name="chevronRight" size={ 15 } className="sb-pay-chevron" />
 		</button>

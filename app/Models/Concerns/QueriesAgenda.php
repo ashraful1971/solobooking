@@ -8,7 +8,6 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\DTOs\BookingFilters;
-use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Support\Period;
 use Techimium\SoloBooking\Core\Database\QueryBuilder;
 
@@ -75,15 +74,14 @@ trait QueriesAgenda {
 			return $query;
 		}
 
-		$like    = QueryBuilder::like( $term );
-		$typeIds = array_map( 'intval', BookingType::query()->where( 'name', 'LIKE', $like )->pluck( 'id' ) );
+		$like = QueryBuilder::like( $term );
 
 		return $query->whereGroup(
-			static function ( QueryBuilder $group ) use ( $like, $typeIds ) {
+			static function ( QueryBuilder $group ) use ( $like ) {
 				$group->orWhere( 'name', 'LIKE', $like )
 					->orWhere( 'email', 'LIKE', $like )
 					->orWhere( 'phone', 'LIKE', $like )
-					->orWhere( 'booking_type_id', 'IN', $typeIds );
+					->orWhere( 'service_name', 'LIKE', $like );
 			}
 		);
 	}

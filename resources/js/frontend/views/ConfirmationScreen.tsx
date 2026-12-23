@@ -111,7 +111,7 @@ export default function ConfirmationScreen( { flow, config, onManage }: Props ) 
 				{ config.successMessage || __( 'Thank you! Your booking is confirmed.', 'solo-booking' ) }
 			</p>
 			{ summary }
-			<p>{ paidLine( service, method, method === 'stripe' ? payableCents( service ) : 0 ) }</p>
+			<p>{ paidLine( service, method === 'stripe' ? payableCents( service ) : 0 ) }</p>
 			<Button variant="primary" onClick={ addToCalendar }>
 				{ __( 'Add to calendar', 'solo-booking' ) }
 				<Icon name="download" />

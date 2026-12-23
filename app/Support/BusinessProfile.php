@@ -52,13 +52,13 @@ final class BusinessProfile {
 	}
 
 	/**
-	 * ISO currency code the business charges in, as the owner saved it.
+	 * ISO currency code the business charges in, in upper case.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
 	public static function currency(): string {
-		return (string) ( Option::get( OptionName::CURRENCY ) ?: 'USD' );
+		return strtoupper( (string) ( Option::get( OptionName::CURRENCY ) ?: 'USD' ) );
 	}
 }

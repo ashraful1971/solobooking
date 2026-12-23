@@ -15,6 +15,7 @@ export const booking = (
 	status: 'approved',
 	amount: 0,
 	paid_amount: 0,
+	currency: 'USD',
 	start_local: `${ start }:00`,
 	end_local: `${ end }:00`,
 	start_utc: `${ start }:00`,

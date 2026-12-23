@@ -126,16 +126,16 @@ class ClientService {
 	 */
 	public function profile( string $email ): array {
 		$now   = gmdate( 'Y-m-d H:i:s' );
-		$group = Booking::query()->clients( $now )->whereLower( 'email', $email )->first();
+		$group = Booking::query()->clients( $now )->where( 'email', $email )->first();
 
 		if ( $group === null ) {
 			throw new ModelNotFoundException( esc_html__( 'Client not found.', 'solo-booking' ) );
 		}
 
 		$bookings = Booking::query()
-			->whereLower( 'email', $email )
+			->where( 'email', $email )
 			->notExpired()
-			->with( [ 'payment', 'bookingType' ] )
+			->with( [ 'payment', 'payments', 'bookingType' ] )
 			->orderBy( 'start_utc', 'DESC' )
 			->orderBy( 'id', 'DESC' )
 			->limit( self::HISTORY_LIMIT + 1 )

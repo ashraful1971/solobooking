@@ -42,7 +42,10 @@ const PaymentsSection = ( { values, set, snapshot, errors }: SectionProps ) => (
 			<SelectField
 				id={ fieldId( 'currency' ) }
 				label={ __( 'Currency', 'solo-booking' ) }
-				hint={ __( 'Used for your prices, deposits and card payments.', 'solo-booking' ) }
+				hint={ __(
+					'For your prices and new bookings. Existing bookings keep their currency and are left out of your totals.',
+					'solo-booking',
+				) }
 				value={ values.currency }
 				options={ withValue( currencies(), values.currency ) }
 				onChange={ value => set( 'currency', value ) }

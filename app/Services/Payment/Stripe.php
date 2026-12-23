@@ -25,24 +25,14 @@ class Stripe implements PaymentGateway {
 	private StripeClient $client;
 
 	/**
-	 * Reads the payment settings.
-	 *
-	 * @since 1.0.0
-	 * @var PaymentSettings
-	 */
-	private PaymentSettings $settings;
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param StripeClient    $client   Calls the API.
-	 * @param PaymentSettings $settings Reads the settings.
 	 */
-	public function __construct( StripeClient $client, PaymentSettings $settings ) {
-		$this->client   = $client;
-		$this->settings = $settings;
+	public function __construct( StripeClient $client ) {
+		$this->client = $client;
 	}
 
 	/**
@@ -51,16 +41,17 @@ class Stripe implements PaymentGateway {
 	 * @since 1.0.0
 	 *
 	 * @param int    $amount      Amount in minor units.
+	 * @param string $currency    ISO currency code.
 	 * @param string $orderId     Our own reference, stored with the payment.
 	 * @param string $description What is paid for, shown in the Stripe dashboard and on the receipt.
 	 * @param string $email       Where Stripe sends the receipt.
 	 * @return CardPayment
 	 */
-	public function create( int $amount, string $orderId, string $description, string $email ): CardPayment {
+	public function create( int $amount, string $currency, string $orderId, string $description, string $email ): CardPayment {
 		$site   = substr( hash( 'sha256', home_url() ), 0, 12 );
 		$params = [
 			'amount'               => $amount,
-			'currency'             => $this->settings->currency(),
+			'currency'             => strtolower( $currency ),
 			'payment_method_types' => [ 'card' ],
 			'description'          => $description,
 			'receipt_email'        => $email,

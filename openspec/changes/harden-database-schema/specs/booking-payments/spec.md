@@ -74,7 +74,7 @@ Every booking and payment SHALL store the business currency at the time the book
 - **THEN** the new payment is stored in USD
 
 ### Requirement: Only needed gateway data is stored
-With a card payment the plugin SHALL store the gateway's payment id, whether it was a live payment, and its charge id. It SHALL NOT store the client's email or other personal data in the payment, and API responses SHALL NOT include the stored gateway data.
+With a card payment the plugin SHALL store the gateway's payment id and whether it was a live payment. It SHALL NOT store the client's email or other personal data in the payment, and API responses SHALL NOT include the stored gateway data.
 
 #### Scenario: Card payment received
 - **WHEN** a succeeded card payment that carries a receipt email is recorded
@@ -86,17 +86,18 @@ With a card payment the plugin SHALL store the gateway's payment id, whether it 
 A `payment_intent.succeeded` event SHALL approve a booking only when the intent's
 `sb_booking_id` metadata identifies a booking whose pending Stripe payment has the same amount
 and currency as the received payment. On approval the payment becomes
-`completed` and `paid_amount` equals the received amount. Any mismatch SHALL be logged and
-ignored, leaving the booking unchanged.
+`completed` and `paid_amount` equals the received amount. An event for another payment or booking
+SHALL be ignored. A different amount or currency SHALL be logged, never approve the booking, and be
+recorded as received so that the owner can refund it.
 
 #### Scenario: Matching intent
 - **WHEN** a succeeded intent matches the booking, amount and currency
 - **THEN** the booking is approved and `paid_amount` equals the amount
 
 #### Scenario: Wrong amount, currency or metadata key
-- **WHEN** a succeeded intent has a different amount or currency, or only a generic
-  `order_id` metadata key
-- **THEN** the booking stays `pending` and the event is logged
+- **WHEN** a succeeded intent has a different amount or currency
+- **THEN** the booking is `rejected`, the payment is stored with the amount and currency received, and the event is logged
+- **AND** an intent with only a generic `order_id` metadata key leaves the booking `pending`
 
 #### Scenario: Business currency changed during checkout
 - **WHEN** a card payment was started in USD, the business currency is changed to EUR, and the USD payment succeeds

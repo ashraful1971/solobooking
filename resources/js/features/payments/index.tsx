@@ -126,7 +126,7 @@ const Payments = () => {
 				onClose={ () => setSelected( null ) }
 				onViewBooking={ payment => {
 					setSelected( null );
-					setBookingId( payment.booking?.id ?? null );
+					setBookingId( payment.booking.id );
 				} }
 				onCloseAutoFocus={ event => {
 					if ( bookingId === null ) {

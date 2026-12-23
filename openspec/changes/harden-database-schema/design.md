@@ -101,23 +101,23 @@ booking's. A payment is a financial record and must be readable alone, and total
 (changing a service's buffer should apply to its upcoming bookings); a language column (emails use the site's
 language and nothing would read it).
 
-### D7. Keep two Stripe fields, not the payment
+### D7. Keep one Stripe field, not the payment
 
-`CardPayment::$details` keeps `livemode` and `latest_charge`. The dispute marker stays. The rest, with
+`CardPayment::$details` keeps `livemode`, which the deletion rule (D8) needs. The dispute marker stays. The rest, with
 `receipt_email`, is dropped, and `data` leaves the API. Everything else is in Stripe under `transaction_id`.
 
 *Rejected:* cleaning `data` in the eraser. Data that is not stored cannot leak or be forgotten.
 
 ### D8. When a booking can be deleted
 
-Blocked when any payment has `paid_at` and is not a Stripe test payment (`data.livemode === false`). This
+Blocked when any payment was received (completed or refunded) and is not a Stripe test payment (`data.livemode === false`). This
 replaces "status is completed", which let a refunded payment be deleted. The server sends `can_delete`, so
 the rule exists once. Deleting removes the payments first, then the booking, in one transaction.
 
 ### D9. A timezone change is one step
 
-Saving a different `business_timezone` runs in `SlotGuard::run()`: store the setting, then, for what has not
-ended yet:
+Settings are saved in `SlotGuard::run()`, all or none. When that changes `business_timezone`, then, for what
+has not ended yet:
 
 - **Bookings** keep `start_utc` and `end_utc`; `start_local`, `end_local` and `business_tz` are recomputed.
   The client was promised a moment.
@@ -224,9 +224,10 @@ MySQL, and the plugin never queries inside it. 191 is the length WordPress core 
 
 | Endpoint | Change |
 |---|---|
-| `bookings`, `clients/profile`, `dashboard`, `bookings/schedule` | + `service_name`, `currency`; full booking also + `source`, `cancelled_at`, `cancelled_by`, `balance_due`, `can_delete`; − `payment_id`, `payment.data` |
+| `bookings`, `clients/profile` | + `service_name`, `currency`, `source`, `cancelled_at`, `cancelled_by`, `balance_due`, `can_delete`; − `payment_id`, `payment.data` |
+| `dashboard`, `bookings/schedule` | `service` is the stored name, never null; `dashboard` + `currency` |
 | `POST bookings/{id}/balance` | new; admin; returns the booking; 422 when nothing is due |
-| `payments` | + `purpose`, `currency`; − `is_deposit`; `booking` is never null |
+| `payments` | + `purpose`, `currency`, `booking.balance_due`; − `is_deposit`; `booking` is never null |
 | `payments/summary`, `dashboard/statistics`, `clients` | totals in the business currency |
 | `manage/{token}` | + `currency` |
 

@@ -28,11 +28,10 @@ class ManagedBookingResource extends JsonResource {
 		/** @var ManagedBooking $managed */
 		$managed = $this->resource;
 		$booking = $managed->booking;
-		$type    = $booking->bookingType;
 
 		return [
 			'id'                  => $booking->id,
-			'service_name'        => $type ? $type->name : '',
+			'service_name'        => $booking->service_name,
 			'start_local'         => $booking->start_local,
 			'end_local'           => $booking->end_local,
 			'business_tz'         => $booking->business_tz,
@@ -44,6 +43,7 @@ class ManagedBookingResource extends JsonResource {
 			'business_email'      => BusinessProfile::email(),
 			'amount'              => $booking->amount,
 			'paid_amount'         => $booking->paid_amount,
+			'currency'            => $booking->currency,
 			'payment_method'      => $booking->payment ? $booking->payment->method : null,
 		];
 	}

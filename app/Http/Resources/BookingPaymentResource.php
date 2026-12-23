@@ -33,7 +33,6 @@ class BookingPaymentResource extends JsonResource {
 			'method'          => $payment->method,
 			'transaction_id'  => $payment->transaction_id,
 			'status'          => $payment->status,
-			'data'            => $payment->data,
 			'paid_at'         => $payment->paid_at,
 			'refunded_amount' => $payment->refunded_amount,
 			'created_at'      => $payment->created_at,

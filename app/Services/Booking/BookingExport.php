@@ -9,7 +9,6 @@ defined( 'ABSPATH' ) || exit;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\DTOs\BookingFilters;
 use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\App\Support\Money;
 use Techimium\SoloBooking\Core\Support\Csv;
 
@@ -36,17 +35,16 @@ class BookingExport {
 	 * @return array{filename: string, csv: string, count: int} Rows in the agenda list's order.
 	 */
 	public function csv( BookingFilters $filters ): array {
-		$currency = BusinessProfile::currency();
-		$rows     = [];
+		$rows = [];
 
 		Booking::query()
 			->filtered( $filters )
-			->with( [ 'payment', 'bookingType' ] )
+			->with( 'payment' )
 			->chunk(
 				self::CHUNK,
-				function ( array $bookings ) use ( &$rows, $currency ) {
+				function ( array $bookings ) use ( &$rows ) {
 					foreach ( $bookings as $booking ) {
-						$rows[] = $this->row( $booking, $currency );
+						$rows[] = $this->row( $booking );
 					}
 				}
 			);
@@ -63,16 +61,15 @@ class BookingExport {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Booking $booking  The booking.
-	 * @param string  $currency ISO currency code.
+	 * @param Booking $booking The booking.
 	 * @return array<int,int|string|null>
 	 */
-	private function row( Booking $booking, string $currency ): array {
+	private function row( Booking $booking ): array {
 		$payment = $booking->payment;
 
 		return [
 			$booking->id,
-			$booking->bookingType ? $booking->bookingType->name : '',
+			$booking->service_name,
 			$booking->name,
 			$booking->email,
 			$booking->phone,
@@ -81,7 +78,7 @@ class BookingExport {
 			substr( $booking->end_local, 11, 5 ),
 			$booking->business_tz,
 			BookingStatus::label( $booking->status ),
-			$currency,
+			$booking->currency,
 			Money::toDecimal( $booking->amount ),
 			Money::toDecimal( $booking->paid_amount ),
 			$payment ? $payment->method : '',

@@ -8,9 +8,11 @@
  * Prints @@{"timezone", "today", "clock"}@@ (clock = today 09:15 local, ISO 8601). Idempotent: replaces all plugin data.
  */
 
+use Techimium\SoloBooking\App\Constants\BookingSource;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\DepositType;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentPurpose;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
@@ -127,6 +129,17 @@ $schedule = [
 	[ 10, 810, 1, 'Nora Bell', BookingStatus::APPROVED, 'paid' ],
 ];
 
+$pay = static function ( Booking $booking, array $columns ) {
+	Payment::create(
+		$columns + [
+			'booking_id' => $booking->id,
+			'purpose'    => PaymentPurpose::whenBooking( $columns['amount'], $booking->amount ),
+			'currency'   => $booking->currency,
+		]
+	);
+	$booking->updatePaidAmount();
+};
+
 foreach ( $schedule as $i => list( $day, $minute, $typeKey, $name, $status, $payment ) ) {
 	$type    = $types[ $typeKey ];
 	$start   = $today->modify( ( $day - 16 ) . ' days' )->setTime( intdiv( $minute, 60 ), $minute % 60 );
@@ -135,26 +148,16 @@ foreach ( $schedule as $i => list( $day, $minute, $typeKey, $name, $status, $pay
 		? (int) round( $type->price * $type->deposit_amount / 100 )
 		: (int) $type->deposit_amount;
 
-	$paymentId = null;
-	if ( $payment && $deposit > 0 ) {
-		$paymentId = Payment::create(
-			[
-				'amount' => $deposit,
-				'method' => $payment === 'paid' ? PaymentMethod::STRIPE : PaymentMethod::CASH,
-				'status' => $payment === 'paid' ? PaymentStatus::COMPLETED : PaymentStatus::PENDING,
-			]
-		)->id;
-	}
-
-	$bookingIds[ $i + 1 ] = Booking::create(
+	$booking = Booking::create(
 		[
 			'booking_type_id' => $type->id,
-			'payment_id'      => $paymentId,
+			'service_name'    => $type->name,
+			'currency'        => 'USD',
+			'source'          => BookingSource::FORM,
 			'name'            => $name,
 			'email'           => strtolower( str_replace( ' ', '.', $name ) ) . '@example.com',
 			'phone'           => '+1 202 555 01' . str_pad( (string) $i, 2, '0', STR_PAD_LEFT ),
 			'amount'          => (int) $type->price,
-			'paid_amount'     => $payment === 'paid' ? $deposit : 0,
 			'start_local'     => $start->format( 'Y-m-d H:i:s' ),
 			'end_local'       => $end->format( 'Y-m-d H:i:s' ),
 			'start_utc'       => $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
@@ -162,7 +165,18 @@ foreach ( $schedule as $i => list( $day, $minute, $typeKey, $name, $status, $pay
 			'business_tz'     => $timezone,
 			'status'          => $status,
 		]
-	)->id;
+	);
+	if ( $payment && $deposit > 0 ) {
+		$pay(
+			$booking,
+			[
+				'amount' => $deposit,
+				'method' => $payment === 'paid' ? PaymentMethod::STRIPE : PaymentMethod::CASH,
+				'status' => $payment === 'paid' ? PaymentStatus::COMPLETED : PaymentStatus::PENDING,
+			]
+		);
+	}
+	$bookingIds[ $i + 1 ] = $booking->id;
 }
 
 // Payments screen sample (schedule.js fixturePayments / earlierVisits): 18 payments in the last
@@ -192,27 +206,24 @@ foreach ( [
 	20 => [ 9, 635 ],
 ] as $id => list( $day, $minute ) ) {
 	$booking = Booking::find( $bookingIds[ $id ] );
-	if ( ! $booking->payment_id ) {
-		$booking->update(
-			[
-				'payment_id' => Payment::create(
-					$id === 16 ? [
-						'amount'          => (int) $booking->amount,
-						'method'          => PaymentMethod::STRIPE,
-						'status'          => PaymentStatus::REFUNDED,
-						'refunded_amount' => (int) $booking->amount,
-						'transaction_id'  => 'pi_demo_108216',
-					] : [
-						'amount'         => 3000,
-						'method'         => PaymentMethod::STRIPE,
-						'status'         => PaymentStatus::REJECTED,
-						'transaction_id' => 'pi_demo_108218',
-					]
-				)->id,
+	if ( ! $booking->payment ) {
+		$pay(
+			$booking,
+			$id === 16 ? [
+				'amount'          => (int) $booking->amount,
+				'method'          => PaymentMethod::STRIPE,
+				'status'          => PaymentStatus::REFUNDED,
+				'refunded_amount' => (int) $booking->amount,
+				'transaction_id'  => 'pi_demo_108216',
+			] : [
+				'amount'         => 3000,
+				'method'         => PaymentMethod::STRIPE,
+				'status'         => PaymentStatus::REJECTED,
+				'transaction_id' => 'pi_demo_108218',
 			]
 		);
 	}
-	$payment = Payment::find( $booking->payment_id );
+	$payment = $booking->payment;
 	if ( $id === 13 ) {
 		$payment->update( [ 'method' => PaymentMethod::CASH ] );
 	} elseif ( $payment->method === PaymentMethod::STRIPE && ! $payment->transaction_id ) {
@@ -229,29 +240,16 @@ foreach ( [ [ 1, 7, 1 ], [ 3, 8, 3 ], [ 4, 4, 4 ], [ 6, 3, 1 ], [ 8, 2, 3 ], [ 1
 	if ( Booking::query()->where( 'email', $first->email )->where( 'start_local', $start->format( 'Y-m-d H:i:s' ) )->exists() ) {
 		continue;
 	}
-	$paymentId = null;
-	if ( (int) $type->price > 0 ) {
-		$paymentId = Payment::create(
-			[
-				'amount' => (int) $type->price,
-				'method' => $i % 2 ? PaymentMethod::CASH : PaymentMethod::STRIPE,
-				'status' => PaymentStatus::COMPLETED,
-			]
-		)->id;
-		if ( $i % 2 === 0 ) {
-			Payment::find( $paymentId )->update( [ 'transaction_id' => 'pi_demo_' . ( 108200 - $i - 1 ) ] );
-		}
-		$stamp( $paymentId, $at( min( 16, $day ), $minute ), true );
-	}
-	Booking::create(
+	$booking = Booking::create(
 		[
 			'booking_type_id' => $type->id,
-			'payment_id'      => $paymentId,
+			'service_name'    => $type->name,
+			'currency'        => 'USD',
+			'source'          => BookingSource::FORM,
 			'name'            => $first->name,
 			'email'           => $first->email,
 			'phone'           => $first->phone,
 			'amount'          => (int) $type->price,
-			'paid_amount'     => (int) $type->price,
 			'start_local'     => $start->format( 'Y-m-d H:i:s' ),
 			'end_local'       => $end->format( 'Y-m-d H:i:s' ),
 			'start_utc'       => $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
@@ -260,6 +258,18 @@ foreach ( [ [ 1, 7, 1 ], [ 3, 8, 3 ], [ 4, 4, 4 ], [ 6, 3, 1 ], [ 8, 2, 3 ], [ 1
 			'status'          => BookingStatus::APPROVED,
 		]
 	);
+	if ( (int) $type->price > 0 ) {
+		$pay(
+			$booking,
+			[
+				'amount'         => (int) $type->price,
+				'method'         => $i % 2 ? PaymentMethod::CASH : PaymentMethod::STRIPE,
+				'status'         => PaymentStatus::COMPLETED,
+				'transaction_id' => $i % 2 ? null : 'pi_demo_' . ( 108200 - $i - 1 ),
+			]
+		);
+		$stamp( $booking->payment->id, $at( min( 16, $day ), $minute ), true );
+	}
 }
 
 // schedule.js earlierVisits(): returning clients' past bookings, paid in full ([ client, concept day, service ]).
@@ -286,26 +296,16 @@ foreach ( $earlier as $i => list( $client, $day, $typeKey ) ) {
 	$start  = $today->modify( ( $day - 16 ) . ' days' )->setTime( intdiv( $minute, 60 ), $minute % 60 );
 	$end    = $start->modify( '+' . (int) $type->duration . ' minutes' );
 
-	$paymentId = null;
-	if ( (int) $type->price > 0 ) {
-		$paymentId = Payment::create(
-			[
-				'amount' => (int) $type->price,
-				'method' => $i % 2 ? PaymentMethod::CASH : PaymentMethod::STRIPE,
-				'status' => PaymentStatus::COMPLETED,
-			]
-		)->id;
-	}
-
-	Booking::create(
+	$booking = Booking::create(
 		[
 			'booking_type_id' => $type->id,
-			'payment_id'      => $paymentId,
+			'service_name'    => $type->name,
+			'currency'        => 'USD',
+			'source'          => BookingSource::FORM,
 			'name'            => $name,
 			'email'           => strtolower( str_replace( ' ', '.', $name ) ) . '@example.com',
 			'phone'           => '+1 202 555 01' . str_pad( (string) ( $client - 1 ), 2, '0', STR_PAD_LEFT ),
 			'amount'          => (int) $type->price,
-			'paid_amount'     => (int) $type->price,
 			'start_local'     => $start->format( 'Y-m-d H:i:s' ),
 			'end_local'       => $end->format( 'Y-m-d H:i:s' ),
 			'start_utc'       => $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
@@ -314,6 +314,16 @@ foreach ( $earlier as $i => list( $client, $day, $typeKey ) ) {
 			'status'          => BookingStatus::APPROVED,
 		]
 	);
+	if ( (int) $type->price > 0 ) {
+		$pay(
+			$booking,
+			[
+				'amount' => (int) $type->price,
+				'method' => $i % 2 ? PaymentMethod::CASH : PaymentMethod::STRIPE,
+				'status' => PaymentStatus::COMPLETED,
+			]
+		);
+	}
 }
 
 Option::written();

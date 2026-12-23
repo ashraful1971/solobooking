@@ -38,7 +38,7 @@ abstract class DashboardTestCase extends IntegrationTestCase {
 	protected function bookingAt( string $start, string $end, array $overrides = [] ): Booking {
 		$this->type = $this->type ?? $this->createBookingType();
 
-		return Booking::create(
+		return $this->storeBooking(
 			array_merge(
 				[
 					'booking_type_id' => $this->type->id,
@@ -58,8 +58,9 @@ abstract class DashboardTestCase extends IntegrationTestCase {
 		);
 	}
 
-	protected function payment( string $method, string $status, int $amount = 2000 ): Payment {
-		return Payment::create(
+	protected function payment( Booking $booking, string $method, string $status, int $amount = 2000 ): Payment {
+		return $this->storePayment(
+			$booking,
 			[
 				'amount' => $amount,
 				'method' => $method,

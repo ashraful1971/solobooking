@@ -35,6 +35,7 @@ class PaymentResource extends JsonResource {
 			'amount'          => $payment->amount,
 			'refunded_amount' => $payment->refunded_amount,
 			'received_amount' => $payment->netAmount(),
+			'currency'        => $payment->currency,
 			'method'          => $payment->method,
 			'status'          => $payment->status,
 			'state'           => $payment->displayState(),
@@ -44,9 +45,9 @@ class PaymentResource extends JsonResource {
 			'created_at'      => $payment->created_at,
 			'occurred_at'     => $payment->occurredAt(),
 			'occurred_local'  => app( TimezoneService::class )->utcToLocal( $payment->occurredAt() ),
-			'is_deposit'      => $payment->isDeposit(),
+			'purpose'         => $payment->purpose,
 			'can_mark_paid'   => $payment->canBeMarkedPaid(),
-			'booking'         => $booking === null ? null : [
+			'booking'         => [
 				'id'              => $booking->id,
 				'name'            => $booking->name,
 				'email'           => $booking->email,
@@ -57,7 +58,8 @@ class PaymentResource extends JsonResource {
 				'start_local'     => $booking->start_local,
 				'end_local'       => $booking->end_local,
 				'booking_type_id' => $booking->booking_type_id,
-				'service'         => $booking->bookingType ? $booking->bookingType->name : null,
+				'service'         => $booking->service_name,
+				'balance_due'     => $booking->balanceDue(),
 			],
 		];
 	}

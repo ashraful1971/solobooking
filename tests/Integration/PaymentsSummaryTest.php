@@ -321,9 +321,7 @@ class PaymentsSummaryTest extends PaymentsTestCase {
 						[ 'status' => $bookingStatus ]
 					);
 					$row     = $this->get( '/payments', [ 'search' => 'P-' . $payment->id ] )['results'][0];
-					$booking = Booking::query()->where( 'payment_id', $payment->id )->first();
-
-					$code = $this->dispatch( 'POST', '/bookings/' . $booking->id . '/mark_paid' )->get_status();
+					$code    = $this->dispatch( 'POST', '/bookings/' . $payment->booking_id . '/mark_paid' )->get_status();
 
 					$this->assertContains( $code, [ 200, 422 ], "$status/$method/$bookingStatus" );
 					$this->assertSame( $code === 200, $row['can_mark_paid'], "$status/$method/$bookingStatus" );

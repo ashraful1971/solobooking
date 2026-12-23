@@ -16,7 +16,7 @@ class ModelTest extends IntegrationTestCase {
 	private function booking( BookingType $type, array $overrides = [] ): Booking {
 		$date = $this->futureDate();
 
-		return Booking::create(
+		return $this->storeBooking(
 			array_merge(
 				[
 					'booking_type_id' => $type->id,
@@ -56,12 +56,13 @@ class ModelTest extends IntegrationTestCase {
 
 		$this->assertSame( $booking->id, $json['id'] );
 		$this->assertSame( 5000, $json['amount'] );
-		$this->assertNull( $json['payment_id'] );
+		$this->assertNull( $json['cancelled_at'] );
 		$this->assertSame( 'pending', $json['status'] );
 	}
 
 	public function test_json_columns_are_decoded_and_encoded(): void {
-		$payment = Payment::create(
+		$payment = $this->storePayment(
+			$this->booking( $this->createBookingType() ),
 			[
 				'amount' => 100,
 				'method' => 'stripe',

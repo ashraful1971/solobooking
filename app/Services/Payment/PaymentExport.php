@@ -7,11 +7,11 @@ namespace Techimium\SoloBooking\App\Services\Payment;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentPurpose;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\DTOs\PaymentFilters;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
-use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\App\Support\Money;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use Techimium\SoloBooking\Core\Support\Csv;
@@ -69,14 +69,13 @@ class PaymentExport {
 	 * @throws ValidationException When the period is not valid.
 	 */
 	public function csv( PaymentFilters $filters ): array {
-		$currency = BusinessProfile::currency();
-		$rows     = [];
+		$rows = [];
 
 		$this->report->query( $filters, $this->report->period( $filters ) )->chunk(
 			self::CHUNK,
-			function ( array $payments ) use ( &$rows, $currency ) {
-				foreach ( $this->report->withServices( $payments ) as $payment ) {
-					$rows[] = $this->row( $payment, $currency );
+			function ( array $payments ) use ( &$rows ) {
+				foreach ( $payments as $payment ) {
+					$rows[] = $this->row( $payment );
 				}
 			}
 		);
@@ -93,24 +92,23 @@ class PaymentExport {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Payment $payment  The payment.
-	 * @param string  $currency ISO currency code.
+	 * @param Payment $payment The payment.
 	 * @return array<int,int|string|null>
 	 */
-	private function row( Payment $payment, string $currency ): array {
+	private function row( Payment $payment ): array {
 		$booking = $payment->booking;
 
 		return [
 			$payment->reference(),
 			(string) $payment->transaction_id,
-			$booking ? $booking->name : '',
-			$booking ? $booking->email : '',
-			$booking && $booking->bookingType ? $booking->bookingType->name : '',
+			$booking->name,
+			$booking->email,
+			$booking->service_name,
 			$this->tz->utcToLocal( $payment->occurredAt(), 'Y-m-d' ),
 			$payment->method === PaymentMethod::STRIPE ? __( 'Card', 'solo-booking' ) : __( 'Cash', 'solo-booking' ),
-			$payment->isDeposit() ? __( 'Deposit', 'solo-booking' ) : __( 'Full payment', 'solo-booking' ),
+			PaymentPurpose::label( $payment->purpose ),
 			$this->stateLabel( $payment->displayState() ),
-			$currency,
+			$payment->currency,
 			Money::toDecimal( $payment->amount ),
 			Money::toDecimal( $payment->refunded_amount ),
 			Money::toDecimal( $payment->netAmount() ),

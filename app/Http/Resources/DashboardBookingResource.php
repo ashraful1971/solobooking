@@ -42,11 +42,12 @@ class DashboardBookingResource extends JsonResource {
 			'status'          => $booking->status,
 			'amount'          => $booking->amount,
 			'paid_amount'     => $booking->paid_amount,
+			'currency'        => $booking->currency,
 			'start_local'     => $booking->start_local,
 			'end_local'       => $booking->end_local,
 			'start_utc'       => $booking->start_utc,
 			'end_utc'         => $booking->end_utc,
-			'service'         => $type ? $type->name : null,
+			'service'         => $booking->service_name,
 			'duration'        => $type ? $type->duration : null,
 			'buffer_minutes'  => $type ? $slots->bufferMinutes( $type ) : $slots->defaultBufferMinutes(),
 			'payment'         => $payment ? [

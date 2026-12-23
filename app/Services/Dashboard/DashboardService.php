@@ -186,7 +186,7 @@ class DashboardService {
 		$period = $this->statisticsPeriod( $range, $from, $to, $now );
 
 		$bookings = Booking::query()->notExpired()->createdIn( $period )->select( [ 'created_at' ] )->get();
-		$payments = Payment::query()->receivedIn( $period )->select( [ 'status', 'amount', 'refunded_amount', 'paid_at' ] )->get();
+		$payments = Payment::query()->receivedIn( $period )->inCurrency( BusinessProfile::currency() )->select( [ 'status', 'amount', 'refunded_amount', 'paid_at' ] )->get();
 
 		$created  = Series::byDay( $period, $bookings, static fn ( Booking $booking ) => $booking->created_at );
 		$received = Series::byDay( $period, $payments, static fn ( Payment $payment ) => $payment->paid_at, static fn ( Payment $payment ) => $payment->netAmount() );

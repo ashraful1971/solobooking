@@ -5,17 +5,17 @@ import StatusBadge from '@/components/molecules/StatusBadge';
 import { formatMoney } from '@/lib/money';
 import type { Booking } from '@/types/api';
 import {
-	canDeleteBooking,
+	bookedLabel,
+	cancelledLabel,
 	canRecordCash,
 	holdsTime,
 	methodLabel,
 	paymentLabel,
 	priceLabel,
-	remainingBalance,
 } from '../lib/payment';
 import TicketCard from './TicketCard';
 
-export type DetailAction = 'edit' | 'cancel' | 'delete' | 'cash';
+export type DetailAction = 'edit' | 'cancel' | 'delete' | 'cash' | 'balance';
 
 interface BookingDetailsProps {
 	booking: Booking;
@@ -34,8 +34,9 @@ const BookingDetails = ( { booking, onAction }: BookingDetailsProps ) => {
 	const payment = booking.payment;
 	const open = holdsTime( booking );
 	const cash = canRecordCash( booking );
-	const remaining = remainingBalance( booking );
-	const title = booking.booking_type?.name ?? __( 'Service no longer available', 'solo-booking' );
+	const remaining = booking.balance_due ?? 0;
+	const booked = bookedLabel( booking );
+	const cancelled = cancelledLabel( booking );
 
 	return (
 		<div className="text-[13.5px]">
@@ -56,20 +57,22 @@ const BookingDetails = ( { booking, onAction }: BookingDetailsProps ) => {
 				</div>
 				<StatusBadge status={ booking.status } className="ms-auto flex-none" />
 			</div>
-			<TicketCard booking={ booking } title={ title } />
+			<TicketCard booking={ booking } title={ booking.service_name } />
 			<dl className="my-6 grid grid-cols-[1fr_auto] gap-[14px] max-[760px]:grid-cols-2">
-				<Row term={ __( 'Service price', 'solo-booking' ) }>{ priceLabel( booking.amount ) }</Row>
-				<Row term={ __( 'Payment', 'solo-booking' ) }>
-					{ payment
-						? `${ formatMoney( payment.amount ) } · ${ paymentLabel( booking ) }`
-						: paymentLabel( booking ) }
+				<Row term={ __( 'Service price', 'solo-booking' ) }>
+					{ priceLabel( booking.amount, booking.currency ) }
 				</Row>
+				<Row term={ __( 'Payment', 'solo-booking' ) }>{ paymentLabel( booking ) }</Row>
 				{ payment && (
 					<Row term={ __( 'Method', 'solo-booking' ) }>{ methodLabel( payment.method ) }</Row>
 				) }
 				{ remaining > 0 && (
-					<Row term={ __( 'Remaining balance', 'solo-booking' ) }>{ formatMoney( remaining ) }</Row>
+					<Row term={ __( 'Remaining balance', 'solo-booking' ) }>
+						{ formatMoney( remaining, booking.currency ) }
+					</Row>
 				) }
+				{ booked && <Row term={ __( 'Booked', 'solo-booking' ) }>{ booked }</Row> }
+				{ cancelled && <Row term={ __( 'Cancelled', 'solo-booking' ) }>{ cancelled }</Row> }
 			</dl>
 			{ booking.description && (
 				<div className="border-t border-line py-[15px] [overflow-wrap:anywhere]">
@@ -77,7 +80,7 @@ const BookingDetails = ( { booking, onAction }: BookingDetailsProps ) => {
 					<p className="mt-1 whitespace-pre-line text-muted">{ booking.description }</p>
 				</div>
 			) }
-			{ ( open || canDeleteBooking( booking ) ) && (
+			{ ( open || booking.can_delete ) && (
 				<div className="flex flex-wrap gap-x-[18px]">
 					{ open && (
 						<Button
@@ -89,7 +92,7 @@ const BookingDetails = ( { booking, onAction }: BookingDetailsProps ) => {
 							{ __( 'Cancel booking', 'solo-booking' ) }
 						</Button>
 					) }
-					{ canDeleteBooking( booking ) && (
+					{ booking.can_delete && (
 						<Button
 							variant="plain"
 							data-op="delete"
@@ -106,7 +109,7 @@ const BookingDetails = ( { booking, onAction }: BookingDetailsProps ) => {
 					<Button
 						data-op="edit"
 						icon="edit"
-						variant={ cash ? 'secondary' : 'primary' }
+						variant={ cash || remaining > 0 ? 'secondary' : 'primary' }
 						onClick={ () => onAction( 'edit' ) }
 					>
 						{ __( 'Edit booking', 'solo-booking' ) }
@@ -114,6 +117,11 @@ const BookingDetails = ( { booking, onAction }: BookingDetailsProps ) => {
 					{ cash && (
 						<Button data-op="cash" variant="primary" onClick={ () => onAction( 'cash' ) }>
 							{ __( 'Mark as paid', 'solo-booking' ) }
+						</Button>
+					) }
+					{ remaining > 0 && (
+						<Button data-op="balance" variant="primary" onClick={ () => onAction( 'balance' ) }>
+							{ __( 'Record balance', 'solo-booking' ) }
 						</Button>
 					) }
 				</div>

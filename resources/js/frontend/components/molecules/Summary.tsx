@@ -45,7 +45,8 @@ export default function Summary( {
 				<span>
 					<b>{ service.name }</b>
 					<small>
-						{ formatDuration( service.duration ) } · { priceLabel( service.price ) }
+						{ formatDuration( service.duration ) } ·{ ' ' }
+						{ priceLabel( service.price, service.currency ) }
 					</small>
 				</span>
 				{ onChangeService && (

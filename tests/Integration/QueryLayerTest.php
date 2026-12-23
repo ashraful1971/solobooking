@@ -22,7 +22,7 @@ class QueryLayerTest extends IntegrationTestCase {
 		unset( $overrides['date'] );
 		++$this->seq;
 
-		return Booking::create(
+		return $this->storeBooking(
 			array_merge(
 				[
 					'booking_type_id' => $type->id,
@@ -665,76 +665,54 @@ class QueryLayerTest extends IntegrationTestCase {
 
 	/* ----- hasOne ----- */
 
-	public function test_has_one_eager_loads_the_first_booking_or_null_in_one_extra_query(): void {
-		global $wpdb;
+	/** Three bookings: two payments, one payment, none. */
+	private function bookingsWithPayments(): array {
 		$type     = $this->createBookingType();
-		$payments = [];
-		for ( $i = 0; $i < 3; $i++ ) {
-			$payments[] = Payment::create(
-				[
-					'amount' => 100,
-					'method' => 'cash',
-					'status' => 'pending',
-				]
-			);
+		$bookings = [];
+
+		foreach ( [ [ 100, 200 ], [ 300 ], [] ] as $amounts ) {
+			$booking    = $this->booking( $type );
+			$bookings[] = $booking;
+
+			foreach ( $amounts as $amount ) {
+				$this->storePayment(
+					$booking,
+					[
+						'amount' => $amount,
+						'method' => 'cash',
+						'status' => 'pending',
+					]
+				);
+			}
 		}
-		$first = $this->booking(
-			$type,
-			[
-				'payment_id' => $payments[0]->id,
-				'name'       => 'First',
-			]
-		);
-		$this->booking(
-			$type,
-			[
-				'payment_id' => $payments[0]->id,
-				'name'       => 'Second',
-			]
-		);
-		$this->booking(
-			$type,
-			[
-				'payment_id' => $payments[1]->id,
-				'name'       => 'Other',
-			]
-		);
 
-		$before = $wpdb->num_queries;
-		$loaded = Payment::query()->with( 'booking' )->orderBy( 'id', 'ASC' )->get();
-
-		$this->assertSame( 2, $wpdb->num_queries - $before );
-		$this->assertSame( $first->id, $loaded[0]->booking->id );
-		$this->assertSame( 'Other', $loaded[1]->booking->name );
-		$this->assertNull( $loaded[2]->booking );
-		$this->assertNull( $loaded[2]->toArray()['booking'] );
-		$this->assertSame( 'First', Payment::find( $payments[0]->id )->booking->name, 'lazy load on first access' );
+		return $bookings;
 	}
 
-	public function test_where_has_over_has_one_and_with_count_refuses_it(): void {
+	public function test_has_one_eager_loads_the_first_match_or_null_in_one_extra_query(): void {
+		global $wpdb;
+		$bookings = $this->bookingsWithPayments();
+
+		$before = $wpdb->num_queries;
+		$loaded = Booking::query()->with( 'payment' )->orderBy( 'id', 'ASC' )->get();
+
+		$this->assertSame( 2, $wpdb->num_queries - $before );
+		$this->assertSame( 100, $loaded[0]->payment->amount );
+		$this->assertSame( 300, $loaded[1]->payment->amount );
+		$this->assertNull( $loaded[2]->payment );
+		$this->assertNull( $loaded[2]->toArray()['payment'] );
+		$this->assertSame( 100, Booking::find( $bookings[0]->id )->payment->amount, 'lazy load on first access' );
+	}
+
+	public function test_where_has_over_belongs_to_and_with_count_refuses_it(): void {
 		$type = $this->createBookingType();
-		$live = Payment::create(
-			[
-				'amount' => 100,
-				'method' => 'cash',
-				'status' => 'pending',
-			]
-		);
-		$gone = Payment::create(
-			[
-				'amount' => 100,
-				'method' => 'cash',
-				'status' => 'pending',
-			]
-		);
-		$this->booking( $type, [ 'payment_id' => $live->id ] );
-		$this->booking(
-			$type,
-			[
-				'payment_id' => $gone->id,
-				'status'     => BookingStatus::CANCELLED,
-			]
-		);
+		$cash = [
+			'amount' => 100,
+			'method' => 'cash',
+			'status' => 'pending',
+		];
+		$live = $this->storePayment( $this->booking( $type ), $cash );
+		$gone = $this->storePayment( $this->booking( $type, [ 'status' => BookingStatus::CANCELLED ] ), $cash );
 
 		$this->assertSame( [ $live->id ], $this->ids( Payment::query()->whereHas( 'booking', static fn ( $q ) => $q->holdingSlot() )->get() ) );
 		$this->assertSame( [ $gone->id ], $this->ids( Payment::query()->whereDoesntHave( 'booking', static fn ( $q ) => $q->holdingSlot() )->get() ) );

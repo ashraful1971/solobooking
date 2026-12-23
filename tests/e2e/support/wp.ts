@@ -92,6 +92,8 @@ export interface ClientBookingOptions {
 	price?: number;
 	/** Cents received. */
 	paid?: number;
+	/** Currency it was booked in; the business currency when omitted. */
+	currency?: string;
 	notes?: string;
 }
 
@@ -118,7 +120,7 @@ export function findBooking( email: string ) {
 export function updatePayment( email: string, fields: Record< string, string | number | null > ): void {
 	run( [
 		'eval',
-		`$b = \\Techimium\\SoloBooking\\App\\Models\\Booking::query()->where( 'email', ${ JSON.stringify( email ) } )->first(); \\Techimium\\SoloBooking\\App\\Models\\Payment::query()->where( 'id', $b->payment_id )->update( json_decode( ${ JSON.stringify( JSON.stringify( fields ) ) }, true ) );`,
+		`$b = \\Techimium\\SoloBooking\\App\\Models\\Booking::query()->where( 'email', ${ JSON.stringify( email ) } )->first(); \\Techimium\\SoloBooking\\App\\Models\\Payment::query()->where( 'id', $b->payment->id )->update( json_decode( ${ JSON.stringify( JSON.stringify( fields ) ) }, true ) ); $b->updatePaidAmount();`,
 	] );
 }
 

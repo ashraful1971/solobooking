@@ -12,7 +12,7 @@ class ClientsExportTest extends IntegrationTestCase {
 	private function booking( string $email, string $start, array $overrides = [] ): Booking {
 		$end = gmdate( 'Y-m-d H:i:s', strtotime( $start . ' UTC' ) + 3600 );
 
-		return Booking::create(
+		return $this->storeBooking(
 			array_merge(
 				[
 					'booking_type_id' => $this->createBookingType()->id,

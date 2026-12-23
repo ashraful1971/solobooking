@@ -5,11 +5,10 @@ import Notice from '@/components/molecules/Notice';
 import { formatTime } from '@/lib/format';
 import { shortDay } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
-import type { PaymentBooking } from '@/types/api';
+import type { PaymentRow } from '@/types/api';
 
 interface MarkPaidConfirmProps {
-	booking: PaymentBooking;
-	amount: number;
+	payment: PaymentRow;
 	busy: boolean;
 	error: string;
 	onBack: () => void;
@@ -18,8 +17,7 @@ interface MarkPaidConfirmProps {
 
 // Reference: design-concepts/coast-v8/booking-editor.js (confirmCash).
 const MarkPaidConfirm = ( {
-	booking,
-	amount,
+	payment: { amount, currency, booking },
 	busy,
 	error,
 	onBack,
@@ -37,12 +35,12 @@ const MarkPaidConfirm = ( {
 				? sprintf(
 						/* translators: %s: amount received in cash */
 						__( 'Record %s received in cash and confirm this booking?', 'solo-booking' ),
-						formatMoney( amount ),
+						formatMoney( amount, currency ),
 				  )
 				: sprintf(
 						/* translators: %s: amount received in cash */
 						__( 'Record %s received in cash?', 'solo-booking' ),
-						formatMoney( amount ),
+						formatMoney( amount, currency ),
 				  ) }
 		</p>
 		{ error && (

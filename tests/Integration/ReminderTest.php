@@ -26,7 +26,7 @@ class ReminderTest extends IntegrationTestCase {
 		$start = gmdate( 'Y-m-d H:i:s', time() + $hoursAhead * HOUR_IN_SECONDS );
 		$end   = gmdate( 'Y-m-d H:i:s', time() + ( $hoursAhead + 1 ) * HOUR_IN_SECONDS );
 
-		$booking = Booking::create(
+		$booking = $this->storeBooking(
 			array_merge(
 				[
 					'booking_type_id' => $type->id,

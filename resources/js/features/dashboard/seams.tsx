@@ -13,14 +13,7 @@ export type { BookingPrefill };
 const toBooking = ( booking: DashboardBooking ): Booking => ( {
 	id: booking.id,
 	booking_type_id: booking.booking_type_id,
-	booking_type: booking.service
-		? {
-				id: booking.booking_type_id,
-				name: booking.service,
-				duration: booking.duration ?? 0,
-				price: booking.amount,
-		  }
-		: null,
+	service_name: booking.service,
 	name: booking.name,
 	phone: booking.phone,
 	email: booking.email,
@@ -30,6 +23,7 @@ const toBooking = ( booking: DashboardBooking ): Booking => ( {
 	end_utc: booking.end_utc,
 	amount: booking.amount,
 	paid_amount: booking.paid_amount,
+	currency: booking.currency,
 	status: booking.status as Booking[ 'status' ],
 	description: booking.description,
 	payment: booking.payment as Booking[ 'payment' ],

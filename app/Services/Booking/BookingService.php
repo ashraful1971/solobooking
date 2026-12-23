@@ -7,9 +7,12 @@ namespace Techimium\SoloBooking\App\Services\Booking;
 defined( 'ABSPATH' ) || exit;
 
 use RuntimeException;
+use Techimium\SoloBooking\App\Constants\BookingSource;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\CancelledBy;
 use Techimium\SoloBooking\App\Constants\HookName;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentPurpose;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\DTOs\AdminBookingData;
 use Techimium\SoloBooking\App\Exceptions\PaymentGatewayException;
@@ -18,7 +21,7 @@ use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Payment\CardPayments;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
-use Techimium\SoloBooking\Core\Database\DB;
+use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use Techimium\SoloBooking\Core\Http\Response;
 use Techimium\SoloBooking\Core\Support\Log;
@@ -85,36 +88,43 @@ class BookingService {
 
 		$this->slots->assertBookable( $bookingType, $slot );
 
-		$deposit = $bookingType->deposit();
-		$payment = null;
-		$columns = array_merge(
+		$deposit  = $bookingType->deposit();
+		$currency = BusinessProfile::currency();
+		$payment  = null;
+		$columns  = array_merge(
 			[ 'status' => BookingStatus::APPROVED ],
 			$data->columns(),
 			$slot->columns(),
 			[
-				'amount'      => $bookingType->price,
-				'paid_amount' => $data->paid ? $deposit : 0,
+				'service_name' => $bookingType->name,
+				'amount'       => $bookingType->price,
+				'currency'     => $currency,
+				'source'       => BookingSource::ADMIN,
 			]
 		);
 
 		$booking = $this->guard->claim(
 			$slot,
 			$this->slots->bufferMinutes( $bookingType ),
-			static function () use ( $columns, $data, $deposit, &$payment ) {
+			static function () use ( $columns, $data, $deposit, $currency, &$payment ) {
+				$booking = Booking::create( $columns );
+
 				if ( $deposit > 0 ) {
 					$payment = Payment::create(
 						[
-							'amount'  => $deposit,
-							'method'  => PaymentMethod::CASH,
-							'status'  => $data->paid ? PaymentStatus::COMPLETED : PaymentStatus::PENDING,
-							'paid_at' => $data->paid ? gmdate( 'Y-m-d H:i:s' ) : null,
+							'booking_id' => $booking->id,
+							'purpose'    => PaymentPurpose::whenBooking( $deposit, $booking->amount ),
+							'amount'     => $deposit,
+							'currency'   => $currency,
+							'method'     => PaymentMethod::CASH,
+							'status'     => $data->paid ? PaymentStatus::COMPLETED : PaymentStatus::PENDING,
+							'paid_at'    => $data->paid ? gmdate( 'Y-m-d H:i:s' ) : null,
 						]
 					);
-
-					$columns['payment_id'] = $payment->id;
+					$booking->updatePaidAmount();
 				}
 
-				return Booking::create( $columns );
+				return $booking;
 			}
 		);
 
@@ -123,7 +133,7 @@ class BookingService {
 			$booking,
 			false,
 			[
-				'source'          => 'admin',
+				'source'          => BookingSource::ADMIN,
 				'notify_customer' => $data->notifyCustomer,
 			]
 		);
@@ -165,6 +175,10 @@ class BookingService {
 		if ( $rescheduled ) {
 			$this->slots->assertBookable( $bookingType, $slot, $id );
 			$columns['reminder_sent_at'] = null;
+		}
+
+		if ( $data->status !== null && $data->status !== $booking->status ) {
+			$columns = array_merge( $columns, $this->cancellation( $data->status, CancelledBy::OWNER ) );
 		}
 
 		if ( $data->status !== null && BookingStatus::isTerminal( $data->status ) ) {
@@ -214,12 +228,8 @@ class BookingService {
 						'paid_at' => gmdate( 'Y-m-d H:i:s' ),
 					]
 				);
-				$booking->update(
-					[
-						'status'      => BookingStatus::APPROVED,
-						'paid_amount' => $payment->amount,
-					]
-				);
+				$booking->update( [ 'status' => BookingStatus::APPROVED ] );
+				$booking->updatePaidAmount();
 
 				return $payment;
 			}
@@ -227,6 +237,49 @@ class BookingService {
 
 		$booking = Booking::findOrFail( $id );
 
+		do_action( HookName::BOOKING_PAID, $booking, $payment );
+
+		return $booking;
+	}
+
+	/**
+	 * Record what was left of the price as received in cash.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $id Id of the record.
+	 * @return Booking
+	 * @throws ValidationException When nothing is owed.
+	 */
+	public function recordBalance( int $id ): Booking {
+		// Read inside the lock, so a second click finds nothing owed.
+		$payment = $this->guard->run(
+			static function () use ( $id ) {
+				$booking = Booking::findOrFail( $id );
+				$balance = $booking->balanceDue();
+
+				if ( $balance === 0 ) {
+					throw new ValidationException( esc_html__( 'There is no balance to record for this booking.', 'solo-booking' ) );
+				}
+
+				$payment = Payment::create(
+					[
+						'booking_id' => $booking->id,
+						'purpose'    => $balance < $booking->amount ? PaymentPurpose::BALANCE : PaymentPurpose::FULL,
+						'amount'     => $balance,
+						'currency'   => $booking->currency,
+						'method'     => PaymentMethod::CASH,
+						'status'     => PaymentStatus::COMPLETED,
+						'paid_at'    => gmdate( 'Y-m-d H:i:s' ),
+					]
+				);
+				$booking->updatePaidAmount();
+
+				return $payment;
+			}
+		);
+
+		$booking = Booking::findOrFail( $id );
 		do_action( HookName::BOOKING_PAID, $booking, $payment );
 
 		return $booking;
@@ -256,7 +309,12 @@ class BookingService {
 			);
 		}
 
-		$booking->update( [ 'status' => BookingStatus::CANCELLED ] );
+		$booking->update(
+			array_merge(
+				[ 'status' => BookingStatus::CANCELLED ],
+				$this->cancellation( BookingStatus::CANCELLED, $byCustomer ? CancelledBy::CUSTOMER : CancelledBy::OWNER )
+			)
+		);
 		$this->slots->flushCache();
 
 		do_action( HookName::BOOKING_CANCELLED, $booking, $byCustomer );
@@ -283,24 +341,44 @@ class BookingService {
 			throw new ValidationException( esc_html__( 'The card payment of this booking could not be cancelled because Stripe did not answer. Try again in a moment.', 'solo-booking' ) );
 		}
 
-		$booking = Booking::findOrFail( $id );
-		$payment = $booking->payment;
+		$this->guard->run(
+			static function () use ( $id ) {
+				$booking = Booking::findOrFail( $id );
 
-		if ( $payment && $payment->status === PaymentStatus::COMPLETED ) {
-			throw new ValidationException( esc_html__( 'This booking has a recorded payment. Cancel it instead to keep your payment records accurate.', 'solo-booking' ) );
-		}
-
-		DB::transaction(
-			static function () use ( $booking, $payment ) {
-				$booking->delete();
-
-				if ( $payment ) {
-					$payment->delete();
+				if ( ! $booking->canBeDeleted() ) {
+					throw new ValidationException( esc_html__( 'This booking has a recorded payment. Cancel it instead to keep your payment records accurate.', 'solo-booking' ) );
 				}
+
+				Payment::query()->where( 'booking_id', $id )->delete();
+				$booking->delete();
 			}
 		);
 
 		$this->slots->flushCache();
+	}
+
+	/**
+	 * Get the columns that say when and by whom a booking was cancelled, for its new status. A booking that
+	 * is confirmed again loses them.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $status New status of the booking.
+	 * @param string $by     One of the CancelledBy constants.
+	 * @return array<string,string|null>
+	 */
+	private function cancellation( string $status, string $by ): array {
+		if ( $status === BookingStatus::CANCELLED ) {
+			return [
+				'cancelled_at' => gmdate( 'Y-m-d H:i:s' ),
+				'cancelled_by' => $by,
+			];
+		}
+
+		return BookingStatus::holdsSlot( $status ) ? [
+			'cancelled_at' => null,
+			'cancelled_by' => null,
+		] : [];
 	}
 
 	/**

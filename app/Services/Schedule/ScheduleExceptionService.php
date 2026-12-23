@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Techimium\SoloBooking\App\Constants\ExceptionSource;
 use Techimium\SoloBooking\App\DTOs\ScheduleExceptionData;
 use Techimium\SoloBooking\App\Models\ScheduleException;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
@@ -77,7 +78,7 @@ class ScheduleExceptionService {
 				'type'      => $data->type,
 				'start_utc' => $startUtc,
 				'end_utc'   => $endUtc,
-				'source'    => 'manual',
+				'source'    => ExceptionSource::MANUAL,
 				'title'     => $data->title,
 			]
 		);

@@ -121,6 +121,7 @@ function ManageView( {
 		id: booking.id,
 		name: booking.service_name,
 		price: booking.amount ?? 0,
+		currency: booking.currency,
 		duration: Math.round( ( slot.endMs - slot.startMs ) / 60000 ),
 	};
 	const contact = booking.business_email || booking.business_name;
@@ -203,7 +204,7 @@ function ManageView( {
 			<Heading>{ __( 'Your appointment', 'solo-booking' ) }</Heading>
 			<p>{ message }</p>
 			{ summary }
-			<p>{ paidLine( service, booking.payment_method, booking.paid_amount ?? 0 ) }</p>
+			<p>{ paidLine( service, booking.paid_amount ?? 0 ) }</p>
 			{ cancelError && <InfoNotice text={ cancelError } alert /> }
 			{ booking.can_cancel && (
 				<Button

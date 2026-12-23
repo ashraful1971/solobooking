@@ -17,18 +17,9 @@ class PendingExpiryTest extends IntegrationTestCase {
 		$type = $this->createBookingType();
 		$date = $this->futureDate();
 
-		$paymentId = Payment::create(
-			[
-				'amount' => 2000,
-				'method' => PaymentMethod::STRIPE,
-				'status' => PaymentStatus::PENDING,
-			]
-		)->id;
-
-		$id = (int) Booking::query()->create(
+		$booking = $this->storeBooking(
 			[
 				'booking_type_id' => (int) $type->id,
-				'payment_id'      => $paymentId,
 				'name'            => 'Jane',
 				'phone'           => '1',
 				'email'           => 'j@example.com',
@@ -40,9 +31,17 @@ class PendingExpiryTest extends IntegrationTestCase {
 				'status'          => BookingStatus::PENDING,
 			]
 		);
-		$this->setTimestamp( 'sb_bookings', $id, 'created_at', gmdate( 'Y-m-d H:i:s', time() - $minutes * 60 ) );
+		$this->storePayment(
+			$booking,
+			[
+				'amount' => 2000,
+				'method' => PaymentMethod::STRIPE,
+				'status' => PaymentStatus::PENDING,
+			]
+		);
+		$this->setTimestamp( 'sb_bookings', $booking->id, 'created_at', gmdate( 'Y-m-d H:i:s', time() - $minutes * 60 ) );
 
-		return $id;
+		return $booking->id;
 	}
 
 	public function test_a_pending_booking_older_than_thirty_minutes_expires(): void {

@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\Database\Migrations;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\ExceptionSource;
 use Techimium\SoloBooking\App\Constants\ExceptionType;
 use Techimium\SoloBooking\Core\Database\Migration;
 use Techimium\SoloBooking\Core\Database\Schema\Blueprint;
@@ -33,7 +34,7 @@ class CreateScheduleExceptionsTable extends Migration {
 				$table->string( 'type', 20 )->default( ExceptionType::BLOCK );
 				$table->dateTime( 'start_utc' );
 				$table->dateTime( 'end_utc' );
-				$table->string( 'source', 50 )->default( 'manual' );
+				$table->string( 'source', 50 )->default( ExceptionSource::MANUAL );
 				$table->string( 'external_id', 191 )->nullable();
 				$table->string( 'title' )->nullable();
 				$table->timestamps();

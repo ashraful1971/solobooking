@@ -38,7 +38,7 @@ final class CardPayment {
 	public int $amount;
 
 	/**
-	 * Lower-case ISO currency code.
+	 * ISO currency code, in upper case.
 	 *
 	 * @since 1.0.0
 	 * @var string
@@ -92,11 +92,11 @@ final class CardPayment {
 		$dto->id           = (string) ( $intent['id'] ?? '' );
 		$dto->bookingId    = (int) ( $intent['metadata']['sb_booking_id'] ?? 0 );
 		$dto->amount       = (int) ( $intent['amount'] ?? 0 );
-		$dto->currency     = strtolower( (string) ( $intent['currency'] ?? '' ) );
+		$dto->currency     = strtoupper( (string) ( $intent['currency'] ?? '' ) );
 		$dto->paid         = $status === 'succeeded';
 		$dto->cancelled    = $status === 'canceled';
 		$dto->clientSecret = (string) ( $intent['client_secret'] ?? '' );
-		$dto->details      = array_diff_key( $intent, [ 'client_secret' => true ] );
+		$dto->details      = array_intersect_key( $intent, [ 'livemode' => true ] );
 
 		return $dto;
 	}

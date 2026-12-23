@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { test, expect } from './support/fixtures';
 import { dayAhead } from './support/dates';
 import { runId, uniqueEmail } from './support/run-id';
-import { findBooking, resetData, seedBooking, seedBookingAt, setOption } from './support/wp';
+import { findBooking, resetData, seedBooking, seedBookingAt, seedClientBooking, setOption } from './support/wp';
 
 const BOOKINGS_URL = '/wp-admin/admin.php?page=solo-booking#/bookings';
 const LIST_REQUEST = /solo-booking(\/|%2F)v1(\/|%2F)bookings(\?|&|$)/;
@@ -129,6 +129,70 @@ test.describe( 'bookings agenda', () => {
 		const edit = page.getByRole( 'dialog', { name: 'Edit booking' } );
 		await expect( edit.getByLabel( 'Service' ) ).toBeDisabled();
 		await expect( edit ).toContainText( 'For another service, cancel this booking and add a new one.' );
+	} );
+
+	test( 'the balance is recorded from the dialog, once, in the currency of the booking', async ( { page } ) => {
+		const email = uniqueEmail( 'balance' );
+		const { id } = seedClientBooking( email, 60 * 24 * 6, { price: 12000, paid: 3000, currency: 'EUR' } );
+		await open( page );
+		await search( page, email );
+		const row = rows( page ).first();
+		await expect( row ).toContainText( '€120' );
+		await row.click();
+
+		const dialog = page.getByRole( 'dialog', { name: 'Booking details' } );
+		await expect( dialog ).toContainText( '€30 · Deposit paid' );
+		await expect( dialog ).toContainText( 'Remaining balance€90' );
+		await expect( dialog ).toContainText( 'Added by you' );
+		await expect( dialog.getByRole( 'button', { name: 'Delete' } ) ).toHaveCount( 0 );
+		expect( await axe( page ) ).toEqual( [] );
+
+		const record = dialog.getByRole( 'button', { name: 'Record balance' } );
+		await record.focus();
+		await page.keyboard.press( 'Enter' );
+		const confirm = page.getByRole( 'dialog', { name: 'Record balance?' } );
+		await expect( confirm ).toContainText( 'Record €90 received in cash?' );
+		await expect( confirm.getByRole( 'button', { name: 'Back' } ) ).toBeFocused();
+		await page.keyboard.press( 'Enter' );
+		await expect( record ).toBeFocused();
+
+		// Recorded in another tab meanwhile: the server refuses and the dialog says so.
+		await record.click();
+		await page.route( /bookings(\/|%2F)\d+(\/|%2F)balance/, route =>
+			route.fulfill( { status: 422, json: { success: false, message: 'There is no balance to record for this booking.', errors: [] } } )
+		);
+		await confirm.getByRole( 'button', { name: 'Record balance' } ).click();
+		await expect( confirm.getByRole( 'alert' ) ).toContainText( 'There is no balance to record' );
+		await page.unroute( /bookings(\/|%2F)\d+(\/|%2F)balance/ );
+
+		await confirm.getByRole( 'button', { name: 'Record balance' } ).click();
+		await expect( confirm ).toBeHidden();
+		await expect( page.getByText( 'Balance recorded' ).first() ).toBeVisible();
+
+		await page.locator( `[data-booking="${ id }"]` ).click();
+		await expect( dialog ).toContainText( '€120 · Paid' );
+		await expect( dialog ).not.toContainText( 'Remaining balance' );
+		await expect( record ).toHaveCount( 0 );
+
+		await page.goto( '/wp-admin/admin.php?page=solo-booking#/payments' );
+		await page.getByLabel( 'Search by client, service, method or reference' ).fill( email );
+		await expect( page.locator( '[data-payment]' ).filter( { hasText: '€90' } ).first() ).toContainText( 'Balance' );
+		await expect( page.locator( '[data-payment]' ).filter( { hasText: '€30' } ).first() ).toContainText( 'Deposit' );
+	} );
+
+	test( 'the balance can be recorded on a phone', async ( { page } ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		const email = uniqueEmail( 'balance-phone' );
+		seedClientBooking( email, 60 * 24 * 6, { price: 12000, paid: 3000 } );
+		await open( page );
+		await search( page, email );
+		await rows( page ).first().click();
+		const dialog = page.getByRole( 'dialog', { name: 'Booking details' } );
+		await dialog.getByRole( 'button', { name: 'Record balance' } ).click();
+		const confirm = page.getByRole( 'dialog', { name: 'Record balance?' } );
+		expect( await confirm.evaluate( el => el.scrollWidth <= el.clientWidth ) ).toBe( true );
+		await confirm.getByRole( 'button', { name: 'Record balance' } ).click();
+		await expect( page.getByText( 'Balance recorded' ).first() ).toBeVisible();
 	} );
 
 	test( 'an unpaid booking can be deleted', async ( { page } ) => {

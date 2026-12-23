@@ -49,6 +49,8 @@ export interface Booking {
 	id: number;
 	booking_type_id: number;
 	booking_type?: BookingService | null;
+	/** Name of the service when it was booked. */
+	service_name: string;
 	name: string;
 	phone?: string | null;
 	email?: string | null;
@@ -57,10 +59,20 @@ export interface Booking {
 	start_utc?: string;
 	end_utc?: string;
 	amount: number;
-	paid_amount?: number;
+	/** Net of refunds, over all payments. */
+	paid_amount: number;
+	currency: string;
 	status: BookingStatus;
 	description?: string | null;
+	/** The payment made with the booking. */
 	payment?: BookingPayment | null;
+	/** From here on: absent in the copy a list shows before the booking itself has loaded. */
+	balance_due?: number;
+	can_delete?: boolean;
+	created_at?: string;
+	source?: 'form' | 'admin';
+	cancelled_at?: string | null;
+	cancelled_by?: 'owner' | 'customer' | null;
 }
 
 export type BookingView = 'upcoming' | 'pending' | 'past' | 'all';
@@ -83,7 +95,7 @@ export interface ScheduleBooking {
 	id: number;
 	name: string;
 	status: BookingStatus;
-	service: string | null;
+	service: string;
 	start_local: string;
 	end_local: string;
 	duration_minutes: number;
@@ -130,7 +142,6 @@ export interface ClientsPage extends PaginatedResponse< Client > {
 }
 
 export interface ClientProfileBooking extends Booking {
-	service_name: string;
 	upcoming: boolean;
 }
 
@@ -162,12 +173,14 @@ export interface PaymentBooking {
 	start_local: string;
 	end_local: string;
 	booking_type_id: number;
-	service: string | null;
+	service: string;
+	balance_due: number;
 }
 
 export interface PaymentRow {
 	id: number;
 	amount: number;
+	currency: string;
 	refunded_amount: number;
 	received_amount: number;
 	method: PaymentMethodKey;
@@ -179,9 +192,9 @@ export interface PaymentRow {
 	created_at: string;
 	occurred_at: string;
 	occurred_local: string;
-	is_deposit: boolean;
+	purpose: 'deposit' | 'full' | 'balance';
 	can_mark_paid: boolean;
-	booking: PaymentBooking | null;
+	booking: PaymentBooking;
 }
 
 export interface PaymentList extends PaginatedResponse< PaymentRow > {

@@ -15,11 +15,12 @@ export interface DashboardBooking {
 	status: string;
 	amount: number;
 	paid_amount: number;
+	currency: string;
 	start_local: string;
 	end_local: string;
 	start_utc: string;
 	end_utc: string;
-	service: string | null;
+	service: string;
 	duration: number | null;
 	buffer_minutes: number;
 	payment: DashboardPayment | null;

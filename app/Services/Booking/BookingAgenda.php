@@ -53,7 +53,7 @@ class BookingAgenda {
 
 		return Booking::query()
 			->filtered( $filters )
-			->with( [ 'payment', 'bookingType' ] )
+			->with( [ 'payment', 'payments', 'bookingType' ] )
 			->paginate( $located ?? $pagination->page, $pagination->perPage );
 	}
 
@@ -83,6 +83,6 @@ class BookingAgenda {
 	 * @return Booking
 	 */
 	public function find( int $id ): Booking {
-		return Booking::query()->with( [ 'payment', 'bookingType' ] )->findOrFail( $id );
+		return Booking::query()->with( [ 'payment', 'payments', 'bookingType' ] )->findOrFail( $id );
 	}
 }

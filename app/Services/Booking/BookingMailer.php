@@ -11,7 +11,6 @@ use DateTimeZone;
 use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\DTOs\BookingUpdateEmail;
 use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\Settings\BookingPage;
 use Techimium\SoloBooking\App\Support\BusinessProfile;
@@ -91,8 +90,8 @@ class BookingMailer {
 			return;
 		}
 
-		$service = $this->serviceName( $booking );
-		$amount  = $this->money( $booking->amount );
+		$service = $booking->service_name;
+		$amount  = $this->money( $booking, $booking->amount );
 
 		$this->invite->attach(
 			$booking,
@@ -114,7 +113,7 @@ class BookingMailer {
 	 * @since 1.0.0
 	 *
 	 * @param Booking $booking     The booking.
-	 * @param string  $service     Name of the booked service, '' when it no longer exists.
+	 * @param string  $service     Name of the booked service.
 	 * @param string  $amount      Formatted amount.
 	 * @param array   $attachments Paths of files to attach.
 	 * @return void
@@ -145,7 +144,7 @@ class BookingMailer {
 	 * @since 1.0.0
 	 *
 	 * @param Booking $booking     The booking.
-	 * @param string  $service     Name of the booked service, '' when it no longer exists.
+	 * @param string  $service     Name of the booked service.
 	 * @param string  $amount      Formatted amount.
 	 * @param array   $attachments Paths of files to attach.
 	 * @return void
@@ -184,8 +183,8 @@ class BookingMailer {
 	 * @return void
 	 */
 	public function notifyCustomerOnly( Booking $booking ): void {
-		$service = $this->serviceName( $booking );
-		$amount  = $this->money( $booking->amount );
+		$service = $booking->service_name;
+		$amount  = $this->money( $booking, $booking->amount );
 
 		$this->invite->attach(
 			$booking,
@@ -206,7 +205,7 @@ class BookingMailer {
 	 * @return void
 	 */
 	public function sendCancelled( Booking $booking, bool $byCustomer ): void {
-		$service = $this->serviceName( $booking );
+		$service = $booking->service_name;
 
 		if ( ! empty( $booking->email ) && ! $this->hasStarted( $booking ) ) {
 			$vars  = $this->placeholders( $booking, $service );
@@ -231,10 +230,10 @@ class BookingMailer {
 			$rows  = [ __( 'Email', 'solo-booking' ) => $booking->email ];
 
 			if ( $booking->paid_amount > 0 ) {
-				$paid = $this->money( $booking->paid_amount );
-				$rows[ __( 'Deposit paid', 'solo-booking' ) ] = $paid;
+				$paid                                 = $this->money( $booking, $booking->paid_amount );
+				$rows[ __( 'Paid', 'solo-booking' ) ] = $paid;
 				/* translators: %s: formatted amount */
-				$intro[] = sprintf( __( 'They had paid a deposit of %s, which needs to be refunded if you are refunding it.', 'solo-booking' ), $paid );
+				$intro[] = sprintf( __( 'They had paid %s, which needs to be refunded if you are refunding it.', 'solo-booking' ), $paid );
 			}
 
 			$email = new BookingUpdateEmail(
@@ -263,8 +262,8 @@ class BookingMailer {
 	 * @return void
 	 */
 	public function sendPaymentConflict( Booking $booking, int $paidAmount ): void {
-		$service  = $this->serviceName( $booking );
-		$amount   = $this->money( $paidAmount );
+		$service  = $booking->service_name;
+		$amount   = $this->money( $booking, $paidAmount );
 		$business = BusinessProfile::name();
 
 		$email = new BookingUpdateEmail(
@@ -324,7 +323,7 @@ class BookingMailer {
 	 * @return void
 	 */
 	public function sendDisputeOpened( Booking $booking, int $amount ): void {
-		$disputed = $this->money( $amount );
+		$disputed = $this->money( $booking, $amount );
 
 		$email = new BookingUpdateEmail(
 			(string) get_option( 'admin_email' ),
@@ -346,7 +345,7 @@ class BookingMailer {
 			__( 'Disputed', 'solo-booking' ) => $disputed,
 		];
 
-		$this->sendUpdate( $email, $booking, $this->serviceName( $booking ) );
+		$this->sendUpdate( $email, $booking, $booking->service_name );
 	}
 
 	/**
@@ -362,7 +361,7 @@ class BookingMailer {
 			return;
 		}
 
-		$service = $this->serviceName( $booking );
+		$service = $booking->service_name;
 		$vars    = $this->placeholders( $booking, $service );
 
 		$this->invite->attach(
@@ -399,7 +398,7 @@ class BookingMailer {
 			return;
 		}
 
-		$service = $this->serviceName( $booking );
+		$service = $booking->service_name;
 		$vars    = $this->placeholders( $booking, $service );
 
 		$email = new BookingUpdateEmail(
@@ -422,7 +421,7 @@ class BookingMailer {
 	 * @since 1.0.0
 	 *
 	 * @param Booking $booking The booking.
-	 * @param string  $service Name of the booked service, '' when it no longer exists.
+	 * @param string  $service Name of the booked service.
 	 * @return array<string, string> placeholder name => value
 	 */
 	private function placeholders( Booking $booking, string $service ): array {
@@ -503,33 +502,16 @@ class BookingMailer {
 	}
 
 	/**
-	 * Get the name of the booked service.
+	 * Format an amount in the currency of its booking.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param Booking $booking The booking.
+	 * @param int     $cents   Amount in minor units.
 	 * @return string
 	 */
-	private function serviceName( Booking $booking ): string {
-		if ( empty( $booking->booking_type_id ) ) {
-			return '';
-		}
-
-		$type = BookingType::query()->find( $booking->booking_type_id );
-
-		return $type ? $type->name : '';
-	}
-
-	/**
-	 * Format an amount in the business currency.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param int $cents Amount in minor units.
-	 * @return string
-	 */
-	private function money( int $cents ): string {
-		return Money::format( $cents, BusinessProfile::currency() );
+	private function money( Booking $booking, int $cents ): string {
+		return Money::format( $cents, $booking->currency );
 	}
 
 	/**
@@ -539,7 +521,7 @@ class BookingMailer {
 	 *
 	 * @param BookingUpdateEmail $email   What the email says.
 	 * @param Booking            $booking The booking.
-	 * @param string             $service Name of the booked service, '' when it no longer exists.
+	 * @param string             $service Name of the booked service.
 	 * @return void
 	 */
 	private function sendUpdate( BookingUpdateEmail $email, Booking $booking, string $service ): void {

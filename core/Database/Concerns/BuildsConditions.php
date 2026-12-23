@@ -60,23 +60,6 @@ trait BuildsConditions {
 	}
 
 	/**
-	 * `LOWER(column) = LOWER(%s)`: a case-insensitive match under any collation.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param string $column Column name.
-	 * @param string $value  Value to compare with.
-	 * @return self
-	 */
-	public function whereLower( string $column, string $value ): self {
-		$this->assertIdentifier( $column );
-
-		$this->wheres[] = [ $column, 'LOWER', $value ];
-
-		return $this;
-	}
-
-	/**
 	 * Keep rows whose column has one of the values; an empty list matches nothing.
 	 *
 	 * @since 1.0.0

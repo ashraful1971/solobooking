@@ -10,8 +10,10 @@
  *   wp eval-file bookings.php clear-limits
  */
 
+use Techimium\SoloBooking\App\Constants\BookingSource;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentPurpose;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\DTOs\AdminBookingData;
 use Techimium\SoloBooking\App\Models\Booking;
@@ -20,6 +22,7 @@ use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Booking\BookingService;
 use Techimium\SoloBooking\App\Services\Booking\ManageLinks;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
+use Techimium\SoloBooking\App\Support\BusinessProfile;
 use function Techimium\SoloBooking\app;
 
 global $wpdb;
@@ -28,6 +31,17 @@ $action = $args[0];
 
 $byEmail = static function ( string $email ) {
 	return Booking::query()->where( 'email', $email )->first();
+};
+
+$pay = static function ( Booking $booking, array $columns ) {
+	Payment::create(
+		$columns + [
+			'booking_id' => $booking->id,
+			'purpose'    => PaymentPurpose::whenBooking( $columns['amount'], $booking->amount ),
+			'currency'   => $booking->currency,
+		]
+	);
+	$booking->updatePaidAmount();
 };
 
 switch ( $action ) {
@@ -56,26 +70,16 @@ switch ( $action ) {
 		$type    = BookingType::offered()->first();
 		$start   = new DateTimeImmutable( '@' . ( time() + (int) $args[2] * 60 ), new DateTimeZone( 'UTC' ) );
 		$end     = $start->modify( '+' . (int) $type->duration . ' minutes' );
-		$payment = null;
-		if ( in_array( $args[3] ?? '-', [ 'cash', 'paid' ], true ) ) {
-			$payment = Payment::create(
-				[
-					'amount'  => 1000,
-					'method'  => $args[3] === 'cash' ? PaymentMethod::CASH : PaymentMethod::STRIPE,
-					'status'  => $args[3] === 'cash' ? PaymentStatus::PENDING : PaymentStatus::COMPLETED,
-					'paid_at' => $args[3] === 'cash' ? null : gmdate( 'Y-m-d H:i:s' ),
-				]
-			);
-		}
 		$booking = Booking::create(
 			[
 				'booking_type_id' => $type->id,
-				'payment_id'      => $payment ? $payment->id : null,
+				'service_name'    => $type->name,
 				'name'            => isset( $args[5] ) ? $args[5] : 'E2E Seeded',
 				'phone'           => '5550100',
 				'email'           => $args[1],
 				'amount'          => (int) $type->price,
-				'paid_amount'     => ( $payment && $args[3] === 'paid' ) ? 1000 : 0,
+				'currency'        => BusinessProfile::currency(),
+				'source'          => BookingSource::ADMIN,
 				'start_local'     => $start->format( 'Y-m-d H:i:s' ),
 				'end_local'       => $end->format( 'Y-m-d H:i:s' ),
 				'start_utc'       => $start->format( 'Y-m-d H:i:s' ),
@@ -84,6 +88,17 @@ switch ( $action ) {
 				'status'          => isset( $args[4] ) && $args[4] !== '-' ? $args[4] : BookingStatus::APPROVED,
 			]
 		);
+		if ( in_array( $args[3] ?? '-', [ 'cash', 'paid' ], true ) ) {
+			$pay(
+				$booking,
+				[
+					'amount'  => 1000,
+					'method'  => $args[3] === 'cash' ? PaymentMethod::CASH : PaymentMethod::STRIPE,
+					'status'  => $args[3] === 'cash' ? PaymentStatus::PENDING : PaymentStatus::COMPLETED,
+					'paid_at' => $args[3] === 'cash' ? null : gmdate( 'Y-m-d H:i:s' ),
+				]
+			);
+		}
 		app( SlotService::class )->flushCache();
 		$out = [ 'id' => $booking->id ];
 		break;
@@ -96,23 +111,17 @@ switch ( $action ) {
 		$start   = new DateTimeImmutable( '@' . ( time() + (int) $args[2] * 60 ), new DateTimeZone( 'UTC' ) );
 		$end     = $start->modify( '+' . (int) $type->duration . ' minutes' );
 		$paid    = (int) ( $options['paid'] ?? 0 );
-		$payment = $paid > 0 ? Payment::create(
-			[
-				'amount' => $paid,
-				'method' => PaymentMethod::STRIPE,
-				'status' => PaymentStatus::COMPLETED,
-			]
-		) : null;
 		$booking = Booking::create(
 			[
 				'booking_type_id' => $type->id,
-				'payment_id'      => $payment ? $payment->id : null,
+				'service_name'    => $type->name,
 				'name'            => $options['name'] ?? 'E2E Seeded',
 				'phone'           => array_key_exists( 'phone', $options ) ? $options['phone'] : '5550100',
 				'email'           => $args[1],
 				'description'     => $options['notes'] ?? '',
 				'amount'          => (int) ( $options['price'] ?? $type->price ),
-				'paid_amount'     => $paid,
+				'currency'        => $options['currency'] ?? BusinessProfile::currency(),
+				'source'          => BookingSource::ADMIN,
 				'start_local'     => $start->format( 'Y-m-d H:i:s' ),
 				'end_local'       => $end->format( 'Y-m-d H:i:s' ),
 				'start_utc'       => $start->format( 'Y-m-d H:i:s' ),
@@ -121,6 +130,17 @@ switch ( $action ) {
 				'status'          => $options['status'] ?? BookingStatus::APPROVED,
 			]
 		);
+		if ( $paid > 0 ) {
+			$pay(
+				$booking,
+				[
+					'amount'  => $paid,
+					'method'  => PaymentMethod::STRIPE,
+					'status'  => PaymentStatus::COMPLETED,
+					'paid_at' => gmdate( 'Y-m-d H:i:s' ),
+				]
+			);
+		}
 		app( SlotService::class )->flushCache();
 		$out = [
 			'id'              => $booking->id,
@@ -133,7 +153,7 @@ switch ( $action ) {
 		$out     = $booking ? [
 			'id'          => $booking->id,
 			'status'      => $booking->status,
-			'payment_id'  => $booking->payment_id,
+			'payment_id'  => $booking->payment ? $booking->payment->id : null,
 			'start_local' => $booking->start_local,
 		] : null;
 		break;
@@ -145,11 +165,8 @@ switch ( $action ) {
 	case 'purge':
 		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}sb_bookings WHERE email LIKE %s", $wpdb->esc_like( $args[1] ) . '%' ) );
 		foreach ( $ids as $id ) {
-			$booking = Booking::findOrFail( (int) $id );
-			$booking->delete();
-			if ( $booking->payment_id ) {
-				Payment::query()->where( 'id', $booking->payment_id )->delete();
-			}
+			Payment::query()->where( 'booking_id', (int) $id )->delete();
+			Booking::findOrFail( (int) $id )->delete();
 		}
 		app( SlotService::class )->flushCache();
 		$out = [ 'purged' => count( $ids ) ];

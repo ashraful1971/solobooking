@@ -44,6 +44,7 @@ Route::group(
 		Route::get( '/bookings/schedule', [ BookingScheduleController::class, 'show' ] );
 		Route::resource( 'bookings', BookingController::class );
 		Route::post( '/bookings/{id}/mark_paid', [ BookingController::class, 'markPaid' ] )->where( 'id', '\d+' );
+		Route::post( '/bookings/{id}/balance', [ BookingController::class, 'recordBalance' ] )->where( 'id', '\d+' );
 		Route::get( '/admin/slots/next', [ SlotController::class, 'next' ] );
 		Route::get( '/admin/slots', [ SlotController::class, 'admin' ] );
 		Route::get( '/setup', [ SetupController::class, 'show' ] );

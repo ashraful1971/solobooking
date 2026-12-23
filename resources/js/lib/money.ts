@@ -54,11 +54,14 @@ export function parseMoneyInput( text: string ): { cents?: number; error?: strin
 	return { cents: Math.round( amount * 100 ) };
 }
 
-export function formatMoney( cents: number, symbol?: string ): string {
-	if ( symbol !== undefined ) {
-		return `${ symbol }${ centsToDecimal( cents ) }`;
-	}
-	return formatCurrency( cents, currentCurrency() );
+/**
+ * An amount as text. Pass the currency of the booking or payment it belongs to; without one it is
+ * the currency the business charges in now.
+ * @param cents
+ * @param code
+ */
+export function formatMoney( cents: number, code: string = currentCurrency() ): string {
+	return formatCurrency( cents, code );
 }
 
 /**

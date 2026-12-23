@@ -29,18 +29,20 @@ class PolishQaFindingsTest extends IntegrationTestCase {
 			$overrides
 		);
 
+		$booking = $this->storeBooking( $data );
+
 		if ( $paymentStatus !== null ) {
-			$payment            = Payment::create(
+			$this->storePayment(
+				$booking,
 				[
 					'amount' => 2000,
 					'method' => PaymentMethod::CASH,
 					'status' => $paymentStatus,
 				]
 			);
-			$data['payment_id'] = $payment->id;
 		}
 
-		return Booking::create( $data );
+		return $booking;
 	}
 
 	public function test_search_matches_customer_email_and_phone(): void {
@@ -66,13 +68,13 @@ class PolishQaFindingsTest extends IntegrationTestCase {
 		$this->assertSame( 422, $response->get_status() );
 		$this->assertSame( 'This booking has a recorded payment. Cancel it instead to keep your payment records accurate.', $response->get_data()['message'] );
 		$this->assertNotNull( Booking::find( $booking->id ) );
-		$this->assertNotNull( Payment::find( (int) $booking->payment_id ) );
+		$this->assertNotNull( Payment::find( $booking->payment->id ) );
 	}
 
 	public function test_deleting_a_booking_also_deletes_its_unfinished_payment(): void {
 		$this->actAsAdmin();
 		$booking   = $this->booking( [], PaymentStatus::PENDING );
-		$paymentId = (int) $booking->payment_id;
+		$paymentId = $booking->payment->id;
 
 		$response = $this->dispatch( 'DELETE', '/bookings/' . $booking->id );
 

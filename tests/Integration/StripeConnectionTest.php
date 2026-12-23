@@ -275,15 +275,15 @@ class StripeConnectionTest extends IntegrationTestCase {
 		};
 
 		return [
-			'401'        => [ $error( 401 ), 'invalid_key' ],
-			'403'        => [ $error( 403 ), 'permission' ],
-			'network'    => [
+			'401'     => [ $error( 401 ), 'invalid_key' ],
+			'403'     => [ $error( 403 ), 'permission' ],
+			'network' => [
 				static function () {
 					return new WP_Error( 'http_request_failed', 'Could not connect with ' . self::PROVIDER );
 				},
 				'network',
 			],
-			'500'        => [ $error( 500 ), 'unexpected' ],
+			'500'     => [ $error( 500 ), 'unexpected' ],
 		];
 	}
 

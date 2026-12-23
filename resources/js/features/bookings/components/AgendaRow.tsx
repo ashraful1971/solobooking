@@ -24,8 +24,8 @@ const minutesText = ( minutes: number ) =>
 const AgendaRow = ( { booking, highlighted, onOpen, onHighlight }: AgendaRowProps ) => {
 	const time = formatTime( booking.start_local.slice( 11, 16 ) );
 	const minutes = minutesText( sessionMinutes( booking ) );
-	const service = booking.booking_type?.name ?? __( 'Service removed', 'solo-booking' );
-	const price = priceLabel( booking.amount );
+	const service = booking.service_name;
+	const price = priceLabel( booking.amount, booking.currency );
 	return (
 		<button
 			type="button"

@@ -12,7 +12,7 @@ The payments list, the payment dialog and the export SHALL name a payment Deposi
 ## MODIFIED Requirements
 
 ### Requirement: Payments list API filters before paginating
-`GET /payments` SHALL apply `period` or `from`/`to`, `status`, `method`, `search`, `sort`/`direction` and `page`/`per_page` (1–100, default 10) before pagination, return `total` for the whole match, and carry on each row its booking, client, service, `state`, `reference`, `purpose`, `currency`, `can_mark_paid`, `received_amount` and UTC plus business-local effective date. Invalid filters respond 422; non-admins are refused.
+`GET /payments` SHALL apply `period` or `from`/`to`, `status`, `method`, `search`, `sort`/`direction` and `page`/`per_page` (1–100, default 10) before pagination, return `total` for the whole match, and carry on each row its booking with what is still owed for it, client, service, `state`, `reference`, `purpose`, `currency`, `can_mark_paid`, `received_amount` and UTC plus business-local effective date. Invalid filters respond 422; non-admins are refused.
 
 #### Scenario: Filters apply to the whole dataset
 - **WHEN** 25 payments exist, 9 are completed cash in the period, and `status=completed&method=cash&per_page=5&page=2` is requested

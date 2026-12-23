@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import type { BadgeTone } from '@/components/atoms/Badge';
 import type { IconName } from '@/components/atoms/Icon';
-import type { PaymentMethodKey, PaymentState } from '@/types/api';
+import type { PaymentMethodKey, PaymentRow, PaymentState } from '@/types/api';
 
 export const stateLabel = ( state: PaymentState ): string =>
 	( {
@@ -40,3 +40,10 @@ export const methodLongLabel = ( method: PaymentMethodKey ): string =>
 
 export const methodIcon = ( method: PaymentMethodKey ): IconName =>
 	method === 'stripe' ? 'card' : 'cash';
+
+export const purposeLabel = ( purpose: PaymentRow[ 'purpose' ] ): string =>
+	( {
+		deposit: __( 'Deposit', 'solo-booking' ),
+		full: __( 'Full payment', 'solo-booking' ),
+		balance: __( 'Balance', 'solo-booking' ),
+	} )[ purpose ];

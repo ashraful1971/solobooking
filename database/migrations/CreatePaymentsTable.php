@@ -30,8 +30,11 @@ class CreatePaymentsTable extends Migration {
 			'sb_payments',
 			static function ( Blueprint $table ): void {
 				$table->id();
+				$table->foreignId( 'booking_id' )->constrained( 'sb_bookings' );
+				$table->string( 'purpose', 20 );
 				$table->bigInteger( 'amount' )->default( 0 );
 				$table->bigInteger( 'refunded_amount' )->default( 0 );
+				$table->char( 'currency', 3 );
 				$table->string( 'method', 50 );
 				$table->string( 'transaction_id', 191 )->nullable()->unique();
 				$table->string( 'status', 20 )->default( PaymentStatus::PENDING )->index();

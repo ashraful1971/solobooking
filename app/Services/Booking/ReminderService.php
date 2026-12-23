@@ -94,7 +94,6 @@ class ReminderService {
 		$sent   = 0;
 
 		$due = Booking::query()
-			->with( 'bookingType' )
 			->where( 'status', BookingStatus::APPROVED )
 			->where( 'reminder_sent_at', null )
 			->where( 'start_utc', '>', $now->format( 'Y-m-d H:i:s' ) )

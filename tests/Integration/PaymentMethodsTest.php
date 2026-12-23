@@ -21,7 +21,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 		);
 
 		$booking = Booking::query()->find( $result['booking_id'] );
-		$payment = Payment::query()->find( (int) $booking->payment_id );
+		$payment = $booking->payment;
 
 		$this->assertSame( BookingStatus::APPROVED, $booking->status );
 		$this->assertSame( 0, (int) $booking->paid_amount );

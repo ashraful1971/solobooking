@@ -56,7 +56,9 @@ const AgendaRow = ( { booking, onOpen, stamp }: AgendaRowProps ) => {
 			</span>
 			<StatusBadge status={ booking.status } />
 			<span className="justify-self-end pe-[13px] text-body max-laptop:hidden">
-				{ booking.amount > 0 ? formatMoney( booking.amount ) : __( 'Free', 'solo-booking' ) }
+				{ booking.amount > 0
+					? formatMoney( booking.amount, booking.currency )
+					: __( 'Free', 'solo-booking' ) }
 			</span>
 			<Icon name="chevronRight" size={ 15 } className="text-chevron" />
 		</button>

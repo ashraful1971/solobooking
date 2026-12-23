@@ -26,13 +26,13 @@ const ProfileVisit = ( { booking, today, full, onOpen }: ProfileVisitProps ) => 
 						className="justify-self-start max-[630px]:px-[5px] max-[630px]:text-[10.5px]"
 					/>
 					<span className="sb-cl-cost">
-						{ priceLabel( booking.amount ) }
+						{ priceLabel( booking.amount, booking.currency ) }
 						{ booking.amount > 0 && (
 							<small>
 								{ sprintf(
 									/* translators: %s: amount received, e.g. "$30" */
 									__( '%s paid', 'solo-booking' ),
-									formatMoney( booking.paid_amount ?? 0 ),
+									formatMoney( booking.paid_amount, booking.currency ),
 								) }
 							</small>
 						) }
@@ -43,7 +43,7 @@ const ProfileVisit = ( { booking, today, full, onOpen }: ProfileVisitProps ) => 
 		return active || ! holdsTime( booking ) ? (
 			<StatusBadge status={ booking.status } className="text-[11px]" />
 		) : (
-			<span className="sb-cl-past-price">{ priceLabel( booking.amount ) }</span>
+			<span className="sb-cl-past-price">{ priceLabel( booking.amount, booking.currency ) }</span>
 		);
 	};
 	return (

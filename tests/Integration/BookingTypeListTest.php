@@ -24,7 +24,7 @@ class BookingTypeListTest extends IntegrationTestCase {
 	private function booking( BookingType $type, string $status ): void {
 		$date = gmdate( 'Y-m-d', strtotime( '+3 days' ) );
 
-		Booking::create(
+		$this->storeBooking(
 			[
 				'booking_type_id' => $type->id,
 				'name'            => 'Ana',

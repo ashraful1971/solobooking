@@ -31,13 +31,14 @@ class CreateBookingsTable extends Migration {
 			static function ( Blueprint $table ): void {
 				$table->id();
 				$table->foreignId( 'booking_type_id' )->constrained( 'sb_booking_types' );
-				$table->foreignId( 'payment_id' )->nullable()->constrained( 'sb_payments' );
+				$table->string( 'service_name' );
 				$table->string( 'name', 150 );
 				$table->string( 'phone', 30 );
 				$table->string( 'email', 254 );
 				$table->text( 'description' )->nullable();
 				$table->bigInteger( 'amount' )->default( 0 );
 				$table->bigInteger( 'paid_amount' )->default( 0 );
+				$table->char( 'currency', 3 );
 				$table->dateTime( 'start_local' )->index();
 				$table->dateTime( 'end_local' );
 				$table->dateTime( 'start_utc' )->index();
@@ -45,6 +46,9 @@ class CreateBookingsTable extends Migration {
 				$table->string( 'business_tz', 50 )->default( 'UTC' );
 				$table->string( 'customer_tz', 50 )->nullable();
 				$table->string( 'status', 20 )->default( BookingStatus::PENDING );
+				$table->string( 'source', 20 );
+				$table->dateTime( 'cancelled_at' )->nullable();
+				$table->string( 'cancelled_by', 20 )->nullable();
 				$table->char( 'manage_seed', 64 )->nullable();
 				$table->dateTime( 'reminder_sent_at' )->nullable();
 				$table->timestamps();

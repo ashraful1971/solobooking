@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\Tests\Integration;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
+use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Services\Dashboard\DashboardService;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use function Techimium\SoloBooking\app;
@@ -22,9 +23,18 @@ class DashboardStatisticsTest extends DashboardTestCase {
 		$this->setTimestamp( 'sb_bookings', $booking->id, 'created_at', $at );
 	}
 
+	/** A booking made before every period in these tests, so only its payment counts. */
+	private function paidBooking(): Booking {
+		$booking = $this->bookingAt( '2026-12-30 10:00:00', '2026-12-30 11:00:00' );
+		$this->setTimestamp( 'sb_bookings', $booking->id, 'created_at', '2020-01-01 00:00:00' );
+
+		return $booking;
+	}
+
 	/** Completed at $at (or $receipt['paid_at']), last touched at $at. */
 	private function received( int $amount, string $at, array $receipt = [] ): void {
-		$payment = \Techimium\SoloBooking\App\Models\Payment::create(
+		$payment = $this->storePayment(
+			$this->paidBooking(),
 			[
 				'amount'          => $amount,
 				'method'          => PaymentMethod::STRIPE,
@@ -68,8 +78,8 @@ class DashboardStatisticsTest extends DashboardTestCase {
 		$this->received( 2000, '2026-12-16 09:00:00' );
 		$this->received( 700, '2026-12-13 09:00:00' );
 		$this->received( 5000, '2026-12-06 09:00:00' );
-		$this->payment( PaymentMethod::STRIPE, PaymentStatus::PENDING, 900 );
-		$this->payment( PaymentMethod::STRIPE, PaymentStatus::REFUNDED, 900 );
+		$this->payment( $this->paidBooking(), PaymentMethod::STRIPE, PaymentStatus::PENDING, 900 );
+		$this->payment( $this->paidBooking(), PaymentMethod::STRIPE, PaymentStatus::REFUNDED, 900 );
 
 		$week  = $this->stats();
 		$month = $this->stats( 'last_30_days' );

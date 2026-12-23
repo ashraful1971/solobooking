@@ -120,6 +120,18 @@ class BookingController {
 	}
 
 	/**
+	 * Record what was left of the price as received in cash.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $id Taken from the URL.
+	 * @return Response
+	 */
+	public function recordBalance( int $id ): Response {
+		return BookingResource::make( $this->bookings->recordBalance( $id ) )->response( __( 'Balance recorded', 'solo-booking' ) );
+	}
+
+	/**
 	 * Cancel a booking.
 	 *
 	 * @since 1.0.0

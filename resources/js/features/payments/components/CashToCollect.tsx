@@ -47,19 +47,16 @@ const CashToCollect = ( { cash, today, onOpen, onViewAll }: CashToCollectProps )
 							data-payment={ payment.id }
 							onClick={ event => onOpen( payment, event.currentTarget ) }
 						>
-							<Avatar
-								name={ payment.booking?.name ?? '' }
-								seed={ ( payment.booking?.email ?? '' ).toLowerCase() }
-							/>
+							<Avatar name={ payment.booking.name } seed={ payment.booking.email.toLowerCase() } />
 							<span className="sb-pay-client">
 								<span>
-									<b>{ payment.booking?.name }</b>
-									<small>
-										{ payment.booking && dayAndTime( payment.booking.start_local, today ) }
-									</small>
+									<b>{ payment.booking.name }</b>
+									<small>{ dayAndTime( payment.booking.start_local, today ) }</small>
 								</span>
 							</span>
-							<span className="font-[580]">{ formatMoney( payment.amount ) }</span>
+							<span className="font-[580]">
+								{ formatMoney( payment.amount, payment.currency ) }
+							</span>
 							<Icon name="chevronRight" size={ 15 } className="sb-pay-chevron" />
 						</button>
 					</li>

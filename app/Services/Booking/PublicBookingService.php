@@ -6,9 +6,11 @@ namespace Techimium\SoloBooking\App\Services\Booking;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\BookingSource;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\HookName;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentPurpose;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Contracts\PaymentGateway;
 use Techimium\SoloBooking\App\DTOs\BookingConfirmation;
@@ -116,9 +118,11 @@ class PublicBookingService {
 			$data->columns(),
 			$slot->columns(),
 			[
-				'status'      => $awaitsCard ? BookingStatus::PENDING : BookingStatus::APPROVED,
-				'amount'      => $bookingType->price,
-				'paid_amount' => 0,
+				'status'       => $awaitsCard ? BookingStatus::PENDING : BookingStatus::APPROVED,
+				'service_name' => $bookingType->name,
+				'amount'       => $bookingType->price,
+				'currency'     => BusinessProfile::currency(),
+				'source'       => BookingSource::FORM,
 			]
 		);
 
@@ -126,25 +130,30 @@ class PublicBookingService {
 			$slot,
 			$this->slots->bufferMinutes( $bookingType ),
 			static function () use ( $columns, $deposit, $data ) {
+				$booking = Booking::create( $columns );
+
 				if ( $deposit > 0 ) {
 					// What is owed; it becomes COMPLETED once the money is received.
-					$columns['payment_id'] = Payment::create(
+					Payment::create(
 						[
-							'amount' => $deposit,
-							'method' => $data->paymentMethod,
-							'status' => PaymentStatus::PENDING,
+							'booking_id' => $booking->id,
+							'purpose'    => PaymentPurpose::whenBooking( $deposit, $booking->amount ),
+							'amount'     => $deposit,
+							'currency'   => $booking->currency,
+							'method'     => $data->paymentMethod,
+							'status'     => PaymentStatus::PENDING,
 						]
-					)->id;
+					);
 				}
 
-				return Booking::create( $columns );
+				return $booking;
 			}
 		);
 
 		do_action( HookName::BOOKING_CREATED, $booking, $awaitsCard );
 		$this->slots->flushCache();
 
-		$clientSecret = $awaitsCard ? $this->startCardPayment( $booking, $bookingType ) : null;
+		$clientSecret = $awaitsCard ? $this->startCardPayment( $booking ) : null;
 
 		// Re-read, so a token seed already written by the confirmation email is reused.
 		$booking = Booking::findOrFail( $booking->id );
@@ -158,19 +167,19 @@ class PublicBookingService {
 	 * @since 1.0.0
 	 *
 	 * @param Booking     $booking     The pending booking.
-	 * @param BookingType $bookingType The booked service.
 	 * @return string Client secret the form confirms the card with.
 	 * @throws Throwable When Stripe refuses; the held time is released first.
 	 */
-	private function startCardPayment( Booking $booking, BookingType $bookingType ): string {
+	private function startCardPayment( Booking $booking ): string {
 		$payment = $booking->payment;
 
 		try {
 			$card = $this->gateway->create(
 				$payment->amount,
+				$payment->currency,
 				(string) $booking->id,
 				/* translators: 1: service name, 2: business name, 3: booking number */
-				sprintf( __( '%1$s, %2$s (booking %3$d)', 'solo-booking' ), $bookingType->name, BusinessProfile::name(), $booking->id ),
+				sprintf( __( '%1$s, %2$s (booking %3$d)', 'solo-booking' ), $booking->service_name, BusinessProfile::name(), $booking->id ),
 				$booking->email
 			);
 			$payment->update( [ 'transaction_id' => $card->id ] );

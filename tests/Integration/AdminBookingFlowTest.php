@@ -193,14 +193,7 @@ class AdminBookingFlowTest extends IntegrationTestCase {
 		$this->actAsAdmin();
 		$id = $this->dispatch( 'POST', '/bookings', $this->payload() )->get_data()['data']['id'];
 
-		$card = Payment::create(
-			[
-				'amount' => 2000,
-				'method' => PaymentMethod::STRIPE,
-				'status' => PaymentStatus::PENDING,
-			]
-		);
-		Booking::findOrFail( $id )->update( [ 'payment_id' => $card->id ] );
+		Booking::findOrFail( $id )->payment->update( [ 'method' => PaymentMethod::STRIPE ] );
 		$this->assertSame( 422, $this->dispatch( 'POST', "/bookings/{$id}/mark_paid" )->get_status() );
 
 		$this->dispatch( 'PATCH', "/bookings/{$id}/cancel" );

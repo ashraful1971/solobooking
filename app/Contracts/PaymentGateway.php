@@ -22,13 +22,14 @@ interface PaymentGateway {
 	 * @since 1.0.0
 	 *
 	 * @param int    $amount      Amount in minor units.
+	 * @param string $currency    ISO currency code.
 	 * @param string $orderId     Our own reference, stored with the payment.
 	 * @param string $description What is paid for, as the owner and the client see it.
 	 * @param string $email       Where the gateway sends the receipt.
 	 * @return CardPayment
 	 * @throws PaymentGatewayException When the gateway refuses or cannot be reached.
 	 */
-	public function create( int $amount, string $orderId, string $description, string $email ): CardPayment;
+	public function create( int $amount, string $currency, string $orderId, string $description, string $email ): CardPayment;
 
 	/**
 	 * Read a payment's current state.

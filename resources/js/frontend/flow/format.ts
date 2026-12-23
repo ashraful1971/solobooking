@@ -3,10 +3,10 @@ import { formatMoney } from '@/lib/money';
 import { safeTimeZone } from '../lib/locale';
 import { localDate } from './slots';
 
-export const money = ( cents: number ) => formatMoney( cents );
+export const money = ( cents: number, currency?: string ) => formatMoney( cents, currency );
 
-export const priceLabel = ( cents: number ) =>
-	cents > 0 ? money( cents ) : __( 'Free', 'solo-booking' );
+export const priceLabel = ( cents: number, currency?: string ) =>
+	cents > 0 ? money( cents, currency ) : __( 'Free', 'solo-booking' );
 
 export function formatDuration( minutes: number ): string {
 	const hours = Math.floor( minutes / 60 );

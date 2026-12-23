@@ -27,7 +27,7 @@ class BookingListTest extends IntegrationTestCase {
 	}
 
 	private function booking( string $startUtc, string $endUtc, string $name, array $overrides = [], string $startLocal = '', string $endLocal = '' ): Booking {
-		return Booking::create(
+		return $this->storeBooking(
 			array_merge(
 				[
 					'booking_type_id' => $this->type->id,

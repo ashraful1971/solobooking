@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Models;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\DTOs\BookingFilters;
 use Techimium\SoloBooking\App\Models\Concerns\ChecksAvailability;
 use Techimium\SoloBooking\App\Models\Concerns\QueriesAgenda;
@@ -60,13 +61,14 @@ class Booking extends Model {
 	 */
 	protected static array $fillable = [
 		'booking_type_id',
-		'payment_id',
+		'service_name',
 		'name',
 		'phone',
 		'email',
 		'description',
 		'amount',
 		'paid_amount',
+		'currency',
 		'start_local',
 		'end_local',
 		'start_utc',
@@ -74,6 +76,9 @@ class Booking extends Model {
 		'business_tz',
 		'customer_tz',
 		'status',
+		'source',
+		'cancelled_at',
+		'cancelled_by',
 		'manage_seed',
 		'reminder_sent_at',
 	];
@@ -122,7 +127,6 @@ class Booking extends Model {
 	protected static array $casts = [
 		'id'              => 'int',
 		'booking_type_id' => 'int',
-		'payment_id'      => 'int',
 		'amount'          => 'int',
 		'paid_amount'     => 'int',
 	];
@@ -243,7 +247,6 @@ class Booking extends Model {
 	 */
 	public static function findByEmail( string $email, int $page, int $perPage = 20 ): array {
 		return static::query()
-			->with( 'bookingType' )
 			->where( 'email', $email )
 			->orderBy( 'id', 'ASC' )
 			->limit( $perPage )
@@ -276,6 +279,60 @@ class Booking extends Model {
 	}
 
 	/**
+	 * Get what is still owed: the price less the payments received. Money that was given back later is not
+	 * owed again. Nothing is owed while a payment is open, or once the booking is off.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return int Minor units.
+	 */
+	public function balanceDue(): int {
+		if ( ! BookingStatus::holdsSlot( $this->status ) ) {
+			return 0;
+		}
+
+		$received = 0;
+		foreach ( $this->payments as $payment ) {
+			if ( $payment->status === PaymentStatus::PENDING ) {
+				return 0;
+			}
+			$received += $payment->wasReceived() ? $payment->amount : 0;
+		}
+
+		return max( 0, $this->amount - $received );
+	}
+
+	/**
+	 * Whether the booking can be deleted: not once real money was received for it, given back or not.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
+	public function canBeDeleted(): bool {
+		foreach ( $this->payments as $payment ) {
+			if ( $payment->wasReceived() && ! $payment->isTest() ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Set `paid_amount` to what its payments add up to. Call it after every change to one of them.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return self
+	 */
+	public function updatePaidAmount(): self {
+		static::loadRelations( [ $this ], [ 'payment', 'payments' ] );
+
+		return $this->update( [ 'paid_amount' => array_sum( array_map( static fn ( Payment $payment ) => $payment->netAmount(), $this->payments ) ) ] );
+	}
+
+	/**
 	 * The booked service.
 	 *
 	 * @since 1.0.0
@@ -287,13 +344,24 @@ class Booking extends Model {
 	}
 
 	/**
-	 * The payment for this booking.
+	 * The payment made with the booking: its first one. Only this one can still be open or be a card payment.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @return Relation
 	 */
 	protected function payment(): Relation {
-		return $this->belongsTo( Payment::class, 'payment_id' );
+		return $this->hasOne( Payment::class, 'booking_id' );
+	}
+
+	/**
+	 * Every payment of the booking, oldest first.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return Relation
+	 */
+	protected function payments(): Relation {
+		return $this->hasMany( Payment::class, 'booking_id' );
 	}
 }

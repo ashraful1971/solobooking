@@ -22,6 +22,7 @@ use Techimium\SoloBooking\Core\Database\Relation;
  * @method static QueryBuilder cashPending()
  * @method static QueryBuilder cardPending()
  * @method static QueryBuilder received()
+ * @method static QueryBuilder inCurrency( string $currency )
  * @method static QueryBuilder inPeriod( Period $period )
  * @method static QueryBuilder receivedIn( Period $period )
  * @method static QueryBuilder state( string $state )
@@ -53,7 +54,7 @@ class Payment extends Model {
 	 * @since 1.0.0
 	 * @var string[]
 	 */
-	protected static array $fillable = [ 'amount', 'method', 'transaction_id', 'status', 'data', 'paid_at', 'refunded_amount' ];
+	protected static array $fillable = [ 'booking_id', 'purpose', 'amount', 'refunded_amount', 'currency', 'method', 'transaction_id', 'status', 'data', 'paid_at' ];
 
 	/**
 	 * Sort keys the API accepts => the columns they sort by.
@@ -77,6 +78,7 @@ class Payment extends Model {
 	 */
 	protected static array $casts = [
 		'id'              => 'int',
+		'booking_id'      => 'int',
 		'amount'          => 'int',
 		'refunded_amount' => 'int',
 		'data'            => 'json',
@@ -116,6 +118,19 @@ class Payment extends Model {
 	 */
 	public static function scopeReceived( QueryBuilder $query ): QueryBuilder {
 		return $query->where( 'status', PaymentStatus::COMPLETED );
+	}
+
+	/**
+	 * Only payments in one currency: amounts in different ones cannot be added up.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query    The query to add to.
+	 * @param string       $currency ISO currency code.
+	 * @return QueryBuilder
+	 */
+	public static function scopeInCurrency( QueryBuilder $query, string $currency ): QueryBuilder {
+		return $query->where( 'currency', $currency );
 	}
 
 	/**
@@ -209,13 +224,13 @@ class Payment extends Model {
 		}
 
 		$like       = QueryBuilder::like( $term );
-		$paymentIds = array_map( 'intval', Booking::query()->matching( $term )->where( 'payment_id', '!=', null )->pluck( 'payment_id' ) );
+		$bookingIds = Booking::search( $term );
 		$reference  = preg_match( '/^(?:P-)?(\d+)$/i', $term, $match ) ? (int) $match[1] : null;
 
 		return $query->whereGroup(
-			static function ( QueryBuilder $group ) use ( $like, $paymentIds, $reference ) {
+			static function ( QueryBuilder $group ) use ( $like, $bookingIds, $reference ) {
 				$group->orWhere( 'transaction_id', 'LIKE', $like )
-					->orWhere( 'id', 'IN', $paymentIds )
+					->orWhere( 'booking_id', 'IN', $bookingIds )
 					->when( $reference !== null, static fn ( $q ) => $q->orWhere( 'id', $reference ) );
 			}
 		);
@@ -249,12 +264,12 @@ class Payment extends Model {
 	public static function scopeForList( QueryBuilder $query ): QueryBuilder {
 		$payments = static::tableName();
 		$bookings = Booking::tableName();
-		$first    = "FROM {$bookings} WHERE {$bookings}.payment_id = {$payments}.id ORDER BY {$bookings}.id LIMIT 1";
+		$booking  = "FROM {$bookings} WHERE {$bookings}.id = {$payments}.booking_id";
 
 		return $query->select( [ $payments . '.*' ] )
 			->selectRaw( 'COALESCE(paid_at, created_at) AS occurred_at' )
-			->selectRaw( "(SELECT name {$first}) AS client_name" )
-			->selectRaw( "(SELECT start_utc {$first}) AS appointment_utc" )
+			->selectRaw( "(SELECT name {$booking}) AS client_name" )
+			->selectRaw( "(SELECT start_utc {$booking}) AS appointment_utc" )
 			->with( 'booking' );
 	}
 
@@ -281,9 +296,7 @@ class Payment extends Model {
 			return $this->status;
 		}
 
-		$booking = $this->booking;
-
-		return $booking && in_array( $booking->status, BookingStatus::HOLDING_SLOT, true ) ? 'pending' : 'closed';
+		return BookingStatus::holdsSlot( $this->booking->status ) ? 'pending' : 'closed';
 	}
 
 	/**
@@ -309,14 +322,25 @@ class Payment extends Model {
 	}
 
 	/**
-	 * Whether this covers only part of the booking's price.
+	 * Whether the money arrived, even when it was given back later.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
-	public function isDeposit(): bool {
-		return $this->booking !== null && $this->amount < $this->booking->amount;
+	public function wasReceived(): bool {
+		return in_array( $this->status, [ PaymentStatus::COMPLETED, PaymentStatus::REFUNDED ], true );
+	}
+
+	/**
+	 * Whether it was made in Stripe's test mode, so no real money moved.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
+	public function isTest(): bool {
+		return ( $this->data['livemode'] ?? null ) === false;
 	}
 
 	/**
@@ -338,8 +362,7 @@ class Payment extends Model {
 	 * @return bool
 	 */
 	public function canBeMarkedPaid(): bool {
-		return $this->booking !== null
-			&& ! BookingStatus::isTerminal( $this->booking->status )
+		return ! BookingStatus::isTerminal( $this->booking->status )
 			&& $this->status === PaymentStatus::PENDING
 			&& $this->method === PaymentMethod::CASH;
 	}
@@ -352,6 +375,6 @@ class Payment extends Model {
 	 * @return Relation
 	 */
 	protected function booking(): Relation {
-		return $this->hasOne( Booking::class, 'payment_id' );
+		return $this->belongsTo( Booking::class, 'booking_id' );
 	}
 }

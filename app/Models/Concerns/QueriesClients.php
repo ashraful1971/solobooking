@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Models\Concerns;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\Core\Database\QueryBuilder;
 
 /**
@@ -37,7 +38,8 @@ trait QueriesClients {
 		return $query
 			->where( 'status', '!=', BookingStatus::EXPIRED )
 			->selectRaw( 'LOWER(email) AS client_key, MAX(id) AS latest_id, COUNT(*) AS bookings_count' )
-			->selectRaw( 'SUM(paid_amount) AS total_paid, MAX(start_utc) AS activity_utc, MIN(start_local) AS first_booking' )
+			->selectRaw( 'SUM(CASE WHEN currency = %s THEN paid_amount ELSE 0 END) AS total_paid', [ BusinessProfile::currency() ] )
+			->selectRaw( 'MAX(start_utc) AS activity_utc, MIN(start_local) AS first_booking' )
 			// The newest record's name: ids are zero-padded so MAX() picks the highest id.
 			->selectRaw( "SUBSTRING(MAX(CONCAT(LPAD(id, 12, '0'), name)), 13) AS client_name" )
 			->selectRaw( "{$last} AS last_booking", $lastBindings )

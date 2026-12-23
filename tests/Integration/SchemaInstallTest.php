@@ -34,7 +34,7 @@ class FailingMigration extends Migration {
 /** Tables created from nothing by the first request, without activation. */
 class SchemaInstallTest extends IntegrationTestCase {
 
-	private const TABLES = [ 'sb_bookings', 'sb_payments', 'sb_booking_types', 'sb_options', 'sb_schedule_exceptions' ];
+	private const TABLES = [ 'sb_payments', 'sb_bookings', 'sb_booking_types', 'sb_options', 'sb_schedule_exceptions' ];
 
 	/** @var string[] */
 	private array $migrations;
@@ -104,10 +104,10 @@ class SchemaInstallTest extends IntegrationTestCase {
 		foreach ( [ '`active`', '`tile_color`' ] as $part ) {
 			$this->assertStringContainsString( $part, $schema['sb_booking_types'] );
 		}
-		foreach ( [ '`paid_at`', '`refunded_amount`', '`idx_paid_at`' ] as $part ) {
+		foreach ( [ '`purpose`', '`currency`', '`paid_at`', '`refunded_amount`', '`idx_paid_at`', '_sb_payments_booking_id_fk`' ] as $part ) {
 			$this->assertStringContainsString( $part, $schema['sb_payments'] );
 		}
-		foreach ( [ '`manage_seed`', '`reminder_sent_at`', '`idx_status_start_utc`', '`idx_status_end_utc`', '`idx_payment_id`', '`idx_email` (`email`(191))', '_sb_bookings_booking_type_id_fk`', '_sb_bookings_payment_id_fk`' ] as $part ) {
+		foreach ( [ '`manage_seed`', '`reminder_sent_at`', '`idx_status_start_utc`', '`idx_status_end_utc`', '`idx_email` (`email`(191))', '_sb_bookings_booking_type_id_fk`', '`service_name`', '`currency`', '`source`', '`cancelled_at`', '`cancelled_by`' ] as $part ) {
 			$this->assertStringContainsString( $part, $schema['sb_bookings'] );
 		}
 		$this->assertSame( SOLO_BOOKING_VERSION, get_option( 'sb_db_version' ) );

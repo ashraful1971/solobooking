@@ -31,7 +31,7 @@ UTC, locked slot writes) but that several facts are stored in the wrong place, o
   current business currency only.
 - **History that cannot be rebuilt later**: `service_name`, `source`, `cancelled_at` and `cancelled_by` on
   bookings, shown in the booking dialog.
-- **Less personal data**: only the two Stripe fields the plugin uses are kept with a payment.
+- **Less personal data**: only the one Stripe field the plugin uses is kept with a payment.
 - **Deleting bookings**: blocked once real money was received, also after a refund. A booking paid with a
   Stripe *test* card can be deleted, so owners can clean up after testing. No test flag is added.
 - **Timezone change**: upcoming bookings keep their instant and get the new local time; time off keeps its

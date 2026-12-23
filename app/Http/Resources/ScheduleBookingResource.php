@@ -39,7 +39,7 @@ class ScheduleBookingResource extends JsonResource {
 			'id'               => $booking->id,
 			'name'             => $booking->name,
 			'status'           => $booking->status,
-			'service'          => $type ? $type->name : null,
+			'service'          => $booking->service_name,
 			'start_local'      => $booking->start_local,
 			'end_local'        => $booking->end_local,
 			'duration_minutes' => intdiv(

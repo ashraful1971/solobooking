@@ -21,7 +21,7 @@ Built for one-person businesses: coaches, consultants, therapists, tutors, photo
 * **Bookings by day** — an agenda for every day with a week timeline beside it; search, filter, reschedule, and add bookings with a slot picker that only offers free times.
 * **Your hours, your rules** — weekly availability, minimum notice, and how far ahead clients can book.
 * **Time off** — block holidays and vacation days, or set custom hours for a single date.
-* **Get paid** — take cards with Stripe, or let clients pay cash at the appointment. Collect a deposit or the full amount, and mark cash as paid in one click.
+* **Get paid** — take cards with Stripe, or let clients pay cash at the appointment. Collect a deposit or the full amount, and mark cash or the remaining balance as paid in one click.
 * **Payments at a glance** — every payment with its client and booking, refunds made in Stripe, cash still to collect, and totals for any period.
 * **Three booking form designs** — Coast, Bloom and Tempo. Pick one for the whole site, or a different one per page.
 * **No double bookings** — a slot can only be taken once, even if two clients click at the same moment.
@@ -71,7 +71,7 @@ Choose Coast, Bloom or Tempo under **Settings → Booking form**; that design is
 
 = Can clients pay a deposit instead of the full price? =
 
-Yes. Each service can require a fixed-amount or percentage deposit, the full price, or no payment at all.
+Yes. Each service can require a fixed-amount or percentage deposit, the full price, or no payment at all. When the client pays the rest at the appointment, choose Record balance on the booking.
 
 = Can I take bookings for more than one service? =
 

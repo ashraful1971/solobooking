@@ -9,6 +9,7 @@ use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Payment;
+use Techimium\SoloBooking\App\Services\Booking\BookingService;
 use Techimium\SoloBooking\App\Services\Payment\StripeWebhookHandler;
 use function Techimium\SoloBooking\app;
 
@@ -24,25 +25,14 @@ class StripeWebhookTest extends IntegrationTestCase {
 	}
 
 	private function pendingStripeBooking( int $payable = 2000, string $status = BookingStatus::PENDING ): object {
-		$type      = $this->createBookingType();
-		$paymentId = (int) Payment::query()->create(
+		$date    = $this->futureDate();
+		$booking = $this->storeBooking(
 			[
-				'amount'         => $payable,
-				'method'         => PaymentMethod::STRIPE,
-				'transaction_id' => 'pi_123',
-				'status'         => PaymentStatus::PENDING,
-			]
-		);
-		$date      = $this->futureDate();
-		$id        = (int) Booking::query()->create(
-			[
-				'booking_type_id' => (int) $type->id,
-				'payment_id'      => $paymentId,
+				'booking_type_id' => $this->createBookingType()->id,
 				'name'            => 'Jane',
 				'phone'           => '1',
 				'email'           => 'j@example.com',
 				'amount'          => 5000,
-				'paid_amount'     => 0,
 				'start_local'     => "$date 10:00:00",
 				'end_local'       => "$date 11:00:00",
 				'start_utc'       => "$date 10:00:00",
@@ -51,8 +41,17 @@ class StripeWebhookTest extends IntegrationTestCase {
 				'status'          => $status,
 			]
 		);
+		$this->storePayment(
+			$booking,
+			[
+				'amount'         => $payable,
+				'method'         => PaymentMethod::STRIPE,
+				'transaction_id' => 'pi_123',
+				'status'         => PaymentStatus::PENDING,
+			]
+		);
 
-		return Booking::query()->find( $id );
+		return $booking;
 	}
 
 	private function send( string $type, array $intent ): void {
@@ -101,10 +100,12 @@ class StripeWebhookTest extends IntegrationTestCase {
 	private function intent( object $booking, array $overrides = [] ): array {
 		return array_merge(
 			[
-				'id'       => 'pi_123',
-				'amount'   => 2000,
-				'currency' => 'usd',
-				'metadata' => [ 'sb_booking_id' => (string) $booking->id ],
+				'id'            => 'pi_123',
+				'amount'        => 2000,
+				'currency'      => 'usd',
+				'receipt_email' => 'j@example.com',
+				'livemode'      => false,
+				'metadata'      => [ 'sb_booking_id' => (string) $booking->id ],
 			],
 			$overrides
 		);
@@ -116,7 +117,7 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
 
 		$fresh   = Booking::query()->find( (int) $booking->id );
-		$payment = Payment::query()->find( (int) $fresh->payment_id );
+		$payment = $fresh->payment;
 
 		$this->assertSame( BookingStatus::APPROVED, $fresh->status );
 		$this->assertSame( 2000, (int) $fresh->paid_amount );
@@ -139,7 +140,7 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$this->send( 'payment_intent.succeeded', $this->intent( $booking, [ 'amount' => 1 ] ) );
 
 		$fresh   = Booking::query()->find( (int) $booking->id );
-		$payment = Payment::query()->find( (int) $fresh->payment_id );
+		$payment = $fresh->payment;
 		$this->assertSame( BookingStatus::REJECTED, $fresh->status );
 		$this->assertSame( 1, $fresh->paid_amount );
 		$this->assertSame( PaymentStatus::COMPLETED, $payment->status );
@@ -151,7 +152,39 @@ class StripeWebhookTest extends IntegrationTestCase {
 
 		$this->send( 'payment_intent.succeeded', $this->intent( $booking, [ 'currency' => 'eur' ] ) );
 
-		$this->assertSame( BookingStatus::REJECTED, Booking::query()->find( (int) $booking->id )->status );
+		$fresh = Booking::find( $booking->id );
+		$this->assertSame( BookingStatus::REJECTED, $fresh->status );
+		$this->assertSame( 'EUR', $fresh->payment->currency, 'what was really charged' );
+	}
+
+	public function test_a_payment_started_before_the_currency_changed_still_approves(): void {
+		$booking = $this->pendingStripeBooking();
+		$this->setOption( 'currency', 'EUR' );
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$fresh = Booking::find( $booking->id );
+		$this->assertSame( BookingStatus::APPROVED, $fresh->status );
+		$this->assertSame( [ PaymentStatus::COMPLETED, 'USD' ], [ $fresh->payment->status, $fresh->payment->currency ] );
+	}
+
+	public function test_a_refund_of_the_deposit_leaves_the_balance_counted(): void {
+		$booking = $this->pendingStripeBooking();
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+		app( BookingService::class )->recordBalance( $booking->id );
+
+		$this->sendCharge(
+			$this->charge(
+				[
+					'amount_refunded' => 500,
+					'refunded'        => false,
+				]
+			)
+		);
+		$this->assertSame( 4500, Booking::find( $booking->id )->paid_amount );
+
+		$this->sendCharge( $this->charge() );
+		$this->assertSame( 3000, Booking::find( $booking->id )->paid_amount );
 	}
 
 	public function test_payment_failure_keeps_the_booking_pending_so_the_customer_can_retry(): void {
@@ -187,7 +220,7 @@ class StripeWebhookTest extends IntegrationTestCase {
 
 		$fresh = Booking::query()->find( (int) $booking->id );
 		$this->assertSame( BookingStatus::PENDING, $fresh->status );
-		$this->assertSame( PaymentStatus::PENDING, Payment::query()->find( (int) $fresh->payment_id )->status );
+		$this->assertSame( PaymentStatus::PENDING, $fresh->payment->status );
 	}
 
 	public function test_a_full_refund_marks_the_payment_refunded(): void {
@@ -196,7 +229,7 @@ class StripeWebhookTest extends IntegrationTestCase {
 
 		$this->sendCharge( $this->charge() );
 
-		$this->assertSame( PaymentStatus::REFUNDED, Payment::query()->find( (int) Booking::query()->find( (int) $booking->id )->payment_id )->status );
+		$this->assertSame( PaymentStatus::REFUNDED, Booking::find( $booking->id )->payment->status );
 	}
 
 	public function test_a_partial_refund_keeps_the_payment_completed_and_records_the_refunded_amount(): void {
@@ -212,11 +245,10 @@ class StripeWebhookTest extends IntegrationTestCase {
 			)
 		);
 
-		$payment = Payment::query()->find( (int) Booking::query()->find( (int) $booking->id )->payment_id );
+		$payment = Booking::find( $booking->id )->payment;
 		$this->assertSame( PaymentStatus::COMPLETED, $payment->status );
 		$this->assertSame( 500, $payment->refunded_amount );
-		$this->assertSame( 'pi_123', $payment->data['id'] );
-		$this->assertArrayNotHasKey( 'paid_at', $payment->data );
+		$this->assertSame( [ 'livemode' => false ], $payment->data );
 
 		$this->sendCharge(
 			$this->charge(
@@ -251,7 +283,7 @@ class StripeWebhookTest extends IntegrationTestCase {
 
 		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
 
-		$payment = Payment::find( (int) Booking::find( (int) $booking->id )->payment_id );
+		$payment = Booking::find( $booking->id )->payment;
 		$this->assertSame( PaymentStatus::COMPLETED, $payment->status );
 		$this->assertGreaterThanOrEqual( $before, $payment->paid_at );
 		$this->assertSame( BookingStatus::APPROVED, Booking::find( (int) $booking->id )->status );
@@ -279,7 +311,7 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
 
 		$fresh   = Booking::query()->find( (int) $booking->id );
-		$payment = Payment::query()->find( (int) $fresh->payment_id );
+		$payment = $fresh->payment;
 		$this->assertSame( BookingStatus::APPROVED, $fresh->status );
 		$this->assertSame( 2000, (int) $fresh->paid_amount );
 		$this->assertSame( PaymentStatus::COMPLETED, $payment->status );
@@ -327,7 +359,8 @@ class StripeWebhookTest extends IntegrationTestCase {
 	}
 
 	public function test_a_refund_without_a_payment_intent_touches_nothing(): void {
-		$cash = Payment::create(
+		$cash = $this->storePayment(
+			$this->pendingStripeBooking(),
 			[
 				'amount' => 1000,
 				'method' => PaymentMethod::CASH,
@@ -343,9 +376,8 @@ class StripeWebhookTest extends IntegrationTestCase {
 	public function test_a_partial_refund_does_not_move_revenue_to_the_refund_day(): void {
 		$booking = $this->pendingStripeBooking();
 		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
-		$paymentId = (int) Booking::query()->find( (int) $booking->id )->payment_id;
-		$paidAt    = gmdate( 'Y-m-d H:i:s', time() - 3 * DAY_IN_SECONDS );
-		$payment   = Payment::find( $paymentId );
+		$paidAt  = gmdate( 'Y-m-d H:i:s', time() - 3 * DAY_IN_SECONDS );
+		$payment = Booking::find( $booking->id )->payment;
 		$payment->update( [ 'paid_at' => $paidAt ] );
 
 		$this->sendCharge(
@@ -364,18 +396,16 @@ class StripeWebhookTest extends IntegrationTestCase {
 	}
 
 	public function test_marking_cash_paid_stamps_the_completion_time_and_keeps_data(): void {
-		$payment = Payment::create(
+		$booking = $this->pendingStripeBooking();
+		$payment = $booking->payment;
+		$payment->update(
 			[
-				'amount' => 700,
 				'method' => PaymentMethod::CASH,
-				'status' => PaymentStatus::PENDING,
 				'data'   => [ 'note' => 'kept' ],
 			]
 		);
-		$booking = Booking::find( (int) $this->pendingStripeBooking()->id );
-		$booking->update( [ 'payment_id' => $payment->id ] );
 
-		app( \Techimium\SoloBooking\App\Services\Booking\BookingService::class )->markPaid( $booking->id );
+		app( BookingService::class )->markPaid( $booking->id );
 
 		$payment = Payment::find( $payment->id );
 		$this->assertNotEmpty( $payment->paid_at );

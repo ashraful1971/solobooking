@@ -6,6 +6,8 @@ namespace Techimium\SoloBooking\App\Http\Requests;
 
 defined( 'ABSPATH' ) || exit;
 
+use DateTimeZone;
+use Exception;
 use Techimium\SoloBooking\App\Constants\FormDesign;
 use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Models\Option;
@@ -111,6 +113,10 @@ class StoreOptionsRequest extends FormRequest {
 			$errors[ OptionName::CURRENCY ] = __( 'Choose one of the supported currencies.', 'solo-booking' );
 		}
 
+		if ( array_key_exists( OptionName::BUSINESS_TIMEZONE, $input ) && ! $this->isTimezone( $input[ OptionName::BUSINESS_TIMEZONE ] ) ) {
+			$errors[ OptionName::BUSINESS_TIMEZONE ] = __( 'Choose a valid timezone.', 'solo-booking' );
+		}
+
 		$modes = [ 'business', 'customer' ];
 		if ( array_key_exists( OptionName::TIMEZONE_MODE, $input ) && ! in_array( $input[ OptionName::TIMEZONE_MODE ], $modes, true ) ) {
 			$errors[ OptionName::TIMEZONE_MODE ] = __( 'Choose how times are shown to clients.', 'solo-booking' );
@@ -175,6 +181,22 @@ class StoreOptionsRequest extends FormRequest {
 		$code = strtoupper( trim( $value ) );
 
 		return isset( Money::SYMBOLS[ $code ] ) || strtoupper( (string) Option::get( OptionName::CURRENCY ) ) === $code;
+	}
+
+	/**
+	 * Check for a timezone PHP knows: a name, or an offset such as +02:00, which WordPress also allows.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $value The value as it was sent.
+	 * @return bool
+	 */
+	private function isTimezone( $value ): bool {
+		try {
+			return is_string( $value ) && ( new DateTimeZone( trim( $value ) ) )->getName() !== '';
+		} catch ( Exception $e ) {
+			return false;
+		}
 	}
 
 	/**

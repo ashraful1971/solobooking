@@ -127,7 +127,7 @@ class RegisterPrivacyHooks extends Hook {
 				'data'        => [
 					[
 						'name'  => __( 'Service', 'solo-booking' ),
-						'value' => (string) ( $booking->bookingType ? $booking->bookingType->name : '' ),
+						'value' => $booking->service_name,
 					],
 					[
 						'name'  => __( 'Date', 'solo-booking' ),

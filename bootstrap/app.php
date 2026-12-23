@@ -53,10 +53,10 @@ Application::getInstance()
 		[
 			// In the order they run: a table comes after the tables its foreign keys point at.
 			CreateBookingTypesTable::class,
-			CreatePaymentsTable::class,
 			CreateOptionsTable::class,
 			CreateScheduleExceptionsTable::class,
 			CreateBookingsTable::class,
+			CreatePaymentsTable::class,
 		]
 	)
 	->withHooks(

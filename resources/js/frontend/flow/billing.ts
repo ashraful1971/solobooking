@@ -69,28 +69,29 @@ export function submitLabel( service: ServiceOption, method: PaymentChoice | '' 
 /**
  * The payment line under a confirmation, from what the server says was paid.
  * @param service
- * @param method
  * @param paid
  */
 export function paidLine(
-	service: Pick< ServiceOption, 'price' >,
-	method: PaymentChoice | '' | null | undefined,
+	service: Pick< ServiceOption, 'price' | 'currency' >,
 	paid: number,
 ): string {
-	if ( method === 'stripe' && paid > 0 ) {
+	if ( paid > 0 ) {
 		return paid < service.price
 			? sprintf(
 					/* translators: 1: amount paid, 2: amount left */
 					__( '%1$s paid · %2$s left', 'solo-booking' ),
-					money( paid ),
-					money( service.price - paid ),
+					money( paid, service.currency ),
+					money( service.price - paid, service.currency ),
 			  )
 			: /* translators: %s: amount paid */
-			  sprintf( __( '%s paid', 'solo-booking' ), money( paid ) );
+			  sprintf( __( '%s paid', 'solo-booking' ), money( paid, service.currency ) );
 	}
 	if ( ! service.price ) {
 		return __( 'No payment needed', 'solo-booking' );
 	}
-	/* translators: %s: amount paid at the appointment */
-	return sprintf( __( '%s at your appointment', 'solo-booking' ), money( service.price - paid ) );
+	return sprintf(
+		/* translators: %s: amount paid at the appointment */
+		__( '%s at your appointment', 'solo-booking' ),
+		money( service.price, service.currency ),
+	);
 }

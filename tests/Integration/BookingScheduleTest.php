@@ -59,7 +59,7 @@ class BookingScheduleTest extends IntegrationTestCase {
 	}
 
 	private function booking( object $type, string $startUtc, string $endUtc, string $status = BookingStatus::APPROVED, array $local = [] ): Booking {
-		return Booking::create(
+		return $this->storeBooking(
 			[
 				'booking_type_id' => $type->id,
 				'name'            => 'Client ' . $startUtc,

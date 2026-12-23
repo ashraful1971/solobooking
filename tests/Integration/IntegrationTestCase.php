@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\BookingSource;
+use Techimium\SoloBooking\App\Constants\PaymentPurpose;
 use Techimium\SoloBooking\App\DTOs\AdminBookingData;
 use Techimium\SoloBooking\App\DTOs\PublicBookingData;
 use Techimium\SoloBooking\App\Http\Resources\BookingConfirmationResource;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Booking\BookingService;
 use Techimium\SoloBooking\App\Services\Booking\PublicBookingService;
 use Techimium\SoloBooking\Core\Routing\ControllerDispatcher;
@@ -177,6 +180,33 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 					'buffer_time'    => 0,
 				],
 				$overrides
+			)
+		);
+	}
+
+	/** A stored booking; what every booking has, such as its currency, needs no mention in the test. */
+	protected function storeBooking( array $columns ): Booking {
+		return Booking::create(
+			array_merge(
+				[
+					'service_name' => BookingType::findOrFail( $columns['booking_type_id'] )->name,
+					'currency'     => 'USD',
+					'source'       => BookingSource::ADMIN,
+				],
+				$columns
+			)
+		);
+	}
+
+	protected function storePayment( Booking $booking, array $columns ): Payment {
+		return Payment::create(
+			array_merge(
+				[
+					'booking_id' => $booking->id,
+					'purpose'    => PaymentPurpose::whenBooking( $columns['amount'], $booking->amount ),
+					'currency'   => $booking->currency,
+				],
+				$columns
 			)
 		);
 	}

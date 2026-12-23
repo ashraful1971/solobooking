@@ -43,7 +43,7 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		$type = $type ?? $this->createBookingType();
 		$date = $this->futureDate();
 
-		return Booking::create(
+		return $this->storeBooking(
 			array_merge(
 				[
 					'booking_type_id' => $type->id,
@@ -63,8 +63,9 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		);
 	}
 
-	private function payment( string $method, string $status, int $amount = 2000 ): Payment {
-		return Payment::create(
+	private function payment( Booking $booking, string $method, string $status, int $amount = 2000 ): Payment {
+		return $this->storePayment(
+			$booking,
 			[
 				'amount' => $amount,
 				'method' => $method,
@@ -81,7 +82,7 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		$wpdb->query( "SET time_zone = '-06:00'" );
 
 		$booking = $this->booking();
-		$payment = $this->payment( PaymentMethod::CASH, PaymentStatus::PENDING );
+		$payment = $this->payment( $booking, PaymentMethod::CASH, PaymentStatus::PENDING );
 
 		$this->assertEqualsWithDelta( time(), strtotime( $booking->created_at . ' UTC' ), 5 );
 		$this->assertEqualsWithDelta( time(), strtotime( $payment->updated_at . ' UTC' ), 5 );
@@ -98,13 +99,8 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		global $wpdb;
 
 		$wpdb->query( "SET time_zone = '-06:00'" );
-		$payment = $this->payment( PaymentMethod::STRIPE, PaymentStatus::PENDING );
-		$fresh   = $this->booking(
-			[
-				'status'     => BookingStatus::PENDING,
-				'payment_id' => $payment->id,
-			]
-		);
+		$fresh = $this->booking( [ 'status' => BookingStatus::PENDING ] );
+		$this->payment( $fresh, PaymentMethod::STRIPE, PaymentStatus::PENDING );
 
 		( new ExpirePendingBookings() )->handle();
 
@@ -147,8 +143,7 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		global $wpdb;
 
 		$wpdb->query( "SET time_zone = '+10:00'" );
-		$this->booking();
-		$this->payment( PaymentMethod::STRIPE, PaymentStatus::COMPLETED, 700 )->update( [ 'paid_at' => gmdate( 'Y-m-d H:i:s' ) ] );
+		$this->payment( $this->booking(), PaymentMethod::STRIPE, PaymentStatus::COMPLETED, 700 )->update( [ 'paid_at' => gmdate( 'Y-m-d H:i:s' ) ] );
 
 		$days = app( DashboardService::class )->statistics( 'last_7_days', null, null )['days'];
 
@@ -160,19 +155,11 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 
 	public function test_expiry_leaves_admin_pending_and_cash_bookings_alone(): void {
 		$adminPending = $this->booking( [ 'status' => BookingStatus::PENDING ] );
-		$cash         = $this->booking(
-			[
-				'status'     => BookingStatus::PENDING,
-				'payment_id' => $this->payment( PaymentMethod::CASH, PaymentStatus::PENDING )->id,
-			]
-		);
-		$card         = $this->booking(
-			[
-				'status'     => BookingStatus::PENDING,
-				'payment_id' => $this->payment( PaymentMethod::STRIPE, PaymentStatus::PENDING )->id,
-			]
-		);
-		$old          = gmdate( 'Y-m-d H:i:s', time() - 3600 );
+		$cash         = $this->booking( [ 'status' => BookingStatus::PENDING ] );
+		$card         = $this->booking( [ 'status' => BookingStatus::PENDING ] );
+		$this->payment( $cash, PaymentMethod::CASH, PaymentStatus::PENDING );
+		$this->payment( $card, PaymentMethod::STRIPE, PaymentStatus::PENDING );
+		$old = gmdate( 'Y-m-d H:i:s', time() - 3600 );
 		foreach ( [ $adminPending, $cash, $card ] as $booking ) {
 			$this->setTimestamp( 'sb_bookings', $booking->id, 'created_at', $old );
 		}
@@ -216,14 +203,9 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 
 	public function test_the_owner_is_told_when_a_self_cancelled_booking_had_a_deposit_to_refund(): void {
 		$this->captureMail();
-		$payment = $this->payment( PaymentMethod::STRIPE, PaymentStatus::COMPLETED, 2000 );
-		$paid    = $this->booking(
-			[
-				'payment_id'  => $payment->id,
-				'paid_amount' => 2000,
-			]
-		);
-		$unpaid  = $this->booking(
+		$paid = $this->booking( [ 'paid_amount' => 2000 ] );
+		$this->payment( $paid, PaymentMethod::STRIPE, PaymentStatus::COMPLETED, 2000 );
+		$unpaid = $this->booking(
 			[
 				'start_utc'   => gmdate( 'Y-m-d 12:00:00', strtotime( '+4 days' ) ),
 				'start_local' => gmdate( 'Y-m-d 12:00:00', strtotime( '+4 days' ) ),
@@ -310,7 +292,8 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 	// ── Dashboard revenue nets out partial refunds ───────────────────────────
 
 	public function test_revenue_subtracts_partial_refunds(): void {
-		$payment = Payment::create(
+		$payment = $this->storePayment(
+			$this->booking(),
 			[
 				'amount'          => 2000,
 				'method'          => PaymentMethod::STRIPE,

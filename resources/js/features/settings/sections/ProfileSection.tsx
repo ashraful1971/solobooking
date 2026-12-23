@@ -60,7 +60,10 @@ const ProfileSection = ( { values, set, blur, errors }: SectionProps ) => {
 					<SelectField
 						id={ fieldId( 'business_timezone' ) }
 						label={ __( 'Time zone', 'solo-booking' ) }
-						hint={ __( 'Used for your schedule and appointment times.', 'solo-booking' ) }
+						hint={ __(
+							'If you change it, upcoming bookings keep their actual time and time off keeps its dates.',
+							'solo-booking',
+						) }
 						value={ values.business_timezone }
 						options={ zones }
 						onChange={ value => set( 'business_timezone', value ) }

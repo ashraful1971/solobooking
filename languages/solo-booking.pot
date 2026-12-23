@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T15:18:09+00:00\n"
+"POT-Creation-Date: 2026-12-23T17:26:41+00:00\n"
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -96,7 +96,7 @@ msgid "Payments"
 msgstr ""
 
 #: app/Constants/BookingStatus.php:75
-#: app/Services/Payment/PaymentExport.php:158
+#: app/Services/Payment/PaymentExport.php:156
 #: resources/js/components/molecules/StatusBadge.tsx:6
 #: resources/js/features/bookings/components/AgendaToolbar.tsx:14
 #: resources/js/features/bookings/components/FilterBox.tsx:7
@@ -123,6 +123,7 @@ msgstr ""
 #: app/Constants/BookingStatus.php:78
 #: resources/js/components/molecules/StatusBadge.tsx:7
 #: resources/js/features/bookings/components/FilterBox.tsx:8
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:41
 msgid "Cancelled"
 msgstr ""
 
@@ -130,6 +131,23 @@ msgstr ""
 #: resources/js/components/molecules/StatusBadge.tsx:9
 #: resources/js/features/bookings/components/FilterBox.tsx:10
 msgid "Expired"
+msgstr ""
+
+#: app/Constants/PaymentPurpose.php:60
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:48
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:89
+#: resources/js/features/payments/lib/state.ts:27
+msgid "Deposit"
+msgstr ""
+
+#: app/Constants/PaymentPurpose.php:61
+#: resources/js/features/payments/lib/state.ts:28
+msgid "Full payment"
+msgstr ""
+
+#: app/Constants/PaymentPurpose.php:62
+#: resources/js/features/payments/lib/state.ts:29
+msgid "Balance"
 msgstr ""
 
 #: app/Hooks/Actions/ExpirePendingBookings.php:57
@@ -146,15 +164,15 @@ msgstr ""
 #: app/Http/Requests/NextSlotRequest.php:27
 #: app/Http/Requests/PublicBookingRequest.php:29
 #: app/Http/Requests/StoreBookingRequest.php:29
-#: app/Services/Booking/BookingExport.php:104
-#: app/Services/Booking/BookingMailer.php:548
-#: app/Services/Payment/PaymentExport.php:133
+#: app/Services/Booking/BookingExport.php:101
+#: app/Services/Booking/BookingMailer.php:530
+#: app/Services/Payment/PaymentExport.php:131
 #: resources/views/emails/admin_booking_notification.php:45
 #: resources/views/emails/booking_confirmed.php:31
 #: resources/js/features/booking-types/components/ServiceList.tsx:47
 #: resources/js/features/bookings/components/FilterBox.tsx:14
 #: resources/js/features/bookings/useBookingsScreen.ts:162
-#: resources/js/features/payments/components/PaymentDialog.tsx:58
+#: resources/js/features/payments/components/PaymentDialog.tsx:57
 #: resources/js/features/settings/lib/templates.ts:15
 #: resources/js/frontend/components/molecules/StepProgress.tsx:6
 #: resources/js/shared/booking-editor/components/BookingForm.tsx:123
@@ -167,7 +185,7 @@ msgstr ""
 #: app/Http/Requests/PublicBookingRequest.php:33
 #: app/Http/Requests/ScheduleExceptionRequest.php:30
 #: app/Http/Requests/StoreBookingRequest.php:34
-#: app/Services/Booking/BookingExport.php:108
+#: app/Services/Booking/BookingExport.php:105
 #: resources/js/features/bookings/components/FilterBox.tsx:30
 #: resources/js/features/bookings/components/JumpToDateDialog.tsx:22
 #: resources/js/features/payments/components/PaymentsList.tsx:19
@@ -187,8 +205,8 @@ msgstr ""
 #: app/Http/Requests/BookingTypeListRequest.php:29
 #: app/Http/Requests/PaymentFiltersRequest.php:44
 #: app/Http/Requests/StoreBookingRequest.php:36
-#: app/Services/Booking/BookingExport.php:112
-#: app/Services/Payment/PaymentExport.php:137
+#: app/Services/Booking/BookingExport.php:109
+#: app/Services/Payment/PaymentExport.php:135
 #: resources/views/emails/admin_booking_notification.php:54
 #: resources/views/emails/booking_confirmed.php:42
 #: resources/js/features/bookings/components/FilterBox.tsx:22
@@ -207,9 +225,9 @@ msgstr ""
 #: app/Hooks/Actions/RegisterPrivacyHooks.php:149
 #: app/Http/Requests/PublicBookingRequest.php:31
 #: app/Http/Requests/StoreBookingRequest.php:31
-#: app/Services/Booking/BookingExport.php:107
-#: app/Services/Booking/BookingMailer.php:286
-#: app/Services/Booking/BookingMailer.php:345
+#: app/Services/Booking/BookingExport.php:104
+#: app/Services/Booking/BookingMailer.php:285
+#: app/Services/Booking/BookingMailer.php:344
 #: app/Services/Client/ClientExport.php:106
 #: resources/views/emails/admin_booking_notification.php:39
 #: resources/js/frontend/views/DetailsView.tsx:45
@@ -221,12 +239,12 @@ msgstr ""
 #: app/Http/Requests/ClientProfileRequest.php:27
 #: app/Http/Requests/PublicBookingRequest.php:32
 #: app/Http/Requests/StoreBookingRequest.php:32
-#: app/Services/Booking/BookingExport.php:106
-#: app/Services/Booking/BookingMailer.php:231
-#: app/Services/Booking/BookingMailer.php:285
-#: app/Services/Booking/BookingMailer.php:344
+#: app/Services/Booking/BookingExport.php:103
+#: app/Services/Booking/BookingMailer.php:230
+#: app/Services/Booking/BookingMailer.php:284
+#: app/Services/Booking/BookingMailer.php:343
 #: app/Services/Client/ClientExport.php:105
-#: app/Services/Payment/PaymentExport.php:132
+#: app/Services/Payment/PaymentExport.php:130
 #: resources/views/emails/admin_booking_notification.php:34
 #: resources/js/frontend/views/DetailsView.tsx:44
 #: resources/js/shared/booking-editor/components/BookingForm.tsx:146
@@ -268,11 +286,16 @@ msgstr ""
 msgid "Payment has been marked as received"
 msgstr ""
 
-#: app/Http/Controllers/BookingController.php:133
+#: app/Http/Controllers/BookingController.php:131
+#: resources/js/shared/booking-editor/api.ts:145
+msgid "Balance recorded"
+msgstr ""
+
+#: app/Http/Controllers/BookingController.php:145
 msgid "Booking has been cancelled"
 msgstr ""
 
-#: app/Http/Controllers/BookingController.php:147
+#: app/Http/Controllers/BookingController.php:159
 msgid "Booking has been deleted"
 msgstr ""
 
@@ -414,7 +437,7 @@ msgid "Duration"
 msgstr ""
 
 #: app/Http/Requests/BookingTypeRequest.php:44
-#: app/Services/Booking/BookingExport.php:114
+#: app/Services/Booking/BookingExport.php:111
 #: resources/js/features/booking-types/components/ServiceList.tsx:49
 msgid "Price"
 msgstr ""
@@ -482,10 +505,10 @@ msgid "End date"
 msgstr ""
 
 #: app/Http/Requests/PaymentFiltersRequest.php:45
-#: app/Services/Payment/PaymentExport.php:135
-#: resources/js/features/payments/components/PaymentDialog.tsx:70
+#: app/Services/Payment/PaymentExport.php:133
+#: resources/js/features/payments/components/PaymentDialog.tsx:67
 #: resources/js/features/payments/components/PaymentsList.tsx:20
-#: resources/js/shared/booking-editor/components/BookingDetails.tsx:37
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:36
 msgid "Method"
 msgstr ""
 
@@ -511,7 +534,7 @@ msgid "Layout preferences must be true or false."
 msgstr ""
 
 #: app/Http/Requests/PublicBookingRequest.php:35
-#: app/Services/Booking/BookingExport.php:116
+#: app/Services/Booking/BookingExport.php:113
 msgid "Payment method"
 msgstr ""
 
@@ -523,7 +546,7 @@ msgid "Time zone"
 msgstr ""
 
 #: app/Http/Requests/ScheduleExceptionRequest.php:29
-#: app/Services/Payment/PaymentExport.php:136
+#: app/Services/Payment/PaymentExport.php:134
 msgid "Type"
 msgstr ""
 
@@ -540,14 +563,14 @@ msgid "Title"
 msgstr ""
 
 #: app/Http/Requests/StoreBookingRequest.php:33
-#: app/Services/Booking/BookingExport.php:118
-#: resources/js/shared/booking-editor/components/BookingDetails.tsx:41
+#: app/Services/Booking/BookingExport.php:115
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:44
 #: resources/js/shared/booking-editor/components/BookingForm.tsx:154
 msgid "Notes"
 msgstr ""
 
 #: app/Http/Requests/StoreBookingRequest.php:37
-#: app/Services/Booking/BookingExport.php:117
+#: app/Services/Booking/BookingExport.php:114
 #: resources/js/features/payments/components/PaymentsList.tsx:82
 msgid "Payment status"
 msgstr ""
@@ -556,19 +579,23 @@ msgstr ""
 msgid "Notify customer"
 msgstr ""
 
-#: app/Http/Requests/StoreOptionsRequest.php:107
+#: app/Http/Requests/StoreOptionsRequest.php:109
 msgid "Choose one of the available form designs."
 msgstr ""
 
-#: app/Http/Requests/StoreOptionsRequest.php:111
+#: app/Http/Requests/StoreOptionsRequest.php:113
 msgid "Choose one of the supported currencies."
 msgstr ""
 
-#: app/Http/Requests/StoreOptionsRequest.php:116
+#: app/Http/Requests/StoreOptionsRequest.php:117
+msgid "Choose a valid timezone."
+msgstr ""
+
+#: app/Http/Requests/StoreOptionsRequest.php:122
 msgid "Choose how times are shown to clients."
 msgstr ""
 
-#: app/Http/Requests/StoreOptionsRequest.php:121
+#: app/Http/Requests/StoreOptionsRequest.php:127
 #: resources/js/features/settings/lib/validation.ts:46
 #: resources/js/features/settings/lib/validation.ts:50
 #: resources/js/shared/booking-editor/lib/validation.ts:9
@@ -576,27 +603,22 @@ msgid "Enter a valid email address."
 msgstr ""
 
 #. translators: %s: example page address on the owner's own site
-#: app/Http/Requests/StoreOptionsRequest.php:128
+#: app/Http/Requests/StoreOptionsRequest.php:134
 #, php-format
 msgid "Redirect URL must be a full link to a page on this site, like %s"
 msgstr ""
 
 #. translators: 1: smallest allowed number, 2: largest allowed number
-#: app/Http/Requests/StoreOptionsRequest.php:137
+#: app/Http/Requests/StoreOptionsRequest.php:143
 #, php-format
 msgid "Enter a whole number from %1$d to %2$d."
 msgstr ""
 
-#: app/Http/Requests/StoreOptionsRequest.php:145
+#: app/Http/Requests/StoreOptionsRequest.php:151
 msgid "Each day needs valid hours that end after they start and do not overlap."
 msgstr ""
 
-#: app/Http/Resources/ClientBookingResource.php:36
-#, php-format
-msgid "Service #%d"
-msgstr ""
-
-#: app/Models/Booking.php:146
+#: app/Models/Booking.php:142
 msgid "Booking not found."
 msgstr ""
 
@@ -612,226 +634,226 @@ msgstr ""
 msgid "Schedule exception not found."
 msgstr ""
 
-#: app/Services/Booking/BookingExport.php:103
+#: app/Services/Booking/BookingExport.php:100
 msgid "Booking ID"
 msgstr ""
 
-#: app/Services/Booking/BookingExport.php:105
-#: app/Services/Booking/BookingMailer.php:284
-#: app/Services/Booking/BookingMailer.php:343
+#: app/Services/Booking/BookingExport.php:102
+#: app/Services/Booking/BookingMailer.php:283
+#: app/Services/Booking/BookingMailer.php:342
 msgid "Customer"
 msgstr ""
 
-#: app/Services/Booking/BookingExport.php:109
+#: app/Services/Booking/BookingExport.php:106
 #: resources/js/features/settings/components/AddDateDialog.tsx:74
 msgid "Start"
 msgstr ""
 
-#: app/Services/Booking/BookingExport.php:110
+#: app/Services/Booking/BookingExport.php:107
 #: resources/js/features/settings/components/AddDateDialog.tsx:81
 msgid "End"
 msgstr ""
 
-#: app/Services/Booking/BookingExport.php:111
+#: app/Services/Booking/BookingExport.php:108
 msgid "Timezone"
 msgstr ""
 
-#: app/Services/Booking/BookingExport.php:113
-#: app/Services/Payment/PaymentExport.php:138
+#: app/Services/Booking/BookingExport.php:110
+#: app/Services/Payment/PaymentExport.php:136
 #: resources/js/features/settings/registry.ts:68
 #: resources/js/features/settings/sections/PaymentsSection.tsx:28
 msgid "Currency"
 msgstr ""
 
-#: app/Services/Booking/BookingExport.php:115
-#: app/Services/Booking/BookingMailer.php:287
-#: app/Services/Payment/PaymentExport.php:156
+#: app/Services/Booking/BookingExport.php:112
+#: app/Services/Booking/BookingMailer.php:234
+#: app/Services/Booking/BookingMailer.php:286
+#: app/Services/Payment/PaymentExport.php:154
 #: resources/js/components/molecules/StatusBadge.tsx:11
 #: resources/js/features/payments/components/PaymentsList.tsx:35
 #: resources/js/features/payments/lib/state.ts:3
-#: resources/js/shared/booking-editor/lib/payment.ts:20
+#: resources/js/shared/booking-editor/lib/payment.ts:15
 msgid "Paid"
 msgstr ""
 
-#: app/Services/Booking/BookingExport.php:119
+#: app/Services/Booking/BookingExport.php:116
 msgid "Booked at (UTC)"
 msgstr ""
 
 #. translators: %s: customer name
-#: app/Services/Booking/BookingMailer.php:135
+#: app/Services/Booking/BookingMailer.php:134
 #, php-format
 msgid "[Solo Booking] New booking from %s"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:216
-#: resources/js/frontend/views/ManageBooking.tsx:77
+#: app/Services/Booking/BookingMailer.php:215
+#: resources/js/frontend/views/ManageBooking.tsx:78
 #: resources/js/shared/booking-editor/api.ts:109
 msgid "Booking cancelled"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:221
+#: app/Services/Booking/BookingMailer.php:220
 msgid "If this was a mistake or you would like to book again, just reply to this email."
 msgstr ""
 
 #. translators: %s: customer name
-#: app/Services/Booking/BookingMailer.php:229
+#: app/Services/Booking/BookingMailer.php:228
 #, php-format
 msgid "%s cancelled their booking. The time is free again."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:235
-#: resources/js/shared/booking-editor/lib/payment.ts:20
-msgid "Deposit paid"
-msgstr ""
-
 #. translators: %s: formatted amount
-#: app/Services/Booking/BookingMailer.php:237
+#: app/Services/Booking/BookingMailer.php:236
 #, php-format
-msgid "They had paid a deposit of %s, which needs to be refunded if you are refunding it."
+msgid "They had paid %s, which needs to be refunded if you are refunding it."
 msgstr ""
 
 #. translators: %s: customer name
-#: app/Services/Booking/BookingMailer.php:243
+#: app/Services/Booking/BookingMailer.php:242
 #, php-format
 msgid "[Solo Booking] %s cancelled their booking"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:244
+#: app/Services/Booking/BookingMailer.php:243
 msgid "Booking cancelled by customer"
 msgstr ""
 
 #. translators: %s: customer name
-#: app/Services/Booking/BookingMailer.php:273
+#: app/Services/Booking/BookingMailer.php:272
 #, php-format
 msgid "[Solo Booking] Action needed: refund %s"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:274
+#: app/Services/Booking/BookingMailer.php:273
 msgid "A paid booking could not be confirmed"
 msgstr ""
 
 #. translators: 1: customer name, 2: formatted amount
-#: app/Services/Booking/BookingMailer.php:277
+#: app/Services/Booking/BookingMailer.php:276
 #, php-format
 msgid "%1$s paid %2$s by card, but the booking could not be confirmed: its time was no longer available, or the booking had been cancelled or expired."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:278
+#: app/Services/Booking/BookingMailer.php:277
 msgid "Please refund the payment in your Stripe dashboard and contact the customer."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:298
+#: app/Services/Booking/BookingMailer.php:297
 msgid "We could not confirm your booking"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:299
+#: app/Services/Booking/BookingMailer.php:298
 msgid "Booking not confirmed"
 msgstr ""
 
 #. translators: %s: customer name
-#: app/Services/Booking/BookingMailer.php:302
+#: app/Services/Booking/BookingMailer.php:301
 #, php-format
 msgid "Hi %s,"
 msgstr ""
 
 #. translators: 1: business name, 2: formatted amount
-#: app/Services/Booking/BookingMailer.php:304
+#: app/Services/Booking/BookingMailer.php:303
 #, php-format
 msgid "We are very sorry: your payment of %2$s was received, but we could not confirm your booking with %1$s: the time was no longer available, or the booking had already been cancelled."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:305
+#: app/Services/Booking/BookingMailer.php:304
 msgid "Your payment will be refunded by the business. Please choose another time below."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:310
+#: app/Services/Booking/BookingMailer.php:309
 msgid "If you have any questions, just reply to this email."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:312
+#: app/Services/Booking/BookingMailer.php:311
 msgid "Book another time:"
 msgstr ""
 
 #. translators: %s: customer name
-#: app/Services/Booking/BookingMailer.php:332
+#: app/Services/Booking/BookingMailer.php:331
 #, php-format
 msgid "[Solo Booking] Action needed: %s disputed a payment"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:333
+#: app/Services/Booking/BookingMailer.php:332
 msgid "A card payment was disputed"
 msgstr ""
 
 #. translators: 1: customer name, 2: formatted amount
-#: app/Services/Booking/BookingMailer.php:336
+#: app/Services/Booking/BookingMailer.php:335
 #, php-format
 msgid "%1$s asked their bank to reverse a card payment of %2$s. Stripe holds the amount until the dispute is decided."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:337
+#: app/Services/Booking/BookingMailer.php:336
 msgid "Answer the dispute in your Stripe dashboard before its deadline: without an answer the money goes back to the customer."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:346
+#: app/Services/Booking/BookingMailer.php:345
 msgid "Disputed"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:375
+#: app/Services/Booking/BookingMailer.php:374
 msgid "Booking time changed"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:380
+#: app/Services/Booking/BookingMailer.php:379
 msgid "If this time does not work for you, just reply to this email."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:408
+#: app/Services/Booking/BookingMailer.php:407
 msgid "See you soon"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:413
+#: app/Services/Booking/BookingMailer.php:412
 msgid "Need to change plans? Use the link above or reply to this email."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:455
+#: app/Services/Booking/BookingMailer.php:454
 #: resources/views/emails/admin_booking_notification.php:50
 msgid "Date & Time"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:459
+#: app/Services/Booking/BookingMailer.php:458
 msgid "Your local time"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:558
+#: app/Services/Booking/BookingMailer.php:540
 msgid "Manage or cancel your booking:"
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:155
+#: app/Services/Booking/BookingService.php:165
 msgid "The service of a booking can’t be changed. Cancel this booking and add a new one instead."
 msgstr ""
 
+#: app/Services/Booking/BookingService.php:262
+msgid "There is no balance to record for this booking."
+msgstr ""
+
 #. translators: %s: booking status
-#: app/Services/Booking/BookingService.php:254
+#: app/Services/Booking/BookingService.php:307
 #, php-format
 msgid "Cannot cancel a booking with status: %s"
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:283
+#: app/Services/Booking/BookingService.php:341
 msgid "The card payment of this booking could not be cancelled because Stripe did not answer. Try again in a moment."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:290
+#: app/Services/Booking/BookingService.php:349
 msgid "This booking has a recorded payment. Cancel it instead to keep your payment records accurate."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:335
+#: app/Services/Booking/BookingService.php:413
 msgid "A cancelled or expired booking cannot be marked as paid."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:339
+#: app/Services/Booking/BookingService.php:417
 msgid "There is no pending payment for this booking."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:343
+#: app/Services/Booking/BookingService.php:421
 msgid "Card payments are confirmed automatically once the customer has paid."
 msgstr ""
 
@@ -861,24 +883,24 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: service name, 2: business name, 3: booking number
-#: app/Services/Booking/PublicBookingService.php:173
+#: app/Services/Booking/PublicBookingService.php:182
 #, php-format
 msgid "%1$s, %2$s (booking %3$d)"
 msgstr ""
 
-#: app/Services/Booking/PublicBookingService.php:201
+#: app/Services/Booking/PublicBookingService.php:210
 msgid "Payment method is required."
 msgstr ""
 
-#: app/Services/Booking/PublicBookingService.php:205
+#: app/Services/Booking/PublicBookingService.php:214
 msgid "Cash payments are not accepted."
 msgstr ""
 
-#: app/Services/Booking/PublicBookingService.php:209
+#: app/Services/Booking/PublicBookingService.php:218
 msgid "Card payments are not available."
 msgstr ""
 
-#: app/Services/Booking/PublicBookingService.php:213
+#: app/Services/Booking/PublicBookingService.php:222
 msgid "Card payment is not available for this amount. Please choose to pay at the appointment."
 msgstr ""
 
@@ -891,7 +913,7 @@ msgid "This time slot is unavailable."
 msgstr ""
 
 #: app/Services/Client/ClientExport.php:104
-#: app/Services/Payment/PaymentExport.php:131
+#: app/Services/Payment/PaymentExport.php:129
 #: resources/js/features/clients/components/ClientDirectory.tsx:15
 #: resources/js/features/payments/components/PaymentsList.tsx:18
 msgid "Client"
@@ -941,77 +963,64 @@ msgstr ""
 msgid "Enter valid dates."
 msgstr ""
 
-#: app/Services/Payment/PaymentExport.php:110
+#: app/Services/Payment/PaymentExport.php:108
 #: resources/js/features/payments/lib/state.ts:23
 #: resources/js/features/settings/components/ClientPreviewDialog.tsx:58
-#: resources/js/shared/booking-editor/lib/payment.ts:28
+#: resources/js/shared/booking-editor/lib/payment.ts:42
 msgid "Card"
 msgstr ""
 
-#: app/Services/Payment/PaymentExport.php:110
+#: app/Services/Payment/PaymentExport.php:108
 #: resources/js/features/payments/lib/state.ts:23
 #: resources/js/features/payments/lib/state.ts:24
 #: resources/js/features/settings/components/ClientPreviewDialog.tsx:59
-#: resources/js/shared/booking-editor/lib/payment.ts:28
+#: resources/js/shared/booking-editor/lib/payment.ts:42
 msgid "Cash"
 msgstr ""
 
-#: app/Services/Payment/PaymentExport.php:111
-#: resources/js/features/booking-types/components/ServiceDetails.tsx:48
-#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:89
-#: resources/js/features/payments/components/PaymentDialog.tsx:67
-#: resources/js/features/payments/components/PaymentRow.tsx:35
-msgid "Deposit"
-msgstr ""
-
-#: app/Services/Payment/PaymentExport.php:111
-#: resources/js/features/payments/components/PaymentDialog.tsx:68
-msgid "Full payment"
-msgstr ""
-
-#: app/Services/Payment/PaymentExport.php:129
+#: app/Services/Payment/PaymentExport.php:127
 msgid "Reference"
 msgstr ""
 
-#: app/Services/Payment/PaymentExport.php:130
-#: resources/js/features/payments/components/PaymentDialog.tsx:81
+#: app/Services/Payment/PaymentExport.php:128
+#: resources/js/features/payments/components/PaymentDialog.tsx:78
 msgid "Transaction ID"
 msgstr ""
 
-#: app/Services/Payment/PaymentExport.php:134
+#: app/Services/Payment/PaymentExport.php:132
 msgid "Payment date"
 msgstr ""
 
-#: app/Services/Payment/PaymentExport.php:139
+#: app/Services/Payment/PaymentExport.php:137
 #: resources/views/emails/admin_booking_notification.php:59
 #: resources/views/emails/booking_confirmed.php:47
 #: resources/js/features/payments/components/PaymentsList.tsx:22
 msgid "Amount"
 msgstr ""
 
-#: app/Services/Payment/PaymentExport.php:140
-#: app/Services/Payment/PaymentExport.php:160
+#: app/Services/Payment/PaymentExport.php:138
+#: app/Services/Payment/PaymentExport.php:158
 #: resources/js/components/molecules/StatusBadge.tsx:12
-#: resources/js/features/payments/components/PaymentDialog.tsx:74
+#: resources/js/features/payments/components/PaymentDialog.tsx:71
 #: resources/js/features/payments/components/PaymentsList.tsx:41
 #: resources/js/features/payments/lib/state.ts:5
-#: resources/js/shared/booking-editor/lib/payment.ts:18
+#: resources/js/shared/booking-editor/lib/payment.ts:21
 msgid "Refunded"
 msgstr ""
 
-#: app/Services/Payment/PaymentExport.php:141
+#: app/Services/Payment/PaymentExport.php:139
 #: resources/js/features/dashboard/components/Statistics/BreakdownDialog.tsx:29
 msgid "Received"
 msgstr ""
 
-#: app/Services/Payment/PaymentExport.php:162
+#: app/Services/Payment/PaymentExport.php:160
 #: resources/js/features/payments/components/PaymentsList.tsx:42
 #: resources/js/features/payments/lib/state.ts:6
-#: resources/js/shared/booking-editor/lib/payment.ts:16
+#: resources/js/shared/booking-editor/lib/payment.ts:19
 msgid "Failed"
 msgstr ""
 
-#: app/Services/Payment/PaymentExport.php:164
+#: app/Services/Payment/PaymentExport.php:162
 #: resources/js/features/bookings/components/DayTrack.tsx:9
 #: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:28
 #: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:32
@@ -1020,7 +1029,7 @@ msgstr ""
 msgid "Closed"
 msgstr ""
 
-#: app/Services/Payment/PaymentReport.php:77
+#: app/Services/Payment/PaymentReport.php:78
 msgid "Choose a valid date range."
 msgstr ""
 
@@ -1070,15 +1079,15 @@ msgstr ""
 msgid "Something went wrong while checking Stripe."
 msgstr ""
 
-#: app/Services/Payment/StripeWebhookHandler.php:75
+#: app/Services/Payment/StripeWebhookHandler.php:74
 msgid "Invalid signature."
 msgstr ""
 
-#: app/Services/Payment/StripeWebhookHandler.php:82
+#: app/Services/Payment/StripeWebhookHandler.php:81
 msgid "Invalid payload."
 msgstr ""
 
-#: app/Services/Schedule/ScheduleExceptionService.php:124
+#: app/Services/Schedule/ScheduleExceptionService.php:125
 msgid "Invalid time range."
 msgstr ""
 
@@ -1185,7 +1194,7 @@ msgstr ""
 msgid "Enter a webhook signing secret that starts with whsec_."
 msgstr ""
 
-#: core/Database/Concerns/BuildsConditions.php:201
+#: core/Database/Concerns/BuildsConditions.php:184
 msgid "Invalid comparison operator."
 msgstr ""
 
@@ -1224,7 +1233,7 @@ msgstr ""
 msgid "Refusing to %s without a WHERE condition."
 msgstr ""
 
-#: core/Database/Model.php:244
+#: core/Database/Model.php:236
 #: core/Database/QueryBuilder.php:494
 msgid "Record not found."
 msgstr ""
@@ -1625,8 +1634,8 @@ msgid "Hidden"
 msgstr ""
 
 #: resources/js/features/booking-types/components/ServiceDetails.tsx:46
-#: resources/js/features/payments/components/PaymentDialog.tsx:62
-#: resources/js/shared/booking-editor/components/BookingDetails.tsx:31
+#: resources/js/features/payments/components/PaymentDialog.tsx:61
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:32
 msgid "Service price"
 msgstr ""
 
@@ -1644,8 +1653,8 @@ msgid "None"
 msgstr ""
 
 #: resources/js/features/booking-types/components/ServiceDetails.tsx:52
-#: resources/js/features/payments/components/PaymentDialog.tsx:71
-#: resources/js/shared/booking-editor/components/BookingDetails.tsx:38
+#: resources/js/features/payments/components/PaymentDialog.tsx:68
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:37
 msgid "Remaining balance"
 msgstr ""
 
@@ -1988,11 +1997,6 @@ msgstr ""
 msgid "Try another name or clear the filters."
 msgstr ""
 
-#: resources/js/features/bookings/components/AgendaRow.tsx:14
-#: resources/js/features/payments/components/PaymentRow.tsx:9
-msgid "Service removed"
-msgstr ""
-
 #: resources/js/features/bookings/components/AgendaToolbar.tsx:10
 msgid "Booking views"
 msgstr ""
@@ -2064,6 +2068,7 @@ msgid "Show bookings"
 msgstr ""
 
 #: resources/js/features/bookings/components/WeekLegend.tsx:3
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:40
 msgid "Booked"
 msgstr ""
 
@@ -2320,7 +2325,7 @@ msgstr ""
 #. translators: %s: amount received, e.g. "$30"
 #. translators: %s: amount paid
 #: resources/js/features/clients/components/ProfileVisit.tsx:19
-#: resources/js/frontend/flow/billing.ts:65
+#: resources/js/frontend/flow/billing.ts:64
 #, js-format
 msgid "%s paid"
 msgstr ""
@@ -2379,11 +2384,11 @@ msgstr ""
 msgid "All bookings"
 msgstr ""
 
-#: resources/js/features/dashboard/components/Agenda/AgendaRow.tsx:32
+#: resources/js/features/dashboard/components/Agenda/AgendaRow.tsx:34
 #: resources/js/features/settings/components/ClientPreviewDialog.tsx:53
 #: resources/js/frontend/flow/format.ts:6
-#: resources/js/shared/booking-editor/lib/payment.ts:5
-#: resources/js/shared/booking-editor/lib/payment.ts:11
+#: resources/js/shared/booking-editor/lib/payment.ts:6
+#: resources/js/shared/booking-editor/lib/payment.ts:37
 #: resources/js/shared/setup/components/dialogs/PreviewView.tsx:27
 msgid "Free"
 msgstr ""
@@ -2424,7 +2429,7 @@ msgstr ""
 
 #: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:131
 #: resources/js/features/dashboard/components/UpNextHero/UpNextHero.tsx:58
-#: resources/js/features/payments/components/PaymentDialog.tsx:88
+#: resources/js/features/payments/components/PaymentDialog.tsx:85
 msgid "View booking"
 msgstr ""
 
@@ -2735,7 +2740,8 @@ msgstr ""
 
 #. translators: %s: amount received in cash
 #: resources/js/features/payments/components/MarkPaidConfirm.tsx:23
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:111
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:113
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:122
 #, js-format
 msgid "Record %s received in cash?"
 msgstr ""
@@ -2746,9 +2752,9 @@ msgid "Back"
 msgstr ""
 
 #: resources/js/features/payments/components/MarkPaidConfirm.tsx:36
-#: resources/js/features/payments/components/PaymentDialog.tsx:91
-#: resources/js/shared/booking-editor/components/BookingDetails.tsx:57
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:105
+#: resources/js/features/payments/components/PaymentDialog.tsx:88
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:60
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:107
 msgid "Mark as paid"
 msgstr ""
 
@@ -2756,29 +2762,25 @@ msgstr ""
 msgid "Filter received payments by method"
 msgstr ""
 
-#: resources/js/features/payments/components/PaymentDialog.tsx:59
+#: resources/js/features/payments/components/PaymentDialog.tsx:58
 msgid "Appointment"
 msgstr ""
 
-#: resources/js/features/payments/components/PaymentDialog.tsx:65
+#: resources/js/features/payments/components/PaymentDialog.tsx:64
 msgid "Payment type"
 msgstr ""
 
-#: resources/js/features/payments/components/PaymentDialog.tsx:82
+#: resources/js/features/payments/components/PaymentDialog.tsx:79
 msgid "Payment reference"
 msgstr ""
 
-#: resources/js/features/payments/components/PaymentDialog.tsx:106
+#: resources/js/features/payments/components/PaymentDialog.tsx:103
 #: resources/js/shared/booking-editor/components/BookingDialog.tsx:18
 msgid "Record cash payment?"
 msgstr ""
 
-#: resources/js/features/payments/components/PaymentDialog.tsx:107
+#: resources/js/features/payments/components/PaymentDialog.tsx:104
 msgid "Payment details"
-msgstr ""
-
-#: resources/js/features/payments/components/PaymentRow.tsx:8
-msgid "Booking removed"
 msgstr ""
 
 #: resources/js/features/payments/components/PaymentsList.tsx:49
@@ -3794,7 +3796,7 @@ msgid "Pricing"
 msgstr ""
 
 #: resources/js/features/settings/sections/PaymentsSection.tsx:28
-msgid "Used for your prices, deposits and card payments."
+msgid "For your prices and new bookings. Existing bookings keep their currency and are left out of your totals."
 msgstr ""
 
 #: resources/js/features/settings/sections/PaymentsSection.tsx:30
@@ -3830,7 +3832,7 @@ msgid "Booking updates go to this address."
 msgstr ""
 
 #: resources/js/features/settings/sections/ProfileSection.tsx:21
-msgid "Used for your schedule and appointment times."
+msgid "If you change it, upcoming bookings keep their actual time and time off keeps its dates."
 msgstr ""
 
 #: resources/js/features/settings/sections/RulesSection.tsx:9
@@ -4092,7 +4094,7 @@ msgid "24h"
 msgstr ""
 
 #: resources/js/frontend/components/molecules/PaymentChoice.tsx:8
-#: resources/js/shared/booking-editor/components/BookingDetails.tsx:32
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:35
 msgid "Payment"
 msgstr ""
 
@@ -4126,23 +4128,23 @@ msgstr ""
 msgid "Booking progress"
 msgstr ""
 
-#: resources/js/frontend/components/molecules/Summary.tsx:22
+#: resources/js/frontend/components/molecules/Summary.tsx:23
 msgid "Change service"
 msgstr ""
 
 #. translators: %s: city of the time zone, e.g. "New York"
-#: resources/js/frontend/components/molecules/Summary.tsx:35
+#: resources/js/frontend/components/molecules/Summary.tsx:36
 #, js-format
 msgid "%s time"
 msgstr ""
 
 #. translators: 1: short date, 2: time, 3: city of the business time zone
-#: resources/js/frontend/components/molecules/Summary.tsx:40
+#: resources/js/frontend/components/molecules/Summary.tsx:41
 #, js-format
 msgid "%1$s · %2$s in %3$s"
 msgstr ""
 
-#: resources/js/frontend/components/molecules/Summary.tsx:43
+#: resources/js/frontend/components/molecules/Summary.tsx:44
 msgid "Change date and time"
 msgstr ""
 
@@ -4196,7 +4198,7 @@ msgid "Book a time"
 msgstr ""
 
 #: resources/js/frontend/flow/billing.ts:32
-#: resources/js/frontend/flow/billing.ts:68
+#: resources/js/frontend/flow/billing.ts:67
 msgid "No payment needed"
 msgstr ""
 
@@ -4228,7 +4230,7 @@ msgid "Confirm booking"
 msgstr ""
 
 #. translators: 1: amount paid, 2: amount left
-#: resources/js/frontend/flow/billing.ts:63
+#: resources/js/frontend/flow/billing.ts:62
 #, js-format
 msgid "%1$s paid · %2$s left"
 msgstr ""
@@ -4377,53 +4379,53 @@ msgstr ""
 msgid "Please refresh the page to try again."
 msgstr ""
 
-#: resources/js/frontend/views/ManageBooking.tsx:78
+#: resources/js/frontend/views/ManageBooking.tsx:79
 msgid "We’ve let the business know and the time is free again."
 msgstr ""
 
-#: resources/js/frontend/views/ManageBooking.tsx:85
+#: resources/js/frontend/views/ManageBooking.tsx:86
 msgid "Cancel this booking?"
 msgstr ""
 
-#: resources/js/frontend/views/ManageBooking.tsx:86
+#: resources/js/frontend/views/ManageBooking.tsx:87
 msgid "You’ll give up this time. This action can’t be undone."
 msgstr ""
 
-#: resources/js/frontend/views/ManageBooking.tsx:90
+#: resources/js/frontend/views/ManageBooking.tsx:91
 msgid "Keep booking"
 msgstr ""
 
-#: resources/js/frontend/views/ManageBooking.tsx:95
+#: resources/js/frontend/views/ManageBooking.tsx:96
 msgid "Yes, cancel booking"
 msgstr ""
 
-#: resources/js/frontend/views/ManageBooking.tsx:99
+#: resources/js/frontend/views/ManageBooking.tsx:100
 msgid "You can cancel this appointment here."
 msgstr ""
 
 #. translators: %d: hours before the appointment when online cancelling closes
-#: resources/js/frontend/views/ManageBooking.tsx:104
+#: resources/js/frontend/views/ManageBooking.tsx:105
 #, js-format
 msgid "Online cancelling closes %d hours before the appointment."
 msgstr ""
 
 #. translators: %s: business email or name
-#: resources/js/frontend/views/ManageBooking.tsx:110
+#: resources/js/frontend/views/ManageBooking.tsx:111
 #, js-format
 msgid "Contact %s for help with your booking."
 msgstr ""
 
-#: resources/js/frontend/views/ManageBooking.tsx:116
+#: resources/js/frontend/views/ManageBooking.tsx:117
 msgid "Your appointment"
 msgstr ""
 
-#: resources/js/frontend/views/ManageBooking.tsx:125
-#: resources/js/shared/booking-editor/components/BookingDetails.tsx:46
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:97
+#: resources/js/frontend/views/ManageBooking.tsx:126
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:49
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:99
 msgid "Cancel booking"
 msgstr ""
 
-#: resources/js/frontend/views/ManageBooking.tsx:128
+#: resources/js/frontend/views/ManageBooking.tsx:129
 msgid "Back to confirmation"
 msgstr ""
 
@@ -4585,17 +4587,18 @@ msgstr ""
 msgid "Cash payment recorded"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingDetails.tsx:18
-msgid "Service no longer available"
-msgstr ""
-
-#: resources/js/shared/booking-editor/components/BookingDetails.tsx:49
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:52
 msgid "Delete"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingDetails.tsx:54
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:57
 #: resources/js/shared/booking-editor/components/BookingDialog.tsx:15
 msgid "Edit booking"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:63
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:116
+msgid "Record balance"
 msgstr ""
 
 #: resources/js/shared/booking-editor/components/BookingDialog.tsx:14
@@ -4610,23 +4613,27 @@ msgstr ""
 msgid "Delete booking?"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:21
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:19
+msgid "Record balance?"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:22
 msgid "Loading booking"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:85
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:87
 msgid "We couldn't load this booking."
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:98
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:100
 msgid "This frees up the time and keeps the booking in your records. No refund is issued."
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:101
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:103
 msgid "Delete booking"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:102
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:104
 msgid "This permanently removes the booking. This action cannot be undone."
 msgstr ""
 
@@ -4721,20 +4728,48 @@ msgstr ""
 msgid "%s is no longer available. Choose another time. Your details are still here."
 msgstr ""
 
-#: resources/js/shared/booking-editor/lib/payment.ts:10
-msgid "No deposit required"
+#: resources/js/shared/booking-editor/lib/payment.ts:14
+msgid "Deposit paid"
 msgstr ""
 
-#: resources/js/shared/booking-editor/lib/payment.ts:23
+#: resources/js/shared/booking-editor/lib/payment.ts:24
 msgid "Not collected"
 msgstr ""
 
-#: resources/js/shared/booking-editor/lib/payment.ts:25
+#: resources/js/shared/booking-editor/lib/payment.ts:26
 msgid "Deposit unpaid"
 msgstr ""
 
-#: resources/js/shared/booking-editor/lib/payment.ts:25
+#: resources/js/shared/booking-editor/lib/payment.ts:26
 msgid "Unpaid"
+msgstr ""
+
+#: resources/js/shared/booking-editor/lib/payment.ts:36
+msgid "No deposit required"
+msgstr ""
+
+#. translators: %s: date
+#: resources/js/shared/booking-editor/lib/payment.ts:62
+#, js-format
+msgid "%s · Added by you"
+msgstr ""
+
+#. translators: %s: date
+#: resources/js/shared/booking-editor/lib/payment.ts:63
+#, js-format
+msgid "%s · Booking form"
+msgstr ""
+
+#. translators: %s: date
+#: resources/js/shared/booking-editor/lib/payment.ts:75
+#, js-format
+msgid "%s · By the client"
+msgstr ""
+
+#. translators: %s: date
+#: resources/js/shared/booking-editor/lib/payment.ts:76
+#, js-format
+msgid "%s · By you"
 msgstr ""
 
 #: resources/js/shared/booking-editor/lib/validation.ts:6

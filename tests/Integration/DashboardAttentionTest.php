@@ -17,17 +17,17 @@ class DashboardAttentionTest extends DashboardTestCase {
 	}
 
 	private function cashDue( string $start, string $end, string $name = 'Cash', string $status = BookingStatus::APPROVED ) {
-		$payment = $this->payment( PaymentMethod::CASH, PaymentStatus::PENDING );
-
-		return $this->bookingAt(
+		$booking = $this->bookingAt(
 			$start,
 			$end,
 			[
-				'name'       => $name,
-				'payment_id' => $payment->id,
-				'status'     => $status,
+				'name'   => $name,
+				'status' => $status,
 			]
 		);
+		$this->payment( $booking, PaymentMethod::CASH, PaymentStatus::PENDING );
+
+		return $booking;
 	}
 
 	public function test_pending_checkouts_and_finished_unpaid_cash_are_listed_oldest_first(): void {
@@ -54,24 +54,10 @@ class DashboardAttentionTest extends DashboardTestCase {
 		$this->cashDue( '2026-12-16 14:00:00', '2026-12-16 15:00:00', 'Still running' );
 		$this->cashDue( '2026-12-14 09:00:00', '2026-12-14 10:00:00', 'Cancelled', BookingStatus::CANCELLED );
 		$this->cashDue( '2026-12-14 11:00:00', '2026-12-14 12:00:00', 'Expired', BookingStatus::EXPIRED );
-		$card = $this->payment( PaymentMethod::STRIPE, PaymentStatus::PENDING );
-		$this->bookingAt(
-			'2026-12-14 13:00:00',
-			'2026-12-14 14:00:00',
-			[
-				'name'       => 'Card approved',
-				'payment_id' => $card->id,
-			]
-		);
-		$paid = $this->payment( PaymentMethod::CASH, PaymentStatus::COMPLETED );
-		$this->bookingAt(
-			'2026-12-14 15:00:00',
-			'2026-12-14 16:00:00',
-			[
-				'name'       => 'Paid',
-				'payment_id' => $paid->id,
-			]
-		);
+		$card = $this->bookingAt( '2026-12-14 13:00:00', '2026-12-14 14:00:00', [ 'name' => 'Card approved' ] );
+		$this->payment( $card, PaymentMethod::STRIPE, PaymentStatus::PENDING );
+		$paid = $this->bookingAt( '2026-12-14 15:00:00', '2026-12-14 16:00:00', [ 'name' => 'Paid' ] );
+		$this->payment( $paid, PaymentMethod::CASH, PaymentStatus::COMPLETED );
 
 		$this->assertSame( 0, $this->attention()['total'] );
 		$this->assertSame( [], $this->attention()['items'] );

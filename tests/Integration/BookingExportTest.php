@@ -15,7 +15,7 @@ class BookingExportTest extends IntegrationTestCase {
 	private function makeBooking( array $overrides = [] ): Booking {
 		$type = $this->createBookingType();
 
-		return Booking::create(
+		return $this->storeBooking(
 			array_merge(
 				[
 					'booking_type_id' => $type->id,
@@ -62,14 +62,15 @@ class BookingExportTest extends IntegrationTestCase {
 	}
 
 	public function test_it_exports_every_column_in_local_time_with_decimal_money(): void {
-		$payment = Payment::create(
+		$booking = $this->makeBooking();
+		$this->storePayment(
+			$booking,
 			[
 				'amount' => 2000,
 				'method' => PaymentMethod::STRIPE,
 				'status' => PaymentStatus::COMPLETED,
 			]
 		);
-		$booking = $this->makeBooking( [ 'payment_id' => $payment->id ] );
 
 		$result = $this->export();
 

@@ -78,14 +78,6 @@ class CardPayments {
 	private SlotService $slots;
 
 	/**
-	 * Reads the payment settings.
-	 *
-	 * @since 1.0.0
-	 * @var PaymentSettings
-	 */
-	private PaymentSettings $settings;
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 1.0.0
@@ -93,13 +85,11 @@ class CardPayments {
 	 * @param PaymentGateway  $gateway  Takes card payments.
 	 * @param SlotGuard       $guard    Prevents two bookings from taking the same time.
 	 * @param SlotService     $slots    Computes free times.
-	 * @param PaymentSettings $settings Reads the payment settings.
 	 */
-	public function __construct( PaymentGateway $gateway, SlotGuard $guard, SlotService $slots, PaymentSettings $settings ) {
-		$this->gateway  = $gateway;
-		$this->guard    = $guard;
-		$this->slots    = $slots;
-		$this->settings = $settings;
+	public function __construct( PaymentGateway $gateway, SlotGuard $guard, SlotService $slots ) {
+		$this->gateway = $gateway;
+		$this->guard   = $guard;
+		$this->slots   = $slots;
 	}
 
 	/**
@@ -263,18 +253,22 @@ class CardPayments {
 		$result   = [ 'payment_id' => $payment->id ];
 
 		if ( ! $approve ) {
-			$payment->update( array_merge( $received, [ 'amount' => $card->amount ] ) );
-			$booking->update(
-				[
-					'status'      => BookingStatus::REJECTED,
-					'paid_amount' => $card->amount,
-				]
+			$payment->update(
+				array_merge(
+					$received,
+					[
+						'amount'   => $card->amount,
+						'currency' => $card->currency,
+					]
+				)
 			);
+			$booking->update( [ 'status' => BookingStatus::REJECTED ] );
+			$booking->updatePaidAmount();
 
 			return array_merge( $result, [ 'result' => self::CONFLICT ] );
 		}
 
-		if ( $card->amount !== $payment->amount || $card->currency !== $this->settings->currency() ) {
+		if ( $card->amount !== $payment->amount || $card->currency !== $payment->currency ) {
 			Log::error( sprintf( 'Card payment %s for booking %d arrived as %d %s, not the amount expected.', $card->id, $booking->id, $card->amount, $card->currency ) );
 
 			throw new DomainException( 'The payment is not the amount expected.' );
@@ -284,7 +278,7 @@ class CardPayments {
 			// Approved by the owner while the card payment was still outstanding: record
 			// the money without touching the status.
 			$payment->update( $received );
-			$booking->update( [ 'paid_amount' => $card->amount ] );
+			$booking->updatePaidAmount();
 
 			return array_merge( $result, [ 'result' => self::RECORDED ] );
 		}
@@ -294,12 +288,8 @@ class CardPayments {
 		}
 
 		$payment->update( $received );
-		$booking->update(
-			[
-				'status'      => BookingStatus::APPROVED,
-				'paid_amount' => $card->amount,
-			]
-		);
+		$booking->update( [ 'status' => BookingStatus::APPROVED ] );
+		$booking->updatePaidAmount();
 
 		return array_merge( $result, [ 'result' => self::APPROVED ] );
 	}

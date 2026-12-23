@@ -77,6 +77,9 @@ $pastBooking = static function ( BookingType $type ) {
 	Booking::create(
 		[
 			'booking_type_id' => $type->id,
+			'service_name'    => $type->name,
+			'currency'        => 'USD',
+			'source'          => 'admin',
 			'name'            => 'Past Client',
 			'phone'           => '5550100',
 			'email'           => 'past-client@example.test',

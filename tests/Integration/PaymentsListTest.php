@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentPurpose;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 
 class PaymentsListTest extends PaymentsTestCase {
@@ -130,7 +131,13 @@ class PaymentsListTest extends PaymentsTestCase {
 				'booking_type_id' => $type->id,
 			]
 		);
-		$this->pay( [], null );
+		$this->pay(
+			[],
+			[
+				'name'  => 'Someone Else',
+				'email' => 'else@example.com',
+			]
+		);
 
 		$this->assertSame( [ $ana->id ], $this->ids( $this->get( '/payments', [ 'search' => 'lima' ] ) ) );
 		$this->assertSame( [ $ben->id ], $this->ids( $this->get( '/payments', [ 'search' => 'ben@example' ] ) ) );
@@ -202,7 +209,6 @@ class PaymentsListTest extends PaymentsTestCase {
 			[ 'status' => BookingStatus::CANCELLED ]
 		);
 		$expired   = $this->pay( [ 'status' => PaymentStatus::PENDING ], [ 'status' => BookingStatus::EXPIRED ] );
-		$orphan    = $this->pay( [ 'status' => PaymentStatus::PENDING ], null );
 
 		$this->assertSame( [ $live->id ], $this->ids( $this->get( '/payments', [ 'status' => 'pending' ] ) ) );
 		$closed = $this->get(
@@ -213,12 +219,12 @@ class PaymentsListTest extends PaymentsTestCase {
 				'direction' => 'asc',
 			]
 		);
-		$this->assertEqualsCanonicalizing( [ $cancelled->id, $expired->id, $orphan->id ], $this->ids( $closed ) );
+		$this->assertEqualsCanonicalizing( [ $cancelled->id, $expired->id ], $this->ids( $closed ) );
 		foreach ( $closed['results'] as $row ) {
 			$this->assertSame( 'closed', $row['state'] );
 			$this->assertFalse( $row['can_mark_paid'] );
 		}
-		$this->assertSame( 4, $this->get( '/payments', [ 'status' => 'all' ] )['total'] );
+		$this->assertSame( 3, $this->get( '/payments', [ 'status' => 'all' ] )['total'] );
 	}
 
 	public function test_rows_carry_the_booking_and_never_the_gateway_payload(): void {
@@ -228,19 +234,20 @@ class PaymentsListTest extends PaymentsTestCase {
 				'data'           => [ 'client_secret' => 'secret' ],
 			]
 		);
-		$orphan  = $this->pay(
+		$full    = $this->pay(
 			[
 				'method' => PaymentMethod::CASH,
-				'amount' => 900,
+				'amount' => 12000,
 			],
-			null,
+			[],
 			$this->ago( 1 )
 		);
 
 		$rows = $this->get( '/payments' )['results'];
 
 		$this->assertSame( $deposit->id, $rows[0]['id'] );
-		$this->assertTrue( $rows[0]['is_deposit'] );
+		$this->assertSame( PaymentPurpose::DEPOSIT, $rows[0]['purpose'] );
+		$this->assertSame( 'USD', $rows[0]['currency'] );
 		$this->assertSame( 3000, $rows[0]['received_amount'] );
 		$this->assertSame( 'pi_1', $rows[0]['reference'] );
 		$this->assertSame( 'Strategy session', $rows[0]['booking']['service'] );
@@ -248,9 +255,8 @@ class PaymentsListTest extends PaymentsTestCase {
 		$this->assertArrayNotHasKey( 'data', $rows[0] );
 		$this->assertStringNotContainsString( 'secret', (string) wp_json_encode( $rows ) );
 
-		$this->assertSame( $orphan->id, $rows[1]['id'] );
-		$this->assertNull( $rows[1]['booking'] );
-		$this->assertFalse( $rows[1]['is_deposit'] );
+		$this->assertSame( $full->id, $rows[1]['id'] );
+		$this->assertSame( PaymentPurpose::FULL, $rows[1]['purpose'] );
 	}
 
 	/** @dataProvider invalidFilters */

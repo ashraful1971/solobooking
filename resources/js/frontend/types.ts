@@ -7,6 +7,8 @@ export interface ServiceOption {
 	deposit_type?: string;
 	deposit_amount?: number;
 	tile_color?: string | null;
+	/** Only on a stored booking, which keeps the currency it was made in. */
+	currency?: string;
 }
 
 export type PaymentChoice = 'stripe' | 'cash';
@@ -46,6 +48,7 @@ export interface ManagedBooking {
 	business_email: string;
 	amount?: number;
 	paid_amount?: number;
+	currency: string;
 	payment_method?: PaymentChoice | null;
 }
 

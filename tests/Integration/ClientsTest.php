@@ -20,7 +20,7 @@ class ClientsTest extends IntegrationTestCase {
 		$from  = $time === null ? gmdate( 'Y-m-d H:i:s', $start ) : gmdate( 'Y-m-d', $start ) . " $time";
 		$to    = gmdate( 'Y-m-d H:i:s', strtotime( $from . ' UTC' ) + 3600 );
 
-		return Booking::create(
+		return $this->storeBooking(
 			array_merge(
 				[
 					'booking_type_id' => $type,
