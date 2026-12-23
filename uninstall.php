@@ -12,12 +12,14 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 global $wpdb;
 
-// Foreign keys point payments -> bookings -> booking types, so they go in that order.
+// Every table goes, so the foreign keys between them must not stop one.
+$wpdb->query( 'SET FOREIGN_KEY_CHECKS = 0' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 $solo_booking_tables = [ 'sb_payments', 'sb_bookings', 'sb_booking_types', 'sb_options', 'sb_schedule_exceptions' ];
 foreach ( $solo_booking_tables as $solo_booking_table ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- no table-drop API
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $solo_booking_table ) );
 }
+$wpdb->query( 'SET FOREIGN_KEY_CHECKS = 1' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
 delete_option( 'sb_db_version' );
 delete_option( 'sb_migrations' );
