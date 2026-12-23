@@ -57,6 +57,8 @@ validated, `int $id` comes from the URL, and any other class comes from the cont
    `rules()` checks it, then `passedValidation()` checks what spans several fields. `labels()` holds
    translated names. `toDto()` hands typed data to the service. A field missing from `rules()` never
    reaches the controller.
+   Emails use `trimEmail()`: the default can turn one valid address into another. Cast text to string in
+   `toDto()`, because JSON clients may send numbers.
 3. **Services** do one job for one area and get what they need through the constructor. If describing
    a service needs the word "and", split it. Hooks and shortcodes are created on every page load, so
    they call `app( Service::class )` when they run instead of taking constructor arguments.
