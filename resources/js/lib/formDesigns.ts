@@ -1,6 +1,6 @@
 import { __ } from '@wordpress/i18n';
 
-// Mirrors PHP Enums\FormDesign (option `form_design`).
+// Mirrors PHP Constants\FormDesign (option `form_design`).
 export type FormDesign = 'coast' | 'bloom' | 'tempo';
 
 export const DEFAULT_FORM_DESIGN: FormDesign = 'coast';

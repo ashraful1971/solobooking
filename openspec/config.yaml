@@ -5,8 +5,8 @@ context: |
   PHP 7.4+ (PSR-4, namespace Techimium\SoloBooking), Laravel-style core: thin Controllers,
   Services own logic, Active-Record Models with static query scopes on a custom QueryBuilder.
   Admin UI: React + TypeScript, TanStack Query, Tailwind v4 CSS-first, Radix/shadcn primitives,
-  atomic components (ui/src/components/{atoms,molecules,organisms}) + feature folders
-  (ui/src/features/<screen>/{index.tsx,api.ts,components/,lib/}).
+  atomic components (resources/js/components/{atoms,molecules,organisms}) + feature folders
+  (resources/js/features/<screen>/{index.tsx,api.ts,components/,lib/}).
   Visitor form: closed Shadow DOM, one shared flow, three designs (coast, bloom, tempo).
   Money in integer minor units. UTC authoritative; business-local wall time via TimezoneService.
   Current program: Coast V8 redesign (docs/redesign/V8-ROADMAP.md, design-concepts/coast-v8/).

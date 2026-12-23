@@ -18,7 +18,6 @@ query builder) with a React admin panel and a Shadow-DOM customer booking form.
 composer install
 
 # Frontend dependencies and a production build (outputs to ./build)
-cd ui
 npm install
 npm run build
 ```
@@ -32,35 +31,39 @@ customer booking form.
 
 | Task | Command |
 |---|---|
-| Watch & rebuild the UI | `cd ui && npm run dev` |
-| Type-check the UI | `cd ui && npm run typecheck` |
-| Lint / format the UI | `cd ui && npm run lint:js` · `npm run format` |
+| Watch & rebuild the UI | `npm run dev` |
+| Type-check the UI | `npm run typecheck` |
+| Lint / format the UI | `npm run lint:js` · `npm run format` |
 | Run PHP unit tests | `composer test` |
 | Run integration tests (real WordPress + MySQL) | `composer test:integration` (env `WP_TESTS_DB_NAME/USER/PASSWORD/HOST`) |
-| Run UI unit tests | `cd ui && npx wp-scripts test-unit-js` |
+| Run UI unit tests | `npm test` |
 | Run browser e2e | `bin/e2e-setup.sh` then `npm run e2e` (see CLAUDE.md for env) |
 | Visual baselines / V8 comparison | `npm run visual:regress` · `npm run visual:compare` |
 | Build the release zip | `bin/build-release.sh` → `dist/solo-booking-<version>.zip` |
 | Refresh translations template | `bin/make-pot.sh` |
 | Lint PHP (WPCS + PHP 7.4 compat) | `composer lint` (autofix: `composer lint:fix`) |
 
-Webpack writes its output to `../build` (the plugin root); PHP enqueues the
-bundles from there.
+Webpack writes its output to `build/`; PHP enqueues the bundles from there.
 
 ## Architecture
 
 | Path | Responsibility |
 |---|---|
-| `classes/Core/` | Framework: DI `Container`, `Application`, `Route`, `Request`/`Response`, `QueryBuilder`, `DB` |
-| `classes/App/Http/Controllers/` | Thin HTTP handlers — validate, call a service, return a `Response` |
-| `classes/App/Services/` | Business logic (bookings, slots, timezone, payments) |
-| `classes/App/Models/` | Active-record models over the `QueryBuilder` |
-| `classes/Migrations/` · `Hooks/` · `Menus/` · `Shortcodes/` | WordPress integration |
-| `classes/Support/` | Money, pricing, periods, CSV, email templates and other small helpers |
-| `routes/api.php` | REST route definitions |
-| `ui/src/features/` · `ui/src/layout/` · `ui/src/design-system/` | Admin panel (TypeScript, Tailwind v4 in cascade layers) |
-| `ui/src/frontend/` | Customer booking form (closed Shadow DOM; Coast, Bloom and Tempo designs; see its README) |
-| `ui/src/blocks/booking-form/` | Booking form block |
+| `bootstrap/app.php` | What is wired up: bindings, migrations, hooks, shortcodes, routes |
+| `routes/api.php` | REST routes |
+| `app/Http/` | Controllers, middleware, form requests (input) and resources (output) |
+| `app/Services/` | Business logic, one folder per area |
+| `app/Models/` | Active-record models over the query builder |
+| `app/DTOs/` · `Constants/` · `Support/` | Typed data between layers, fixed values, small helpers |
+| `app/Hooks/` · `Admin/` · `Shortcodes/` | WordPress integration |
+| `core/` | Framework: container, routing, HTTP, validation, database, views; never depends on `app/` |
+| `database/migrations/` | One class per table |
+| `resources/views/` | Email templates |
+| `resources/js/features/` · `layout/` · `design-system/` | Admin app (TypeScript, Tailwind v4 in cascade layers) |
+| `resources/js/frontend/` | Customer booking form (closed Shadow DOM; Coast, Bloom and Tempo designs; see its README) |
+| `resources/js/blocks/booking-form/` | Booking form block |
+
+[docs/CONVENTIONS.md](./docs/CONVENTIONS.md) has the coding rules and the steps for adding a feature.
 
 PHPUnit covers the pure-logic core (timezone/DST, slots, money) and, against a real
 WordPress, the booking, payment, webhook, email and uninstall flows; Playwright covers

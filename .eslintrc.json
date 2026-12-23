@@ -43,8 +43,8 @@
     },
     {
       "files": [
-        "src/components/**/*.tsx",
-        "src/layout/**/*.tsx"
+        "resources/js/components/**/*.tsx",
+        "resources/js/layout/**/*.tsx"
       ],
       "rules": {
         "react/forbid-dom-props": [

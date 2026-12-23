@@ -46,7 +46,7 @@ final class Money {
 	}
 
 	/**
-	 * Symbols mirror the UI's currency list (ui/src/lib/money.ts).
+	 * Symbols mirror the UI's currency list (resources/js/lib/money.ts).
 	 *
 	 * @since 1.0.0
 	 */

@@ -5,6 +5,7 @@
     <file>app/</file>
     <file>core/</file>
     <file>database/</file>
+    <file>resources/views/</file>
     <file>routes/</file>
     <file>config/</file>
     <file>bootstrap</file>
@@ -37,7 +38,7 @@
         <!-- Hook names use a slash namespace by design (solo_booking/event_name) -->
         <exclude name="WordPress.NamingConventions.ValidHookName"/>
 
-        <!-- Doc comment requirements are too verbose for a modern OOP codebase -->
+        <!-- Docblocks are checked by tests/Unit/ArchitectureTest.php, in the form docs/CONVENTIONS.md sets -->
         <exclude name="Squiz.Commenting.FileComment"/>
         <exclude name="Squiz.Commenting.ClassComment"/>
         <exclude name="Squiz.Commenting.FunctionComment"/>
@@ -67,10 +68,16 @@
     <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
 
     <!-- Every file must declare strict types -->
-    <rule ref="Generic.PHP.RequireStrictTypes"/>
+    <rule ref="Generic.PHP.RequireStrictTypes">
+        <!-- Templates are HTML first: indented as such, checked for escaping -->
+        <exclude-pattern>*/resources/views/*</exclude-pattern>
+    </rule>
 
     <!-- Tabs for indentation (WordPress standard) -->
-    <rule ref="Generic.WhiteSpace.DisallowSpaceIndent"/>
+    <rule ref="Generic.WhiteSpace.DisallowSpaceIndent">
+        <!-- Templates are HTML first: indented as such, checked for escaping -->
+        <exclude-pattern>*/resources/views/*</exclude-pattern>
+    </rule>
 
     <!-- Max line length -->
     <rule ref="Generic.Files.LineLength">
@@ -87,5 +94,8 @@
                 <element value="solo-booking"/>
             </property>
         </properties>
+    </rule>
+    <rule ref="Squiz.ControlStructures.ControlSignature">
+        <exclude-pattern>*/resources/views/*</exclude-pattern>
     </rule>
 </ruleset>

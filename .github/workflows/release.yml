@@ -25,7 +25,6 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: ui/package-lock.json
 
       - name: Check version consistency (tag must match plugin version)
         run: bin/check-version.sh
@@ -36,7 +35,7 @@ jobs:
           chmod +x /usr/local/bin/wp
 
       - name: Install UI dependencies (for POT generation)
-        run: npm --prefix ui ci
+        run: npm ci
 
       - name: Check POT is fresh
         run: bin/make-pot.sh --check

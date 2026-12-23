@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Regenerates languages/solo-booking.pot from PHP and ui/src (JS/JSX/TS/TSX).
+# Regenerates languages/solo-booking.pot from PHP and resources/js (JS/JSX/TS/TSX).
 # WP-CLI make-pot does not scan .ts/.tsx, so the tree is staged first with TypeScript
 # sources type-stripped to .js/.jsx; references are mapped back to the real file names.
-# Needs `npm ci` in ui/ (for typescript). Set WP to override the WP-CLI command.
+# Needs `npm ci` (for typescript). Set WP to override the WP-CLI command.
 # `--check` regenerates to a temp file and fails if the committed POT differs (ignoring the timestamp).
 set -euo pipefail
 
@@ -14,8 +14,8 @@ if [ "${1:-}" = "--check" ]; then
 	CHECK=1
 fi
 
-if [ ! -d "$ROOT/ui/node_modules/typescript" ]; then
-	echo "typescript not found: run 'npm ci' in ui/ first." >&2
+if [ ! -d "$ROOT/node_modules/typescript" ]; then
+	echo "typescript not found: run 'npm ci' first." >&2
 	exit 1
 fi
 
@@ -28,10 +28,10 @@ fi
 mkdir "$STAGE/solo-booking"
 
 rsync -a \
-	--include='/solo-booking.php' --include='/bootstrap/***' --include='/app/***' --include='/core/***' --include='/database/***' --include='/config/***' --include='/routes/***' --include='/resources/***' --include='/ui/' --include='/ui/src/***' \
+	--include='/solo-booking.php' --include='/bootstrap/***' --include='/app/***' --include='/core/***' --include='/database/***' --include='/config/***' --include='/routes/***' --include='/resources/***' \
 	--exclude='*' "$ROOT/" "$STAGE/solo-booking/"
 
-NODE_PATH="$ROOT/ui/node_modules" node - "$STAGE/solo-booking/ui/src" <<'JS'
+NODE_PATH="$ROOT/node_modules" node - "$STAGE/solo-booking/resources/js" <<'JS'
 const fs = require('fs');
 const path = require('path');
 const ts = require('typescript');

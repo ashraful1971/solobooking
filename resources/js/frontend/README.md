@@ -29,7 +29,7 @@ plugin-only family names (`SoloInter`, `SoloCardo`).
 
 ## Adding a design
 
-1. Add the id to `Enums/FormDesign` (PHP) and `FORM_DESIGNS` (`ui/src/lib/formDesigns.ts`).
+1. Add the id to `app/Constants/FormDesign` (PHP) and `FORM_DESIGNS` (`resources/js/lib/formDesigns.ts`).
 2. Create `designs/<id>/<id>.css` scoped to `.app.<id>` inside `@layer designs`, and import it in
    `styles/index.css`.
 3. Add a `DesignSpec` to `designs/index.ts` (shell, schedule `month|week`, headings, mark style, accent).

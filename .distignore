@@ -2,7 +2,7 @@
 #
 # The release build is expected to run, in the plugin root:
 #     composer install --no-dev --optimize-autoloader
-#     npm --prefix ui ci && npm --prefix ui run build
+#     npm ci && npm run build
 # which produces build/ (React assets) and a runtime-only vendor/ (Stripe), then
 # archive the tree honouring this file — e.g. `wp dist-archive .` or the
 # 10up/action-wordpress-plugin-deploy GitHub Action. build/ and vendor/ are NOT
@@ -51,8 +51,15 @@
 /dist
 
 # Frontend source & tooling — only the built output in /build ships
-/ui
+/resources/js
 /node_modules
+/webpack.config.js
+/tsconfig.json
+/postcss.config.js
+/jest.config.js
+/.eslintrc.json
+/.prettierrc.json
+/.prettierignore
 /package.json
 /package-lock.json
 

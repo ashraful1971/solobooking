@@ -38,7 +38,7 @@ class CreateBookingsTable extends Migration {
 		$charsetCollate = $wpdb->get_charset_collate();
 		$tableName      = $this->getTableName();
 
-		// Status enum kept in sync with Enums\BookingStatus.
+		// Status enum kept in sync with Constants\BookingStatus.
 		// payment_id is nullable — cash bookings have no payment record.
 		$sql = "CREATE TABLE $tableName (
             `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,

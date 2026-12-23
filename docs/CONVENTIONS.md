@@ -58,7 +58,8 @@ validated, `int $id` comes from the URL, and any other class comes from the cont
    translated names. `toDto()` hands typed data to the service. A field missing from `rules()` never
    reaches the controller.
 3. **Services** do one job for one area and get what they need through the constructor. If describing
-   a service needs the word "and", split it.
+   a service needs the word "and", split it. Hooks and shortcodes are created on every page load, so
+   they call `app( Service::class )` when they run instead of taking constructor arguments.
 4. **Models** describe a table: `$fillable`, `$casts`, `$hidden`, relations and `scope*` queries. They
    know nothing about HTTP. Load relations with `with()`; a relation is a protected method that
    returns `belongsTo()`, `hasOne()` or `hasMany()`.
@@ -66,7 +67,7 @@ validated, `int $id` comes from the URL, and any other class comes from the cont
    conversion. One or two values stay plain parameters.
 6. **Resources** list every field a model or DTO sends. A model is never put in a response directly.
    Figures a report service computes may be returned as an array.
-7. **Constants** hold every status, type and hook name. No such string appears twice as a literal.
+7. **Constants** hold every status, type, setting (`OptionName`) and hook name (`HookName`). No such string appears twice as a literal.
 8. **Names**: classes `PascalCase`; methods, properties and variables `camelCase`, methods starting
    with a verb or reading as a question (`isBooked`); database columns and JSON keys `snake_case`.
 9. **Types** on every parameter, property and return value PHP 7.4 can express. Cast only where

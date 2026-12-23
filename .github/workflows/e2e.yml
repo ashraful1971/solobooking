@@ -56,12 +56,8 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            ui/package-lock.json
 
       - name: Build the admin and booking-form bundles
-        working-directory: ui
         run: |
           npm ci
           npm run build
@@ -89,9 +85,7 @@ jobs:
           exit 1
 
       - name: Install Playwright
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Run the browser suite
         run: npm run e2e -- --shard=${{ matrix.shard }}/3

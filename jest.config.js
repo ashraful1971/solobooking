@@ -2,5 +2,6 @@ const defaults = require( '@wordpress/scripts/config/jest-unit.config' );
 
 module.exports = {
 	...defaults,
-	moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
+	roots: [ '<rootDir>/resources/js' ],
+	moduleNameMapper: { '^@/(.*)$': '<rootDir>/resources/js/$1' },
 };

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Subsets the bundled fonts to the scripts the plugin supports and writes them to
-# ui/src/design-system/fonts/. Run it on the upstream files (OFL 1.1, no Reserved Font Name):
+# resources/js/design-system/fonts/. Run it on the upstream files (OFL 1.1, no Reserved Font Name):
 #   Inter.woff2           https://github.com/rsms/inter (variable; the wght axis is kept, slnt pinned to 0)
 #   Literata-Medium.woff2 https://github.com/googlefonts/literata (static 500)
 #   Cardo.woff2           https://github.com/googlefonts/cardo (static 400)
@@ -11,7 +11,7 @@ set -euo pipefail
 
 SRC="${1:?usage: bin/subset-fonts.sh <dir-with-upstream-files>}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT="$ROOT/ui/src/design-system/fonts"
+OUT="$ROOT/resources/js/design-system/fonts"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
