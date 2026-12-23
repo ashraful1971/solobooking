@@ -1,11 +1,10 @@
-import type { PaymentMethodKey, PaymentState } from '@/types/api';
+import type { PaymentMethodKey, PaymentState, SortDirection } from '@/types/api';
 import { DEFAULT_PERIOD, periodParams, type PeriodChoice } from './period';
 
 export const PER_PAGE = 7;
 
 export type PaymentTab = Exclude< PaymentState, 'closed' > | 'all';
 export type SortKey = 'date' | 'client' | 'method' | 'status' | 'amount';
-export type Direction = 'asc' | 'desc';
 
 export interface DateBucket {
 	start: string;
@@ -19,7 +18,7 @@ export interface FilterState {
 	bucket: DateBucket | null;
 	search: string;
 	sort: SortKey;
-	direction: Direction;
+	direction: SortDirection;
 	page: number;
 }
 
@@ -79,8 +78,9 @@ export function reduceFilters( state: FilterState, action: FilterAction ): Filte
 		case 'clear':
 			return { ...state, [ action.key ]: action.key === 'method' ? '' : null, tab: 'all', page: 1 };
 		case 'sort': {
-			const flipped: Direction = state.direction === 'asc' ? 'desc' : 'asc';
-			const fresh: Direction = action.sort === 'date' || action.sort === 'amount' ? 'desc' : 'asc';
+			const flipped: SortDirection = state.direction === 'asc' ? 'desc' : 'asc';
+			const fresh: SortDirection =
+				action.sort === 'date' || action.sort === 'amount' ? 'desc' : 'asc';
 			return {
 				...state,
 				sort: action.sort,

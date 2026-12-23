@@ -4,7 +4,7 @@ import Avatar from '@/components/atoms/Avatar';
 import Button from '@/components/atoms/Button';
 import Panel from '@/components/atoms/Panel';
 import Skeleton from '@/components/atoms/Skeleton';
-import CopyField from '@/components/molecules/CopyField';
+import CopyField from '@/components/organisms/CopyField';
 import { ErrorState } from '@/components/molecules/StateViews';
 import type { Client, ClientProfile as Profile, ClientProfileBooking } from '@/types/api';
 import { clientSince } from '../lib/clientSince';

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T14:44:19+00:00\n"
+"POT-Creation-Date: 2026-12-23T15:09:59+00:00\n"
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -48,8 +48,8 @@ msgstr ""
 #: app/Admin/Menus/Bookings.php:59
 #: app/Services/Client/ClientExport.php:107
 #: resources/js/config/routes.tsx:10
-#: resources/js/features/bookings/index.tsx:87
-#: resources/js/features/clients/components/ClientSortHeader.tsx:4
+#: resources/js/features/bookings/index.tsx:91
+#: resources/js/features/clients/components/ClientDirectory.tsx:16
 #: resources/js/features/settings/registry.ts:17
 msgid "Bookings"
 msgstr ""
@@ -81,16 +81,16 @@ msgstr ""
 #: app/Admin/Menus/Options.php:48
 #: app/Admin/Menus/Options.php:59
 #: resources/js/config/routes.tsx:15
-#: resources/js/features/settings/index.tsx:275
-#: resources/js/features/settings/index.tsx:343
+#: resources/js/features/settings/index.tsx:22
+#: resources/js/features/settings/SettingsScreen.tsx:37
 msgid "Settings"
 msgstr ""
 
 #: app/Admin/Menus/Payments.php:48
 #: app/Admin/Menus/Payments.php:59
 #: resources/js/config/routes.tsx:13
-#: resources/js/features/payments/index.tsx:133
-#: resources/js/features/payments/index.tsx:190
+#: resources/js/features/payments/components/PaymentsList.tsx:67
+#: resources/js/features/payments/index.tsx:42
 #: resources/js/features/settings/registry.ts:62
 msgid "Payments"
 msgstr ""
@@ -102,7 +102,7 @@ msgstr ""
 #: resources/js/features/bookings/components/FilterBox.tsx:7
 #: resources/js/features/bookings/components/WeekLegend.tsx:4
 #: resources/js/features/dashboard/components/NeedsAttention/NeedsAttention.tsx:67
-#: resources/js/features/payments/index.tsx:54
+#: resources/js/features/payments/components/PaymentsList.tsx:38
 #: resources/js/features/payments/lib/state.ts:4
 msgid "Pending"
 msgstr ""
@@ -170,7 +170,7 @@ msgstr ""
 #: app/Services/Booking/BookingExport.php:108
 #: resources/js/features/bookings/components/FilterBox.tsx:30
 #: resources/js/features/bookings/components/JumpToDateDialog.tsx:22
-#: resources/js/features/payments/components/PaymentSortHeader.tsx:4
+#: resources/js/features/payments/components/PaymentsList.tsx:19
 #: resources/js/features/settings/components/AddDateDialog.tsx:59
 #: resources/js/shared/booking-editor/components/SlotPicker.tsx:84
 msgid "Date"
@@ -192,7 +192,7 @@ msgstr ""
 #: resources/views/emails/admin_booking_notification.php:54
 #: resources/views/emails/booking_confirmed.php:42
 #: resources/js/features/bookings/components/FilterBox.tsx:22
-#: resources/js/features/payments/components/PaymentSortHeader.tsx:6
+#: resources/js/features/payments/components/PaymentsList.tsx:21
 msgid "Status"
 msgstr ""
 
@@ -484,7 +484,7 @@ msgstr ""
 #: app/Http/Requests/PaymentFiltersRequest.php:45
 #: app/Services/Payment/PaymentExport.php:135
 #: resources/js/features/payments/components/PaymentDialog.tsx:70
-#: resources/js/features/payments/components/PaymentSortHeader.tsx:5
+#: resources/js/features/payments/components/PaymentsList.tsx:20
 #: resources/js/shared/booking-editor/components/BookingDetails.tsx:37
 msgid "Method"
 msgstr ""
@@ -548,7 +548,7 @@ msgstr ""
 
 #: app/Http/Requests/StoreBookingRequest.php:37
 #: app/Services/Booking/BookingExport.php:117
-#: resources/js/features/payments/index.tsx:177
+#: resources/js/features/payments/components/PaymentsList.tsx:82
 msgid "Payment status"
 msgstr ""
 
@@ -647,7 +647,7 @@ msgstr ""
 #: app/Services/Booking/BookingMailer.php:287
 #: app/Services/Payment/PaymentExport.php:156
 #: resources/js/components/molecules/StatusBadge.tsx:11
-#: resources/js/features/payments/index.tsx:51
+#: resources/js/features/payments/components/PaymentsList.tsx:35
 #: resources/js/features/payments/lib/state.ts:3
 #: resources/js/shared/booking-editor/lib/payment.ts:20
 msgid "Paid"
@@ -892,18 +892,18 @@ msgstr ""
 
 #: app/Services/Client/ClientExport.php:104
 #: app/Services/Payment/PaymentExport.php:131
-#: resources/js/features/clients/components/ClientSortHeader.tsx:3
-#: resources/js/features/payments/components/PaymentSortHeader.tsx:3
+#: resources/js/features/clients/components/ClientDirectory.tsx:15
+#: resources/js/features/payments/components/PaymentsList.tsx:18
 msgid "Client"
 msgstr ""
 
 #: app/Services/Client/ClientExport.php:108
-#: resources/js/features/clients/components/ClientSortHeader.tsx:5
+#: resources/js/features/clients/components/ClientDirectory.tsx:17
 msgid "Last booking"
 msgstr ""
 
 #: app/Services/Client/ClientExport.php:109
-#: resources/js/features/clients/components/ClientSortHeader.tsx:6
+#: resources/js/features/clients/components/ClientDirectory.tsx:18
 msgid "Next booking"
 msgstr ""
 
@@ -985,7 +985,7 @@ msgstr ""
 #: app/Services/Payment/PaymentExport.php:139
 #: resources/views/emails/admin_booking_notification.php:59
 #: resources/views/emails/booking_confirmed.php:47
-#: resources/js/features/payments/components/PaymentSortHeader.tsx:7
+#: resources/js/features/payments/components/PaymentsList.tsx:22
 msgid "Amount"
 msgstr ""
 
@@ -993,7 +993,7 @@ msgstr ""
 #: app/Services/Payment/PaymentExport.php:160
 #: resources/js/components/molecules/StatusBadge.tsx:12
 #: resources/js/features/payments/components/PaymentDialog.tsx:74
-#: resources/js/features/payments/index.tsx:57
+#: resources/js/features/payments/components/PaymentsList.tsx:41
 #: resources/js/features/payments/lib/state.ts:5
 #: resources/js/shared/booking-editor/lib/payment.ts:18
 msgid "Refunded"
@@ -1005,7 +1005,7 @@ msgid "Received"
 msgstr ""
 
 #: app/Services/Payment/PaymentExport.php:162
-#: resources/js/features/payments/index.tsx:58
+#: resources/js/features/payments/components/PaymentsList.tsx:42
 #: resources/js/features/payments/lib/state.ts:6
 #: resources/js/shared/booking-editor/lib/payment.ts:16
 msgid "Failed"
@@ -1436,22 +1436,10 @@ msgstr ""
 msgid "Loading"
 msgstr ""
 
-#: resources/js/components/molecules/CopyField.tsx:44
-msgid "Select and copy"
-msgstr ""
-
-#: resources/js/components/molecules/CopyField.tsx:52
-#: resources/js/features/payments/components/ReferenceCopy.tsx:33
-msgid "Copy"
-msgstr ""
-
-#: resources/js/components/molecules/CopyField.tsx:84
-#: resources/js/features/payments/components/ReferenceCopy.tsx:32
-msgid "Copied"
-msgstr ""
-
-#: resources/js/components/molecules/CopyField.tsx:88
-msgid "Text selected. Use your device’s Copy command."
+#. translators: %s: a filter value, e.g. a service name or a date range
+#: resources/js/components/molecules/FilterChips.tsx:7
+#, js-format
+msgid "Remove %s filter"
 msgstr ""
 
 #. translators: 1: first item number, 2: last item number, 3: total items.
@@ -1478,6 +1466,26 @@ msgstr ""
 msgid "Next page"
 msgstr ""
 
+#. translators: 1: column, e.g. "Total paid"; 2: "ascending" or "descending"
+#: resources/js/components/molecules/SortHeader.tsx:5
+#, js-format
+msgid "Sort by %1$s, currently %2$s"
+msgstr ""
+
+#: resources/js/components/molecules/SortHeader.tsx:6
+msgid "ascending"
+msgstr ""
+
+#: resources/js/components/molecules/SortHeader.tsx:7
+msgid "descending"
+msgstr ""
+
+#. translators: %s: column, e.g. "Total paid"
+#: resources/js/components/molecules/SortHeader.tsx:10
+#, js-format
+msgid "Sort by %s"
+msgstr ""
+
 #: resources/js/components/molecules/StateViews.tsx:24
 msgid "Nothing matches"
 msgstr ""
@@ -1489,8 +1497,8 @@ msgstr ""
 #: resources/js/components/molecules/StateViews.tsx:26
 #: resources/js/features/booking-types/components/ServiceList.tsx:43
 #: resources/js/features/bookings/components/AgendaEmpty.tsx:10
-#: resources/js/features/clients/components/ClientDirectory.tsx:59
-#: resources/js/features/payments/index.tsx:126
+#: resources/js/features/clients/components/ClientDirectory.tsx:66
+#: resources/js/features/payments/components/PaymentsList.tsx:60
 msgid "Clear filters"
 msgstr ""
 
@@ -1541,6 +1549,24 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+#: resources/js/components/organisms/CopyField.tsx:44
+msgid "Select and copy"
+msgstr ""
+
+#: resources/js/components/organisms/CopyField.tsx:52
+#: resources/js/features/payments/components/ReferenceCopy.tsx:33
+msgid "Copy"
+msgstr ""
+
+#: resources/js/components/organisms/CopyField.tsx:84
+#: resources/js/features/payments/components/ReferenceCopy.tsx:32
+msgid "Copied"
+msgstr ""
+
+#: resources/js/components/organisms/CopyField.tsx:88
+msgid "Text selected. Use your device’s Copy command."
+msgstr ""
+
 #: resources/js/components/organisms/Dialog.tsx:29
 msgid "Close"
 msgstr ""
@@ -1567,7 +1593,7 @@ msgstr ""
 #: resources/js/features/booking-types/components/ClientPreviewDialog.tsx:53
 #: resources/js/features/booking-types/index.tsx:192
 #: resources/js/features/settings/components/ClientPreviewDialog.tsx:116
-#: resources/js/features/settings/index.tsx:278
+#: resources/js/features/settings/SettingsScreen.tsx:40
 msgid "Client preview"
 msgstr ""
 
@@ -1939,7 +1965,7 @@ msgstr ""
 
 #: resources/js/features/bookings/components/AgendaEmpty.tsx:21
 #: resources/js/features/bookings/components/CalendarClear.tsx:12
-#: resources/js/features/bookings/index.tsx:92
+#: resources/js/features/bookings/index.tsx:96
 #: resources/js/features/clients/index.tsx:148
 #: resources/js/features/clients/index.tsx:153
 #: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:131
@@ -1990,7 +2016,7 @@ msgid "Past"
 msgstr ""
 
 #: resources/js/features/bookings/components/AgendaToolbar.tsx:18
-#: resources/js/features/payments/index.tsx:50
+#: resources/js/features/payments/components/PaymentsList.tsx:34
 msgid "All"
 msgstr ""
 
@@ -2000,12 +2026,6 @@ msgstr ""
 
 #: resources/js/features/bookings/components/AgendaToolbar.tsx:22
 msgid "Filter bookings"
-msgstr ""
-
-#. translators: %s: a filter value, e.g. a service name
-#: resources/js/features/bookings/components/AppliedFilters.tsx:5
-#, js-format
-msgid "Remove %s filter"
 msgstr ""
 
 #: resources/js/features/bookings/components/CalendarClear.tsx:6
@@ -2095,7 +2115,7 @@ msgid "We couldn't load bookings"
 msgstr ""
 
 #: resources/js/features/bookings/index.tsx:61
-#: resources/js/features/clients/components/ClientDirectory.tsx:52
+#: resources/js/features/clients/components/ClientDirectory.tsx:59
 #: resources/js/features/dashboard/index.tsx:125
 #: resources/js/shared/setup/components/SetupGate.tsx:56
 msgid "Check your connection and try again. Your saved data is unchanged."
@@ -2105,9 +2125,9 @@ msgstr ""
 msgid "Loading bookings…"
 msgstr ""
 
-#: resources/js/features/bookings/index.tsx:89
+#: resources/js/features/bookings/index.tsx:93
 #: resources/js/features/clients/index.tsx:145
-#: resources/js/features/payments/index.tsx:193
+#: resources/js/features/payments/index.tsx:45
 msgid "Export CSV"
 msgstr ""
 
@@ -2191,8 +2211,13 @@ msgstr[1] ""
 msgid "Couldn't export clients"
 msgstr ""
 
+#: resources/js/features/clients/components/ClientDirectory.tsx:19
+#: resources/js/features/clients/components/ClientHistoryDialog.tsx:21
+msgid "Total paid"
+msgstr ""
+
 #. translators: %d: number of clients
-#: resources/js/features/clients/components/ClientDirectory.tsx:37
+#: resources/js/features/clients/components/ClientDirectory.tsx:44
 #: resources/js/features/clients/index.tsx:133
 #, js-format
 msgid "%d client"
@@ -2201,69 +2226,68 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: first row number, 2: last row number, 3: total clients
-#: resources/js/features/clients/components/ClientDirectory.tsx:42
+#: resources/js/features/clients/components/ClientDirectory.tsx:49
 #, js-format
 msgid "%1$d–%2$d of %3$d client"
 msgid_plural "%1$d–%2$d of %3$d clients"
 msgstr[0] ""
 msgstr[1] ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:52
+#: resources/js/features/clients/components/ClientDirectory.tsx:59
 msgid "Couldn't load clients"
 msgstr ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:54
+#: resources/js/features/clients/components/ClientDirectory.tsx:61
 msgid "Loading clients…"
 msgstr ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:59
+#: resources/js/features/clients/components/ClientDirectory.tsx:66
 msgid "No matching clients"
 msgstr ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:59
+#: resources/js/features/clients/components/ClientDirectory.tsx:66
 msgid "Try another name, email address or phone number."
 msgstr ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:65
+#: resources/js/features/clients/components/ClientDirectory.tsx:72
 #: resources/js/features/clients/index.tsx:151
 msgid "Client directory"
 msgstr ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:67
+#: resources/js/features/clients/components/ClientDirectory.tsx:74
 msgid "Filter clients"
 msgstr ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:68
+#: resources/js/features/clients/components/ClientDirectory.tsx:75
 msgid "All clients"
 msgstr ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:71
+#: resources/js/features/clients/components/ClientDirectory.tsx:78
 msgid "Returning"
 msgstr ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:72
+#: resources/js/features/clients/components/ClientDirectory.tsx:79
 msgid "At least two confirmed bookings"
 msgstr ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:74
+#: resources/js/features/clients/components/ClientDirectory.tsx:81
 msgid "No next booking"
 msgstr ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:76
+#: resources/js/features/clients/components/ClientDirectory.tsx:83
 msgid "Search by name, email or phone"
 msgstr ""
 
-#: resources/js/features/clients/components/ClientDirectory.tsx:76
+#: resources/js/features/clients/components/ClientDirectory.tsx:83
 msgid "Search clients"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:85
+msgid "Sort clients"
 msgstr ""
 
 #: resources/js/features/clients/components/ClientHistoryDialog.tsx:11
 msgid "Booking history"
-msgstr ""
-
-#: resources/js/features/clients/components/ClientHistoryDialog.tsx:21
-#: resources/js/features/clients/components/ClientSortHeader.tsx:7
-msgid "Total paid"
 msgstr ""
 
 #. translators: %d: number of bookings shown
@@ -2301,32 +2325,6 @@ msgstr ""
 
 #: resources/js/features/clients/components/ClientProfile.tsx:56
 msgid "Selected client"
-msgstr ""
-
-#: resources/js/features/clients/components/ClientSortHeader.tsx:10
-msgid "Sort clients"
-msgstr ""
-
-#. translators: 1: column, e.g. "Total paid"; 2: "ascending" or "descending"
-#: resources/js/features/clients/components/ClientSortHeader.tsx:16
-#, js-format
-msgid "Sort by %1$s, currently %2$s"
-msgstr ""
-
-#: resources/js/features/clients/components/ClientSortHeader.tsx:17
-msgid "ascending"
-msgstr ""
-
-#: resources/js/features/clients/components/ClientSortHeader.tsx:18
-msgid "descending"
-msgstr ""
-
-#. translators: %s: column, e.g. "Total paid"
-#. translators: %s: column name
-#: resources/js/features/clients/components/ClientSortHeader.tsx:21
-#: resources/js/features/payments/components/PaymentSortHeader.tsx:19
-#, js-format
-msgid "Sort by %s"
 msgstr ""
 
 #. translators: %s: amount received, e.g. "$30"
@@ -2558,9 +2556,9 @@ msgid "Statistics range, %1$s, %2$s"
 msgstr ""
 
 #: resources/js/features/dashboard/components/Statistics/StatisticsStrip.tsx:50
+#: resources/js/features/payments/components/PaymentsSide.tsx:19
+#: resources/js/features/payments/components/ReceivedPanel.tsx:12
 #: resources/js/features/payments/components/ReceivedPanel.tsx:14
-#: resources/js/features/payments/components/ReceivedPanel.tsx:16
-#: resources/js/features/payments/index.tsx:148
 msgid "Payments received"
 msgstr ""
 
@@ -2702,12 +2700,6 @@ msgstr[1] ""
 msgid "Couldn't export payments. Try again."
 msgstr ""
 
-#. translators: %s: a filter value, e.g. Card or a date range
-#: resources/js/features/payments/components/ActiveFilters.tsx:7
-#, js-format
-msgid "Clear %s filter"
-msgstr ""
-
 #: resources/js/features/payments/components/ActivityChart.tsx:8
 msgid "Filter by payment date"
 msgstr ""
@@ -2790,35 +2782,74 @@ msgstr ""
 msgid "Booking removed"
 msgstr ""
 
-#. translators: %s: column name
-#: resources/js/features/payments/components/PaymentSortHeader.tsx:12
-#, js-format
-msgid "Sort by %s, currently ascending"
+#: resources/js/features/payments/components/PaymentsList.tsx:49
+msgid "We couldn't load payments"
 msgstr ""
 
-#. translators: %s: column name
-#: resources/js/features/payments/components/PaymentSortHeader.tsx:16
-#, js-format
-msgid "Sort by %s, currently descending"
+#: resources/js/features/payments/components/PaymentsList.tsx:49
+msgid "Loading payments…"
 msgstr ""
 
-#: resources/js/features/payments/components/PaymentSortHeader.tsx:22
+#: resources/js/features/payments/components/PaymentsList.tsx:57
+msgid "No payments in this period"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:57
+msgid "Choose a different date range."
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:58
+msgid "Show all dates"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:59
+msgid "No matching payments"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:59
+msgid "Try a different search or clear the filters."
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:66
 msgid "Sort payments"
+msgstr ""
+
+#. translators: %s: item range, e.g. "1–7 of 18"
+#: resources/js/features/payments/components/PaymentsList.tsx:73
+#, js-format
+msgid "%s payments"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:77
+#: resources/js/features/payments/components/PaymentsList.tsx:79
+msgid "Payments list"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:83
+msgid "Search by client, service, method or reference"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:83
+msgid "Search payments"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsSide.tsx:20
+msgid "We couldn't load the totals"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsSide.tsx:23
+msgid "Loading totals…"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsSide.tsx:27
+msgid "Loading cash to collect…"
 msgstr ""
 
 #: resources/js/features/payments/components/PeriodMenu.tsx:7
 msgid "Choose date range"
 msgstr ""
 
-#. translators: %d: number of payments
-#: resources/js/features/payments/components/ReceivedPanel.tsx:9
-#, js-format
-msgid "%d payment"
-msgid_plural "%d payments"
-msgstr[0] ""
-msgstr[1] ""
-
-#: resources/js/features/payments/components/ReceivedPanel.tsx:22
+#: resources/js/features/payments/components/ReceivedPanel.tsx:20
 msgid "Activity"
 msgstr ""
 
@@ -2830,79 +2861,20 @@ msgstr ""
 msgid "Payment reference copied"
 msgstr ""
 
-#: resources/js/features/payments/index.tsx:115
-msgid "We couldn't load payments"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:115
-msgid "Loading payments…"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:123
-msgid "No payments in this period"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:123
-msgid "Choose a different date range."
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:124
-msgid "Show all dates"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:125
-msgid "No matching payments"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:125
-msgid "Try a different search or clear the filters."
-msgstr ""
-
-#. translators: %s: item range, e.g. "1–7 of 18"
-#: resources/js/features/payments/index.tsx:139
-#, js-format
-msgid "%s payments"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:149
-msgid "We couldn't load the totals"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:152
-msgid "Loading totals…"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:156
-msgid "Loading cash to collect…"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:161
+#: resources/js/features/payments/index.tsx:26
 msgid "No payments yet"
 msgstr ""
 
-#: resources/js/features/payments/index.tsx:161
+#: resources/js/features/payments/index.tsx:26
 msgid "Payments appear here when clients pay online or you record a cash payment."
 msgstr ""
 
-#: resources/js/features/payments/index.tsx:163
+#: resources/js/features/payments/index.tsx:28
 msgid "Payment settings"
 msgstr ""
 
-#: resources/js/features/payments/index.tsx:166
+#: resources/js/features/payments/index.tsx:31
 msgid "View bookings"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:172
-#: resources/js/features/payments/index.tsx:174
-msgid "Payments list"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:178
-msgid "Search by client, service, method or reference"
-msgstr ""
-
-#: resources/js/features/payments/index.tsx:178
-msgid "Search payments"
 msgstr ""
 
 #: resources/js/features/payments/lib/chart.ts:24
@@ -2914,6 +2886,14 @@ msgstr ""
 #, js-format
 msgid "%d-day totals"
 msgid_plural "%d-day totals"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of payments
+#: resources/js/features/payments/lib/labels.ts:4
+#, js-format
+msgid "%d payment"
+msgid_plural "%d payments"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -3241,6 +3221,43 @@ msgid_plural "%d matching settings"
 msgstr[0] ""
 msgstr[1] ""
 
+#: resources/js/features/settings/components/SettingsSkeleton.tsx:4
+msgid "Loading settings…"
+msgstr ""
+
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:3
+msgid "Discard changes?"
+msgstr ""
+
+#. translators: %s: comma-separated list of settings sections, e.g. "business profile, booking rules"
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:5
+#, js-format
+msgid "Restore the saved settings for %s?"
+msgstr ""
+
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:5
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:8
+msgid "Keep editing"
+msgstr ""
+
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:5
+msgid "Discard changes"
+msgstr ""
+
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:6
+msgid "Leave without saving?"
+msgstr ""
+
+#. translators: %s: comma-separated list of settings sections with unsaved changes
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:8
+#, js-format
+msgid "Your changes to %s haven’t been saved."
+msgstr ""
+
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:8
+msgid "Leave without saving"
+msgstr ""
+
 #: resources/js/features/settings/components/WeeklyHours.tsx:35
 msgid "Check hours"
 msgstr ""
@@ -3271,61 +3288,12 @@ msgstr ""
 msgid "Hours copied to your draft"
 msgstr ""
 
-#: resources/js/features/settings/index.tsx:69
-msgid "Loading settings…"
-msgstr ""
-
-#: resources/js/features/settings/index.tsx:233
-msgid "Settings saved"
-msgstr ""
-
-#: resources/js/features/settings/index.tsx:275
-#: resources/js/features/settings/index.tsx:343
+#: resources/js/features/settings/index.tsx:22
+#: resources/js/features/settings/SettingsScreen.tsx:37
 msgid "Manage your business and booking preferences."
 msgstr ""
 
-#: resources/js/features/settings/index.tsx:277
-msgid "Preview email"
-msgstr ""
-
-#: resources/js/features/settings/index.tsx:305
-msgid "Discard changes?"
-msgstr ""
-
-#. translators: %s: comma-separated list of settings sections, e.g. "business profile, booking rules"
-#: resources/js/features/settings/index.tsx:307
-#, js-format
-msgid "Restore the saved settings for %s?"
-msgstr ""
-
-#: resources/js/features/settings/index.tsx:307
-#: resources/js/features/settings/index.tsx:322
-msgid "Keep editing"
-msgstr ""
-
-#: resources/js/features/settings/index.tsx:307
-msgid "Discard changes"
-msgstr ""
-
-#: resources/js/features/settings/index.tsx:314
-msgid "Saved settings restored"
-msgstr ""
-
-#: resources/js/features/settings/index.tsx:320
-msgid "Leave without saving?"
-msgstr ""
-
-#. translators: %s: comma-separated list of settings sections with unsaved changes
-#: resources/js/features/settings/index.tsx:322
-#, js-format
-msgid "Your changes to %s haven’t been saved."
-msgstr ""
-
-#: resources/js/features/settings/index.tsx:322
-msgid "Leave without saving"
-msgstr ""
-
-#: resources/js/features/settings/index.tsx:345
+#: resources/js/features/settings/index.tsx:24
 msgid "Couldn't load your settings"
 msgstr ""
 
@@ -3936,6 +3904,10 @@ msgstr ""
 msgid "Insert %s"
 msgstr ""
 
+#: resources/js/features/settings/SettingsScreen.tsx:39
+msgid "Preview email"
+msgstr ""
+
 #: resources/js/features/settings/stripe/lib/stripeStatus.ts:35
 msgid "Publishable key"
 msgstr ""
@@ -4076,6 +4048,14 @@ msgstr ""
 
 #: resources/js/features/settings/stripe/StripeSetupDialog.tsx:189
 msgid "Stripe disconnected"
+msgstr ""
+
+#: resources/js/features/settings/useSettingsScreen.ts:143
+msgid "Settings saved"
+msgstr ""
+
+#: resources/js/features/settings/useSettingsScreen.ts:191
+msgid "Saved settings restored"
 msgstr ""
 
 #. translators: 1: full date, 2: number of available times

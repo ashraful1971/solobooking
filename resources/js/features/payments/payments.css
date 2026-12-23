@@ -35,38 +35,8 @@
 	.sb-pay-labels {
 		height: var(--labels);
 	}
-	.sb-pay-labels button {
-		justify-self: start;
-		display: inline-flex;
-		align-items: center;
-		height: 32px;
-		border-radius: 4px;
-		color: var(--sb-color-pay-sort);
-		font-size: 12px;
-		font-weight: 530;
-		white-space: nowrap;
-		cursor: pointer;
-	}
-	.sb-pay-labels button[data-sort='amount'] {
+	.sb-pay-labels [data-sort='amount'] {
 		justify-self: end;
-	}
-	.sb-pay-labels button:is(:hover, [data-order]) {
-		color: var(--sb-color-accent);
-	}
-	.sb-pay-labels button:focus-visible {
-		outline: 2px solid var(--sb-color-focus);
-		outline-offset: 2px;
-	}
-	.sb-pay-labels button[data-order]::after {
-		display: inline-block;
-		margin-inline-start: 4px;
-		font-size: 13px;
-	}
-	.sb-pay-labels button[data-order='ascending']::after {
-		content: '↑';
-	}
-	.sb-pay-labels button[data-order='descending']::after {
-		content: '↓';
 	}
 
 	.sb-pay-row {

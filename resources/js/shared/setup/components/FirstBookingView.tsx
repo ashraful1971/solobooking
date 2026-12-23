@@ -4,8 +4,8 @@ import Button from '@/components/atoms/Button';
 import Icon from '@/components/atoms/Icon';
 import Panel from '@/components/atoms/Panel';
 import ArtBanner from '@/components/molecules/ArtBanner';
-import CopyField from '@/components/molecules/CopyField';
-import { toast } from '@/components/ui/use-toast';
+import CopyField from '@/components/organisms/CopyField';
+import { toast } from '@/lib/toast';
 import { NEW_BOOKING_ROUTE } from '../lib/steps';
 import type { SetupStatus } from '../types';
 

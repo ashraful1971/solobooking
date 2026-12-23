@@ -1,5 +1,5 @@
 import { sprintf } from '@wordpress/i18n';
-import Tooltip from '@/components/molecules/Tooltip';
+import Tooltip from '@/components/atoms/Tooltip';
 import { formatMoney } from '@/lib/money';
 import type { Bucket } from '../../lib/buckets';
 import { dateSpan } from '../../lib/period';

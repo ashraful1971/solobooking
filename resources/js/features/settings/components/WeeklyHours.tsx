@@ -2,7 +2,7 @@ import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import Button from '@/components/atoms/Button';
 import Icon from '@/components/atoms/Icon';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import { formatDuration } from '@/lib/format';
 import {
 	DEFAULT_DAY,

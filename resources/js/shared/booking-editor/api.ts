@@ -6,7 +6,7 @@ import {
 	type QueryClient,
 } from '@tanstack/react-query';
 import { __ } from '@wordpress/i18n';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import type { ApiResponse, Booking } from '@/types/api';

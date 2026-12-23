@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import Button from '@/components/atoms/Button';
-import CopyField from '@/components/molecules/CopyField';
-import { toast } from '@/components/ui/use-toast';
+import CopyField from '@/components/organisms/CopyField';
+import { toast } from '@/lib/toast';
 import { useOwnerState } from '../../useOwnerState';
 import type { DialogView } from '../../context';
 import type { PublishResult } from '../../types';

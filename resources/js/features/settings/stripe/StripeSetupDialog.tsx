@@ -4,12 +4,12 @@ import Badge from '@/components/atoms/Badge';
 import Button from '@/components/atoms/Button';
 import Icon from '@/components/atoms/Icon';
 import { Input } from '@/components/atoms/Input';
-import CopyField from '@/components/molecules/CopyField';
+import CopyField from '@/components/organisms/CopyField';
 import FormField from '@/components/molecules/FormField';
 import Notice from '@/components/molecules/Notice';
 import ConfirmDialog from '@/components/organisms/ConfirmDialog';
 import Dialog from '@/components/organisms/Dialog';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import { ApiError } from '@/lib/api';
 import { useDisconnectStripe, useSaveStripeKeys, useStripeCheck } from './api';
 import {

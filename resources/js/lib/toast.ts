@@ -1,15 +1,20 @@
 import * as React from 'react';
-import type { ToastActionElement, ToastProps } from '@/components/ui/toast';
 
 const TOAST_LIMIT = 1;
 const TOAST_REMOVE_DELAY = 1000000;
 
-type ToasterToast = ToastProps & {
-	id: string;
+interface ToastOptions {
+	variant?: 'default' | 'success' | 'destructive';
 	title?: React.ReactNode;
 	description?: React.ReactNode;
-	action?: ToastActionElement;
-};
+	action?: React.ReactElement;
+}
+
+interface ToasterToast extends ToastOptions {
+	id: string;
+	open?: boolean;
+	onOpenChange?: ( open: boolean ) => void;
+}
 
 type Action =
 	| { type: 'ADD_TOAST'; toast: ToasterToast }
@@ -102,9 +107,7 @@ function dispatch( action: Action ) {
 	} );
 }
 
-type Toast = Omit< ToasterToast, 'id' >;
-
-function toast( props: Toast ) {
+function toast( props: ToastOptions ) {
 	const id = genId();
 
 	const update = ( next: Partial< ToasterToast > ) =>

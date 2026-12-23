@@ -112,7 +112,7 @@ solo-booking/
 │       ├── frontend/         # Customer-facing booking form (closed Shadow DOM; Coast/Bloom/Tempo designs; see its README.md)
 │       ├── blocks/           # Booking form block (design attribute)
 │       ├── design-system/    # admin.css entry, tokens, theme, scoped reset, barrier, motion, shell, subset fonts
-│       ├── components/       # atoms/ molecules/ organisms/ (presentational) + ui/ (toast)
+│       ├── components/       # atoms/ molecules/ organisms/ (presentational)
 │       ├── layout/           # AppShell, PageLayout, layout preferences, WP menu sync
 │       ├── features/         # Admin screens; each has api.ts (TanStack Query hooks)
 │       ├── shared/           # Code shared by several screens (booking editor, setup state)
@@ -130,6 +130,7 @@ solo-booking/
 - **`app()` only where WordPress creates the object** — hooks and shortcodes exist on every page load, so they resolve services when they run; resources and form requests use it for formatting helpers. Services and controllers take constructor arguments.
 - **`Application extends Container`** — app IS the container. Use the namespaced `app()` / `app(Class::class)` (`use function Techimium\SoloBooking\app;`). Never add unprefixed globals.
 - **Tailwind prefix removed** — v4 uses no prefix. The customer form is isolated by its Shadow DOM; the admin app by CSS layers: all admin CSS is layered, utilities are scoped to `#solo-booking, #solo-booking-portal`, and one unlayered `revert-layer` barrier (`design-system/barrier.css`) keeps WP admin CSS out. Only the barrier and the body-canvas rule in `shell.css` are unlayered.
+- **Frontend boundaries** — imports go one way: `features → shared → layout → components → hooks → lib`; features never import each other, atoms never import molecules or organisms, and `frontend/` shares only `lib/` and `types/` with the admin app. ESLint `import/no-restricted-paths` enforces it (`.eslintrc.js`; a new feature folder is covered automatically). A large screen keeps its state in a `use<Screen>Screen.ts` hook.
 - **Admin components** — style with token-backed classes only; no static `style={{}}` in `components/**` or `layout/**` (ESLint `react/forbid-dom-props`), a dynamic value goes in a CSS custom property behind `-- dynamic`. Logical properties only (`ms-*`, `start-*`, `margin-inline`); never set `direction`. Overlays portal into `#solo-booking-portal` (`lib/portal.ts`).
 - **`build/` at plugin root** — PHP enqueues from `SOLO_BOOKING_PLUGIN_PATH/build/`. Tailwind scans `resources/js` only (`postcss.config.js`).
 - **Text domain** — always `'solo-booking'`, never `'crowdfunding'` (legacy leftover).

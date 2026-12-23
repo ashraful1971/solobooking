@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import Button from '@/components/atoms/Button';
-import CopyField from '@/components/molecules/CopyField';
-import { toast } from '@/components/ui/use-toast';
+import CopyField from '@/components/organisms/CopyField';
+import { toast } from '@/lib/toast';
 import { BLOCK_NAME, ONE_METHOD_NOTE, blockTitle, embedGuidance, shortcode } from '@/lib/embed';
 import type { DialogView } from '../../context';
 import { Actions, Fine } from './parts';

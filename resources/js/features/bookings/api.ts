@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import { api } from '@/lib/api';
 import { downloadCsv } from '@/lib/download';
 import { queryKeys } from '@/lib/queryKeys';

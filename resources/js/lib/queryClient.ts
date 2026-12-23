@@ -1,6 +1,6 @@
 import { MutationCache, QueryClient } from '@tanstack/react-query';
 import { __ } from '@wordpress/i18n';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 
 export const queryClient = new QueryClient( {
 	defaultOptions: {

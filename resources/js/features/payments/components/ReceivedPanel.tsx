@@ -1,9 +1,10 @@
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import Panel from '@/components/atoms/Panel';
 import { formatMoney } from '@/lib/money';
 import type { PaymentMethodKey, PaymentSummary } from '@/types/api';
 import { axisLabels, chartHint } from '../lib/chart';
 import type { DateBucket } from '../lib/filters';
+import { countText } from '../lib/labels';
 import ActivityChart from './ActivityChart';
 import MethodList from './MethodList';
 
@@ -14,13 +15,6 @@ interface ReceivedPanelProps {
 	onBucket: ( bucket: DateBucket ) => void;
 	onMethod: ( method: PaymentMethodKey ) => void;
 }
-
-export const countText = ( count: number ): string =>
-	sprintf(
-		/* translators: %d: number of payments */
-		_n( '%d payment', '%d payments', count, 'solo-booking' ),
-		count,
-	);
 
 // Reference: design-concepts/coast-v8/payments.html (.collection) and payments.js (renderSummary).
 const ReceivedPanel = ( { summary, bucket, method, onBucket, onMethod }: ReceivedPanelProps ) => {

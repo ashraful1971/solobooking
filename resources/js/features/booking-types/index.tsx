@@ -3,7 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import PageMark from '@/components/atoms/PageMark';
 import Button from '@/components/atoms/Button';
 import ConfirmDialog from '@/components/organisms/ConfirmDialog';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import PageLayout from '@/layout/PageLayout';
 import { useReducedMotion } from '@/lib/motion';

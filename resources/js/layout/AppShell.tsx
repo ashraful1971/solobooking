@@ -4,7 +4,7 @@ import { useLocation } from 'react-router';
 import { MotionPreferenceContext } from '@/lib/motion';
 import { PORTAL_ID } from '@/lib/portal';
 import CoastalBackdrop from '@/components/atoms/CoastalBackdrop';
-import { TooltipProvider } from '@/components/molecules/Tooltip';
+import { TooltipProvider } from '@/components/atoms/Tooltip';
 import Toaster from '@/components/organisms/Toaster';
 import { LayoutPreferencesProvider, useLayoutPreferences } from './preferences/context';
 import { useWpMenuSync } from './useWpMenuSync';

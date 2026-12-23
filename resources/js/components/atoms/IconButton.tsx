@@ -2,7 +2,7 @@ import { forwardRef } from '@wordpress/element';
 import type { ButtonHTMLAttributes } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
-import Tooltip from '@/components/molecules/Tooltip';
+import Tooltip from '@/components/atoms/Tooltip';
 import Icon, { type IconName } from './Icon';
 
 // Reference: design-concepts/coast-v8/style.css (.icon, .switcher, .mini).

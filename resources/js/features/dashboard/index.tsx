@@ -6,7 +6,7 @@ import Button from '@/components/atoms/Button';
 import Panel from '@/components/atoms/Panel';
 import DateTile from '@/components/atoms/DateTile';
 import { ErrorState, LoadingState } from '@/components/molecules/StateViews';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import PageLayout from '@/layout/PageLayout';
 import { useLayoutPreferences } from '@/layout/preferences/context';
 import { siteLocale } from '@/lib/format';

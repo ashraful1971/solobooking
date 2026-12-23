@@ -114,7 +114,7 @@ test.describe( 'payments', () => {
 		await card.click();
 		await expect( card ).toHaveAttribute( 'aria-pressed', 'true' );
 		await expect( tabs( page ).getByRole( 'button', { name: 'Paid' } ) ).toHaveAttribute( 'aria-pressed', 'true' );
-		const chip = page.getByRole( 'button', { name: 'Clear Card filter' } );
+		const chip = page.getByRole( 'button', { name: 'Remove Card filter' } );
 		await expect( chip ).toBeVisible();
 		// The method row resets the search, as in V8.
 		await expect( page.getByLabel( 'Search by client, service, method or reference' ) ).toHaveValue( '' );

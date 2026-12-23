@@ -1,9 +1,9 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import { queryClient } from './queryClient';
 
-jest.mock( '@/components/ui/use-toast', () => ( { toast: jest.fn() } ) );
+jest.mock( '@/lib/toast', () => ( { toast: jest.fn() } ) );
 
 const fail = ( meta?: Record< string, unknown > ) =>
 	queryClient

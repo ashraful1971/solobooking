@@ -3,6 +3,7 @@ import Button from '@/components/atoms/Button';
 import DateTile from '@/components/atoms/DateTile';
 import Panel from '@/components/atoms/Panel';
 import Skeleton from '@/components/atoms/Skeleton';
+import FilterChips from '@/components/molecules/FilterChips';
 import Pagination from '@/components/molecules/Pagination';
 import { ErrorState, LoadingState } from '@/components/molecules/StateViews';
 import PageLayout from '@/layout/PageLayout';
@@ -13,7 +14,6 @@ import { PER_PAGE } from './api';
 import AgendaEmpty from './components/AgendaEmpty';
 import AgendaList from './components/AgendaList';
 import AgendaToolbar from './components/AgendaToolbar';
-import AppliedFilters from './components/AppliedFilters';
 import CalendarClear from './components/CalendarClear';
 import FilterBox from './components/FilterBox';
 import WeekPanel from './components/WeekPanel';
@@ -181,12 +181,13 @@ const Bookings = () => {
 							onReset={ () => dispatch( { type: 'reset' } ) }
 						/>
 					) : (
-						<AppliedFilters
+						<FilterChips
 							filters={ applied }
-							onRemove={ key => dispatch( { type: 'remove', key } ) }
-							afterRemove={ () =>
-								document.querySelector< HTMLElement >( '[aria-controls="sb-filter-box"]' )?.focus()
-							}
+							onRemove={ key => {
+								dispatch( { type: 'remove', key } );
+								// The chip is gone: focus goes to the filter toggle.
+								document.querySelector< HTMLElement >( '[aria-controls="sb-filter-box"]' )?.focus();
+							} }
 						/>
 					) }
 					{ agendaBody() }

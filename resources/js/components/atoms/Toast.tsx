@@ -53,8 +53,6 @@ const Toast = React.forwardRef<
 ) );
 Toast.displayName = ToastPrimitives.Root.displayName;
 
-const ToastAction = ToastPrimitives.Action;
-
 const ToastTitle = React.forwardRef<
 	React.ElementRef< typeof ToastPrimitives.Title >,
 	React.ComponentPropsWithoutRef< typeof ToastPrimitives.Title >
@@ -75,7 +73,4 @@ const ToastDescription = React.forwardRef<
 ) );
 ToastDescription.displayName = ToastPrimitives.Description.displayName;
 
-export { ToastProvider, ToastViewport, Toast, ToastTitle, ToastDescription, ToastAction };
-
-export type ToastProps = React.ComponentPropsWithoutRef< typeof Toast >;
-export type ToastActionElement = React.ReactElement< typeof ToastAction >;
+export { ToastProvider, ToastViewport, Toast, ToastTitle, ToastDescription };

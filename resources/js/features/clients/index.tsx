@@ -4,7 +4,7 @@ import Button from '@/components/atoms/Button';
 import PageMark from '@/components/atoms/PageMark';
 import Panel from '@/components/atoms/Panel';
 import { EmptyState } from '@/components/molecules/StateViews';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import PageLayout from '@/layout/PageLayout';
 import { ApiError } from '@/lib/api';

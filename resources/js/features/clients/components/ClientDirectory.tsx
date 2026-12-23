@@ -6,12 +6,12 @@ import FilterTabs from '@/components/molecules/FilterTabs';
 import Pagination from '@/components/molecules/Pagination';
 import SearchField from '@/components/molecules/SearchField';
 import { sectionHeadingClasses } from '@/components/molecules/SectionHeading';
+import SortHeader, { type SortColumn } from '@/components/molecules/SortHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/molecules/StateViews';
 import { cn } from '@/lib/utils';
 import type { Client, ClientFilter, ClientSort, ClientsPage, SortDirection } from '@/types/api';
 import { PER_PAGE } from '../lib/params';
 import ClientRow from './ClientRow';
-import ClientSortHeader from './ClientSortHeader';
 
 interface ClientDirectoryProps {
 	data: ClientsPage | undefined;
@@ -31,6 +31,14 @@ interface ClientDirectoryProps {
 	onRetry: () => void;
 	onReset: () => void;
 }
+
+const sortColumns = (): SortColumn< ClientSort >[] => [
+	{ value: 'name', label: __( 'Client', 'solo-booking' ) },
+	{ value: 'count', label: __( 'Bookings', 'solo-booking' ) },
+	{ value: 'last', label: __( 'Last booking', 'solo-booking' ) },
+	{ value: 'next', label: __( 'Next booking', 'solo-booking' ) },
+	{ value: 'paid', label: __( 'Total paid', 'solo-booking' ) },
+];
 
 const RowSkeleton = () => (
 	<div className="sb-cl-grid min-h-[var(--client-height)]">
@@ -163,7 +171,10 @@ const ClientDirectory = ( props: ClientDirectoryProps ) => {
 				/>
 			</div>
 			{ ! nothing && ! ( failed && ! data ) && (
-				<ClientSortHeader
+				<SortHeader
+					label={ __( 'Sort clients', 'solo-booking' ) }
+					columns={ sortColumns() }
+					className="sb-cl-grid sb-cl-labels"
 					sort={ props.sort }
 					direction={ props.direction }
 					onSort={ props.onSort }

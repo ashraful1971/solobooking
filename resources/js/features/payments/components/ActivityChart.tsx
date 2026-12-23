@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
-import Tooltip from '@/components/molecules/Tooltip';
+import Tooltip from '@/components/atoms/Tooltip';
 import { formatMoney } from '@/lib/money';
 import { barHeights, bucketLabel, type Bucket } from '../lib/chart';
 import type { DateBucket } from '../lib/filters';

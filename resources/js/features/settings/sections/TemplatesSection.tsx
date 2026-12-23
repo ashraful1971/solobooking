@@ -3,7 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import Button from '@/components/atoms/Button';
 import { Select } from '@/components/atoms/Input';
 import FormField from '@/components/molecules/FormField';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import { Grouping, TextField } from '../components/parts';
 import {
 	EMAIL_KINDS,

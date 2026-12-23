@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import type { SearchResult } from '../lib/search';
 import type { SectionId, SettingsSection } from '../registry';
 
-export const SEARCH_ID = 'sb-settings-find';
+const SEARCH_ID = 'sb-settings-find';
 const LIST_ID = 'sb-settings-sections';
 
 interface SettingsNavProps {

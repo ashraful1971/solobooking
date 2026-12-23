@@ -8,7 +8,7 @@ import {
 } from '@wordpress/element';
 import type { ReactNode } from 'react';
 import { __ } from '@wordpress/i18n';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import { useSavePreference, type PreferenceSave } from './api';
 import {
 	fromConfig,

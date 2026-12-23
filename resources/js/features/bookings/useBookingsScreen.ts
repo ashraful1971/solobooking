@@ -1,7 +1,8 @@
 import { useEffect, useReducer, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useSearchParams } from 'react-router';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
+import type { FilterChip } from '@/components/molecules/FilterChips';
 import { useAllBookingTypes } from '@/hooks/useBookingTypes';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { addDays, businessToday, shortDay } from '@/lib/dates';
@@ -11,11 +12,16 @@ import { isUpcoming, type BookingChange, type BookingPrefill } from '@/shared/bo
 import { useBookingPageDialogs } from '@/shared/setup';
 import type { Booking } from '@/types/api';
 import { PER_PAGE, useBookingsList, useExportBookings, useWeekSchedule } from './api';
-import type { AppliedFilter } from './components/AppliedFilters';
 import { statusOptions } from './components/FilterBox';
 import { clampedPage } from './lib/pageSummary';
 import { nextRefreshDelay } from './lib/refresh';
-import { initialList, reduceList, type ListAction, type ListContext } from './lib/screenState';
+import {
+	initialList,
+	reduceList,
+	type FilterKey,
+	type ListAction,
+	type ListContext,
+} from './lib/screenState';
 
 const SEARCH_DEBOUNCE_MS = 250;
 
@@ -201,7 +207,7 @@ export function useBookingsScreen() {
 	const calendarClear = data?.summary.all === 0;
 	const serviceName = ( services.data ?? [] ).find( service => service.id === state.serviceId )
 		?.name;
-	const applied: AppliedFilter[] = [];
+	const applied: FilterChip< FilterKey >[] = [];
 	if ( state.serviceId ) {
 		applied.push( { key: 'service', label: serviceName ?? __( 'Service', 'solo-booking' ) } );
 	}

@@ -26,25 +26,6 @@
 		padding-block: 16px;
 		border-bottom: 1px solid var(--sb-color-border);
 	}
-	.sb-bk-chip {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		min-height: 30px;
-		padding: 5px 10px;
-		border: 1px solid var(--sb-color-chip-border);
-		border-radius: var(--sb-radius-control);
-		background: var(--sb-color-chip-bg);
-		color: var(--sb-color-chip-fg);
-		font-size: 12px;
-		font-weight: 550;
-		overflow-wrap: anywhere;
-		cursor: pointer;
-	}
-	.sb-bk-chip:focus-visible {
-		outline: 2px solid var(--sb-color-focus);
-		outline-offset: 2px;
-	}
 
 	/* Day headings. */
 	.sb-bk-date {

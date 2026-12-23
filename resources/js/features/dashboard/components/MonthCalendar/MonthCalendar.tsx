@@ -4,7 +4,7 @@ import Icon from '@/components/atoms/Icon';
 import IconButton from '@/components/atoms/IconButton';
 import Button from '@/components/atoms/Button';
 import Panel from '@/components/atoms/Panel';
-import Tooltip from '@/components/molecules/Tooltip';
+import Tooltip from '@/components/atoms/Tooltip';
 import SectionHeading from '@/components/molecules/SectionHeading';
 import Notice from '@/components/molecules/Notice';
 import { formatDate, formatTime, siteLocale } from '@/lib/format';

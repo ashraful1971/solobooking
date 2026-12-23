@@ -24,6 +24,9 @@ export type SaveOutcome =
 	/** The server rejected fields: errors were reported into the draft. */
 	| { kind: 'invalid'; errors: Record< string, string > };
 
+/** A save the owner has to try again. */
+export type SaveFailure = Extract< SaveOutcome, { kind: 'failed' | 'partial' } >;
+
 const endClock = ( minutes: number ) =>
 	minutes >= 1440 ? '23:59:00' : `${ minutesToClock( minutes ) }:00`;
 

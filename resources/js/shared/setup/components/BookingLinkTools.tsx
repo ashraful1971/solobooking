@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import Button from '@/components/atoms/Button';
 import IconButton from '@/components/atoms/IconButton';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import { useBookingPageDialogs } from '../context';
 import { useOwnerState } from '../useOwnerState';
 

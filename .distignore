@@ -53,7 +53,7 @@
 /tsconfig.json
 /postcss.config.js
 /jest.config.js
-/.eslintrc.json
+/.eslintrc.js
 /.prettierrc.json
 /.prettierignore
 /package.json

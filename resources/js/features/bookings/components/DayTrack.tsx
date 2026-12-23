@@ -1,6 +1,6 @@
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import Tooltip from '@/components/molecules/Tooltip';
+import Tooltip from '@/components/atoms/Tooltip';
 import { formatWallDate, shortDay } from '@/lib/dates';
 import type { ScheduleBooking } from '@/types/api';
 import { blockTip, blocksFor, bookingCount, type Scale } from '../lib/timeline';

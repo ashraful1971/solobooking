@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { __ } from '@wordpress/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from '@/lib/toast';
 import { queryKeys } from '@/lib/queryKeys';
 import SetupReturnBar from './components/SetupReturnBar';
 import { isStepComplete, parseStep, returnHint } from './lib/returnFlow';

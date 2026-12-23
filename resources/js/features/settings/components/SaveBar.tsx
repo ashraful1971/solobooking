@@ -3,7 +3,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import Button from '@/components/atoms/Button';
 import Icon from '@/components/atoms/Icon';
 import Notice from '@/components/molecules/Notice';
-import type { SaveOutcome } from '../lib/save';
+import type { SaveFailure } from '../lib/save';
 
 interface SaveFooterProps {
 	changes: number;
@@ -58,12 +58,10 @@ export const SaveFooter = ( { changes, saving, onDiscard }: SaveFooterProps ) =>
 	</div>
 );
 
-type Problem = Extract< SaveOutcome, { kind: 'failed' | 'partial' } >;
-
 /** Reference: design-concepts/coast-v8/admin.js (coastSaveProblem) and save-failed.png. */
 export const SaveProblem = forwardRef<
 	HTMLButtonElement,
-	{ problem: Problem; onRetry: () => void; saving: boolean }
+	{ problem: SaveFailure; onRetry: () => void; saving: boolean }
 >( ( { problem, onRetry, saving }, ref ) => (
 	<Notice
 		tone="warning"

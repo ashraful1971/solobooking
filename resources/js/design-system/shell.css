@@ -207,3 +207,30 @@ body.sb-admin-screen {
 		}
 	}
 }
+
+@layer components {
+	/* Reference: design-concepts/coast-v8/clients.css and payments.html (.labels button). Screens place the columns. */
+	.sb-sort {
+		display: inline-flex;
+		align-items: center;
+		justify-self: start;
+		height: 32px;
+		border-radius: 4px;
+		color: var(--sb-color-sort-label);
+		font-size: 12px;
+		font-weight: 530;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.sb-sort:is(:hover, [data-order]) {
+		color: var(--sb-color-accent);
+	}
+	.sb-sort:focus-visible {
+		outline: 2px solid var(--sb-color-focus);
+		outline-offset: 2px;
+	}
+	.sb-sort [aria-hidden] {
+		margin-inline-start: 4px;
+		font-size: 13px;
+	}
+}
