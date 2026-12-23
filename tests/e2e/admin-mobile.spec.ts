@@ -72,8 +72,11 @@ test.describe( 'admin on a 390px phone', () => {
 	} );
 
 	test( 'reduced motion stops the rail and date heading animations', async ( { page } ) => {
+		// Exactly a week ahead is in next week on every weekday.
+		seedBooking( uniqueEmail( 'mobile-week' ), dayAhead( 7 ).iso, '09:00' );
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await openScreen( page, '/bookings', 'Bookings' );
+		await page.getByRole( 'button', { name: 'Next week' } ).click();
 		await expect( page.locator( '.sb-bk-block' ).first() ).toBeAttached();
 		const names = await page.evaluate( () =>
 			[ ...document.querySelectorAll( '.sb-bk-block, .sb-bk-date' ) ].map( el => getComputedStyle( el ).animationName )

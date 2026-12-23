@@ -5,12 +5,17 @@ import { bookingForm, fillDetails, pickDayAndFirstSlot, pickService, stepHeading
 import { uniqueName } from './run-id';
 import { seedService } from './wp';
 
-/** axe violations inside the visitor form (its shadow root is opened by the fixtures). */
-export async function axeVisitor( page: Page ): Promise< string[] > {
-	// Step transitions fade in; contrast is judged on the settled frame.
+/** Waits for the form's running animations; document.getAnimations() does not see into its shadow root. */
+export async function settleForm( page: Page ): Promise< void > {
 	await page
 		.locator( '#solo-booking' )
 		.evaluate( host => Promise.allSettled( ( host.shadowRoot?.getAnimations() ?? [] ).map( animation => animation.finished ) ) );
+}
+
+/** axe violations inside the visitor form (its shadow root is opened by the fixtures). */
+export async function axeVisitor( page: Page ): Promise< string[] > {
+	// Step transitions fade in; contrast is judged on the settled frame.
+	await settleForm( page );
 	const result = await new AxeBuilder( { page } ).include( '#solo-booking' ).analyze();
 	return result.violations.map( v => `${ v.id }: ${ v.nodes.map( n => n.target.join( ' ' ) ).join( ', ' ) }` );
 }
