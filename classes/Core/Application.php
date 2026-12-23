@@ -113,7 +113,7 @@ class Application extends Container {
 
 	/**
 	 * Run pending migrations after a plugin update. Every migration is idempotent
-	 * (CREATE TABLE via dbDelta, guarded ALTERs, column-type-checked data moves),
+	 * (CREATE TABLE via dbDelta, guarded foreign keys),
 	 * so re-running the whole set when the stored DB version is behind the code
 	 * version is safe and self-healing for sites that updated without reactivating.
 	 *

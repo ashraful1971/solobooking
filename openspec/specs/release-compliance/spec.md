@@ -74,16 +74,12 @@ licence.
 - **WHEN** the release zip is built
 - **THEN** each shipped `.woff2` has a matching licence file next to it and `readme.txt` lists Inter, Literata and Cardo with "SIL Open Font License 1.1" and their source URLs
 
-### Requirement: Release zip installs, upgrades and uninstalls cleanly
-The release zip SHALL install and activate on a clean WordPress, replace a 1.0.0 installation in place, and uninstall leaving no plugin data.
+### Requirement: Release zip installs and uninstalls cleanly
+The release zip SHALL install and activate on a clean WordPress and uninstall leaving no plugin data.
 
 #### Scenario: Install and uninstall on a clean site
 - **WHEN** the zip is installed, activated, used, then deactivated and deleted
 - **THEN** no PHP error or warning from the plugin is logged, and no `sb_` table, `sb_*` option, user meta, transient, cron event or `uploads/solo-booking` remains
-
-#### Scenario: Replace 1.0.0 in place
-- **WHEN** a site running 1.0.0 with data installs the new zip over it
-- **THEN** the admin and booking page load and the stored data version equals the new version
 
 ### Requirement: Readme documents the release
 `readme.txt` SHALL have a changelog and upgrade notice for the released version and FAQ answers for choosing a form design (site setting, block and shortcode `design` attribute) and for setting up Stripe (keys, webhook URL and events).

@@ -97,8 +97,7 @@ minutes (`buffer_after` option) and the owner name option.
 Each service SHALL have a `tile_color` from the palette `peach, lilac, aqua, honey, blue, rose,
 mint, orchid`, assigned on create starting at index `(id - 1) mod 8` and preferring a colour not
 used by another service with the same initial, and SHALL NOT change on update, rename, hide or
-reorder. `tile_color` SHALL NOT be writable through the service request. The schema upgrade SHALL
-add the column idempotently and backfill existing services in id order.
+reorder. `tile_color` SHALL NOT be writable through the service request.
 
 #### Scenario: Assignment follows the V8 rule
 - **WHEN** services 1–5 named Strategy, Discovery, Web, Portfolio, Brand are created in order
@@ -115,10 +114,6 @@ add the column idempotently and backfill existing services in id order.
 #### Scenario: Client cannot set the colour
 - **WHEN** a create or update body contains `tile_color: "rose"`
 - **THEN** the stored colour is the server-assigned one
-
-#### Scenario: Migration is idempotent
-- **WHEN** the migration runs twice on a table with services lacking colours
-- **THEN** the column exists once, every service has a palette colour, and colours already set are unchanged
 
 ### Requirement: Deleting a booked service reports that it was archived
 `DELETE booking_types/{id}` SHALL return `data.archived` true when the service had bookings (it is

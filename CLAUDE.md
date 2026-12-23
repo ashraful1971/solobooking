@@ -134,7 +134,7 @@ solo-booking/
 - **Admin components** — style with token-backed classes only; no static `style={{}}` in `components/**` or `layout/**` (ESLint `react/forbid-dom-props`), a dynamic value goes in a CSS custom property behind `-- dynamic`. Logical properties only (`ms-*`, `start-*`, `margin-inline`); never set `direction`. Overlays portal into `#solo-booking-portal` (`lib/portal.ts`).
 - **`build/` at plugin root** — PHP enqueues from `SOLO_BOOKING_PLUGIN_PATH/build/`. Webpack output path set to `../build` relative to `ui/`.
 - **Text domain** — always `'solo-booking'`, never `'crowdfunding'` (legacy leftover).
-- **Migrations** — listed in `solo-booking.php` (`with_migrations`); append new ones at the end. They re-run whenever `sb_db_version` differs from `SOLO_BOOKING_VERSION`, so they must be idempotent (dbDelta). Uninstall is the standalone `uninstall.php`: anything new (tables, options, cron hooks, transients) must be removed there. Tables are InnoDB (transactions + FKs).
+- **Migrations** — listed in `solo-booking.php` (`with_migrations`); while the plugin is unreleased, change the `Create*` migration itself instead of adding an upgrade migration; after 1.0.0 ships, append new ones at the end. They re-run whenever `sb_db_version` differs from `SOLO_BOOKING_VERSION`, so they must be idempotent (dbDelta). Uninstall is the standalone `uninstall.php`: anything new (tables, options, cron hooks, transients) must be removed there. Tables are InnoDB (transactions + FKs).
 - **Models** — `$fillable` guards writes (unlisted keys are dropped), `$casts`, `$hidden`, `belongsTo`/`hasMany` + `with()`, `findOrFail()` (→ 404). Raw SQL only in `Core\DB`, `QueryBuilder::raw`, migrations and `uninstall.php`.
 - **Concurrency** — booking time writes go through `BookingService::withSlotGuard()` (MySQL advisory lock via `Core\DB::withLock` + a transaction). Never insert/update a booking's slot outside it, or double-booking becomes possible.
 - **Timezone** — UTC is authoritative (stored alongside the business-local copy). Parse business wall-clock times ONLY via `TimezoneService::parseWallTime()`, which returns null for non-existent spring-forward times. A slot's end always derives from the booking-type duration, never the client.
@@ -178,14 +178,14 @@ are in place. Current hardening/finishing status:
 | Payment integrity | Reserve-then-pay, idempotency key, webhook matches booking/amount/currency, failed card keeps slot until 30-min expiry, cash = pay at appointment | ✅ Done |
 | Server-side validation | Reject slots the business doesn't actually offer (`SlotService`) | ✅ Done |
 | Architecture cleanup | Rate-limit dedup, Log fallback, PHP 7.4 floor + compat lint | ✅ Done |
-| Money → integer cents | Schema + API + UI all in cents; migration up/down validated on MySQL | ✅ Done |
+| Money → integer cents | Schema + API + UI all in cents | ✅ Done |
 | Frontend modernization | Full TypeScript, TanStack Query, single API client, Intl locale formatting | ✅ Done |
 | Blocked dates / time off | Unified `sb_schedule_exceptions` table — engine, REST API, and owner UI | ✅ Done |
 | v1 self-service | Customer cancel link, reminder/cancel/reschedule emails, admin New Booking + Mark as paid, Get started checklist | ✅ Done |
 | Free-version extras | Booking form block, editable client emails (`Support\EmailTemplates`), bookings CSV export (`Support\Csv`), Clients screen (derived from bookings, no table) | ✅ Done |
 | Google Calendar sync | OAuth, busy-event import, booking push | ⏳ Deferred (post-1.0) |
 | Release polish | Uninstall, i18n + POT, a11y, readme.txt, QA | ✅ Done |
-| Coast V8 redesign (1.1.0) | Every admin screen, Payments screen, Coast/Bloom/Tempo visitor forms, block + shortcode `design`, Stripe setup, release QA (`openspec/changes/v8-*`, `docs/redesign/`) | ✅ Done |
+| Coast V8 redesign | Every admin screen, Payments screen, Coast/Bloom/Tempo visitor forms, block + shortcode `design`, Stripe setup, release QA (`openspec/changes/v8-*`, `docs/redesign/`) | ✅ Done |
 
 > No Zustand: TanStack Query owns server state; UI state stays local.
 > Deferred past 1.0: Google Calendar sync, calendar grid view, customer self-reschedule, dashboard sparklines.

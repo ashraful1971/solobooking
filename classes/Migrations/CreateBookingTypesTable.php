@@ -25,10 +25,12 @@ class CreateBookingTypesTable extends BaseMigration {
             `deposit_type` enum('fixed','percent') NOT NULL DEFAULT 'fixed',
             `deposit_amount` bigint NOT NULL DEFAULT 0,
             `buffer_time` int UNSIGNED NOT NULL DEFAULT 0,
+            `active` tinyint(1) NOT NULL DEFAULT 1,
+            `tile_color` varchar(16) DEFAULT NULL,
             `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
             `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY  (`id`)
-        ) $charset_collate;";
+        ) ENGINE=InnoDB $charset_collate;";
 
 		$this->add_table( $sql );
 	}

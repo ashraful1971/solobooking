@@ -12,13 +12,16 @@ use Techimium\SoloBooking\App\Models\Option;
 class SeedDefaultOptions implements Action {
 
 	private const DEFAULTS = array(
-		'business_timezone' => '',
-		'timezone_mode'     => 'business',
-		'currency'          => 'USD',
-		'min_notice'        => '1',
-		'max_advance'       => '30',
-		'buffer_before'     => '0',
-		'buffer_after'      => '0',
+		'business_timezone'     => '',
+		'timezone_mode'         => 'business',
+		'currency'              => 'USD',
+		'min_notice'            => '1',
+		'max_advance'           => '30',
+		'buffer_before'         => '0',
+		'buffer_after'          => '0',
+		'reminder_hours'        => '24',
+		'allow_customer_cancel' => '1',
+		'cancel_cutoff_hours'   => '24',
 	);
 
 	public function handle() {

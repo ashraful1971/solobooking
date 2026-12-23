@@ -143,7 +143,7 @@ A card payment below 50 minor units SHALL be refused with a validation error at 
 - **THEN** the save is rejected with a message
 
 ### Requirement: Payments record when money was received and how much was refunded
-A payment SHALL store `paid_at` (UTC, set when completed) and `refunded_amount` (minor units, default 0) as columns, set by every path that completes or refunds a payment. A migration SHALL add them with an index on `paid_at`, backfill from the legacy `data` JSON, be safe to re-run, and restore the JSON keys in `down()`.
+A payment SHALL store `paid_at` (UTC, set when completed) and `refunded_amount` (minor units, default 0) as columns, set by every path that completes or refunds a payment. `paid_at` SHALL be indexed.
 
 #### Scenario: Webhook completes a payment
 - **WHEN** `payment_intent.succeeded` completes a pending card payment
@@ -156,14 +156,6 @@ A payment SHALL store `paid_at` (UTC, set when completed) and `refunded_amount` 
 #### Scenario: Admin booking marked paid
 - **WHEN** an admin creates a booking with `payment_status=paid`
 - **THEN** the completed cash payment has `paid_at` set
-
-#### Scenario: Backfill
-- **WHEN** a completed payment has `data.paid_at` and `data.amount_refunded` = 500 and the migration runs, twice
-- **THEN** `paid_at` equals the JSON value, `refunded_amount` is 500, a completed payment with no JSON uses `updated_at`, and the second run changes nothing
-
-#### Scenario: Rollback
-- **WHEN** `down()` runs on rows with both columns set
-- **THEN** `data` holds `paid_at` and `amount_refunded` again and the columns and index are gone
 
 #### Scenario: Uninstall
 - **WHEN** the plugin is uninstalled

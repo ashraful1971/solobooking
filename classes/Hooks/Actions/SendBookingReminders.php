@@ -16,7 +16,7 @@ class SendBookingReminders extends BaseHook {
 	public const CRON_HOOK = 'solo_booking_send_reminders';
 
 	public function __construct() {
-		// Existing sites upgrade without re-activating, so the event is ensured on every request.
+		// Plugin updates do not re-activate, so the event is ensured on every request.
 		add_action( 'init', array( self::class, 'schedule' ) );
 	}
 

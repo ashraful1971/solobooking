@@ -8,7 +8,6 @@ use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Migrations\AddServiceTileColor;
 use Techimium\SoloBooking\Support\TileColor;
 
 class BookingTypeListTest extends IntegrationTestCase {
@@ -194,38 +193,5 @@ class BookingTypeListTest extends IntegrationTestCase {
 		$response = $this->dispatch( 'POST', '/booking_types', array( 'name' => str_repeat( 'a', 256 ), 'duration' => 30, 'price' => 0 ) );
 
 		$this->assertSame( 422, $response->get_status() );
-	}
-
-	public function test_migration_adds_the_column_once_and_backfills_in_id_order(): void {
-		global $wpdb;
-
-		$migration = new AddServiceTileColor();
-		$table     = $wpdb->prefix . 'sb_booking_types';
-		$hasColumn = static function () use ( $wpdb, $table ): bool {
-			return null !== $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $table, 'tile_color' ) );
-		};
-
-		try {
-			$migration->down();
-			$this->assertFalse( $hasColumn() );
-
-			$first  = $this->type( 'Strategy' );
-			$second = $this->type( 'Discovery' );
-
-			$migration->up();
-			$migration->up();
-			$this->assertTrue( $hasColumn() );
-
-			$one = BookingType::findOrFail( $first->id );
-			$two = BookingType::findOrFail( $second->id );
-			$this->assertContains( $one->tile_color, TileColor::PALETTE );
-			$this->assertContains( $two->tile_color, TileColor::PALETTE );
-
-			$wpdb->update( $table, array( 'tile_color' => 'mint' ), array( 'id' => $first->id ) );
-			$migration->up();
-			$this->assertSame( 'mint', BookingType::findOrFail( $first->id )->tile_color );
-		} finally {
-			$migration->up();
-		}
 	}
 }

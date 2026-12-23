@@ -24,7 +24,7 @@ class CreateOptionsTable extends BaseMigration {
             `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY  (`id`),
             UNIQUE KEY `uq_name` (`name`)
-        ) $charset_collate;";
+        ) ENGINE=InnoDB $charset_collate;";
 
 		$this->add_table( $sql );
 	}

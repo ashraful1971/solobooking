@@ -32,7 +32,7 @@ class CreatePaymentsTable extends BaseMigration {
             KEY `idx_status` (`status`),
             KEY `idx_paid_at` (`paid_at`),
             UNIQUE KEY `uq_transaction_id` (`transaction_id`)
-        ) $charset_collate;";
+        ) ENGINE=InnoDB $charset_collate;";
 
 		$this->add_table( $sql );
 	}

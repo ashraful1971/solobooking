@@ -4,7 +4,7 @@ Tags: booking, appointments, scheduling, calendar, stripe
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.0.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,10 +105,6 @@ The slot is held for 30 minutes while the client pays. If they don't finish, the
 
 Yes. All text uses the `solo-booking` text domain, and the admin screens and booking form follow right-to-left languages.
 
-= Will updating from 1.0 keep my data? =
-
-Yes. Updating keeps every service, booking, payment and setting. Each service gets a colour, and payments get their paid date and any refund made in Stripe, filled in from what was already stored.
-
 == Screenshots ==
 
 1. The booking form (Coast design): pick a service, a date and a time.
@@ -130,26 +126,17 @@ Solo Booking bundles these fonts, each under the SIL Open Font License 1.1 (lice
 
 == Changelog ==
 
-= 1.1.0 =
-* New look for every screen: dashboard, bookings, clients, services, payments and settings, with page layout options (statistics, coastal background, section icons, reduced motion).
-* Dashboard: up next with a countdown, the rest of today with free gaps, a month calendar, what needs your attention, and statistics for any period.
-* Bookings: an agenda by day with a week timeline, search, filters and sorting, a booking panel, and a new-booking slot picker that recovers when a time is taken.
-* Clients: sort and filter (returning, no next booking), a profile with every booking, Book again, and CSV export.
-* Payments: a new screen with periods, status tabs, receipts with refunds, cash to collect, totals by method, and CSV export.
-* Settings: seven sections with search, one save for all changes (Ctrl/Cmd+S), a client preview, an availability editor with split hours, copy to other days, time off and custom hours, and an email template editor with preview.
-* Booking form: three designs (Coast, Bloom, Tempo), chosen in Settings, in the block, or with the shortcode `design` attribute; clearer states for no free times, a taken time, a declined card and the manage page.
-* Stripe: guided setup with a connection check that never shows saved keys; refunds made in Stripe now show on the payment.
-* Only supported currencies can be saved.
-* Smaller downloads: the bundled fonts are subset.
-* Accessibility and right-to-left fixes across the admin screens and the booking form.
-
 = 1.0.0 =
-* Initial release: services with deposits, weekly availability and time off, Stripe and pay-at-appointment cash, confirmation/reminder/cancellation emails, client self-cancellation links, admin bookings, a clients list, editable client emails, CSV export of bookings, and a Booking form block plus the `[solo-booking]` shortcode.
+* Initial release.
+* Services with prices, deposits and buffers, weekly availability with split hours, time off and custom hours.
+* Booking form in three designs (Coast, Bloom, Tempo), chosen in Settings, in the block, or with the `[solo-booking]` shortcode's `design` attribute.
+* Stripe card payments with guided setup and refunds shown on the payment, and pay-at-appointment cash.
+* Confirmation, reminder, reschedule and cancellation emails you can edit, and client self-cancellation links.
+* Admin screens: dashboard with statistics, bookings by day, clients, services, payments and settings.
+* CSV export of bookings, clients and payments.
+* Accessible, translatable and right-to-left ready.
 
 == Upgrade Notice ==
-
-= 1.1.0 =
-A redesign of every screen and the booking form, a new Payments screen and Stripe refunds. Your data is kept; back up your site before updating, as with any update.
 
 = 1.0.0 =
 First public release.
