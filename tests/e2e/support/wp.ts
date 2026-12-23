@@ -129,7 +129,7 @@ export function purgeBookings( emailPrefix: string ): void {
 export function setOption( name: string, value: string ): void {
 	run( [
 		'eval',
-		`\\Techimium\\SoloBooking\\App\\Models\\Option::set( ${ JSON.stringify( name ) }, ${ JSON.stringify( value ) } ); \\Techimium\\SoloBooking\\App\\Models\\Option::written(); \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\SlotService::class )->flushCache();`,
+		`\\Techimium\\SoloBooking\\App\\Models\\Option::set( ${ JSON.stringify( name ) }, ${ JSON.stringify( value ) } ); \\Techimium\\SoloBooking\\App\\Models\\Option::written(); \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\Schedule\\SlotService::class )->flushCache();`,
 	] );
 }
 
@@ -158,7 +158,7 @@ export function deletePage( postId: number ): void {
 export function deleteServices( namePrefix: string ): void {
 	run( [
 		'eval',
-		`global $wpdb; $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}sb_booking_types WHERE name LIKE %s", $wpdb->esc_like( ${ JSON.stringify( namePrefix ) } ) . '%' ) ); \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\SlotService::class )->flushCache();`,
+		`global $wpdb; $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}sb_booking_types WHERE name LIKE %s", $wpdb->esc_like( ${ JSON.stringify( namePrefix ) } ) . '%' ) ); \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\Schedule\\SlotService::class )->flushCache();`,
 	] );
 }
 
@@ -184,7 +184,7 @@ export function getOption( name: string ): string {
 export function deleteScheduleExceptions( titlePart: string ): void {
 	run( [
 		'eval',
-		`global $wpdb; $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}sb_schedule_exceptions WHERE title LIKE %s", '%' . $wpdb->esc_like( ${ JSON.stringify( titlePart ) } ) . '%' ) ); \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\SlotService::class )->flushCache();`,
+		`global $wpdb; $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}sb_schedule_exceptions WHERE title LIKE %s", '%' . $wpdb->esc_like( ${ JSON.stringify( titlePart ) } ) . '%' ) ); \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\Schedule\\SlotService::class )->flushCache();`,
 	] );
 }
 
@@ -198,7 +198,7 @@ export function seedService( service: { name: string; price: number; deposit?: n
 	return Number(
 		run( [
 			'eval',
-			`echo \\Techimium\\SoloBooking\\App\\Models\\BookingType::create( array( 'name' => ${ JSON.stringify( service.name ) }, 'description' => 'Seeded by the e2e suite', 'price' => ${ service.price }, 'duration' => ${ service.duration ?? 30 }, 'deposit_type' => 'fixed', 'deposit_amount' => ${ service.deposit ?? 0 }, 'buffer_time' => 0, 'active' => 1 ) )->id; \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\SlotService::class )->flushCache();`,
+			`echo \\Techimium\\SoloBooking\\App\\Models\\BookingType::create( array( 'name' => ${ JSON.stringify( service.name ) }, 'description' => 'Seeded by the e2e suite', 'price' => ${ service.price }, 'duration' => ${ service.duration ?? 30 }, 'deposit_type' => 'fixed', 'deposit_amount' => ${ service.deposit ?? 0 }, 'buffer_time' => 0, 'active' => 1 ) )->id; \\Techimium\\SoloBooking\\app( \\Techimium\\SoloBooking\\App\\Services\\Schedule\\SlotService::class )->flushCache();`,
 		] ).trim(),
 	);
 }
