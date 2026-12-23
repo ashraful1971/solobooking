@@ -7,18 +7,20 @@ namespace Techimium\SoloBooking\App\Hooks\Actions;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\FormDesign;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Shortcodes\BookingForm;
 use Techimium\SoloBooking\Core\WordPress\Hook;
+use function Techimium\SoloBooking\app;
 
 class RegisterBlocks extends Hook {
 
-	public function getName() {
+	public function getName(): string {
 		return 'init';
 	}
 
-	public function getType() {
-		return static::ACTION;
+	public function getType(): string {
+		return self::ACTION;
 	}
 
 	public function handle( ...$args ) {
@@ -48,7 +50,7 @@ class RegisterBlocks extends Hook {
 			$handle,
 			'soloBookingBlock',
 			[
-				'siteDesign'  => FormDesign::sanitize( Option::get( 'form_design' ) ) ?? FormDesign::FALLBACK,
+				'siteDesign'  => FormDesign::sanitize( Option::get( OptionName::FORM_DESIGN ) ) ?? FormDesign::FALLBACK,
 				'settingsUrl' => admin_url( 'admin.php?page=solo-booking#/settings/booking-form' ),
 			]
 		);
@@ -58,6 +60,6 @@ class RegisterBlocks extends Hook {
 	public function render( $attributes = [] ): string {
 		$design = is_array( $attributes ) && isset( $attributes['design'] ) ? $attributes['design'] : '';
 
-		return ( new BookingForm() )->callback( [ 'design' => $design ] );
+		return app( BookingForm::class )->callback( [ 'design' => $design ] );
 	}
 }

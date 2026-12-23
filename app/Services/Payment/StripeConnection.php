@@ -12,6 +12,7 @@ use Stripe\Exception\AuthenticationException;
 use Stripe\Exception\PermissionException;
 use Stripe\HttpClient\CurlClient;
 use Stripe\StripeClient;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Support\StripeKeys;
 use Techimium\SoloBooking\Core\Support\Log;
@@ -32,14 +33,14 @@ class StripeConnection {
 	}
 
 	public function status(): array {
-		$publishable = (string) Option::get( StripeKeys::PUBLISHABLE );
-		$secret      = (string) Option::get( StripeKeys::SECRET );
+		$publishable = (string) Option::get( OptionName::STRIPE_PUBLISHABLE_KEY );
+		$secret      = (string) Option::get( OptionName::STRIPE_SECRET_KEY );
 		$webhookUrl  = rest_url( 'solo-booking/v1/stripe/webhook' );
 
 		return [
 			'publishable_key_set' => '' !== $publishable,
 			'secret_key_set'      => '' !== $secret,
-			'webhook_secret_set'  => '' !== (string) Option::get( StripeKeys::WEBHOOK ),
+			'webhook_secret_set'  => '' !== (string) Option::get( OptionName::STRIPE_WEBHOOK_SECRET ),
 			'mode'                => StripeKeys::mode( $secret ) ?? StripeKeys::mode( $publishable ),
 			'mode_mismatch'       => StripeKeys::modesDiffer( $publishable, $secret ),
 			'ready'               => $this->settings->acceptsCard(),
@@ -51,7 +52,7 @@ class StripeConnection {
 
 	/** Proves the saved secret key authenticates. An unsuccessful check is a result, not an error. */
 	public function check(): array {
-		$secret = (string) Option::get( StripeKeys::SECRET );
+		$secret = (string) Option::get( OptionName::STRIPE_SECRET_KEY );
 		if ( '' === $secret ) {
 			return $this->failed( 'missing_keys' );
 		}

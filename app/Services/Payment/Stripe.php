@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Services\Payment;
 defined( 'ABSPATH' ) || exit;
 
 use Stripe\StripeClient;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Contracts\PaymentGateway;
 use Techimium\SoloBooking\App\Models\Option;
 
@@ -21,7 +22,7 @@ class Stripe implements PaymentGateway {
 	/** @return array{id: string, client_secret: string} */
 	public function create( int $amount, string $orderId ): array {
 		$site   = substr( hash( 'sha256', home_url() ), 0, 12 );
-		$client = new StripeClient( Option::get( 'stripe_secret_key' ) );
+		$client = new StripeClient( Option::get( OptionName::STRIPE_SECRET_KEY ) );
 
 		$response = $client->paymentIntents->create(
 			[

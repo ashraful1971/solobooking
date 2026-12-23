@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Models\Option;
 
 class TimezoneService {
@@ -27,7 +28,7 @@ class TimezoneService {
 			return $this->businessTz;
 		}
 
-		$name = Option::get( 'business_timezone' ) ?? wp_timezone_string();
+		$name = Option::get( OptionName::BUSINESS_TIMEZONE ) ?? wp_timezone_string();
 
 		try {
 			$this->businessTz = new DateTimeZone( $name );
@@ -39,7 +40,7 @@ class TimezoneService {
 	}
 
 	public function getMode(): string {
-		return Option::get( 'timezone_mode' ) ?? 'business';
+		return Option::get( OptionName::TIMEZONE_MODE ) ?? 'business';
 	}
 
 	/**

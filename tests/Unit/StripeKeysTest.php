@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use Techimium\SoloBooking\App\Constants\FormDesign;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Support\StripeKeys;
 
 class StripeKeysTest extends TestCase {
@@ -44,20 +45,20 @@ class StripeKeysTest extends TestCase {
 
 	public function shapes(): array {
 		return [
-			'publishable ok'            => [ StripeKeys::PUBLISHABLE, 'pk_test_51Abc', null ],
-			'publishable trimmed'       => [ StripeKeys::PUBLISHABLE, "  pk_live_51Abc\n", null ],
-			'empty is not checked'      => [ StripeKeys::SECRET, '', null ],
-			'secret ok'                 => [ StripeKeys::SECRET, 'sk_test_51Abc', null ],
-			'restricted ok'             => [ StripeKeys::SECRET, 'rk_live_51Abc', null ],
-			'webhook ok'                => [ StripeKeys::WEBHOOK, 'whsec_AbC+/=9', null ],
-			'secret in publishable'     => [ StripeKeys::PUBLISHABLE, 'sk_live_51Secret', 'This is a secret' ],
-			'webhook in publishable'    => [ StripeKeys::PUBLISHABLE, 'whsec_1Secret', 'This is a secret' ],
-			'junk in publishable'       => [ StripeKeys::PUBLISHABLE, 'hello world', 'pk_test_' ],
-			'publishable in secret'     => [ StripeKeys::SECRET, 'pk_test_51Abc', 'This is a publishable key' ],
-			'webhook in secret'         => [ StripeKeys::SECRET, 'whsec_51Abc', 'webhook signing secret' ],
-			'junk in secret'            => [ StripeKeys::SECRET, 'sk_51Abc', 'sk_test_' ],
-			'secret in webhook'         => [ StripeKeys::WEBHOOK, 'sk_test_51Abc', 'This is an API key' ],
-			'junk in webhook'           => [ StripeKeys::WEBHOOK, 'wh-12345', 'whsec_' ],
+			'publishable ok'            => [ OptionName::STRIPE_PUBLISHABLE_KEY, 'pk_test_51Abc', null ],
+			'publishable trimmed'       => [ OptionName::STRIPE_PUBLISHABLE_KEY, "  pk_live_51Abc\n", null ],
+			'empty is not checked'      => [ OptionName::STRIPE_SECRET_KEY, '', null ],
+			'secret ok'                 => [ OptionName::STRIPE_SECRET_KEY, 'sk_test_51Abc', null ],
+			'restricted ok'             => [ OptionName::STRIPE_SECRET_KEY, 'rk_live_51Abc', null ],
+			'webhook ok'                => [ OptionName::STRIPE_WEBHOOK_SECRET, 'whsec_AbC+/=9', null ],
+			'secret in publishable'     => [ OptionName::STRIPE_PUBLISHABLE_KEY, 'sk_live_51Secret', 'This is a secret' ],
+			'webhook in publishable'    => [ OptionName::STRIPE_PUBLISHABLE_KEY, 'whsec_1Secret', 'This is a secret' ],
+			'junk in publishable'       => [ OptionName::STRIPE_PUBLISHABLE_KEY, 'hello world', 'pk_test_' ],
+			'publishable in secret'     => [ OptionName::STRIPE_SECRET_KEY, 'pk_test_51Abc', 'This is a publishable key' ],
+			'webhook in secret'         => [ OptionName::STRIPE_SECRET_KEY, 'whsec_51Abc', 'webhook signing secret' ],
+			'junk in secret'            => [ OptionName::STRIPE_SECRET_KEY, 'sk_51Abc', 'sk_test_' ],
+			'secret in webhook'         => [ OptionName::STRIPE_WEBHOOK_SECRET, 'sk_test_51Abc', 'This is an API key' ],
+			'junk in webhook'           => [ OptionName::STRIPE_WEBHOOK_SECRET, 'wh-12345', 'whsec_' ],
 			'unknown field is not mine' => [ 'currency', 'sk_test_1', null ],
 		];
 	}

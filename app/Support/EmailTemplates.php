@@ -23,6 +23,22 @@ final class EmailTemplates {
 
 	public const PLACEHOLDERS = [ 'customer_name', 'service', 'business_name', 'date_time' ];
 
+	/**
+	 * Get the names of the settings that hold the owner's own texts.
+	 *
+	 * @return string[]
+	 */
+	public static function optionNames(): array {
+		$names = [];
+
+		foreach ( self::KINDS as $kind ) {
+			$names[] = "email_{$kind}_subject";
+			$names[] = "email_{$kind}_message";
+		}
+
+		return $names;
+	}
+
 	/** @return array<string, array{subject: string, message: string}> */
 	public static function defaults(): array {
 		return [

@@ -18,12 +18,12 @@ use function Techimium\SoloBooking\app;
  */
 class SendPaymentConfirmation extends Hook {
 
-	public function getName() {
+	public function getName(): string {
 		return HookName::PAYMENT_COMPLETED;
 	}
 
-	public function getType() {
-		return static::ACTION;
+	public function getType(): string {
+		return self::ACTION;
 	}
 
 	public function handle( ...$args ): void {

@@ -10,6 +10,7 @@ use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use Techimium\SoloBooking\App\Services\Settings\BookingPage;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use function Techimium\SoloBooking\app;
 
 global $wpdb;
@@ -92,7 +93,7 @@ $page = wp_insert_post(
 		'post_content' => '[solo-booking]',
 	]
 );
-Option::set( BookingPage::OPTION, (string) $page );
+Option::set( OptionName::BOOKING_PAGE, (string) $page );
 
 Option::written();
 app( SlotService::class )->flushCache();

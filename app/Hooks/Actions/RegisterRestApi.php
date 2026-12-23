@@ -11,12 +11,12 @@ use Techimium\SoloBooking\Core\WordPress\Hook;
 
 class RegisterRestApi extends Hook {
 
-	public function getName() {
+	public function getName(): string {
 		return 'rest_api_init';
 	}
 
-	public function getType() {
-		return static::ACTION;
+	public function getType(): string {
+		return self::ACTION;
 	}
 
 	public function handle( ...$args ) {

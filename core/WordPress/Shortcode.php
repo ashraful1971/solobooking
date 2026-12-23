@@ -23,7 +23,7 @@ abstract class Shortcode {
 	 * @return void
 	 * @throws Exception
 	 */
-	public function getName() {
+	public function getName(): string {
 		if ( empty( $this->name ) ) {
 			throw new Exception( 'Shortcode name is required' );
 		}

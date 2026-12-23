@@ -8,14 +8,17 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Techimium\SoloBooking\App\Constants\OptionName;
+use Techimium\SoloBooking\App\DTOs\BookingUpdateEmail;
+use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\Settings\BookingPage;
 use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\App\Support\EmailTemplates;
-use Techimium\SoloBooking\App\Support\Ics;
 use Techimium\SoloBooking\App\Support\Money;
 use Techimium\SoloBooking\Core\View\View;
+use Techimium\SoloBooking\Core\WordPress\Mailer;
 
 /**
  * Builds and sends the booking emails: the owner alert, and the customer's
@@ -24,15 +27,27 @@ use Techimium\SoloBooking\Core\View\View;
  */
 class BookingMailer {
 
+	/** Creates the customer's manage link. */
 	private ManageLinks $links;
+
+	/** Knows where the booking form is. */
 	private BookingPage $page;
 
-	public function __construct( ManageLinks $links, BookingPage $page ) {
-		$this->links = $links;
-		$this->page  = $page;
+	/** Attaches the calendar file. */
+	private CalendarInvite $invite;
+
+	/** Sends the email. */
+	private Mailer $mailer;
+
+	/** Constructor. */
+	public function __construct( ManageLinks $links, BookingPage $page, CalendarInvite $invite, Mailer $mailer ) {
+		$this->links  = $links;
+		$this->page   = $page;
+		$this->invite = $invite;
+		$this->mailer = $mailer;
 	}
 
-	public function notify( object $booking ): void {
+	public function notify( Booking $booking ): void {
 		if ( empty( $booking->email ) ) {
 			return;
 		}
@@ -40,21 +55,21 @@ class BookingMailer {
 		$service = $this->serviceName( $booking );
 		$amount  = $this->money( (int) $booking->amount );
 
-		$this->withIcs(
+		$this->invite->attach(
 			$booking,
 			$service,
-			function ( ?string $ics ) use ( $booking, $service, $amount ) {
-				$this->notifyAdmin( $booking, $service, $amount, $ics );
+			function ( array $attachments ) use ( $booking, $service, $amount ) {
+				$this->notifyAdmin( $booking, $service, $amount, $attachments );
 
 				// Stored as the string 'true'/'false'; default (unset) is on.
-				if ( Option::get( 'notif_new_booking' ) !== 'false' ) {
-					$this->notifyCustomer( $booking, $service, $amount, $ics );
+				if ( Option::get( OptionName::NOTIF_NEW_BOOKING ) !== 'false' ) {
+					$this->notifyCustomer( $booking, $service, $amount, $attachments );
 				}
 			}
 		);
 	}
 
-	private function notifyAdmin( object $booking, string $service, string $amount, ?string $ics ): void {
+	private function notifyAdmin( Booking $booking, string $service, string $amount, array $attachments ): void {
 		$body = View::render(
 			'emails.admin_booking_notification',
 			[
@@ -64,17 +79,17 @@ class BookingMailer {
 			]
 		);
 
-		$this->sendMail(
-			get_option( 'admin_email' ),
+		$this->mailer->send(
+			(string) get_option( 'admin_email' ),
 			/* translators: %s: customer name */
 			sprintf( __( '[Solo Booking] New booking from %s', 'solo-booking' ), $booking->name ),
 			$body,
-			$this->headers( $booking->email ),
-			$this->attachments( $ics )
+			(string) $booking->email,
+			$attachments
 		);
 	}
 
-	private function notifyCustomer( object $booking, string $service, string $amount, ?string $ics ): void {
+	private function notifyCustomer( Booking $booking, string $service, string $amount, array $attachments ): void {
 		$vars = $this->placeholders( $booking, $service );
 		$body = View::render(
 			'emails.booking_confirmed',
@@ -90,46 +105,45 @@ class BookingMailer {
 			]
 		);
 
-		$this->sendMail(
+		$this->mailer->send(
 			$booking->email,
 			EmailTemplates::subject( EmailTemplates::CONFIRMATION, $vars ),
 			$body,
-			$this->headers( BusinessProfile::email() ),
-			$this->attachments( $ics )
+			BusinessProfile::email(),
+			$attachments
 		);
 	}
 
 	/** Confirmation to the customer only, even when the owner switched the automatic one off. */
-	public function notifyCustomerOnly( object $booking ): void {
+	public function notifyCustomerOnly( Booking $booking ): void {
 		$service = $this->serviceName( $booking );
 		$amount  = $this->money( (int) $booking->amount );
 
-		$this->withIcs(
+		$this->invite->attach(
 			$booking,
 			$service,
-			function ( ?string $ics ) use ( $booking, $service, $amount ) {
-				$this->notifyCustomer( $booking, $service, $amount, $ics );
+			function ( array $attachments ) use ( $booking, $service, $amount ) {
+				$this->notifyCustomer( $booking, $service, $amount, $attachments );
 			}
 		);
 	}
 
-	public function sendCancelled( object $booking, bool $byCustomer ): void {
+	public function sendCancelled( Booking $booking, bool $byCustomer ): void {
 		$service = $this->serviceName( $booking );
 
 		if ( ! empty( $booking->email ) && ! $this->hasStarted( $booking ) ) {
-			$vars = $this->placeholders( $booking, $service );
-			$this->sendUpdate(
+			$vars  = $this->placeholders( $booking, $service );
+			$email = new BookingUpdateEmail(
 				$booking->email,
 				EmailTemplates::subject( EmailTemplates::CANCELLATION, $vars ),
 				__( 'Booking cancelled', 'solo-booking' ),
 				[ EmailTemplates::message( EmailTemplates::CANCELLATION, $vars ) ],
-				$booking,
-				$service,
-				null,
-				__( 'If this was a mistake or you would like to book again, just reply to this email.', 'solo-booking' ),
-				[],
 				BusinessProfile::email()
 			);
+
+			$email->outro = __( 'If this was a mistake or you would like to book again, just reply to this email.', 'solo-booking' );
+
+			$this->sendUpdate( $email, $booking, $service );
 		}
 
 		if ( $byCustomer ) {
@@ -146,19 +160,18 @@ class BookingMailer {
 				$intro[] = sprintf( __( 'They had paid a deposit of %s, which needs to be refunded if you are refunding it.', 'solo-booking' ), $paid );
 			}
 
-			$this->sendUpdate(
+			$email = new BookingUpdateEmail(
 				(string) get_option( 'admin_email' ),
 				/* translators: %s: customer name */
 				sprintf( __( '[Solo Booking] %s cancelled their booking', 'solo-booking' ), $booking->name ),
 				__( 'Booking cancelled by customer', 'solo-booking' ),
 				$intro,
-				$booking,
-				$service,
-				null,
-				'',
-				$rows,
 				(string) $booking->email
 			);
+
+			$email->rows = $rows;
+
+			$this->sendUpdate( $email, $booking, $service );
 		}
 	}
 
@@ -166,12 +179,12 @@ class BookingMailer {
 	 * A card payment succeeded for a booking that could not be approved: tell the
 	 * owner to refund it in Stripe, and the customer that the business will.
 	 */
-	public function sendPaymentConflict( object $booking, int $paidAmount ): void {
+	public function sendPaymentConflict( Booking $booking, int $paidAmount ): void {
 		$service  = $this->serviceName( $booking );
 		$amount   = $this->money( $paidAmount );
 		$business = BusinessProfile::name();
 
-		$this->sendUpdate(
+		$email = new BookingUpdateEmail(
 			(string) get_option( 'admin_email' ),
 			/* translators: %s: customer name */
 			sprintf( __( '[Solo Booking] Action needed: refund %s', 'solo-booking' ), $booking->name ),
@@ -181,24 +194,23 @@ class BookingMailer {
 				sprintf( __( '%1$s paid %2$s by card, but the booking could not be confirmed: its time was no longer available, or the booking had been cancelled or expired.', 'solo-booking' ), $booking->name, $amount ),
 				__( 'Please refund the payment in your Stripe dashboard and contact the customer.', 'solo-booking' ),
 			],
-			$booking,
-			$service,
-			null,
-			'',
-			[
-				__( 'Customer', 'solo-booking' ) => (string) $booking->name,
-				__( 'Email', 'solo-booking' )    => (string) $booking->email,
-				__( 'Phone', 'solo-booking' )    => (string) $booking->phone,
-				__( 'Paid', 'solo-booking' )     => $amount,
-			],
 			(string) $booking->email
 		);
+
+		$email->rows = [
+			__( 'Customer', 'solo-booking' ) => (string) $booking->name,
+			__( 'Email', 'solo-booking' )    => (string) $booking->email,
+			__( 'Phone', 'solo-booking' )    => (string) $booking->phone,
+			__( 'Paid', 'solo-booking' )     => $amount,
+		];
+
+		$this->sendUpdate( $email, $booking, $service );
 
 		if ( empty( $booking->email ) ) {
 			return;
 		}
 
-		$this->sendUpdate(
+		$email = new BookingUpdateEmail(
 			$booking->email,
 			__( 'We could not confirm your booking', 'solo-booking' ),
 			__( 'Booking not confirmed', 'solo-booking' ),
@@ -209,18 +221,17 @@ class BookingMailer {
 				sprintf( __( 'We are very sorry: your payment of %2$s was received, but we could not confirm your booking with %1$s: the time was no longer available, or the booking had already been cancelled.', 'solo-booking' ), $business, $amount ),
 				__( 'Your payment will be refunded by the business. Please choose another time below.', 'solo-booking' ),
 			],
-			$booking,
-			$service,
-			$this->page->url(),
-			__( 'If you have any questions, just reply to this email.', 'solo-booking' ),
-			[],
-			BusinessProfile::email(),
-			null,
-			__( 'Book another time:', 'solo-booking' )
+			BusinessProfile::email()
 		);
+
+		$email->outro     = __( 'If you have any questions, just reply to this email.', 'solo-booking' );
+		$email->linkUrl   = $this->page->url();
+		$email->linkLabel = __( 'Book another time:', 'solo-booking' );
+
+		$this->sendUpdate( $email, $booking, $service );
 	}
 
-	public function sendRescheduled( object $booking ): void {
+	public function sendRescheduled( Booking $booking ): void {
 		if ( empty( $booking->email ) ) {
 			return;
 		}
@@ -228,28 +239,28 @@ class BookingMailer {
 		$service = $this->serviceName( $booking );
 		$vars    = $this->placeholders( $booking, $service );
 
-		$this->withIcs(
+		$this->invite->attach(
 			$booking,
 			$service,
-			function ( ?string $ics ) use ( $booking, $service, $vars ) {
-				$this->sendUpdate(
+			function ( array $attachments ) use ( $booking, $service, $vars ) {
+				$email = new BookingUpdateEmail(
 					$booking->email,
 					EmailTemplates::subject( EmailTemplates::RESCHEDULE, $vars ),
 					__( 'Booking time changed', 'solo-booking' ),
 					[ EmailTemplates::message( EmailTemplates::RESCHEDULE, $vars ) ],
-					$booking,
-					$service,
-					$this->manageUrl( $booking ),
-					__( 'If this time does not work for you, just reply to this email.', 'solo-booking' ),
-					[],
-					BusinessProfile::email(),
-					$ics
+					BusinessProfile::email()
 				);
+
+				$email->outro       = __( 'If this time does not work for you, just reply to this email.', 'solo-booking' );
+				$email->linkUrl     = $this->manageUrl( $booking );
+				$email->attachments = $attachments;
+
+				$this->sendUpdate( $email, $booking, $service );
 			}
 		);
 	}
 
-	public function sendReminder( object $booking ): void {
+	public function sendReminder( Booking $booking ): void {
 		if ( empty( $booking->email ) ) {
 			return;
 		}
@@ -257,50 +268,22 @@ class BookingMailer {
 		$service = $this->serviceName( $booking );
 		$vars    = $this->placeholders( $booking, $service );
 
-		$this->sendUpdate(
+		$email = new BookingUpdateEmail(
 			$booking->email,
 			EmailTemplates::subject( EmailTemplates::REMINDER, $vars ),
 			__( 'See you soon', 'solo-booking' ),
 			[ EmailTemplates::message( EmailTemplates::REMINDER, $vars ) ],
-			$booking,
-			$service,
-			$this->manageUrl( $booking ),
-			__( 'Need to change plans? Use the link above or reply to this email.', 'solo-booking' ),
-			[],
 			BusinessProfile::email()
 		);
-	}
 
-	/**
-	 * @param string[]              $intro
-	 * @param array<string, string> $extraRows
-	 */
-	private function sendUpdate( string $to, string $subject, string $heading, array $intro, object $booking, string $service, ?string $manageUrl, string $outro, array $extraRows, string $replyTo, ?string $ics = null, ?string $linkLabel = null ): void {
-		$rows = [];
-		if ( '' !== $service ) {
-			$rows[ __( 'Service', 'solo-booking' ) ] = $service;
-		}
-		$rows = array_merge( $rows, $this->whenRows( $booking ), $extraRows );
+		$email->outro   = __( 'Need to change plans? Use the link above or reply to this email.', 'solo-booking' );
+		$email->linkUrl = $this->manageUrl( $booking );
 
-		$body = View::render(
-			'emails.booking_update',
-			[
-				'heading'   => $heading,
-				'intro'     => $intro,
-				'rows'      => $rows,
-				'manageUrl' => $manageUrl,
-				'linkLabel' => $linkLabel ?? __( 'Manage or cancel your booking:', 'solo-booking' ),
-				'outro'     => $outro,
-				'business'  => BusinessProfile::name(),
-				'contact'   => BusinessProfile::email(),
-			]
-		);
-
-		$this->sendMail( $to, $subject, $body, $this->headers( $replyTo ), $this->attachments( $ics ) );
+		$this->sendUpdate( $email, $booking, $service );
 	}
 
 	/** @return array<string, string> placeholder name => value */
-	private function placeholders( object $booking, string $service ): array {
+	private function placeholders( Booking $booking, string $service ): array {
 		return [
 			'customer_name' => (string) $booking->name,
 			'service'       => $service,
@@ -310,7 +293,7 @@ class BookingMailer {
 	}
 
 	/** @return array<string, string> label => value, in the business timezone and (when different) the customer's. */
-	private function whenRows( object $booking ): array {
+	private function whenRows( Booking $booking ): array {
 		$utc      = new DateTimeZone( 'UTC' );
 		$start    = ( new DateTimeImmutable( (string) $booking->start_utc, $utc ) )->getTimestamp();
 		$end      = ( new DateTimeImmutable( (string) $booking->end_utc, $utc ) )->getTimestamp();
@@ -330,7 +313,7 @@ class BookingMailer {
 		return $rows;
 	}
 
-	private function hasStarted( object $booking ): bool {
+	private function hasStarted( Booking $booking ): bool {
 		return strtotime( (string) $booking->start_utc . ' UTC' ) < time();
 	}
 
@@ -342,44 +325,11 @@ class BookingMailer {
 		}
 	}
 
-	private function manageUrl( object $booking ): ?string {
-		return $booking instanceof \Techimium\SoloBooking\App\Models\Booking ? $this->links->url( $booking ) : null;
+	private function manageUrl( Booking $booking ): ?string {
+		return $this->links->url( $booking );
 	}
 
-	private function withIcs( object $booking, string $service, callable $send ): void {
-		$ics = $this->writeIcs( $booking, $service );
-
-		try {
-			$send( $ics );
-		} finally {
-			if ( null !== $ics && file_exists( $ics ) ) {
-				wp_delete_file( $ics );
-			}
-		}
-	}
-
-	/**
-	 * wp_mail with the From address/name overridden for this send only, so the
-	 * plugin never hijacks the From of other site email.
-	 */
-	private function sendMail( string $to, string $subject, string $body, array $headers, array $attachments ): void {
-		$fromAddress = static function () {
-			return get_option( 'admin_email' );
-		};
-		$fromName    = static function () {
-			return get_bloginfo( 'name' );
-		};
-
-		add_filter( 'wp_mail_from', $fromAddress );
-		add_filter( 'wp_mail_from_name', $fromName );
-
-		wp_mail( $to, $subject, $body, $headers, $attachments );
-
-		remove_filter( 'wp_mail_from', $fromAddress );
-		remove_filter( 'wp_mail_from_name', $fromName );
-	}
-
-	private function serviceName( object $booking ): string {
+	private function serviceName( Booking $booking ): string {
 		if ( empty( $booking->booking_type_id ) ) {
 			return '';
 		}
@@ -389,43 +339,31 @@ class BookingMailer {
 		return $type ? (string) $type->name : '';
 	}
 
-	/** Write the invite to a temp .ics file for attachment; null if not time-bound yet. */
-	private function writeIcs( object $booking, string $service ): ?string {
-		if ( empty( $booking->start_utc ) || empty( $booking->end_utc ) ) {
-			return null;
-		}
-
-		$host = wp_parse_url( get_site_url(), PHP_URL_HOST );
-		$ics  = Ics::forBooking(
-			$booking,
-			$service,
-			(string) get_bloginfo( 'name' ),
-			is_string( $host ) ? $host : 'solo-booking',
-			(string) get_option( 'admin_email' ),
-			/* translators: 1: customer name, 2: business name */
-			sprintf( __( 'Booking for %1$s with %2$s.', 'solo-booking' ), (string) $booking->name, (string) get_bloginfo( 'name' ) )
-		);
-
-		$path = trailingslashit( get_temp_dir() ) . 'solo-booking-' . (int) $booking->id . '-' . wp_generate_password( 8, false ) . '.ics';
-
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- transient .ics in the system temp dir
-		return false !== file_put_contents( $path, $ics ) ? $path : null;
-	}
-
 	private function money( int $cents ): string {
 		return Money::format( $cents, BusinessProfile::currency() );
 	}
 
-	private function attachments( ?string $ics ): array {
-		return null !== $ics ? [ $ics ] : [];
-	}
-
-	private function headers( string $replyTo = '' ): array {
-		$headers = [ 'Content-Type: text/html; charset=UTF-8' ];
-		if ( '' !== $replyTo ) {
-			$headers[] = "Reply-To: {$replyTo}";
+	/** Render and send an update, with the booking's service and time. */
+	private function sendUpdate( BookingUpdateEmail $email, Booking $booking, string $service ): void {
+		$rows = [];
+		if ( '' !== $service ) {
+			$rows[ __( 'Service', 'solo-booking' ) ] = $service;
 		}
 
-		return $headers;
+		$body = View::render(
+			'emails.booking_update',
+			[
+				'heading'   => $email->heading,
+				'intro'     => $email->intro,
+				'rows'      => array_merge( $rows, $this->whenRows( $booking ), $email->rows ),
+				'manageUrl' => $email->linkUrl,
+				'linkLabel' => $email->linkLabel ?? __( 'Manage or cancel your booking:', 'solo-booking' ),
+				'outro'     => $email->outro,
+				'business'  => BusinessProfile::name(),
+				'contact'   => BusinessProfile::email(),
+			]
+		);
+
+		$this->mailer->send( $email->to, $email->subject, $body, $email->replyTo, $email->attachments );
 	}
 }

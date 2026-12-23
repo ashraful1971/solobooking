@@ -6,28 +6,29 @@ namespace Techimium\SoloBooking\App\Hooks\Activation;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Core\Contracts\Action;
 
 class SeedDefaultOptions implements Action {
 
 	private const DEFAULTS = [
-		'business_timezone'     => '',
-		'timezone_mode'         => 'business',
-		'currency'              => 'USD',
-		'min_notice'            => '1',
-		'max_advance'           => '30',
-		'buffer_before'         => '0',
-		'buffer_after'          => '0',
-		'reminder_hours'        => '24',
-		'allow_customer_cancel' => '1',
-		'cancel_cutoff_hours'   => '24',
+		OptionName::BUSINESS_TIMEZONE     => '',
+		OptionName::TIMEZONE_MODE         => 'business',
+		OptionName::CURRENCY              => 'USD',
+		OptionName::MIN_NOTICE            => '1',
+		OptionName::MAX_ADVANCE           => '30',
+		OptionName::BUFFER_BEFORE         => '0',
+		OptionName::BUFFER_AFTER          => '0',
+		OptionName::REMINDER_HOURS        => '24',
+		OptionName::ALLOW_CUSTOMER_CANCEL => '1',
+		OptionName::CANCEL_CUTOFF_HOURS   => '24',
 	];
 
 	public function handle() {
 		foreach ( self::DEFAULTS as $name => $value ) {
 			if ( Option::get( $name ) === null ) {
-				$actual = $name === 'business_timezone' ? wp_timezone_string() : $value;
+				$actual = $name === OptionName::BUSINESS_TIMEZONE ? wp_timezone_string() : $value;
 				Option::query()->create(
 					[
 						'name'  => $name,

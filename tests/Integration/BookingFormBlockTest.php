@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Techimium\SoloBooking\App\Hooks\Actions\RegisterBlocks;
 use Techimium\SoloBooking\App\Services\Settings\BookingPage;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Shortcodes\BookingForm;
 
 class BookingFormBlockTest extends IntegrationTestCase {
@@ -107,7 +108,7 @@ class BookingFormBlockTest extends IntegrationTestCase {
 
 	public function test_legacy_and_attributed_blocks_are_both_found_as_the_booking_page(): void {
 		foreach ( [ '<!-- wp:solo-booking/booking-form /-->', '<!-- wp:solo-booking/booking-form {"design":"bloom"} /-->' ] as $content ) {
-			$this->setOption( BookingPage::OPTION, '0' );
+			$this->setOption( OptionName::BOOKING_PAGE, '0' );
 			$id = self::factory()->post->create(
 				[
 					'post_type'    => 'page',

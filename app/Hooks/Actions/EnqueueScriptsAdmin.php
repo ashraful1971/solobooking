@@ -19,15 +19,15 @@ use function Techimium\SoloBooking\app;
  */
 class EnqueueScriptsAdmin extends Hook {
 
-	public function getName() {
+	public function getName(): string {
 		return 'admin_enqueue_scripts';
 	}
 
-	public function getType() {
-		return static::ACTION;
+	public function getType(): string {
+		return self::ACTION;
 	}
 
-	public function getPriority() {
+	public function getPriority(): int {
 		return 1;
 	}
 

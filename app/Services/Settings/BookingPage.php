@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\App\Services\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Core\Database\DB;
 use WP_Post;
@@ -15,8 +16,7 @@ use WP_Post;
  */
 class BookingPage {
 
-	public const OPTION = 'booking_page_id';
-	public const BLOCK  = 'solo-booking/booking-form';
+	public const BLOCK = 'solo-booking/booking-form';
 
 	/** The recorded page if it is still published, else a published page that already holds the block or shortcode. */
 	public function current(): ?WP_Post {
@@ -113,7 +113,7 @@ class BookingPage {
 	}
 
 	private function recorded(): ?WP_Post {
-		$id = (int) ( Option::get( self::OPTION ) ?? 0 );
+		$id = (int) ( Option::get( OptionName::BOOKING_PAGE ) ?? 0 );
 
 		if ( $id <= 0 ) {
 			return null;
@@ -125,6 +125,6 @@ class BookingPage {
 	}
 
 	private function record( int $postId ): void {
-		Option::set( self::OPTION, (string) $postId );
+		Option::set( OptionName::BOOKING_PAGE, (string) $postId );
 	}
 }

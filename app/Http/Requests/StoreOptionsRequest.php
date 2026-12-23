@@ -1,0 +1,240 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Techimium\SoloBooking\App\Http\Requests;
+
+defined( 'ABSPATH' ) || exit;
+
+use Techimium\SoloBooking\App\Constants\FormDesign;
+use Techimium\SoloBooking\App\Constants\OptionName;
+use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\App\Support\EmailTemplates;
+use Techimium\SoloBooking\App\Support\Money;
+use Techimium\SoloBooking\App\Support\StripeKeys;
+use Techimium\SoloBooking\Core\Exceptions\ValidationException;
+use Techimium\SoloBooking\Core\Http\FormRequest;
+use Techimium\SoloBooking\Core\Support\WallClock;
+
+/** Settings to store. Names that are not editable are ignored. */
+class StoreOptionsRequest extends FormRequest {
+
+	/** Settings holding a number of hours. */
+	private const HOURS = [ OptionName::REMINDER_HOURS, OptionName::CANCEL_CUTOFF_HOURS ];
+
+	/** Whole-number booking rules => [min, max]: notice in hours, advance in days, buffers in minutes. */
+	private const RULE_LIMITS = [
+		OptionName::MIN_NOTICE    => [ 0, 720 ],
+		OptionName::MAX_ADVANCE   => [ 1, 366 ],
+		OptionName::BUFFER_BEFORE => [ 0, 240 ],
+		OptionName::BUFFER_AFTER  => [ 0, 240 ],
+	];
+
+	/** Weekday names used in the weekly hours. */
+	private const DAYS = [ 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ];
+
+	/** Longest email subject kept. */
+	private const EMAIL_SUBJECT_MAX = 200;
+
+	/** Longest email message kept. */
+	private const EMAIL_MESSAGE_MAX = 2000;
+
+	/**
+	 * Get the editable names; their values are checked in prepareForValidation().
+	 *
+	 * @return array<string,string[]>
+	 */
+	public function rules(): array {
+		return array_fill_keys( array_merge( OptionName::EDITABLE, EmailTemplates::optionNames() ), [] );
+	}
+
+	/**
+	 * Get the sanitizers.
+	 *
+	 * @return array<string,callable>
+	 */
+	public function filters(): array {
+		$filters = [];
+
+		foreach ( array_keys( $this->rules() ) as $name ) {
+			$filters[ $name ] = fn ( $value ) => $this->clean( $name, $value );
+		}
+
+		return $filters;
+	}
+
+	/**
+	 * Check every value as it was sent, so a rejected request changes nothing.
+	 *
+	 * @throws ValidationException When a value is not allowed; carries one message per field.
+	 */
+	protected function prepareForValidation(): void {
+		$input  = $this->all();
+		$errors = [];
+
+		if ( array_key_exists( OptionName::FORM_DESIGN, $input ) && null === FormDesign::sanitize( $input[ OptionName::FORM_DESIGN ] ) ) {
+			$errors[ OptionName::FORM_DESIGN ] = __( 'Choose one of the available form designs.', 'solo-booking' );
+		}
+
+		if ( array_key_exists( OptionName::CURRENCY, $input ) && ! $this->isAllowedCurrency( $input[ OptionName::CURRENCY ] ) ) {
+			$errors[ OptionName::CURRENCY ] = __( 'Choose one of the supported currencies.', 'solo-booking' );
+		}
+
+		$modes = [ 'business', 'customer' ];
+		if ( array_key_exists( OptionName::TIMEZONE_MODE, $input ) && ! in_array( $input[ OptionName::TIMEZONE_MODE ], $modes, true ) ) {
+			$errors[ OptionName::TIMEZONE_MODE ] = __( 'Choose how times are shown to clients.', 'solo-booking' );
+		}
+
+		foreach ( [ OptionName::ADMIN_EMAIL, OptionName::REPLY_TO_EMAIL ] as $key ) {
+			if ( array_key_exists( $key, $input ) && ! $this->isEmailOrEmpty( $input[ $key ] ) ) {
+				$errors[ $key ] = __( 'Enter a valid email address.', 'solo-booking' );
+			}
+		}
+
+		if ( array_key_exists( OptionName::REDIRECT_URL, $input ) && ! $this->isSiteUrlOrEmpty( $input[ OptionName::REDIRECT_URL ] ) ) {
+			$errors[ OptionName::REDIRECT_URL ] = sprintf(
+				/* translators: %s: example page address on the owner's own site */
+				__( 'Redirect URL must be a full link to a page on this site, like %s', 'solo-booking' ),
+				home_url( '/thank-you/' )
+			);
+		}
+
+		foreach ( self::RULE_LIMITS as $key => [ $min, $max ] ) {
+			if ( array_key_exists( $key, $input ) && ! $this->isWholeNumberWithin( $input[ $key ], $min, $max ) ) {
+				$errors[ $key ] = sprintf(
+					/* translators: 1: smallest allowed number, 2: largest allowed number */
+					__( 'Enter a whole number from %1$d to %2$d.', 'solo-booking' ),
+					$min,
+					$max
+				);
+			}
+		}
+
+		if ( array_key_exists( OptionName::AVAILABILITY, $input ) && ! $this->isWeeklyHours( $input[ OptionName::AVAILABILITY ] ) ) {
+			$errors[ OptionName::AVAILABILITY ] = __( 'Each day needs valid hours that end after they start and do not overlap.', 'solo-booking' );
+		}
+
+		foreach ( StripeKeys::FIELDS as $key ) {
+			$error = array_key_exists( $key, $input ) ? StripeKeys::shapeError( $key, is_string( $input[ $key ] ) ? $input[ $key ] : '-' ) : null;
+			if ( null !== $error ) {
+				$errors[ $key ] = $error;
+			}
+		}
+
+		if ( $errors ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the field map is JSON for the REST client, never HTML.
+			throw new ValidationException( esc_html( (string) reset( $errors ) ), $errors );
+		}
+	}
+
+	/**
+	 * Amounts have two minor digits everywhere, so only those currencies can be chosen. A value
+	 * already stored before this check is kept when it is sent back unchanged.
+	 *
+	 * @param mixed $value
+	 */
+	private function isAllowedCurrency( $value ): bool {
+		if ( ! is_string( $value ) ) {
+			return false;
+		}
+
+		$code = strtoupper( trim( $value ) );
+
+		return isset( Money::SYMBOLS[ $code ] ) || strtoupper( (string) Option::get( OptionName::CURRENCY ) ) === $code;
+	}
+
+	/** @param mixed $value */
+	private function isWholeNumberWithin( $value, int $min, int $max ): bool {
+		if ( is_int( $value ) ) {
+			$value = (string) $value;
+		}
+
+		return is_string( $value ) && 1 === preg_match( '/^\d{1,6}$/', $value ) && (int) $value >= $min && (int) $value <= $max;
+	}
+
+	/**
+	 * Weekday => list of `{start, end}` ranges (JSON or decoded); a missing day is closed.
+	 *
+	 * @param mixed $value
+	 */
+	private function isWeeklyHours( $value ): bool {
+		$hours = is_string( $value ) ? json_decode( $value, true ) : $value;
+		if ( ! is_array( $hours ) || ( $hours && array_values( $hours ) === $hours ) ) {
+			return false;
+		}
+
+		foreach ( $hours as $day => $ranges ) {
+			if ( ! in_array( $day, self::DAYS, true ) || null === WallClock::ranges( $ranges ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/** @param mixed $value */
+	private function isEmailOrEmpty( $value ): bool {
+		$value = is_string( $value ) ? trim( $value ) : null;
+
+		return '' === $value || ( null !== $value && false !== is_email( $value ) );
+	}
+
+	/**
+	 * The booking form only follows a redirect to this site, so anything else is
+	 * refused here instead of being saved and silently ignored.
+	 *
+	 * @param mixed $url
+	 */
+	private function isSiteUrlOrEmpty( $url ): bool {
+		$url = is_string( $url ) ? trim( $url ) : '';
+		if ( '' === $url ) {
+			return true;
+		}
+
+		$scheme = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+		$host   = wp_parse_url( $url, PHP_URL_HOST );
+
+		return filter_var( $url, FILTER_VALIDATE_URL )
+			&& in_array( $scheme, [ 'http', 'https' ], true )
+			&& wp_parse_url( get_site_url(), PHP_URL_HOST ) === $host;
+	}
+
+	/**
+	 * Turn a value into the string that is stored.
+	 *
+	 * @param mixed $value The value as it was sent.
+	 */
+	private function clean( string $key, $value ): string {
+		if ( is_array( $value ) ) {
+			return (string) wp_json_encode( map_deep( $value, static fn ( $leaf ) => sanitize_text_field( (string) $leaf ) ) );
+		}
+
+		if ( OptionName::FORM_DESIGN === $key ) {
+			return (string) FormDesign::sanitize( $value );
+		}
+
+		if ( OptionName::CURRENCY === $key ) {
+			return strtoupper( sanitize_text_field( (string) $value ) );
+		}
+
+		if ( OptionName::REDIRECT_URL === $key ) {
+			return esc_url_raw( (string) $value );
+		}
+
+		if ( in_array( $key, self::HOURS, true ) ) {
+			return (string) max( 0, min( 720, (int) $value ) );
+		}
+
+		if ( OptionName::ALLOW_CUSTOMER_CANCEL === $key ) {
+			return in_array( (string) $value, [ '0', 'false', '' ], true ) ? '0' : '1';
+		}
+
+		if ( in_array( $key, EmailTemplates::optionNames(), true ) ) {
+			return '_subject' === substr( $key, -8 )
+				? mb_substr( sanitize_text_field( (string) $value ), 0, self::EMAIL_SUBJECT_MAX )
+				: mb_substr( sanitize_textarea_field( (string) $value ), 0, self::EMAIL_MESSAGE_MAX );
+		}
+
+		return sanitize_text_field( (string) $value );
+	}
+}

@@ -46,7 +46,7 @@ export function setupState( state: SetupState ): void {
 export function trashBookingPage(): void {
 	run( [
 		'eval',
-		"wp_trash_post( (int) \\Techimium\\SoloBooking\\App\\Models\\Option::get( \\Techimium\\SoloBooking\\App\\Services\\BookingPage::OPTION ) );",
+		"wp_trash_post( (int) \\Techimium\\SoloBooking\\App\\Models\\Option::get( \\Techimium\\SoloBooking\\App\\Constants\\OptionName::BOOKING_PAGE ) );",
 	] );
 }
 

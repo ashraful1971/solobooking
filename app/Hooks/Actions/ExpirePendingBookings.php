@@ -42,12 +42,12 @@ class ExpirePendingBookings extends Hook {
 		return $schedules;
 	}
 
-	public function getName() {
+	public function getName(): string {
 		return self::CRON_HOOK;
 	}
 
-	public function getType() {
-		return static::ACTION;
+	public function getType(): string {
+		return self::ACTION;
 	}
 
 	public function handle( ...$args ) {

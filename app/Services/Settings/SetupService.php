@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\App\Services\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
@@ -75,7 +76,7 @@ class SetupService {
 
 	/** Days of the week that have at least one working range. */
 	private function weekdays(): int {
-		$hours = json_decode( (string) Option::get( 'availability' ), true );
+		$hours = json_decode( (string) Option::get( OptionName::AVAILABILITY ), true );
 
 		if ( ! is_array( $hours ) ) {
 			return 0;

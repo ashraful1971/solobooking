@@ -6,22 +6,21 @@ namespace Techimium\SoloBooking\App\Support;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\OptionName;
+
 /**
  * Stripe key shapes. Mode comes from the prefix, never from a Stripe call, and messages
  * name the expected prefix without echoing the pasted value.
  */
 final class StripeKeys {
 
-	public const PUBLISHABLE = 'stripe_publishable_key';
-	public const SECRET      = 'stripe_secret_key';
-	public const WEBHOOK     = 'stripe_webhook_secret';
 
-	public const FIELDS = [ self::PUBLISHABLE, self::SECRET, self::WEBHOOK ];
+	public const FIELDS = [ OptionName::STRIPE_PUBLISHABLE_KEY, OptionName::STRIPE_SECRET_KEY, OptionName::STRIPE_WEBHOOK_SECRET ];
 
 	private const SHAPES = [
-		self::PUBLISHABLE => '/^pk_(test|live)_[A-Za-z0-9]+$/',
-		self::SECRET      => '/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/',
-		self::WEBHOOK     => '/^whsec_[A-Za-z0-9+\/=]+$/',
+		OptionName::STRIPE_PUBLISHABLE_KEY => '/^pk_(test|live)_[A-Za-z0-9]+$/',
+		OptionName::STRIPE_SECRET_KEY      => '/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/',
+		OptionName::STRIPE_WEBHOOK_SECRET  => '/^whsec_[A-Za-z0-9+\/=]+$/',
 	];
 
 	/** 'test' or 'live' for a publishable, secret or restricted key; null otherwise. */
@@ -46,36 +45,36 @@ final class StripeKeys {
 
 		$belongs = self::fieldOf( $value );
 
-		if ( self::PUBLISHABLE === $field ) {
-			return self::SECRET === $belongs || self::WEBHOOK === $belongs
+		if ( OptionName::STRIPE_PUBLISHABLE_KEY === $field ) {
+			return OptionName::STRIPE_SECRET_KEY === $belongs || OptionName::STRIPE_WEBHOOK_SECRET === $belongs
 				? __( 'This is a secret, not a publishable key. Paste the publishable key, which starts with pk_test_ or pk_live_.', 'solo-booking' )
 				: __( 'Enter a publishable key that starts with pk_test_ or pk_live_.', 'solo-booking' );
 		}
 
-		if ( self::SECRET === $field ) {
-			if ( self::PUBLISHABLE === $belongs ) {
+		if ( OptionName::STRIPE_SECRET_KEY === $field ) {
+			if ( OptionName::STRIPE_PUBLISHABLE_KEY === $belongs ) {
 				return __( 'This is a publishable key. Paste the secret key, which starts with sk_test_ or sk_live_.', 'solo-booking' );
 			}
 
-			return self::WEBHOOK === $belongs
+			return OptionName::STRIPE_WEBHOOK_SECRET === $belongs
 				? __( 'This is a webhook signing secret. Paste the secret key, which starts with sk_test_ or sk_live_.', 'solo-booking' )
 				: __( 'Enter a secret key that starts with sk_test_, sk_live_, rk_test_ or rk_live_.', 'solo-booking' );
 		}
 
-		return null !== $belongs && self::WEBHOOK !== $belongs
+		return null !== $belongs && OptionName::STRIPE_WEBHOOK_SECRET !== $belongs
 			? __( 'This is an API key. Paste the webhook signing secret, which starts with whsec_.', 'solo-booking' )
 			: __( 'Enter a webhook signing secret that starts with whsec_.', 'solo-booking' );
 	}
 
 	private static function fieldOf( string $value ): ?string {
 		if ( 0 === strpos( $value, 'pk_' ) ) {
-			return self::PUBLISHABLE;
+			return OptionName::STRIPE_PUBLISHABLE_KEY;
 		}
 
 		if ( 0 === strpos( $value, 'sk_' ) || 0 === strpos( $value, 'rk_' ) ) {
-			return self::SECRET;
+			return OptionName::STRIPE_SECRET_KEY;
 		}
 
-		return 0 === strpos( $value, 'whsec_' ) ? self::WEBHOOK : null;
+		return 0 === strpos( $value, 'whsec_' ) ? OptionName::STRIPE_WEBHOOK_SECRET : null;
 	}
 }

@@ -19,12 +19,12 @@ class RegisterPrivacyHooks extends Hook {
 	private const EXPORTER_ERASER_ID = 'solo-booking-bookings';
 	private const PER_PAGE           = 20;
 
-	public function getName() {
+	public function getName(): string {
 		return 'admin_init';
 	}
 
-	public function getType() {
-		return static::ACTION;
+	public function getType(): string {
+		return self::ACTION;
 	}
 
 	public function handle( ...$args ) {

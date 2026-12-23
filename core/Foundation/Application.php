@@ -86,7 +86,7 @@ class Application extends Container {
 	 *
 	 * @return void
 	 */
-	public function boot() {
+	public function boot(): void {
 		// Uninstall is handled by uninstall.php, which runs without booting the plugin.
 		register_activation_hook( SOLO_BOOKING_PLUGIN_FILE, [ $this, 'activate' ] );
 		register_deactivation_hook( SOLO_BOOKING_PLUGIN_FILE, [ $this, 'deactivate' ] );
@@ -104,9 +104,9 @@ class Application extends Container {
 	 *
 	 * @return void
 	 */
-	public function activate() {
+	public function activate(): void {
 		$this->runMigrations();
-		$this->runActivationActions();
+		$this->runActions( $this->activationActions );
 		update_option( 'sb_db_version', SOLO_BOOKING_VERSION );
 	}
 
@@ -118,7 +118,7 @@ class Application extends Container {
 	 *
 	 * @return void
 	 */
-	public function maybeUpgrade() {
+	public function maybeUpgrade(): void {
 		if ( get_option( 'sb_db_version' ) === SOLO_BOOKING_VERSION ) {
 			return;
 		}
@@ -136,8 +136,8 @@ class Application extends Container {
 	 *
 	 * @return void
 	 */
-	public function deactivate() {
-		$this->runDeactivationActions();
+	public function deactivate(): void {
+		$this->runActions( $this->deactivationActions );
 	}
 
 	/**
@@ -146,7 +146,7 @@ class Application extends Container {
 	 * @param string[] $migrations
 	 * @return self
 	 */
-	public function withMigrations( $migrations ) {
+	public function withMigrations( array $migrations ): self {
 		$this->migrations = $migrations;
 
 		return $this;
@@ -158,7 +158,7 @@ class Application extends Container {
 	 * @param string[] $activationActions
 	 * @return self
 	 */
-	public function withActivationActions( array $activationActions ) {
+	public function withActivationActions( array $activationActions ): self {
 		$this->activationActions = $activationActions;
 
 		return $this;
@@ -170,7 +170,7 @@ class Application extends Container {
 	 * @param string[] $deactivationActions
 	 * @return self
 	 */
-	public function withDeactivationActions( array $deactivationActions ) {
+	public function withDeactivationActions( array $deactivationActions ): self {
 		$this->deactivationActions = $deactivationActions;
 
 		return $this;
@@ -183,7 +183,7 @@ class Application extends Container {
 	 * @return self
 	 * @since 3.0.0
 	 */
-	public function withHooks( array $hookSubscribers ) {
+	public function withHooks( array $hookSubscribers ): self {
 		$this->hooks = $hookSubscribers;
 
 		return $this;
@@ -196,151 +196,75 @@ class Application extends Container {
 	 * @return self
 	 * @since 3.0.0
 	 */
-	public function withShortcodes( array $shortcodes ) {
+	public function withShortcodes( array $shortcodes ): self {
 		$this->shortcodes = $shortcodes;
 
 		return $this;
 	}
 
 	/**
-	 * Run the migrations.
+	 * Create or update every table.
 	 *
-	 * Iterates over the migrations array and runs the `up` method on each
-	 * migration class. If the class does not exist or does not implement the
-	 * Migration interface, an exception is thrown.
-	 *
-	 * @return void
-	 * @throws Exception
+	 * @throws Exception When a listed class is not a migration.
 	 */
-	protected function runMigrations() {
+	protected function runMigrations(): void {
 		foreach ( $this->migrations as $migration ) {
-			if ( ! class_exists( $migration ) ) {
-				/* translators: %s = migration class name */
-				throw new Exception( esc_html( sprintf( __( 'Class "%s" does not exist.', 'solo-booking' ), $migration ) ) );
-			}
-
-			$instance = new $migration();
-
-			if ( ! $instance instanceof Migration ) {
-				throw new Exception( esc_html__( 'Class must extend Migration.', 'solo-booking' ) );
-			}
-
-			$instance->up();
+			$this->resolve( $migration, Migration::class )->up();
 		}
 	}
 
 	/**
-	 * Runs the given actions.
+	 * Run actions in order.
 	 *
-	 * Iterates over the given $actions array and runs the `handle` method on each
-	 * action class. If the class does not exist or does not implement the
-	 * Action interface, an exception is thrown.
-	 *
-	 * @param string[] $actions The list of action class names to run
-	 *
-	 * @return void
-	 * @throws Exception
+	 * @param string[] $actions Class names.
+	 * @throws Exception When a listed class is not an action.
 	 */
-	protected function runActions( array $actions ) {
-		if ( empty( $actions ) ) {
-			return;
-		}
-
+	protected function runActions( array $actions ): void {
 		foreach ( $actions as $action ) {
-			if ( ! class_exists( $action ) ) {
-				/* translators: %s = action class name */
-				throw new Exception( esc_html( sprintf( __( 'Class "%s" does not exist.', 'solo-booking' ), $action ) ) );
-			}
-
-			$instance = new $action();
-
-			if ( ! $instance instanceof Action ) {
-				throw new Exception( esc_html__( 'Class must implement Action interface.', 'solo-booking' ) );
-			}
-
-			$instance->handle();
+			$this->resolve( $action, Action::class )->handle();
 		}
 	}
 
 	/**
-	 * Runs the activation actions.
+	 * Add the shortcodes to WordPress.
 	 *
-	 * @return void
-	 * @throws Exception
+	 * @throws Exception When a listed class is not a shortcode.
 	 */
-	protected function runActivationActions() {
-		$this->runActions( $this->activationActions );
-	}
-
-	/**
-	 * Runs the deactivation actions.
-	 *
-	 * @return void
-	 * @throws Exception
-	 */
-	protected function runDeactivationActions() {
-		$this->runActions( $this->deactivationActions );
-	}
-
-	/**
-	 * Register shortcodes.
-	 *
-	 * @return $this
-	 * @throws Exception
-	 */
-	public function registerShortcodes() {
+	protected function registerShortcodes(): void {
 		foreach ( $this->shortcodes as $shortcode ) {
-			if ( ! class_exists( $shortcode ) ) {
-				/* translators: %s = shortcode class name */
-				throw new Exception( esc_html( sprintf( __( 'Class "%s" does not exist.', 'solo-booking' ), $shortcode ) ) );
-			}
-
-			$instance = new $shortcode();
-
-			if ( ! $instance instanceof Shortcode ) {
-				throw new Exception( esc_html__( 'Class must extend Shortcode.', 'solo-booking' ) );
-			}
+			$instance = $this->resolve( $shortcode, Shortcode::class );
 
 			add_shortcode( $instance->getName(), [ $instance, 'callback' ] );
 		}
-
-		return $this;
 	}
 
-	public function registerHooks() {
+	/**
+	 * Subscribe the hooks to WordPress.
+	 *
+	 * @throws Exception When a listed class is not a hook.
+	 */
+	protected function registerHooks(): void {
 		foreach ( $this->hooks as $hook ) {
-			if ( ! class_exists( $hook ) ) {
-				/* translators: %s = hook class name */
-				throw new Exception( esc_html( sprintf( __( 'Hook class %s not found', 'solo-booking' ), $hook ) ) );
-			}
+			$instance = $this->resolve( $hook, Hook::class );
+			$register = Hook::FILTER === $instance->getType() ? 'add_filter' : 'add_action';
 
-			$hookInstance = new $hook();
-
-			if ( ! $hookInstance instanceof Hook ) {
-				/* translators: 1: hook class name, 2: base hook class name */
-				throw new Exception( esc_html( sprintf( __( 'Hook class %1$s must extend %2$s', 'solo-booking' ), $hook, Hook::class ) ) );
-			}
-
-			switch ( $hookInstance->getType() ) {
-				case Hook::ACTION:
-					add_action(
-						$hookInstance->getName(),
-						[ $hookInstance, 'handle' ],
-						$hookInstance->getPriority(),
-						$hookInstance->getArgsCount(),
-					);
-					break;
-				case Hook::FILTER:
-					add_filter(
-						$hookInstance->getName(),
-						[ $hookInstance, 'handle' ],
-						$hookInstance->getPriority(),
-						$hookInstance->getArgsCount(),
-					);
-					break;
-				default:
-					break;
-			}
+			$register( $instance->getName(), [ $instance, 'handle' ], $instance->getPriority(), $instance->getArgsCount() );
 		}
+	}
+
+	/**
+	 * Create a class listed in bootstrap/app.php.
+	 *
+	 * @param string $class Class name.
+	 * @param string $type  Class or interface it must be.
+	 * @return mixed An instance of $type.
+	 * @throws Exception When the class is not a $type.
+	 */
+	private function resolve( string $class, string $type ) {
+		if ( ! is_subclass_of( $class, $type ) ) {
+			throw new Exception( esc_html( sprintf( '%1$s must be a %2$s.', $class, $type ) ) );
+		}
+
+		return $this->make( $class );
 	}
 }

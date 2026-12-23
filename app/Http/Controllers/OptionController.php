@@ -6,12 +6,12 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Http\Requests\StoreOptionsRequest;
 use Techimium\SoloBooking\App\Http\Resources\OptionResource;
 use Techimium\SoloBooking\App\Services\Payment\PaymentSettings;
 use Techimium\SoloBooking\App\Services\Payment\StripeConnection;
 use Techimium\SoloBooking\App\Services\Settings\OptionService;
 use Techimium\SoloBooking\App\Support\EmailTemplates;
-use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\Core\Http\Response;
 
 /**
@@ -81,15 +81,15 @@ class OptionController {
 	}
 
 	/**
-	 * Store settings. OptionService checks and sanitizes each known key and ignores the rest.
+	 * Store settings.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Request $request The request.
+	 * @param StoreOptionsRequest $request The request.
 	 * @return Response
 	 */
-	public function store( Request $request ): Response {
-		$this->options->save( $request->all() );
+	public function store( StoreOptionsRequest $request ): Response {
+		$this->options->save( $request->validated() );
 
 		return Response::success( [], __( 'Options has been updated!', 'solo-booking' ) );
 	}

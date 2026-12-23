@@ -18,6 +18,7 @@ use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use Techimium\SoloBooking\App\Services\Settings\BookingPage;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use function Techimium\SoloBooking\app;
 
 $state = isset( $args[0] ) ? $args[0] : 'start';
@@ -106,7 +107,7 @@ switch ( $state ) {
 	case 'quiet':
 		Option::set( 'availability', wp_json_encode( $hours ) );
 		$type = $service();
-		Option::set( BookingPage::OPTION, (string) $page() );
+		Option::set( OptionName::BOOKING_PAGE, (string) $page() );
 		if ( 'quiet' === $state ) {
 			$pastBooking( $type );
 		}

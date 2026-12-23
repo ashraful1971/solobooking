@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\App\Services\Payment;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Support\BusinessProfile;
@@ -21,7 +22,7 @@ class PaymentSettings {
 
 	/** Cash ("pay at the appointment") is on unless the owner switches it off. */
 	public function acceptsCash(): bool {
-		return '0' !== (string) Option::get( 'accept_cash' );
+		return '0' !== (string) Option::get( OptionName::ACCEPT_CASH );
 	}
 
 	/**
@@ -31,12 +32,12 @@ class PaymentSettings {
 	 * (test and live) cannot take a payment either.
 	 */
 	public function acceptsCard(): bool {
-		$publishable = (string) Option::get( 'stripe_publishable_key' );
-		$secret      = (string) Option::get( 'stripe_secret_key' );
+		$publishable = (string) Option::get( OptionName::STRIPE_PUBLISHABLE_KEY );
+		$secret      = (string) Option::get( OptionName::STRIPE_SECRET_KEY );
 
 		return '' !== $publishable
 			&& '' !== $secret
-			&& '' !== (string) Option::get( 'stripe_webhook_secret' )
+			&& '' !== (string) Option::get( OptionName::STRIPE_WEBHOOK_SECRET )
 			&& ! StripeKeys::modesDiffer( $publishable, $secret );
 	}
 

@@ -13,6 +13,7 @@ use Exception;
 use Stripe\Webhook;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\HookName;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\DTOs\TimeSlot;
@@ -46,7 +47,7 @@ class StripeWebhookHandler {
 	 * @throws \UnexpectedValueException|\Stripe\Exception\SignatureVerificationException
 	 */
 	public function handle( string $payload, string $signature ): void {
-		$secret = (string) ( Option::get( 'stripe_webhook_secret' ) ?? '' );
+		$secret = (string) ( Option::get( OptionName::STRIPE_WEBHOOK_SECRET ) ?? '' );
 		if ( '' === $secret ) {
 			throw new \UnexpectedValueException( 'Webhook secret is not configured.' );
 		}

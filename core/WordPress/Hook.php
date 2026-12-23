@@ -20,14 +20,14 @@ abstract class Hook {
 	 *
 	 * @return string
 	 */
-	abstract public function getName();
+	abstract public function getName(): string;
 
 	/**
 	 * Get the hook type: Hook::ACTION or Hook::FILTER.
 	 *
 	 * @return string
 	 */
-	abstract public function getType();
+	abstract public function getType(): string;
 
 	/**
 	 * Run when the hook fires. The return value only matters for filters.
@@ -42,7 +42,7 @@ abstract class Hook {
 	 *
 	 * @return int Hook priority. Lower numbers correspond to earlier execution.
 	 */
-	public function getPriority() {
+	public function getPriority(): int {
 		return 10;
 	}
 
@@ -52,7 +52,7 @@ abstract class Hook {
 	 *
 	 * @return int Number of accepted arguments.
 	 */
-	public function getArgsCount() {
+	public function getArgsCount(): int {
 		return 1;
 	}
 }

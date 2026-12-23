@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Services\Schedule;
 defined( 'ABSPATH' ) || exit;
 
 use DateTimeImmutable;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\DTOs\TimeSlot;
 use Techimium\SoloBooking\App\Exceptions\SlotUnavailableException;
 use Techimium\SoloBooking\App\Models\Booking;
@@ -124,7 +125,7 @@ class SlotService {
 	public function nextAvailableDate( BookingType $bookingType, string $afterDate, ?int $excludeBookingId = null ): ?string {
 		$tz     = $this->tz->getBusinessTimezone();
 		$limit  = ( new DateTimeImmutable( 'now', $tz ) )
-			->modify( '+' . max( 0, (int) ( Option::get( 'max_advance' ) ?? 30 ) ) . ' days' )
+			->modify( '+' . max( 0, (int) ( Option::get( OptionName::MAX_ADVANCE ) ?? 30 ) ) . ' days' )
 			->format( 'Y-m-d' );
 		$cursor = new DateTimeImmutable( substr( $afterDate, 0, 7 ) . '-01', $tz );
 
@@ -165,7 +166,7 @@ class SlotService {
 	}
 
 	public function defaultBufferMinutes(): int {
-		return max( 0, (int) ( Option::get( 'buffer_after' ) ?? 0 ) );
+		return max( 0, (int) ( Option::get( OptionName::BUFFER_AFTER ) ?? 0 ) );
 	}
 
 	private function cacheVersion(): int {
@@ -288,8 +289,8 @@ class SlotService {
 			$year,
 			$booked,
 			$this->tz,
-			(int) ( Option::get( 'min_notice' ) ?? 1 ),
-			(int) ( Option::get( 'max_advance' ) ?? 30 )
+			(int) ( Option::get( OptionName::MIN_NOTICE ) ?? 1 ),
+			(int) ( Option::get( OptionName::MAX_ADVANCE ) ?? 30 )
 		);
 	}
 }

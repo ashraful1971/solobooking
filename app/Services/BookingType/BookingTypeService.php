@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\App\Services\BookingType;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\DTOs\BookingTypeFilters;
 use Techimium\SoloBooking\App\DTOs\Pagination;
 use Techimium\SoloBooking\App\Models\Booking;
@@ -103,7 +104,7 @@ class BookingTypeService {
 			'counts'  => BookingType::counts(),
 			'context' => [
 				'default_buffer' => $this->slotService->defaultBufferMinutes(),
-				'owner_name'     => (string) Option::get( 'name' ),
+				'owner_name'     => (string) Option::get( OptionName::NAME ),
 			],
 		];
 	}

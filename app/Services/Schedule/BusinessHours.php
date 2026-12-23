@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Services\Schedule;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\ExceptionType;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\DTOs\HoursPreviewData;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\ScheduleException;
@@ -130,7 +131,7 @@ class BusinessHours {
 
 	/** @return array<string, array<int, array{start: string, end: string}>> */
 	private function weekly(): array {
-		$stored = json_decode( (string) Option::get( 'availability' ), true );
+		$stored = json_decode( (string) Option::get( OptionName::AVAILABILITY ), true );
 		$hours  = [];
 
 		foreach ( self::DAYS as $day ) {

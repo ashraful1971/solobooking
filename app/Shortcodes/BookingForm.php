@@ -7,12 +7,14 @@ namespace Techimium\SoloBooking\App\Shortcodes;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\FormDesign;
+use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\Payment\PaymentSettings;
 use Techimium\SoloBooking\App\Services\Settings\BookingPage;
 use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\App\Support\Fonts;
 use Techimium\SoloBooking\Core\WordPress\Shortcode;
+use function Techimium\SoloBooking\app;
 
 class BookingForm extends Shortcode {
 
@@ -23,7 +25,7 @@ class BookingForm extends Shortcode {
 		$design     = $this->design( $attributes['design'] );
 
 		if ( is_singular() ) {
-			( new BookingPage() )->recordIfMissing( (int) get_queried_object_id() );
+			app( BookingPage::class )->recordIfMissing( (int) get_queried_object_id() );
 		}
 
 		$asset = include SOLO_BOOKING_PLUGIN_PATH . 'build/frontend.asset.php';
@@ -44,7 +46,7 @@ class BookingForm extends Shortcode {
 			SOLO_BOOKING_PLUGIN_PATH . 'languages'
 		);
 
-		$redirectUrl = Option::get( 'redirect_url' ) ?? '';
+		$redirectUrl = Option::get( OptionName::REDIRECT_URL ) ?? '';
 		if ( $redirectUrl ) {
 			$siteHost  = wp_parse_url( get_site_url(), PHP_URL_HOST );
 			$redirHost = wp_parse_url( $redirectUrl, PHP_URL_HOST );
@@ -53,7 +55,7 @@ class BookingForm extends Shortcode {
 			}
 		}
 
-		$payments = new PaymentSettings();
+		$payments = app( PaymentSettings::class );
 
 		wp_localize_script(
 			'solo-booking-frontend-script',
@@ -61,20 +63,20 @@ class BookingForm extends Shortcode {
 			[
 				'plugin_url'      => plugin_dir_url( SOLO_BOOKING_PLUGIN_FILE ),
 				'rest_url'        => rest_url(),
-				'stripe_key'      => Option::get( 'stripe_publishable_key' ),
+				'stripe_key'      => Option::get( OptionName::STRIPE_PUBLISHABLE_KEY ),
 				'redirect_url'    => $redirectUrl,
 				'nonce'           => wp_create_nonce( 'solo_booking_public' ),
-				'business_tz'     => Option::get( 'business_timezone' ) ?? wp_timezone_string(),
-				'timezone_mode'   => Option::get( 'timezone_mode' ) ?? 'business',
+				'business_tz'     => Option::get( OptionName::BUSINESS_TIMEZONE ) ?? wp_timezone_string(),
+				'timezone_mode'   => Option::get( OptionName::TIMEZONE_MODE ) ?? 'business',
 				'currency'        => BusinessProfile::currency(),
 				'start_of_week'   => (int) get_option( 'start_of_week', 0 ),
 				'business_name'   => BusinessProfile::name(),
 				'business_email'  => BusinessProfile::email(),
-				'success_message' => Option::get( 'success_message' ) ?: __( 'Thank you! Your booking is confirmed.', 'solo-booking' ),
+				'success_message' => Option::get( OptionName::SUCCESS_MESSAGE ) ?: __( 'Thank you! Your booking is confirmed.', 'solo-booking' ),
 				'design'          => $design,
-				'owner_name'      => trim( (string) Option::get( 'name' ) ),
-				'bio'             => trim( (string) Option::get( 'bio' ) ),
-				'max_advance'     => max( 0, (int) ( Option::get( 'max_advance' ) ?? 30 ) ),
+				'owner_name'      => trim( (string) Option::get( OptionName::NAME ) ),
+				'bio'             => trim( (string) Option::get( OptionName::BIO ) ),
+				'max_advance'     => max( 0, (int) ( Option::get( OptionName::MAX_ADVANCE ) ?? 30 ) ),
 				'style_url'       => add_query_arg( 'ver', $asset['version'], SOLO_BOOKING_PLUGIN_URL . '/build/frontend.css' ),
 			]
 		);
@@ -107,6 +109,6 @@ class BookingForm extends Shortcode {
 			return $preview;
 		}
 
-		return FormDesign::sanitize( $override ) ?? FormDesign::sanitize( Option::get( 'form_design' ) ) ?? FormDesign::FALLBACK;
+		return FormDesign::sanitize( $override ) ?? FormDesign::sanitize( Option::get( OptionName::FORM_DESIGN ) ) ?? FormDesign::FALLBACK;
 	}
 }
