@@ -296,27 +296,6 @@ class CardCheckoutTest extends IntegrationTestCase {
 		app( BookingService::class )->delete( $booking->id );
 	}
 
-	public function test_the_service_cannot_change_while_the_client_is_paying(): void {
-		[ $booking ] = $this->checkout();
-		$other       = $this->createBookingType(
-			[
-				'name'           => 'Other',
-				'deposit_amount' => 900,
-			]
-		);
-		$edit        = array_merge( $this->publicPayload( $other, '10:00:00-11:00:00' ), [ 'status' => BookingStatus::PENDING ] );
-
-		try {
-			$this->editAsAdmin( $booking->id, $edit );
-			$this->fail( 'Expected a ValidationException.' );
-		} catch ( ValidationException $e ) {
-			$this->assertSame( 2000, Booking::findOrFail( $booking->id )->payment->amount );
-		}
-
-		$this->editAsAdmin( $booking->id, array_merge( $edit, [ 'booking_type_id' => $this->type->id, 'name' => 'Janet' ] ) );
-		$this->assertSame( 'Janet', Booking::findOrFail( $booking->id )->name );
-	}
-
 	public function test_ending_a_booking_from_the_editor_cancels_the_payment(): void {
 		[ $booking ] = $this->checkout();
 

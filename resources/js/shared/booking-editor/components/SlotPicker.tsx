@@ -19,7 +19,7 @@ export interface SlotPickerProps {
 	/** "60 min · $120" beside the "Available times" caption. */
 	rate?: string;
 	excludeBookingId?: number;
-	/** The edited booking's own start ("HH:MM"), offered even when the server no longer lists it. */
+	/** The edited booking's own start ("HH:MM") when `date` is its date, offered even when the server no longer lists it. */
 	currentStart?: string;
 	conflict: SlotConflict | null;
 	onDateChange: ( date: string ) => void;
@@ -47,13 +47,7 @@ const SlotPicker = ( {
 	const [ windowEnded, setWindowEnded ] = useState( false );
 	const grid = useRef< HTMLDivElement >( null );
 	const loading = slots.isPending || ( slots.isPlaceholderData && slots.isFetching );
-	const chips = visibleChips(
-		slots.data?.[ date ] ?? [],
-		date,
-		bookingTypeId,
-		currentStart ? { date, time: currentStart, bookingTypeId } : null,
-		conflict,
-	);
+	const chips = visibleChips( slots.data?.[ date ] ?? [], date, currentStart, conflict );
 	const settled = ! loading && ! slots.isError && Boolean( date );
 	const timeOffered = time !== null && chips.includes( time );
 

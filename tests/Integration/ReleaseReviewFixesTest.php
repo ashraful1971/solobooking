@@ -180,35 +180,6 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		$this->assertSame( BookingStatus::EXPIRED, Booking::find( $card->id )->status );
 	}
 
-	// ── Service change must not invent a payment ─────────────────────────────
-
-	public function test_changing_the_service_does_not_mark_an_unpaid_booking_as_paid(): void {
-		$type    = $this->createBookingType();
-		$other   = $this->createBookingType(
-			[
-				'price'          => 1000,
-				'deposit_amount' => 100,
-			]
-		);
-		$payload = [
-			'booking_type_id' => $type->id,
-			'name'            => 'Walk-in',
-			'phone'           => '555',
-			'email'           => 'walkin@example.com',
-			'date'            => $this->futureDate(),
-			'start_time'      => '10:00',
-		];
-
-		$service = app( BookingService::class );
-		$booking = $this->bookAsAdmin( array_merge( $payload, [ 'payment_status' => 'unpaid' ] ) );
-		$this->assertSame( 0, $booking->paid_amount );
-
-		$repriced = $this->editAsAdmin( $booking->id, array_merge( $payload, [ 'booking_type_id' => $other->id ] ) );
-
-		$this->assertSame( 1000, $repriced->amount );
-		$this->assertSame( 0, $repriced->paid_amount );
-	}
-
 	// ── Past cancellations do not email the customer ─────────────────────────
 
 	public function test_cancelling_a_past_booking_does_not_email_the_customer(): void {

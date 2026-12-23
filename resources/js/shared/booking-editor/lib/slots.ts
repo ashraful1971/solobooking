@@ -5,12 +5,6 @@ export interface SlotConflict {
 	time: string;
 }
 
-export interface CurrentSlot {
-	date: string;
-	time: string;
-	bookingTypeId: number;
-}
-
 /**
  * "10:00:00-11:00:00" or "10:00" → "10:00".
  * @param slot
@@ -24,23 +18,21 @@ export const isSlotConflict = ( error: unknown ): boolean =>
 
 /**
  * Start times to offer for a date: the server's open slots, plus the edited booking's own start
- * when the date and service are unchanged, minus a time that was just taken.
+ * on its date, minus a time that was just taken.
  * @param slots
  * @param date
- * @param bookingTypeId
- * @param current
+ * @param currentStart
  * @param conflict
  */
 export function visibleChips(
 	slots: string[],
 	date: string,
-	bookingTypeId: number,
-	current: CurrentSlot | null,
+	currentStart: string | undefined,
 	conflict: SlotConflict | null,
 ): string[] {
 	const times = new Set( slots.map( slotTime ) );
-	if ( current && current.date === date && current.bookingTypeId === bookingTypeId ) {
-		times.add( current.time );
+	if ( currentStart ) {
+		times.add( currentStart );
 	}
 	if ( conflict && conflict.date === date ) {
 		times.delete( conflict.time );

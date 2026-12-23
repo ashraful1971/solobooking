@@ -6,8 +6,6 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Exception;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
-use Techimium\SoloBooking\App\Constants\PaymentMethod;
-use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Services\Booking\BookingService;
@@ -66,7 +64,7 @@ class AdminBookingTest extends IntegrationTestCase {
 		$this->assertSame( 1, Booking::query()->count() );
 	}
 
-	public function test_an_ordinary_edit_keeps_the_financial_record_but_a_service_change_reprices(): void {
+	public function test_an_edit_keeps_the_price_the_client_booked(): void {
 		$type    = $this->createBookingType();
 		$booking = $this->bookAsAdmin( $this->payload( $type, '10:00:00-11:00:00' ) );
 		BookingType::query()->where( 'id', $type->id )->update( [ 'price' => 9999 ] );
@@ -75,17 +73,25 @@ class AdminBookingTest extends IntegrationTestCase {
 
 		$this->assertSame( 'Renamed', $edited->name );
 		$this->assertSame( 5000, $edited->amount );
+	}
 
-		$other    = $this->createBookingType(
-			[
-				'price'          => 1000,
-				'deposit_amount' => 100,
-			]
-		);
-		$repriced = $this->editAsAdmin( $booking->id, $this->payload( $other, '10:00' ) );
+	public function test_the_service_of_a_booking_cannot_change(): void {
+		$this->actAsAdmin();
+		$type  = $this->createBookingType();
+		$other = $this->createBookingType( [ 'name' => 'Other' ] );
+		$id    = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) )->get_data()['data']['id'];
 
-		$this->assertSame( 1000, $repriced->amount );
-		$this->assertSame( 0, $repriced->paid_amount );
+		$refused = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $other, '12:00:00-13:00:00', [ 'name' => 'Renamed' ] ) );
+
+		$this->assertSame( 422, $refused->get_status() );
+		$this->assertStringContainsString( 'add a new one', $refused->get_data()['message'] );
+		$booking = Booking::findOrFail( $id );
+		$this->assertSame( $type->id, $booking->booking_type_id );
+		$this->assertSame( 'Walk-in', $booking->name );
+		$this->assertSame( $this->futureDate() . ' 10:00:00', $booking->start_local );
+
+		$moved = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $type, '12:00:00-13:00:00' ) );
+		$this->assertSame( 200, $moved->get_status() );
 	}
 
 	public function test_missing_bookings_are_404s(): void {
@@ -170,32 +176,6 @@ class AdminBookingTest extends IntegrationTestCase {
 		$this->assertSame( 'The selected time is no longer available.', $public->get_data()['message'] );
 	}
 
-	public function test_the_service_is_locked_after_a_completed_payment(): void {
-		$this->actAsAdmin();
-		$type  = $this->createBookingType();
-		$other = $this->createBookingType(
-			[
-				'name'  => 'Other',
-				'price' => 9000,
-			]
-		);
-		$id    = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00', [ 'payment_status' => 'paid' ] ) )->get_data()['data']['id'];
-
-		$locked = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $other, '10:00:00-11:00:00' ) );
-		$this->assertSame( 422, $locked->get_status() );
-		$this->assertSame( "The service can't be changed after a payment was received.", $locked->get_data()['message'] );
-		$this->assertSame( 5000, Booking::find( $id )->amount );
-		$this->assertSame( 2000, Booking::find( $id )->paid_amount );
-
-		$same = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $type, '12:00:00-13:00:00', [ 'name' => 'Renamed' ] ) );
-		$this->assertSame( 200, $same->get_status() );
-
-		$unpaid = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '15:00:00-16:00:00' ) )->get_data()['data']['id'];
-		$moved  = $this->dispatch( 'PUT', "/bookings/{$unpaid}", $this->adminPayload( $other, '15:00:00-16:00:00' ) );
-		$this->assertSame( 200, $moved->get_status() );
-		$this->assertSame( 9000, Booking::find( $unpaid )->amount );
-	}
-
 	public function test_a_reschedule_to_a_time_the_business_does_not_offer_is_refused(): void {
 		$this->actAsAdmin();
 		$type = $this->createBookingType();
@@ -222,49 +202,5 @@ class AdminBookingTest extends IntegrationTestCase {
 		$this->assertSame( 409, $conflict->get_status() );
 		$this->assertSame( 'slot_unavailable', $conflict->get_data()['code'] );
 		$this->assertSame( $this->futureDate() . ' 13:00:00', Booking::find( $id )->start_local );
-	}
-
-	public function test_changing_a_free_booking_to_a_paid_service_leaves_the_deposit_to_collect(): void {
-		$free = $this->createBookingType(
-			[
-				'name'           => 'Free',
-				'price'          => 0,
-				'deposit_amount' => 0,
-			]
-		);
-		$paid = $this->createBookingType( [ 'name' => 'Paid' ] );
-		$booking = $this->bookAsAdmin( $this->payload( $free, '10:00' ) );
-		$this->assertNull( $booking->payment_id );
-
-		$payment = $this->editAsAdmin( $booking->id, $this->payload( $paid, '10:00' ) )->payment;
-
-		$this->assertSame( $paid->deposit(), $payment->amount );
-		$this->assertSame( PaymentMethod::CASH, $payment->method );
-		$this->assertSame( PaymentStatus::PENDING, $payment->status );
-
-		$this->service()->markPaid( $booking->id );
-		$this->assertSame( $paid->deposit(), Booking::findOrFail( $booking->id )->paid_amount );
-	}
-
-	public function test_a_service_change_reprices_a_pending_deposit(): void {
-		$this->actAsAdmin();
-		$type  = $this->createBookingType();
-		$other = $this->createBookingType(
-			[
-				'name'           => 'Other',
-				'price'          => 9000,
-				'deposit_type'   => 'fixed',
-				'deposit_amount' => 3500,
-			]
-		);
-		$id    = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) )->get_data()['data']['id'];
-		$this->assertSame( 2000, Booking::find( $id )->payment->amount );
-
-		$moved = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $other, '10:00:00-11:00:00' ) );
-
-		$this->assertSame( 200, $moved->get_status() );
-		$this->assertSame( 9000, Booking::find( $id )->amount );
-		$this->assertSame( 3500, Booking::find( $id )->payment->amount );
-		$this->assertSame( 3500, $moved->get_data()['data']['payment']['amount'] );
 	}
 }

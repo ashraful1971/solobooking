@@ -96,14 +96,11 @@ const BookingForm = ( {
 	const saving = create.isPending || update.isPending;
 
 	const service = services.find( item => item.id === values.bookingTypeId );
-	const locked = booking?.payment?.status === 'completed';
 	const deposit = booking ? 0 : depositOf( service );
 	const errors = validateBookingForm( values );
 	const shown = ( field: Field ) => ( submitted || touched[ field ] ? errors[ field ] : undefined );
 	const ownStart =
-		booking &&
-		values.date === booking.start_local.slice( 0, 10 ) &&
-		values.bookingTypeId === booking.booking_type_id
+		booking && values.date === booking.start_local.slice( 0, 10 )
 			? booking.start_local.slice( 11, 16 )
 			: undefined;
 	const minDate =
@@ -177,11 +174,18 @@ const BookingForm = ( {
 				<div className="grid gap-[6px]">
 					<FormField
 						label={ __( 'Service', 'solo-booking' ) }
-						hint={ locked ? __( 'Service locked after payment', 'solo-booking' ) : undefined }
+						hint={
+							booking
+								? __(
+										'For another service, cancel this booking and add a new one.',
+										'solo-booking',
+								  )
+								: undefined
+						}
 					>
 						<Select
 							value={ values.bookingTypeId }
-							disabled={ locked }
+							disabled={ Boolean( booking ) }
 							onChange={ event =>
 								repick( { bookingTypeId: Number( event.target.value ), time: null } )
 							}

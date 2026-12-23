@@ -128,7 +128,7 @@ test.describe( 'bookings agenda', () => {
 		await dialog.getByRole( 'button', { name: 'Edit booking' } ).click();
 		const edit = page.getByRole( 'dialog', { name: 'Edit booking' } );
 		await expect( edit.getByLabel( 'Service' ) ).toBeDisabled();
-		await expect( edit ).toContainText( 'Service locked after payment' );
+		await expect( edit ).toContainText( 'For another service, cancel this booking and add a new one.' );
 	} );
 
 	test( 'an unpaid booking can be deleted', async ( { page } ) => {

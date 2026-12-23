@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T14:33:33+00:00\n"
+"POT-Creation-Date: 2026-12-23T14:44:19+00:00\n"
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -157,7 +157,7 @@ msgstr ""
 #: resources/js/features/payments/components/PaymentDialog.tsx:58
 #: resources/js/features/settings/lib/templates.ts:15
 #: resources/js/frontend/components/molecules/StepProgress.tsx:6
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:126
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:123
 msgid "Service"
 msgstr ""
 
@@ -213,7 +213,7 @@ msgstr ""
 #: app/Services/Client/ClientExport.php:106
 #: resources/views/emails/admin_booking_notification.php:39
 #: resources/js/frontend/views/DetailsView.tsx:45
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:150
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:149
 msgid "Phone"
 msgstr ""
 
@@ -229,7 +229,7 @@ msgstr ""
 #: app/Services/Payment/PaymentExport.php:132
 #: resources/views/emails/admin_booking_notification.php:34
 #: resources/js/frontend/views/DetailsView.tsx:44
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:147
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:146
 msgid "Email"
 msgstr ""
 
@@ -542,7 +542,7 @@ msgstr ""
 #: app/Http/Requests/StoreBookingRequest.php:33
 #: app/Services/Booking/BookingExport.php:118
 #: resources/js/shared/booking-editor/components/BookingDetails.tsx:41
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:155
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:154
 msgid "Notes"
 msgstr ""
 
@@ -805,37 +805,33 @@ msgstr ""
 msgid "Manage or cancel your booking:"
 msgstr ""
 
+#: app/Services/Booking/BookingService.php:155
+msgid "The service of a booking can’t be changed. Cancel this booking and add a new one instead."
+msgstr ""
+
 #. translators: %s: booking status
-#: app/Services/Booking/BookingService.php:264
+#: app/Services/Booking/BookingService.php:254
 #, php-format
 msgid "Cannot cancel a booking with status: %s"
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:293
+#: app/Services/Booking/BookingService.php:283
 msgid "The card payment of this booking could not be cancelled because Stripe did not answer. Try again in a moment."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:300
+#: app/Services/Booking/BookingService.php:290
 msgid "This booking has a recorded payment. Cancel it instead to keep your payment records accurate."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:361
-msgid "The service can't be changed after a payment was received."
-msgstr ""
-
-#: app/Services/Booking/BookingService.php:365
-msgid "The service can't be changed while the client can still pay by card. An unfinished card payment closes by itself after about 30 minutes."
-msgstr ""
-
-#: app/Services/Booking/BookingService.php:387
+#: app/Services/Booking/BookingService.php:335
 msgid "A cancelled or expired booking cannot be marked as paid."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:391
+#: app/Services/Booking/BookingService.php:339
 msgid "There is no pending payment for this booking."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:395
+#: app/Services/Booking/BookingService.php:343
 msgid "Card payments are confirmed automatically once the customer has paid."
 msgstr ""
 
@@ -1540,7 +1536,7 @@ msgstr ""
 #: resources/js/features/settings/components/AddDateDialog.tsx:102
 #: resources/js/features/settings/components/CopyHoursDialog.tsx:39
 #: resources/js/features/settings/stripe/StripeSetupDialog.tsx:179
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:185
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:184
 #: resources/js/shared/setup/components/dialogs/PublishView.tsx:47
 msgid "Cancel"
 msgstr ""
@@ -1666,7 +1662,7 @@ msgstr ""
 
 #: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:65
 #: resources/js/features/settings/components/AddDateDialog.tsx:94
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:156
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:155
 msgid "Optional"
 msgstr ""
 
@@ -1726,7 +1722,7 @@ msgstr ""
 
 #: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:136
 #: resources/js/features/settings/components/SaveBar.tsx:26
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:188
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:187
 msgid "Save changes"
 msgstr ""
 
@@ -2748,7 +2744,7 @@ msgstr ""
 
 #. translators: %s: amount received in cash
 #: resources/js/features/payments/components/MarkPaidConfirm.tsx:23
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:113
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:111
 #, js-format
 msgid "Record %s received in cash?"
 msgstr ""
@@ -2761,7 +2757,7 @@ msgstr ""
 #: resources/js/features/payments/components/MarkPaidConfirm.tsx:36
 #: resources/js/features/payments/components/PaymentDialog.tsx:91
 #: resources/js/shared/booking-editor/components/BookingDetails.tsx:57
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:107
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:105
 msgid "Mark as paid"
 msgstr ""
 
@@ -3446,7 +3442,7 @@ msgstr ""
 #: resources/js/features/settings/registry.ts:29
 #: resources/js/features/settings/sections/ProfileSection.tsx:12
 #: resources/js/frontend/views/DetailsView.tsx:43
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:144
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:143
 msgid "Full name"
 msgstr ""
 
@@ -4444,7 +4440,7 @@ msgstr ""
 
 #: resources/js/frontend/views/ManageBooking.tsx:125
 #: resources/js/shared/booking-editor/components/BookingDetails.tsx:46
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:99
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:97
 msgid "Cancel booking"
 msgstr ""
 
@@ -4643,68 +4639,68 @@ msgstr ""
 msgid "We couldn't load this booking."
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:100
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:98
 msgid "This frees up the time and keeps the booking in your records. No refund is issued."
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:103
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:101
 msgid "Delete booking"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingDialog.tsx:104
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:102
 msgid "This permanently removes the booking. This action cannot be undone."
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:126
-msgid "Service locked after payment"
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:124
+msgid "For another service, cancel this booking and add a new one."
 msgstr ""
 
 #. translators: 1: duration in minutes, 2: price or "Free"
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:137
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:136
 #, js-format
 msgid "%1$d min · %2$s"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:143
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:142
 msgid "Client name"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:148
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:147
 msgid "name@example.com"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:151
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:150
 msgid "Phone number"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:158
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:157
 msgid "Anything to remember for this appointment?"
 msgstr ""
 
 #. translators: %s: deposit amount
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:162
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:161
 #, js-format
 msgid "Deposit · %s"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:164
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:163
 msgid "Not paid yet"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:165
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:164
 msgid "Paid in cash"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:170
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:175
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:169
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:174
 msgid "Email the client"
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:172
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:171
 msgid "Sends the booking confirmation."
 msgstr ""
 
-#: resources/js/shared/booking-editor/components/BookingForm.tsx:188
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:187
 msgid "Add booking"
 msgstr ""
 

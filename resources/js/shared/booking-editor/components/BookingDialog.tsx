@@ -126,17 +126,16 @@ const BookingDialog = ( {
 			);
 		}
 		switch ( view ) {
-			case 'edit': {
-				const offered = ( services.data ?? [] ).filter(
-					service => service.active !== false || service.id === current.booking_type_id,
-				);
+			case 'edit':
 				if ( services.isPending ) {
 					return <DetailsSkeleton />;
 				}
 				return (
 					<div className="mt-[18px]">
 						<BookingForm
-							services={ offered }
+							services={ ( services.data ?? [] ).filter(
+								service => service.id === current.booking_type_id,
+							) }
 							today={ businessToday( soloBooking.business_tz ) }
 							booking={ current }
 							onCancel={ () => go( 'details' ) }
@@ -144,7 +143,6 @@ const BookingDialog = ( {
 						/>
 					</div>
 				);
-			}
 			case 'cancel':
 				return (
 					<ConfirmView

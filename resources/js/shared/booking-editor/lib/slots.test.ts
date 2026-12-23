@@ -20,19 +20,17 @@ describe( 'isSlotConflict', () => {
 
 describe( 'visibleChips', () => {
 	const slots = [ '09:00-10:00', '11:00-12:00' ];
-	it( 'keeps the edited booking start on its own date and service', () => {
-		const current = { date: '2026-12-17', time: '10:00', bookingTypeId: 2 };
-		expect( visibleChips( slots, '2026-12-17', 2, current, null ) ).toEqual( [
+	it( 'keeps the edited booking start on its own date', () => {
+		expect( visibleChips( slots, '2026-12-17', '10:00', null ) ).toEqual( [
 			'09:00',
 			'10:00',
 			'11:00',
 		] );
-		expect( visibleChips( slots, '2026-12-18', 2, current, null ) ).toEqual( [ '09:00', '11:00' ] );
-		expect( visibleChips( slots, '2026-12-17', 3, current, null ) ).toEqual( [ '09:00', '11:00' ] );
+		expect( visibleChips( slots, '2026-12-18', undefined, null ) ).toEqual( [ '09:00', '11:00' ] );
 	} );
 	it( 'drops a time that was just taken', () => {
 		expect(
-			visibleChips( slots, '2026-12-17', 2, null, { date: '2026-12-17', time: '09:00' } ),
+			visibleChips( slots, '2026-12-17', undefined, { date: '2026-12-17', time: '09:00' } ),
 		).toEqual( [ '11:00' ] );
 	} );
 } );

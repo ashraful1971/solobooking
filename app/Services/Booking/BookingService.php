@@ -138,37 +138,33 @@ class BookingService {
 	}
 
 	/**
-	 * Edit a booking. Moving it re-arms the reminder; changing the service reprices it, unless a
-	 * payment was already received.
+	 * Edit a booking. Moving it re-arms the reminder. Its service is fixed: another one means another
+	 * price and length, so it is a new booking.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param int              $id   Booking id.
 	 * @param AdminBookingData $data What the owner entered.
 	 * @return Booking
-	 * @throws ValidationException When the service or time is not offered, or the service can no longer change.
+	 * @throws ValidationException When the time is not offered, or the service is another one.
 	 */
 	public function updateFromAdmin( int $id, AdminBookingData $data ): Booking {
-		$bookingType    = BookingType::findOrInvalid( $data->bookingTypeId );
-		$booking        = Booking::findOrFail( $id );
-		$slot           = $this->slots->resolve( $bookingType, $data->date, $data->startTime );
-		$columns        = array_merge( $data->columns(), $slot->columns() );
-		$serviceChanged = $booking->booking_type_id !== $bookingType->id;
-		$rescheduled    = $columns['start_utc'] !== $booking->start_utc || $columns['end_utc'] !== $booking->end_utc;
-		$previousStart  = $booking->start_local;
+		$booking = Booking::findOrFail( $id );
 
-		// The unchanged slot is re-offered by the picker, so only a move or a new service is checked.
-		if ( $rescheduled || $serviceChanged ) {
-			$this->slots->assertBookable( $bookingType, $slot, $id );
+		if ( $booking->booking_type_id !== $data->bookingTypeId ) {
+			throw new ValidationException( esc_html__( 'The service of a booking can’t be changed. Cancel this booking and add a new one instead.', 'solo-booking' ) );
 		}
 
+		$bookingType   = BookingType::findOrInvalid( $data->bookingTypeId );
+		$slot          = $this->slots->resolve( $bookingType, $data->date, $data->startTime );
+		$columns       = array_merge( $data->columns(), $slot->columns() );
+		$rescheduled   = $columns['start_utc'] !== $booking->start_utc || $columns['end_utc'] !== $booking->end_utc;
+		$previousStart = $booking->start_local;
+
+		// The unchanged slot is re-offered by the picker, so only a move is checked.
 		if ( $rescheduled ) {
+			$this->slots->assertBookable( $bookingType, $slot, $id );
 			$columns['reminder_sent_at'] = null;
-		}
-
-		// An ordinary edit must not overwrite the financial record with the service's current price.
-		if ( $serviceChanged ) {
-			$columns['amount'] = $bookingType->price;
 		}
 
 		if ( $data->status !== null && BookingStatus::isTerminal( $data->status ) ) {
@@ -178,13 +174,7 @@ class BookingService {
 		$this->guard->claim(
 			$slot,
 			$this->slots->bufferMinutes( $bookingType ),
-			function () use ( $booking, $columns, $serviceChanged, $bookingType ) {
-				if ( $serviceChanged ) {
-					$columns['payment_id'] = $this->repricePayment( $booking, $bookingType->deposit() );
-				}
-
-				return $booking->update( $columns );
-			},
+			static fn () => $booking->update( $columns ),
 			$id
 		);
 
@@ -328,48 +318,6 @@ class BookingService {
 		} catch ( PaymentGatewayException $exception ) {
 			Log::error( sprintf( 'The card payment of booking %d could not be cancelled: %s', $booking->id, $exception->getMessage() ) );
 		}
-	}
-
-	/**
-	 * Set what is owed after the service changed. A booking that was free so far owes the deposit at
-	 * the appointment.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param Booking $booking The booking being edited.
-	 * @param int     $deposit New deposit in minor units.
-	 * @return int|null Id of the booking's payment; null when nothing is owed.
-	 * @throws ValidationException When a payment was already received or is being made.
-	 */
-	private function repricePayment( Booking $booking, int $deposit ): ?int {
-		// Read under the lock: a payment may have arrived since the booking was loaded.
-		$payment = $booking->payment_id ? Payment::find( $booking->payment_id ) : null;
-
-		if ( ! $payment ) {
-			return $deposit > 0
-				? Payment::create(
-					[
-						'amount' => $deposit,
-						'method' => PaymentMethod::CASH,
-						'status' => PaymentStatus::PENDING,
-					]
-				)->id
-				: null;
-		}
-
-		if ( $payment->status === PaymentStatus::COMPLETED ) {
-			throw new ValidationException( esc_html__( "The service can't be changed after a payment was received.", 'solo-booking' ) );
-		}
-
-		if ( $payment->awaitsCard() && BookingStatus::holdsSlot( $booking->status ) ) {
-			throw new ValidationException( esc_html__( "The service can't be changed while the client can still pay by card. An unfinished card payment closes by itself after about 30 minutes.", 'solo-booking' ) );
-		}
-
-		if ( $payment->status === PaymentStatus::PENDING ) {
-			$payment->update( [ 'amount' => $deposit ] );
-		}
-
-		return $payment->id;
 	}
 
 	/**
