@@ -19,11 +19,7 @@
 		inset: auto 0 0;
 		height: min(47%, 30cqw, 285px);
 		background-color: #fcf4e8;
-		background-image: url(../../../design-system/assets/coast.png);
-		background-image: image-set(
-			url(../../../design-system/assets/coast.webp) type('image/webp'),
-			url(../../../design-system/assets/coast.png) type('image/png')
-		);
+		background-image: url(../../../design-system/assets/coast.webp);
 		background-position: 95% bottom;
 		background-size: auto 100%;
 		background-repeat: no-repeat;
