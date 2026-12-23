@@ -22,6 +22,12 @@ trait QueriesAgenda {
 	/**
 	 * What the owner may need to act on: card checkouts still in flight, and finished
 	 * appointments whose cash has not been collected.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query  The query to add to.
+	 * @param string       $nowUtc Current UTC time, Y-m-d H:i:s.
+	 * @return QueryBuilder
 	 */
 	public static function scopeNeedsAttention( QueryBuilder $query, string $nowUtc ): QueryBuilder {
 		return $query->whereGroup(
@@ -40,12 +46,28 @@ trait QueriesAgenda {
 		);
 	}
 
-	/** One status tab of the admin list; '' or 'all' keeps every status. */
+	/**
+	 * One status tab of the admin list; '' or 'all' keeps every status.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query  The query to add to.
+	 * @param string       $status One of the BookingStatus constants, '' or 'all' for any.
+	 * @return QueryBuilder
+	 */
 	public static function scopeStatus( QueryBuilder $query, string $status ): QueryBuilder {
 		return $query->when( '' !== $status && 'all' !== $status, static fn ( $q ) => $q->where( 'status', $status ) );
 	}
 
-	/** Bookings whose customer name, email, phone or booking type's name contains $term; a blank term keeps all. */
+	/**
+	 * Bookings whose customer name, email, phone or booking type's name contains $term; a blank term keeps all.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query The query to add to.
+	 * @param string       $term  Text to look for.
+	 * @return QueryBuilder
+	 */
 	public static function scopeMatching( QueryBuilder $query, string $term ): QueryBuilder {
 		$term = trim( $term );
 
@@ -70,6 +92,13 @@ trait QueriesAgenda {
 	 * One agenda view relative to $nowUtc, with its order: upcoming (holding a slot, not yet
 	 * ended) and pending ascending; past (ended) newest first; all = not-yet-ended first in
 	 * start order, then ended newest first.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query  The query to add to.
+	 * @param string       $view   One of BookingFilters::VIEWS.
+	 * @param string       $nowUtc Current UTC time, Y-m-d H:i:s.
+	 * @return QueryBuilder
 	 */
 	public static function scopeInView( QueryBuilder $query, string $view, string $nowUtc ): QueryBuilder {
 		switch ( $view ) {
@@ -89,12 +118,28 @@ trait QueriesAgenda {
 		}
 	}
 
-	/** Bookings of one service; null keeps every service. */
+	/**
+	 * Bookings of one service; null keeps every service.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query         The query to add to.
+	 * @param int|null     $bookingTypeId Id of the service.
+	 * @return QueryBuilder
+	 */
 	public static function scopeOfType( QueryBuilder $query, ?int $bookingTypeId ): QueryBuilder {
 		return $query->when( null !== $bookingTypeId, static fn ( $q ) => $q->where( 'booking_type_id', $bookingTypeId ) );
 	}
 
-	/** The admin agenda's filters and view order; the list, its export and locate all use it. */
+	/**
+	 * The admin agenda's filters and view order; the list, its export and locate all use it.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder   $query   The query to add to.
+	 * @param BookingFilters $filters What to include.
+	 * @return QueryBuilder
+	 */
 	public static function scopeFiltered( QueryBuilder $query, BookingFilters $filters ): QueryBuilder {
 		return $query->inView( $filters->view, $filters->nowUtc )
 			->status( (string) $filters->status )
@@ -106,6 +151,10 @@ trait QueriesAgenda {
 	/**
 	 * Header and tab counts over the whole calendar, ignoring any filter.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $nowUtc Current UTC time, Y-m-d H:i:s.
+	 * @param Period $today  The current business-local day.
 	 * @return array{upcoming:int, today:int, pending:int, all:int}
 	 */
 	public static function agendaSummary( string $nowUtc, Period $today ): array {
@@ -131,6 +180,13 @@ trait QueriesAgenda {
 	/**
 	 * The page of the filtered list that holds booking $id, or null when the view is `all`
 	 * or the booking is not in the match.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int            $id      Id of the record.
+	 * @param BookingFilters $filters What to include.
+	 * @param int            $perPage Rows per page.
+	 * @return int|null
 	 */
 	public static function pageOf( int $id, BookingFilters $filters, int $perPage ): ?int {
 		if ( ! in_array( $filters->view, [ 'upcoming', 'pending', 'past' ], true ) ) {

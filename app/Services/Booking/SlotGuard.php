@@ -22,7 +22,18 @@ use Techimium\SoloBooking\Core\Database\DB;
  */
 class SlotGuard {
 
-	private const LOCK         = 'booking';
+	/**
+	 * Name of the database lock.
+	 *
+	 * @since 1.0.0
+	 */
+	private const LOCK = 'booking';
+
+	/**
+	 * Seconds to wait for the lock.
+	 *
+	 * @since 1.0.0
+	 */
 	private const LOCK_TIMEOUT = 5;
 
 	/**

@@ -11,12 +11,35 @@ use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\App\Support\Money;
 use Techimium\SoloBooking\Core\Support\Csv;
 
+/**
+ * The clients CSV.
+ *
+ * @since 1.0.0
+ */
 class ClientExport {
 
+	/**
+	 * Rows handled per batch.
+	 *
+	 * @since 1.0.0
+	 */
 	private const CHUNK = 500;
 
+	/**
+	 * Reads clients.
+	 *
+	 * @since 1.0.0
+	 * @var ClientService
+	 */
 	private ClientService $clients;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param ClientService $clients Reads clients.
+	 */
 	public function __construct( ClientService $clients ) {
 		$this->clients = $clients;
 	}
@@ -24,6 +47,9 @@ class ClientExport {
 	/**
 	 * Every client the directory matches, in its order.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param ClientFilters $filters What to include.
 	 * @return array{filename: string, csv: string, count: int}
 	 */
 	public function csv( ClientFilters $filters ): array {
@@ -54,11 +80,25 @@ class ClientExport {
 		];
 	}
 
+	/**
+	 * Shorten a local time to the minute.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string|null $local Local time, Y-m-d H:i:s.
+	 * @return string
+	 */
 	private function date( ?string $local ): string {
 		return null === $local ? '' : substr( $local, 0, 16 );
 	}
 
-	/** @return string[] */
+	/**
+	 * Get the column titles.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string[]
+	 */
 	private function header(): array {
 		return [
 			__( 'Client', 'solo-booking' ),

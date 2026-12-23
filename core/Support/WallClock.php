@@ -9,12 +9,26 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Business wall-clock times as minutes from local midnight. An end of midnight is stored as
  * `23:59:59` (or `24:00`) and reads as 1440, so the last hour of the day stays bookable.
+ *
+ * @since 1.0.0
  */
 final class WallClock {
 
+	/**
+	 * Minutes in a day.
+	 *
+	 * @since 1.0.0
+	 */
 	public const MIDNIGHT = 1440;
 
-	/** @param mixed $time `H:i` or `H:i:s`. Null when it is not a time of day. */
+	/**
+	 * Convert a time of day to minutes, null when it is not valid.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $time `H:i` or `H:i:s`. Null when it is not a time of day.
+	 * @return int|null
+	 */
 	public static function minutes( $time ): ?int {
 		if ( ! is_string( $time ) || ! preg_match( '/^(\d{2}):(\d{2})(?::(\d{2}))?$/', $time, $parts ) ) {
 			return null;
@@ -34,7 +48,9 @@ final class WallClock {
 	 * One day's `{start, end}` ranges as sorted minute pairs, or null when any range is
 	 * malformed, empty or overlaps another.
 	 *
-	 * @param mixed $ranges
+	 * @since 1.0.0
+	 *
+	 * @param mixed $ranges Ranges of [start, end] in minutes.
 	 * @return array<int, array{0:int,1:int}>|null
 	 */
 	public static function ranges( $ranges ): ?array {

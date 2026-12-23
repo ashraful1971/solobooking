@@ -10,10 +10,20 @@ use Techimium\SoloBooking\App\DTOs\ManagedBooking;
 use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\Core\Http\JsonResource;
 
-/** A booking as its customer sees it. */
+/**
+ * A booking as its customer sees it.
+ *
+ * @since 1.0.0
+ */
 class ManagedBookingResource extends JsonResource {
 
-	/** Get the fields to send. */
+	/**
+	 * Get the fields to send.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array
+	 */
 	public function toArray(): array {
 		/** @var ManagedBooking $managed */
 		$managed = $this->resource;

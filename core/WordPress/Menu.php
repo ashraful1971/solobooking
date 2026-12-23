@@ -6,13 +6,31 @@ namespace Techimium\SoloBooking\Core\WordPress;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * An entry in the WordPress admin menu.
+ *
+ * @since 1.0.0
+ */
 abstract class Menu {
 
+	/**
+	 * Entry at the top level.
+	 *
+	 * @since 1.0.0
+	 */
 	const MAIN_MENU = 'main-menu';
-	const SUB_MENU  = 'sub-menu';
+
+	/**
+	 * Entry below another one.
+	 *
+	 * @since 1.0.0
+	 */
+	const SUB_MENU = 'sub-menu';
 
 	/**
 	 * Type of menu: 'main-menu' or 'sub-menu'.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -21,12 +39,16 @@ abstract class Menu {
 	/**
 	 * Page title shown on the menu page.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return string
 	 */
 	abstract public function pageTitle(): string;
 
 	/**
 	 * Menu title shown in the sidebar.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -35,6 +57,8 @@ abstract class Menu {
 	/**
 	 * Capability required to access this menu.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return string
 	 */
 	abstract public function capability(): string;
@@ -42,12 +66,16 @@ abstract class Menu {
 	/**
 	 * Unique slug for this menu.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return string
 	 */
 	abstract public function menuSlug(): string;
 
 	/**
 	 * Callback function to render the page.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return callable
 	 */
@@ -58,6 +86,8 @@ abstract class Menu {
 	/**
 	 * Optional icon for main menu.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return string|null
 	 */
 	public function icon(): ?string {
@@ -66,6 +96,8 @@ abstract class Menu {
 
 	/**
 	 * Optional menu position.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return int|null
 	 */
@@ -76,6 +108,8 @@ abstract class Menu {
 	/**
 	 * Parent menu slug (for submenu).
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return string|null
 	 */
 	public function parentSlug(): ?string {
@@ -84,6 +118,8 @@ abstract class Menu {
 
 	/**
 	 * Add the menu to WordPress admin.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */

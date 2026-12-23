@@ -14,13 +14,25 @@ use Techimium\SoloBooking\App\Support\StripeKeys;
 
 /**
  * Which payment methods the owner currently offers customers.
+ *
+ * @since 1.0.0
  */
 class PaymentSettings {
 
-	/** Stripe rejects charges below this many minor units. */
+	/**
+	 * Stripe rejects charges below this many minor units.
+	 *
+	 * @since 1.0.0
+	 */
 	public const MIN_CARD_CHARGE = 50;
 
-	/** Cash ("pay at the appointment") is on unless the owner switches it off. */
+	/**
+	 * Cash ("pay at the appointment") is on unless the owner switches it off.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
 	public function acceptsCash(): bool {
 		return '0' !== (string) Option::get( OptionName::ACCEPT_CASH );
 	}
@@ -30,6 +42,10 @@ class PaymentSettings {
 	 * nothing ever approves a paid booking, so the customer would be charged for a
 	 * slot that is released again after the hold expires. Keys from different modes
 	 * (test and live) cannot take a payment either.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
 	 */
 	public function acceptsCard(): bool {
 		$publishable = (string) Option::get( OptionName::STRIPE_PUBLISHABLE_KEY );
@@ -41,7 +57,13 @@ class PaymentSettings {
 			&& ! StripeKeys::modesDiffer( $publishable, $secret );
 	}
 
-	/** No way to pay while an active service asks for money: customers cannot book it online. */
+	/**
+	 * No way to pay while an active service asks for money: customers cannot book it online.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
 	public function blocksPaidServices(): bool {
 		if ( $this->acceptsCash() || $this->acceptsCard() ) {
 			return false;
@@ -56,7 +78,13 @@ class PaymentSettings {
 		return false;
 	}
 
-	/** Lower-case ISO currency code, as Stripe reports it. */
+	/**
+	 * Lower-case ISO currency code, as Stripe reports it.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function currency(): string {
 		return strtolower( BusinessProfile::currency() );
 	}

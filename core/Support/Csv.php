@@ -6,15 +6,28 @@ namespace Techimium\SoloBooking\Core\Support;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Builds CSV files that are safe to open in a spreadsheet.
+ *
+ * @since 1.0.0
+ */
 final class Csv {
 
+	/**
+	 * Marks the file as UTF-8 for Excel.
+	 *
+	 * @since 1.0.0
+	 */
 	const BOM = "\xEF\xBB\xBF";
 
 	/**
 	 * RFC 4180 CSV with a UTF-8 BOM. Cells that a spreadsheet would run as a formula get a leading apostrophe.
 	 *
-	 * @param string[]   $header
-	 * @param array[]    $rows
+	 * @since 1.0.0
+	 *
+	 * @param string[] $header Column titles.
+	 * @param array[]  $rows   Rows of cells.
+	 * @return string
 	 */
 	public static function build( array $header, array $rows ): string {
 		$lines = [];
@@ -25,7 +38,14 @@ final class Csv {
 		return self::BOM . implode( "\r\n", $lines ) . "\r\n";
 	}
 
-	/** @param mixed $value */
+	/**
+	 * Quote a value and disarm one that a spreadsheet would run as a formula.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $value Content of the cell.
+	 * @return string
+	 */
 	private static function cell( $value ): string {
 		$text = (string) $value;
 

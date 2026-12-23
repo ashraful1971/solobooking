@@ -13,14 +13,28 @@ defined( 'ABSPATH' ) || exit;
  */
 trait AggregatesRows {
 
-	/** @return array */
-	public function pluck( string $column ) {
+	/**
+	 * Get the values of one column.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $column Column name.
+	 * @return array
+	 */
+	public function pluck( string $column ): array {
 		$this->assertIdentifier( $column );
 
 		return (array) $this->fetch( 'get_col', ( clone $this )->plain()->select( [ $column ] )->toSql() );
 	}
 
-	/** @return array<string,int> Row count per distinct value of $column. */
+	/**
+	 * Count rows per value of a column.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $column Column name.
+	 * @return array<string,int> Row count per distinct value of $column.
+	 */
 	public function countBy( string $column ): array {
 		$this->assertIdentifier( $column );
 
@@ -36,11 +50,25 @@ trait AggregatesRows {
 		return $counts;
 	}
 
+	/**
+	 * Check whether any row matches.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
 	public function exists(): bool {
 		return $this->count() > 0;
 	}
 
-	/** Rows matching; for a grouped or having() query, the number of resulting rows. */
+	/**
+	 * Rows matching; for a grouped or having() query, the number of resulting rows.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $column Column name.
+	 * @return int
+	 */
 	public function count( string $column = '*' ): int {
 		if ( empty( $this->groupBys ) && empty( $this->havings ) ) {
 			return (int) $this->aggregate( 'COUNT', $column );
@@ -51,27 +79,61 @@ trait AggregatesRows {
 		return (int) $this->fetch( 'get_var', 'SELECT COUNT(*) FROM (' . $inner . ') AS sb_groups;' );
 	}
 
-	/** @return string|null */
+	/**
+	 * Add up a column.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $column Column name.
+	 * @return string|null
+	 */
 	public function sum( string $column ) {
 		return $this->aggregate( 'SUM', $column );
 	}
 
-	/** @return string|null */
+	/**
+	 * Get the average of a column.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $column Column name.
+	 * @return string|null
+	 */
 	public function avg( string $column ) {
 		return $this->aggregate( 'AVG', $column );
 	}
 
-	/** @return string|null */
+	/**
+	 * Get the highest value of a column.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $column Column name.
+	 * @return string|null
+	 */
 	public function max( string $column ) {
 		return $this->aggregate( 'MAX', $column );
 	}
 
-	/** @return string|null */
+	/**
+	 * Get the lowest value of a column.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $column Column name.
+	 * @return string|null
+	 */
 	public function min( string $column ) {
 		return $this->aggregate( 'MIN', $column );
 	}
 
-	/** A copy without the select extras (counts, raw aggregates), for scalar aggregates. */
+	/**
+	 * A copy without the select extras (counts, raw aggregates), for scalar aggregates.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return self
+	 */
 	private function plain(): self {
 		$this->selectRaw  = [];
 		$this->withCounts = [];
@@ -79,7 +141,14 @@ trait AggregatesRows {
 		return $this;
 	}
 
-	/** A copy ignoring limit/offset (and ordering when $keepOrder is false). */
+	/**
+	 * A copy ignoring limit/offset (and ordering when $keepOrder is false).
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param bool $keepOrder Whether to keep the order.
+	 * @return self
+	 */
 	private function unpaged( bool $keepOrder = false ): self {
 		$copy           = clone $this;
 		$copy->limit    = null;
@@ -89,7 +158,15 @@ trait AggregatesRows {
 		return $copy;
 	}
 
-	/** @return mixed */
+	/**
+	 * Run an SQL function over the matching rows.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $aggregate SQL function.
+	 * @param string $column    Column name.
+	 * @return mixed
+	 */
 	private function aggregate( string $aggregate, string $column ) {
 		if ( '*' !== $column ) {
 			$this->assertIdentifier( $column );

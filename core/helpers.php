@@ -18,6 +18,10 @@ use Techimium\SoloBooking\Core\Foundation\Application;
  *   app( MyService::class )         → resolved MyService instance
  *   app( MyService::class, [...] )  → resolved with primitive overrides
  *
+ * @since 1.0.0
+ *
+ * @param string|null $abstract   Class or interface name.
+ * @param array       $parameters Constructor arguments by name, overriding what the container would pass.
  * @return mixed
  */
 function app( ?string $abstract = null, array $parameters = [] ) {

@@ -16,10 +16,31 @@ use Techimium\SoloBooking\App\Support\Fonts;
 use Techimium\SoloBooking\Core\WordPress\Shortcode;
 use function Techimium\SoloBooking\app;
 
+/**
+ * The [solo-booking] shortcode.
+ *
+ * @since 1.0.0
+ */
 class BookingForm extends Shortcode {
 
-	protected $name = 'solo-booking';
+	/**
+	 * Name of the shortcode.
+	 *
+	 * @since 1.0.0
+	 * @var string
+	 */
+	protected string $name = 'solo-booking';
 
+	/**
+	 * Load the form's script and render the element it mounts on.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed  $attributes   Shortcode attributes; `design` is the only one.
+	 * @param string $content      Text between the opening and closing tag.
+	 * @param string $shortcodeTag Name of the shortcode.
+	 * @return string
+	 */
 	public function callback( $attributes, string $content = '', string $shortcodeTag = '' ) {
 		$attributes = shortcode_atts( [ 'design' => '' ], is_array( $attributes ) ? $attributes : [], $this->name );
 		$design     = $this->design( $attributes['design'] );
@@ -99,7 +120,10 @@ class BookingForm extends Shortcode {
 	 * The visitor form design: an owner's unsaved preview (`sb_design_preview`, never stored),
 	 * else the block or shortcode `design`, else the saved option, else the fallback.
 	 *
-	 * @param mixed $override
+	 * @since 1.0.0
+	 *
+	 * @param mixed $override Design asked for by the block or shortcode.
+	 * @return string
 	 */
 	public function design( $override = null ): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview for administrators.

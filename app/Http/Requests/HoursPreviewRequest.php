@@ -17,11 +17,23 @@ use Techimium\SoloBooking\Core\Support\WallClock;
 /**
  * Unsaved hours from the Settings draft: weekly ranges, staged date entries, saved
  * entries being removed and the local dates to show.
+ *
+ * @since 1.0.0
  */
 class HoursPreviewRequest extends FormRequest {
 
+	/**
+	 * Most dates in one preview.
+	 *
+	 * @since 1.0.0
+	 */
 	public const MAX_DATES = 31;
 
+	/**
+	 * Weekday names, Sunday first.
+	 *
+	 * @since 1.0.0
+	 */
 	private const DAYS = [ 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ];
 
 	/**
@@ -102,7 +114,11 @@ class HoursPreviewRequest extends FormRequest {
 	}
 
 	/**
-	 * @param mixed $range
+	 * Convert a range to minutes.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $range Range as it was sent: `{start, end}`.
 	 * @return array{0:int,1:int} Start and end minutes, 1440 = midnight.
 	 */
 	private function range( $range ): array {
@@ -116,11 +132,26 @@ class HoursPreviewRequest extends FormRequest {
 		return [ $start, $end ];
 	}
 
+	/**
+	 * Count the days from the first date to the last.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $dates Dates, Y-m-d.
+	 * @return int
+	 */
 	private function spanDays( array $dates ): int {
 		return (int) ( new DateTimeImmutable( $dates[0] ) )->diff( new DateTimeImmutable( (string) end( $dates ) ) )->days + 1;
 	}
 
-	/** @param mixed $date */
+	/**
+	 * Check a date.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $date Date as it was sent.
+	 * @return string
+	 */
 	private function date( $date ): string {
 		$parsed = is_string( $date ) ? DateTimeImmutable::createFromFormat( '!Y-m-d', $date ) : false;
 
@@ -131,7 +162,14 @@ class HoursPreviewRequest extends FormRequest {
 		return $date;
 	}
 
-	/** @throws ValidationException */
+	/**
+	 * Reject the request.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 * @throws ValidationException
+	 */
 	private function fail(): void {
 		throw new ValidationException( esc_html__( 'The hours to preview are not valid.', 'solo-booking' ) );
 	}

@@ -10,10 +10,20 @@ use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\Core\Http\JsonResource;
 
-/** The dashboard's opening data: today, what is next, and what needs the owner. */
+/**
+ * The dashboard's opening data: today, what is next, and what needs the owner.
+ *
+ * @since 1.0.0
+ */
 class DashboardSummaryResource extends JsonResource {
 
-	/** Get the fields to send. */
+	/**
+	 * Get the fields to send.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array
+	 */
 	public function toArray(): array {
 		$summary = $this->resource;
 

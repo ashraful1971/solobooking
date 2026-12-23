@@ -17,18 +17,45 @@ use Techimium\SoloBooking\Core\Support\WallClock;
 /**
  * The hours the owner works on each local day: weekly hours, replaced by custom ("open")
  * hours for a date, minus time off. Notice, advance limits and bookings are not applied.
+ *
+ * @since 1.0.0
  */
 class BusinessHours {
 
+	/**
+	 * Weekday names, Sunday first.
+	 *
+	 * @since 1.0.0
+	 */
 	private const DAYS = [ 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ];
 
+	/**
+	 * Knows the business timezone.
+	 *
+	 * @since 1.0.0
+	 * @var TimezoneService
+	 */
 	private TimezoneService $tz;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param TimezoneService $tz Knows the business timezone.
+	 */
 	public function __construct( TimezoneService $tz ) {
 		$this->tz = $tz;
 	}
 
-	/** @return array<string, array<int, array{start: string, end: string}>> Local date => windows (`H:i`), empty when closed. */
+	/**
+	 * Get the working hours of each day.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Period $range Days to cover.
+	 * @return array<string, array<int, array{start: string, end: string}>> Local date => windows (`H:i`), empty when closed.
+	 */
 	public function windowsFor( Period $range ): array {
 		$sources = $this->sources( $range );
 		$weekly  = [];
@@ -44,9 +71,12 @@ class BusinessHours {
 	 * The same projection for unsaved settings: draft weekly hours, staged date entries
 	 * added and saved entries about to be removed skipped.
 	 *
-	 * @param array<string, array<int, array{0:int,1:int}>>                 $weekly Weekday => [start, end] minutes.
+	 * @since 1.0.0
+	 *
+	 * @param Period                                                       $range  Days to cover.
+	 * @param array<string, array<int, array{0:int,1:int}>>                $weekly Weekday => [start, end] minutes.
 	 * @param array<int, array{type:string,date:string,start:int,end:int}> $staged Local date entries, minutes.
-	 * @param int[]                                                         $skip   Saved exception ids.
+	 * @param int[]                                                        $skip   Saved exception ids.
 	 * @return array<string, array<int, array{start: string, end: string}>>
 	 */
 	public function preview( Period $range, array $weekly, array $staged, array $skip ): array {
@@ -72,7 +102,10 @@ class BusinessHours {
 	 * weekday (the default week when none are saved), and custom hours ("open") and time off
 	 * ("blocked") per local date. The booking form's slots and the projections above both read it.
 	 *
-	 * @param int[] $skip Saved exception ids to leave out.
+	 * @since 1.0.0
+	 *
+	 * @param Period $range Days to cover.
+	 * @param int[]  $skip  Saved exception ids to leave out.
 	 * @return array{weekly: array<string, array<int, array{start: string, end: string}>>, open: array<string, array<int, array{0: string, 1: string}>>, blocked: array<string, array<int, array{0: string, 1: string}>>}
 	 */
 	public function sources( Period $range, array $skip = [] ): array {
@@ -99,6 +132,17 @@ class BusinessHours {
 		return $sources;
 	}
 
+	/**
+	 * Work out the hours of each day from the weekly hours and exceptions.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Period $range   Days to cover.
+	 * @param array  $weekly  Weekday => ranges of [start, end] in minutes.
+	 * @param array  $sources Bookings and exceptions that change the hours.
+	 * @param array  $staged  Exceptions that are not saved yet.
+	 * @return array
+	 */
 	private function project( Period $range, array $weekly, array $sources, array $staged ): array {
 		$open    = self::toMinutes( $sources['open'] );
 		$blocked = self::toMinutes( $sources['blocked'] );
@@ -129,7 +173,13 @@ class BusinessHours {
 		return $result;
 	}
 
-	/** @return array<string, array<int, array{start: string, end: string}>> */
+	/**
+	 * Get the saved weekly hours.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string, array<int, array{start: string, end: string}>>
+	 */
 	private function weekly(): array {
 		$stored = json_decode( (string) Option::get( OptionName::AVAILABILITY ), true );
 		$hours  = [];
@@ -153,7 +203,14 @@ class BusinessHours {
 		return $hours;
 	}
 
-	/** Per-date `H:i:s` pairs as minute pairs. */
+	/**
+	 * Per-date `H:i:s` pairs as minute pairs.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $byDate Date => list of ranges.
+	 * @return array
+	 */
 	private static function toMinutes( array $byDate ): array {
 		foreach ( $byDate as $date => $spans ) {
 			$byDate[ $date ] = array_map( static fn ( array $span ) => [ self::minutes( $span[0] ), self::minutes( $span[1] ) ], $spans );
@@ -162,6 +219,14 @@ class BusinessHours {
 		return $byDate;
 	}
 
+	/**
+	 * Join ranges that touch or overlap.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $ranges Ranges of [start, end] in minutes.
+	 * @return array
+	 */
 	private function merge( array $ranges ): array {
 		usort( $ranges, static fn ( array $a, array $b ) => $a[0] <=> $b[0] );
 		$merged = [];
@@ -179,6 +244,15 @@ class BusinessHours {
 		return $merged;
 	}
 
+	/**
+	 * Take blocked ranges out of open ones.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $windows Open ranges of [start, end] in minutes.
+	 * @param array $blocks  Ranges to take away, [start, end] in minutes.
+	 * @return array
+	 */
 	private function subtract( array $windows, array $blocks ): array {
 		foreach ( $blocks as $block ) {
 			$next = [];
@@ -198,10 +272,26 @@ class BusinessHours {
 		return $windows;
 	}
 
+	/**
+	 * Convert a time of day to minutes since midnight.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $time Time of day, H:i or H:i:s.
+	 * @return int
+	 */
 	private static function minutes( string $time ): int {
 		return WallClock::minutes( $time ) ?? 0;
 	}
 
+	/**
+	 * Convert minutes since midnight to a time of day.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $minutes Minutes since midnight.
+	 * @return string
+	 */
 	private static function clock( int $minutes ): string {
 		return sprintf( '%02d:%02d', intdiv( $minutes, 60 ), $minutes % 60 );
 	}

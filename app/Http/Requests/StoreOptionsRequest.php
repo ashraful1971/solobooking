@@ -16,13 +16,25 @@ use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use Techimium\SoloBooking\Core\Http\FormRequest;
 use Techimium\SoloBooking\Core\Support\WallClock;
 
-/** Settings to store. Names that are not editable are ignored. */
+/**
+ * Settings to store. Names that are not editable are ignored.
+ *
+ * @since 1.0.0
+ */
 class StoreOptionsRequest extends FormRequest {
 
-	/** Settings holding a number of hours. */
+	/**
+	 * Settings holding a number of hours.
+	 *
+	 * @since 1.0.0
+	 */
 	private const HOURS = [ OptionName::REMINDER_HOURS, OptionName::CANCEL_CUTOFF_HOURS ];
 
-	/** Whole-number booking rules => [min, max]: notice in hours, advance in days, buffers in minutes. */
+	/**
+	 * Whole-number booking rules => [min, max]: notice in hours, advance in days, buffers in minutes.
+	 *
+	 * @since 1.0.0
+	 */
 	private const RULE_LIMITS = [
 		OptionName::MIN_NOTICE    => [ 0, 720 ],
 		OptionName::MAX_ADVANCE   => [ 1, 366 ],
@@ -30,17 +42,31 @@ class StoreOptionsRequest extends FormRequest {
 		OptionName::BUFFER_AFTER  => [ 0, 240 ],
 	];
 
-	/** Weekday names used in the weekly hours. */
+	/**
+	 * Weekday names used in the weekly hours.
+	 *
+	 * @since 1.0.0
+	 */
 	private const DAYS = [ 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ];
 
-	/** Longest email subject kept. */
+	/**
+	 * Longest email subject kept.
+	 *
+	 * @since 1.0.0
+	 */
 	private const EMAIL_SUBJECT_MAX = 200;
 
-	/** Longest email message kept. */
+	/**
+	 * Longest email message kept.
+	 *
+	 * @since 1.0.0
+	 */
 	private const EMAIL_MESSAGE_MAX = 2000;
 
 	/**
 	 * Get the editable names; their values are checked in prepareForValidation().
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return array<string,string[]>
 	 */
@@ -50,6 +76,8 @@ class StoreOptionsRequest extends FormRequest {
 
 	/**
 	 * Get the sanitizers.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return array<string,callable>
 	 */
@@ -66,6 +94,9 @@ class StoreOptionsRequest extends FormRequest {
 	/**
 	 * Check every value as it was sent, so a rejected request changes nothing.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
 	 * @throws ValidationException When a value is not allowed; carries one message per field.
 	 */
 	protected function prepareForValidation(): void {
@@ -131,7 +162,10 @@ class StoreOptionsRequest extends FormRequest {
 	 * Amounts have two minor digits everywhere, so only those currencies can be chosen. A value
 	 * already stored before this check is kept when it is sent back unchanged.
 	 *
-	 * @param mixed $value
+	 * @since 1.0.0
+	 *
+	 * @param mixed $value The value as it was sent.
+	 * @return bool
 	 */
 	private function isAllowedCurrency( $value ): bool {
 		if ( ! is_string( $value ) ) {
@@ -143,7 +177,16 @@ class StoreOptionsRequest extends FormRequest {
 		return isset( Money::SYMBOLS[ $code ] ) || strtoupper( (string) Option::get( OptionName::CURRENCY ) ) === $code;
 	}
 
-	/** @param mixed $value */
+	/**
+	 * Check for a whole number between two limits.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $value The value as it was sent.
+	 * @param int   $min   Smallest allowed value.
+	 * @param int   $max   Largest allowed value.
+	 * @return bool
+	 */
 	private function isWholeNumberWithin( $value, int $min, int $max ): bool {
 		if ( is_int( $value ) ) {
 			$value = (string) $value;
@@ -155,7 +198,10 @@ class StoreOptionsRequest extends FormRequest {
 	/**
 	 * Weekday => list of `{start, end}` ranges (JSON or decoded); a missing day is closed.
 	 *
-	 * @param mixed $value
+	 * @since 1.0.0
+	 *
+	 * @param mixed $value The value as it was sent.
+	 * @return bool
 	 */
 	private function isWeeklyHours( $value ): bool {
 		$hours = is_string( $value ) ? json_decode( $value, true ) : $value;
@@ -172,7 +218,14 @@ class StoreOptionsRequest extends FormRequest {
 		return true;
 	}
 
-	/** @param mixed $value */
+	/**
+	 * Check for an email address or an empty value.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $value The value as it was sent.
+	 * @return bool
+	 */
 	private function isEmailOrEmpty( $value ): bool {
 		$value = is_string( $value ) ? trim( $value ) : null;
 
@@ -183,7 +236,10 @@ class StoreOptionsRequest extends FormRequest {
 	 * The booking form only follows a redirect to this site, so anything else is
 	 * refused here instead of being saved and silently ignored.
 	 *
-	 * @param mixed $url
+	 * @since 1.0.0
+	 *
+	 * @param mixed $url The address as it was sent.
+	 * @return bool
 	 */
 	private function isSiteUrlOrEmpty( $url ): bool {
 		$url = is_string( $url ) ? trim( $url ) : '';
@@ -202,7 +258,11 @@ class StoreOptionsRequest extends FormRequest {
 	/**
 	 * Turn a value into the string that is stored.
 	 *
-	 * @param mixed $value The value as it was sent.
+	 * @since 1.0.0
+	 *
+	 * @param string $key   One of the OptionName constants or an email text.
+	 * @param mixed  $value The value as it was sent.
+	 * @return string
 	 */
 	private function clean( string $key, $value ): string {
 		if ( is_array( $value ) ) {

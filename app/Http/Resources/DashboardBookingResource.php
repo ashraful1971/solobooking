@@ -11,10 +11,20 @@ use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use Techimium\SoloBooking\Core\Http\JsonResource;
 use function Techimium\SoloBooking\app;
 
-/** A booking on the dashboard, with how long it blocks the calendar. */
+/**
+ * A booking on the dashboard, with how long it blocks the calendar.
+ *
+ * @since 1.0.0
+ */
 class DashboardBookingResource extends JsonResource {
 
-	/** Get the fields to send. */
+	/**
+	 * Get the fields to send.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array
+	 */
 	public function toArray(): array {
 		/** @var Booking $booking */
 		$booking = $this->resource;

@@ -13,8 +13,19 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Pagination {
 
+	/**
+	 * Rows per page when none is asked for.
+	 *
+	 * @since 1.0.0
+	 */
 	public const DEFAULT_PER_PAGE = 10;
-	public const MAX_PER_PAGE     = 100;
+
+	/**
+	 * Most rows per page.
+	 *
+	 * @since 1.0.0
+	 */
+	public const MAX_PER_PAGE = 100;
 
 	/**
 	 * Page number, from 1.

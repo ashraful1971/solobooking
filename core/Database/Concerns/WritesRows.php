@@ -18,6 +18,9 @@ trait WritesRows {
 	/**
 	 * Insert a row.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $data Values by column.
 	 * @return int|false The new row's id.
 	 * @throws Exception
 	 */
@@ -34,6 +37,11 @@ trait WritesRows {
 	}
 
 	/**
+	 * Change every matching row.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $data Values by column.
 	 * @return int|false Rows affected.
 	 * @throws Exception
 	 */
@@ -59,6 +67,10 @@ trait WritesRows {
 	}
 
 	/**
+	 * Delete every matching row.
+	 *
+	 * @since 1.0.0
+	 *
 	 * @return int|false Rows deleted.
 	 * @throws Exception
 	 */
@@ -68,7 +80,14 @@ trait WritesRows {
 		return $this->write( 'DELETE FROM ' . $this->table );
 	}
 
-	/** An update/delete with no condition would hit every row. */
+	/**
+	 * An update/delete with no condition would hit every row.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $action What is being done, for the message.
+	 * @return void
+	 */
 	protected function assertScoped( string $action ): void {
 		if ( empty( $this->wheres ) && empty( $this->orWheres ) && empty( $this->betweens ) ) {
 			/* translators: %s = "update" or "delete" */
@@ -76,7 +95,15 @@ trait WritesRows {
 		}
 	}
 
-	/** @return int|false */
+	/**
+	 * Run an UPDATE or DELETE.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $head   Statement up to its conditions.
+	 * @param array  $values Values for placeholders in the head.
+	 * @return int|false
+	 */
 	private function write( string $head, array $values = [] ) {
 		$sql      = $this->compile( $head );
 		$bindings = array_merge( $values, $this->bindings );
@@ -89,10 +116,26 @@ trait WritesRows {
 		return $result;
 	}
 
+	/**
+	 * Keep the columns the model allows.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $data     Values by column.
+	 * @param bool  $creating Whether a new row is written.
+	 * @return array
+	 */
 	private function writable( array $data, bool $creating = false ): array {
 		return $this->model ? $this->model::forStorage( $data, $creating ) : $data;
 	}
 
+	/**
+	 * Tell the model its table changed.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
 	private function written(): void {
 		if ( $this->model ) {
 			$this->model::written();

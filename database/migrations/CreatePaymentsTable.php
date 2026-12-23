@@ -8,10 +8,28 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\Core\Database\Migration;
 
+/**
+ * The table of payments.
+ *
+ * @since 1.0.0
+ */
 class CreatePaymentsTable extends Migration {
 
+	/**
+	 * Table without the WordPress prefix.
+	 *
+	 * @since 1.0.0
+	 * @var string
+	 */
 	protected string $tableName = 'sb_payments';
 
+	/**
+	 * Create or change the table.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
 	public function up(): void {
 		global $wpdb;
 
@@ -39,6 +57,13 @@ class CreatePaymentsTable extends Migration {
 		$this->addTable( $sql );
 	}
 
+	/**
+	 * Drop the table.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
 	public function down(): void {
 		$this->dropTable( $this->getTableName() );
 	}

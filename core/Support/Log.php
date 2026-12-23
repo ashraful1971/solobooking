@@ -6,17 +6,42 @@ namespace Techimium\SoloBooking\Core\Support;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Writes to the plugin's log file.
+ *
+ * @since 1.0.0
+ */
 class Log {
 
+	/**
+	 * Log a problem.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $msg Text to log.
+	 * @return void
+	 */
 	public static function error( $msg ): void {
 		self::write( 'Error', $msg );
 	}
 
+	/**
+	 * Log a detail that helps to find a problem.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $msg Text to log.
+	 * @return void
+	 */
 	public static function debug( $msg ): void {
 		self::write( 'Debug', $msg );
 	}
 
-	/** Stores the per-install random log-filename suffix (see logFileName()). */
+	/**
+	 * Stores the per-install random log-filename suffix (see logFileName()).
+	 *
+	 * @since 1.0.0
+	 */
 	private const FILENAME_OPTION = 'solo_booking_log_suffix';
 
 	/**
@@ -24,7 +49,11 @@ class Log {
 	 * updates, unlike the plugin directory), falling back to PHP's error_log when the
 	 * directory is not writable (e.g. locked-down hosting).
 	 *
-	 * @param mixed $msg
+	 * @since 1.0.0
+	 *
+	 * @param string $level 'error' or 'debug'.
+	 * @param mixed  $msg   Text to log.
+	 * @return void
 	 */
 	private static function write( string $level, $msg ): void {
 		if ( is_array( $msg ) ) {
@@ -64,6 +93,10 @@ class Log {
 	 * scraped by a generic crawler on a host that doesn't honor .htaccess. Generated
 	 * once and persisted in wp_options (not the plugin's own sb_options table, which
 	 * may not exist yet the first time this runs) so it's stable across requests.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
 	 */
 	private static function logFileName(): string {
 		$suffix = get_option( self::FILENAME_OPTION );

@@ -10,8 +10,18 @@ use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Core\Contracts\Action;
 
+/**
+ * Stores the settings a new site starts with.
+ *
+ * @since 1.0.0
+ */
 class SeedDefaultOptions implements Action {
 
+	/**
+	 * Setting => value.
+	 *
+	 * @since 1.0.0
+	 */
 	private const DEFAULTS = [
 		OptionName::BUSINESS_TIMEZONE     => '',
 		OptionName::TIMEZONE_MODE         => 'business',
@@ -25,7 +35,14 @@ class SeedDefaultOptions implements Action {
 		OptionName::CANCEL_CUTOFF_HOURS   => '24',
 	];
 
-	public function handle() {
+	/**
+	 * Store each setting that has no value yet.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
+	public function handle(): void {
 		foreach ( self::DEFAULTS as $name => $value ) {
 			if ( Option::get( $name ) === null ) {
 				$actual = $name === OptionName::BUSINESS_TIMEZONE ? wp_timezone_string() : $value;

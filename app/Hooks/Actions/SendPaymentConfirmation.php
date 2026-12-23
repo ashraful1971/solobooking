@@ -15,17 +15,41 @@ use function Techimium\SoloBooking\app;
 /**
  * Send the booking emails once an online payment has completed — the point at
  * which a card booking actually becomes confirmed.
+ *
+ * @since 1.0.0
  */
 class SendPaymentConfirmation extends Hook {
 
+	/**
+	 * Get the WordPress hook to listen to.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function getName(): string {
 		return HookName::PAYMENT_COMPLETED;
 	}
 
+	/**
+	 * Get the hook type.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function getType(): string {
 		return self::ACTION;
 	}
 
+	/**
+	 * Email the owner and the client.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed ...$args Arguments the hook passes.
+	 * @return void
+	 */
 	public function handle( ...$args ): void {
 		$booking = $args[0] ?? null;
 		if ( ! $booking ) {

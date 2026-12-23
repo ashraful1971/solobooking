@@ -21,17 +21,44 @@ use Throwable;
 /**
  * The owner's Stripe connection. Secrets never leave the server: the status carries flags only,
  * and a failed check reports a fixed sentence, never Stripe's own message (it can quote the key).
+ *
+ * @since 1.0.0
  */
 class StripeConnection {
 
+	/**
+	 * Events the webhook must receive.
+	 *
+	 * @since 1.0.0
+	 */
 	public const WEBHOOK_EVENTS = [ 'payment_intent.succeeded', 'charge.refunded' ];
 
+	/**
+	 * Reads the payment settings.
+	 *
+	 * @since 1.0.0
+	 * @var PaymentSettings
+	 */
 	private PaymentSettings $settings;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param PaymentSettings $settings Reads the settings.
+	 */
 	public function __construct( PaymentSettings $settings ) {
 		$this->settings = $settings;
 	}
 
+	/**
+	 * Get what the Settings screen shows about the connection.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array
+	 */
 	public function status(): array {
 		$publishable = (string) Option::get( OptionName::STRIPE_PUBLISHABLE_KEY );
 		$secret      = (string) Option::get( OptionName::STRIPE_SECRET_KEY );
@@ -50,7 +77,13 @@ class StripeConnection {
 		];
 	}
 
-	/** Proves the saved secret key authenticates. An unsuccessful check is a result, not an error. */
+	/**
+	 * Proves the saved secret key authenticates. An unsuccessful check is a result, not an error.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array
+	 */
 	public function check(): array {
 		$secret = (string) Option::get( OptionName::STRIPE_SECRET_KEY );
 		if ( '' === $secret ) {
@@ -83,10 +116,26 @@ class StripeConnection {
 		];
 	}
 
+	/**
+	 * Forget the keys.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
 	public function disconnect(): void {
 		Option::query()->whereIn( 'name', StripeKeys::FIELDS )->delete();
 	}
 
+	/**
+	 * Build the result of an unsuccessful check.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string         $error What went wrong.
+	 * @param Throwable|null $e     The exception, when there is one.
+	 * @return array
+	 */
 	private function failed( string $error, ?Throwable $e = null ): array {
 		if ( null !== $e ) {
 			Log::error(
@@ -106,6 +155,14 @@ class StripeConnection {
 		];
 	}
 
+	/**
+	 * Get the translated text for a failed check.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $error What went wrong.
+	 * @return string
+	 */
 	private function message( string $error ): string {
 		switch ( $error ) {
 			case 'missing_keys':

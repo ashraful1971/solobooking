@@ -8,40 +8,102 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Models\Booking;
 
-/** A client: the bookings that share an email, with the contact details of the newest one. */
+/**
+ * A client: the bookings that share an email, with the contact details of the newest one.
+ *
+ * @since 1.0.0
+ */
 final class Client {
 
-	/** Name on the newest booking. */
+	/**
+	 * Name on the newest booking.
+	 *
+	 * @since 1.0.0
+	 * @var string
+	 */
 	public string $name;
 
-	/** Email on the newest booking. */
+	/**
+	 * Email on the newest booking.
+	 *
+	 * @since 1.0.0
+	 * @var string
+	 */
 	public string $email;
 
-	/** Phone on the newest booking, null when it has none. */
+	/**
+	 * Phone on the newest booking, null when it has none.
+	 *
+	 * @since 1.0.0
+	 * @var string|null
+	 */
 	public ?string $phone;
 
-	/** Bookings, expired ones left out. */
+	/**
+	 * Bookings, expired ones left out.
+	 *
+	 * @since 1.0.0
+	 * @var int
+	 */
 	public int $bookingsCount;
 
-	/** Money paid, in minor units. */
+	/**
+	 * Money paid, in minor units.
+	 *
+	 * @since 1.0.0
+	 * @var int
+	 */
 	public int $totalPaid;
 
-	/** Whether at least two bookings were confirmed. */
+	/**
+	 * Whether at least two bookings were confirmed.
+	 *
+	 * @since 1.0.0
+	 * @var bool
+	 */
 	public bool $isReturning;
 
-	/** Local start of the first booking. */
+	/**
+	 * Local start of the first booking.
+	 *
+	 * @since 1.0.0
+	 * @var string|null
+	 */
 	public ?string $firstBooking;
 
-	/** Local start of the last booking before now. */
+	/**
+	 * Local start of the last booking before now.
+	 *
+	 * @since 1.0.0
+	 * @var string|null
+	 */
 	public ?string $lastBooking;
 
-	/** Local start of the next booking. */
+	/**
+	 * Local start of the next booking.
+	 *
+	 * @since 1.0.0
+	 * @var string|null
+	 */
 	public ?string $nextBooking;
 
-	/** Service that "Book again" offers; set on the profile only. */
+	/**
+	 * Service that "Book again" offers; set on the profile only.
+	 *
+	 * @since 1.0.0
+	 * @var int|null
+	 */
 	public ?int $rebookTypeId;
 
-	/** Constructor. */
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking  $group        A row of Booking::scopeClients().
+	 * @param Booking  $newest       The client's newest booking.
+	 * @param int|null $rebookTypeId Service that "Book again" offers.
+	 */
 	public function __construct( Booking $group, Booking $newest, ?int $rebookTypeId = null ) {
 		$this->name          = (string) $newest->name;
 		$this->email         = (string) $newest->email;

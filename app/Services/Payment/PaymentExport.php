@@ -16,19 +16,44 @@ use Techimium\SoloBooking\App\Support\Money;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use Techimium\SoloBooking\Core\Support\Csv;
 
-/** The payments CSV: every payment the list matches, in its order. */
+/**
+ * The payments CSV: every payment the list matches, in its order.
+ *
+ * @since 1.0.0
+ */
 class PaymentExport {
 
-	/** Rows read per query. */
+	/**
+	 * Rows read per query.
+	 *
+	 * @since 1.0.0
+	 */
 	private const CHUNK = 500;
 
-	/** Runs the query the list uses. */
+	/**
+	 * Runs the query the list uses.
+	 *
+	 * @since 1.0.0
+	 * @var PaymentReport
+	 */
 	private PaymentReport $report;
 
-	/** Converts payment times to the business timezone. */
+	/**
+	 * Converts payment times to the business timezone.
+	 *
+	 * @since 1.0.0
+	 * @var TimezoneService
+	 */
 	private TimezoneService $tz;
 
-	/** Constructor. */
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param PaymentReport   $report Runs the query the list uses.
+	 * @param TimezoneService $tz     Knows the business timezone.
+	 */
 	public function __construct( PaymentReport $report, TimezoneService $tz ) {
 		$this->report = $report;
 		$this->tz     = $tz;
@@ -37,6 +62,9 @@ class PaymentExport {
 	/**
 	 * Build the file.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param PaymentFilters $filters What to include.
 	 * @return array{filename: string, csv: string, count: int}
 	 * @throws ValidationException When the period is not valid.
 	 */
@@ -63,6 +91,10 @@ class PaymentExport {
 	/**
 	 * Build the cells of one payment.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param Payment $payment  The payment.
+	 * @param string  $currency ISO currency code.
 	 * @return array<int,int|string|null>
 	 */
 	private function row( Payment $payment, string $currency ): array {
@@ -88,6 +120,8 @@ class PaymentExport {
 	/**
 	 * Get the column titles.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return string[]
 	 */
 	private function header(): array {
@@ -108,7 +142,14 @@ class PaymentExport {
 		];
 	}
 
-	/** Get the translated name of a display state. */
+	/**
+	 * Get the translated name of a display state.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $state One of Payment::STATES.
+	 * @return string
+	 */
 	private function stateLabel( string $state ): string {
 		switch ( $state ) {
 			case PaymentStatus::COMPLETED:

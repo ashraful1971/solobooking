@@ -10,10 +10,28 @@ use Techimium\SoloBooking\Core\Database\Migration;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- schema migrations run DDL directly
 
+/**
+ * The table of bookings.
+ *
+ * @since 1.0.0
+ */
 class CreateBookingsTable extends Migration {
 
+	/**
+	 * Table without the WordPress prefix.
+	 *
+	 * @since 1.0.0
+	 * @var string
+	 */
 	protected string $tableName = 'sb_bookings';
 
+	/**
+	 * Create or change the table.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
 	public function up(): void {
 		global $wpdb;
 
@@ -61,10 +79,28 @@ class CreateBookingsTable extends Migration {
 		$this->addForeignKey( 'fk_bookings_payment', 'payment_id', $wpdb->prefix . 'sb_payments', 'SET NULL' );
 	}
 
+	/**
+	 * Drop the table.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
 	public function down(): void {
 		$this->dropTable( $this->getTableName() );
 	}
 
+	/**
+	 * Add a foreign key unless it exists; dbDelta cannot.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $name     Name of the constraint.
+	 * @param string $column   Column name.
+	 * @param string $refTable Table that is referred to, with prefix.
+	 * @param string $onDelete What happens to the row when the other one is deleted.
+	 * @return void
+	 */
 	private function addForeignKey( string $name, string $column, string $refTable, string $onDelete ): void {
 		global $wpdb;
 

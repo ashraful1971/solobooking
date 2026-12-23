@@ -9,10 +9,20 @@ defined( 'ABSPATH' ) || exit;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\Core\Http\JsonResource;
 
-/** A booking in a client's history. */
+/**
+ * A booking in a client's history.
+ *
+ * @since 1.0.0
+ */
 class ClientBookingResource extends JsonResource {
 
-	/** Get the fields to send. */
+	/**
+	 * Get the fields to send.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array
+	 */
 	public function toArray(): array {
 		/** @var Booking $booking */
 		$booking = $this->resource;

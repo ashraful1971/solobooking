@@ -18,23 +18,45 @@ use RuntimeException;
  * Supports: interface binding, singletons, pre-built instances, and
  * constructor auto-wiring via reflection. Extend as new capabilities
  * are needed — the five public methods are the stable contract.
+ *
+ * @since 1.0.0
  */
 class Container {
 
-	/** @var array<string, array{concrete: Closure|string, shared: bool}> */
+	/**
+	 * Name => how to create it.
+	 *
+	 * @since 1.0.0
+	 * @var array<string,
+	 */
 	protected array $bindings = [];
 
-	/** @var array<string, mixed> */
+	/**
+	 * Name => object that is reused.
+	 *
+	 * @since 1.0.0
+	 * @var array<string,
+	 */
 	protected array $instances = [];
 
-	/** @var list<string> — tracks in-progress resolutions for cycle detection */
+	/**
+	 * Names being created, to detect circular dependencies.
+	 *
+	 * @since 1.0.0
+	 * @var list<string>
+	 */
 	protected array $building = [];
 
 	/**
 	 * Register a binding. $concrete may be a class name or a factory closure.
 	 * Omit $concrete to bind a class to itself (useful for singletons).
 	 *
-	 * @param Closure|string|null $concrete
+	 * @since 1.0.0
+	 *
+	 * @param string              $abstract Class or interface name.
+	 * @param Closure|string|null $concrete Class name or factory, null for the abstract itself.
+	 * @param bool                $shared   Whether one instance is reused.
+	 * @return void
 	 */
 	public function bind( string $abstract, $concrete = null, bool $shared = false ): void {
 		$this->bindings[ $abstract ] = [
@@ -47,7 +69,11 @@ class Container {
 	 * Register a shared (singleton) binding.
 	 * The first resolution is cached; subsequent calls return the same instance.
 	 *
-	 * @param Closure|string|null $concrete
+	 * @since 1.0.0
+	 *
+	 * @param string              $abstract Class or interface name.
+	 * @param Closure|string|null $concrete Class name or factory, null for the abstract itself.
+	 * @return void
 	 */
 	public function singleton( string $abstract, $concrete = null ): void {
 		$this->bind( $abstract, $concrete, true );
@@ -56,7 +82,11 @@ class Container {
 	/**
 	 * Register an already-constructed instance as a permanent singleton.
 	 *
-	 * @param mixed $instance
+	 * @since 1.0.0
+	 *
+	 * @param string $abstract Class or interface name.
+	 * @param mixed  $instance The object.
+	 * @return void
 	 */
 	public function instance( string $abstract, $instance ): void {
 		$this->instances[ $abstract ] = $instance;
@@ -64,6 +94,11 @@ class Container {
 
 	/**
 	 * Return true when the abstract has a binding or a stored instance.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $abstract Class or interface name.
+	 * @return bool
 	 */
 	public function bound( string $abstract ): bool {
 		return isset( $this->bindings[ $abstract ] ) || isset( $this->instances[ $abstract ] );
@@ -77,6 +112,10 @@ class Container {
 	 *   2. Explicit binding (concrete class or factory closure)
 	 *   3. Auto-wiring: reflect $abstract directly if no binding exists
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $abstract   Class or interface name.
+	 * @param array  $parameters Constructor arguments by name, overriding what the container would pass.
 	 * @return mixed
 	 */
 	public function make( string $abstract, array $parameters = [] ) {
@@ -109,7 +148,12 @@ class Container {
 	// ── Internals ────────────────────────────────────────────────────────────
 
 	/**
-	 * @param Closure|string $concrete
+	 * Create an object.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Closure|string $concrete   Class name or factory, null for the abstract itself.
+	 * @param array          $parameters Constructor arguments by name, overriding what the container would pass.
 	 * @return mixed
 	 */
 	protected function build( $concrete, array $parameters ) {
@@ -142,7 +186,13 @@ class Container {
 	}
 
 	/**
-	 * @param \ReflectionParameter[] $params
+	 * Get the arguments for a constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param \ReflectionParameter[] $params    The constructor's parameters.
+	 * @param array                  $overrides Arguments by name.
+	 * @return array
 	 */
 	protected function resolveDependencies( array $params, array $overrides ): array {
 		$resolved = [];

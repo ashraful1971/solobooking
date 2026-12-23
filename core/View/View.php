@@ -8,13 +8,36 @@ defined( 'ABSPATH' ) || exit;
 
 use Exception;
 
+/**
+ * Renders PHP templates, preferring a copy in the theme.
+ *
+ * @since 1.0.0
+ */
 class View {
 
+	/**
+	 * Folder of the plugin's views.
+	 *
+	 * @since 1.0.0
+	 * @var mixed
+	 */
 	protected static $pluginViewBasePath = null;
-	protected static $themeViewBasePath  = null;
+
+	/**
+	 * Folder of the theme's copies.
+	 *
+	 * @since 1.0.0
+	 * @var mixed
+	 */
+	protected static $themeViewBasePath = null;
 
 	/**
 	 * Set the base path for plugin views.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $path Path of the file.
+	 * @return void
 	 */
 	public static function setPluginPath( string $path ): void {
 		static::$pluginViewBasePath = rtrim( $path, '/' );
@@ -22,6 +45,11 @@ class View {
 
 	/**
 	 * Set the base path for theme views (override support).
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $path Path of the file.
+	 * @return void
 	 */
 	public static function setThemePath( string $path ): void {
 		static::$themeViewBasePath = rtrim( $path, '/' );
@@ -29,6 +57,8 @@ class View {
 
 	/**
 	 * Render a view using dot notation (e.g., "components.button").
+	 *
+	 * @since 1.0.0
 	 *
 	 * @param string $view Template path in dot notation.
 	 * @param array  $data Data to pass to the view.
@@ -45,6 +75,15 @@ class View {
 		return static::loadTemplate( $path, $data );
 	}
 
+	/**
+	 * Include a template with its variables.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $__path Path of the view.
+	 * @param array  $__data Variables for the view.
+	 * @return string
+	 */
 	private static function loadTemplate( string $__path, array $__data ): string {
 		ob_start();
 		foreach ( $__data as $__key => $__val ) {
@@ -57,6 +96,12 @@ class View {
 
 	/**
 	 * Helper to alias make().
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $view Name with dots for folders, e.g. `emails.booking_update`.
+	 * @param array  $data Variables for the view.
+	 * @return string
 	 */
 	public static function render( string $view, array $data = [] ): string {
 		return static::make( $view, $data );
@@ -64,6 +109,11 @@ class View {
 
 	/**
 	 * Resolve full file path from dot-notation view.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $view Name with dots for folders.
+	 * @return string
 	 */
 	protected static function resolveViewPath( string $view ): string {
 		$relativePath = str_replace( '.', '/', $view ) . '.php';

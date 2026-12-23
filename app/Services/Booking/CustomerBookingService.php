@@ -17,25 +17,70 @@ use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 
 /**
  * What a customer can see and do with their own booking, found by manage token.
+ *
+ * @since 1.0.0
  */
 class CustomerBookingService {
 
+	/**
+	 * Creates and reads manage links.
+	 *
+	 * @since 1.0.0
+	 * @var ManageLinks
+	 */
 	private ManageLinks $links;
+
+	/**
+	 * Changes bookings.
+	 *
+	 * @since 1.0.0
+	 * @var BookingService
+	 */
 	private BookingService $bookings;
+
+	/**
+	 * Reads what clients may do themselves.
+	 *
+	 * @since 1.0.0
+	 * @var SelfServiceSettings
+	 */
 	private SelfServiceSettings $settings;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param ManageLinks         $links    Creates and reads manage links.
+	 * @param BookingService      $bookings The bookings.
+	 * @param SelfServiceSettings $settings Reads the settings.
+	 */
 	public function __construct( ManageLinks $links, BookingService $bookings, SelfServiceSettings $settings ) {
 		$this->links    = $links;
 		$this->bookings = $bookings;
 		$this->settings = $settings;
 	}
 
-	/** @throws ModelNotFoundException */
+	/**
+	 * Get the booking a manage link opens.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $token Token from the manage link.
+	 * @return ManagedBooking
+	 * @throws ModelNotFoundException
+	 */
 	public function view( string $token ): ManagedBooking {
 		return $this->describe( $this->findOrFail( $token ) );
 	}
 
 	/**
+	 * Cancel the booking a manage link opens.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $token Token from the manage link.
+	 * @return ManagedBooking
 	 * @throws ModelNotFoundException
 	 * @throws ValidationException
 	 */
@@ -66,6 +111,14 @@ class CustomerBookingService {
 		return $this->describe( Booking::findOrFail( $booking->id ) );
 	}
 
+	/**
+	 * Find the booking a token belongs to.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $token Token from the manage link.
+	 * @return Booking
+	 */
 	private function findOrFail( string $token ): Booking {
 		$booking = $this->links->find( $token );
 
@@ -76,6 +129,14 @@ class CustomerBookingService {
 		return $booking;
 	}
 
+	/**
+	 * Check whether it is early enough to cancel.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @return bool
+	 */
 	private function beforeCutoff( Booking $booking ): bool {
 		$utc    = new DateTimeZone( 'UTC' );
 		$latest = ( new DateTimeImmutable( (string) $booking->start_utc, $utc ) )->modify( '-' . $this->settings->cancelCutoffHours() . ' hours' );
@@ -83,7 +144,14 @@ class CustomerBookingService {
 		return new DateTimeImmutable( 'now', $utc ) < $latest;
 	}
 
-	/** Add what the customer may still do to a booking. */
+	/**
+	 * Add what the customer may still do to a booking.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @return ManagedBooking
+	 */
 	private function describe( Booking $booking ): ManagedBooking {
 		return new ManagedBooking(
 			$booking,

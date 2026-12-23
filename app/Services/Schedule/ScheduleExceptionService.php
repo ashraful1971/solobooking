@@ -15,12 +15,35 @@ use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 /**
  * The owner's one-off time off / extra opening hours, entered as a business-local
  * date (+ optional times) and stored as a UTC interval.
+ *
+ * @since 1.0.0
  */
 class ScheduleExceptionService {
 
+	/**
+	 * Knows the business timezone.
+	 *
+	 * @since 1.0.0
+	 * @var TimezoneService
+	 */
 	private TimezoneService $tz;
+
+	/**
+	 * Computes free times.
+	 *
+	 * @since 1.0.0
+	 * @var SlotService
+	 */
 	private SlotService $slotService;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param TimezoneService $tz          Knows the business timezone.
+	 * @param SlotService     $slotService Computes free times.
+	 */
 	public function __construct( TimezoneService $tz, SlotService $slotService ) {
 		$this->tz          = $tz;
 		$this->slotService = $slotService;
@@ -29,6 +52,8 @@ class ScheduleExceptionService {
 	/**
 	 * List every exception, soonest first.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return ScheduleException[]
 	 */
 	public function all(): array {
@@ -36,6 +61,12 @@ class ScheduleExceptionService {
 	}
 
 	/**
+	 * Add time off or extra hours.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param ScheduleExceptionData $data The exception to add.
+	 * @return ScheduleException
 	 * @throws ValidationException
 	 */
 	public function create( ScheduleExceptionData $data ): ScheduleException {
@@ -56,6 +87,14 @@ class ScheduleExceptionService {
 		return $exception;
 	}
 
+	/**
+	 * Remove an exception.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $id Id of the record.
+	 * @return void
+	 */
 	public function delete( int $id ): void {
 		ScheduleException::findOrFail( $id )->delete();
 		$this->slotService->flushCache();
@@ -65,6 +104,9 @@ class ScheduleExceptionService {
 	 * Resolve a business-local date (+ optional times) to a UTC [start, end] pair.
 	 * With no times the whole local day is used.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param ScheduleExceptionData $data The exception to add.
 	 * @return array{0: string, 1: string}
 	 * @throws ValidationException
 	 */

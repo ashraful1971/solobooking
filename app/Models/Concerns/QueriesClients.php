@@ -21,6 +21,12 @@ trait QueriesClients {
 	 * `confirmed_count`, `last_booking` / `next_booking` (slot-holding bookings only),
 	 * `first_booking`, the newest booking's id as `latest_id` and name as `client_name`, and
 	 * `activity_utc`. Filter with having(), page with paginate().
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query The query to add to.
+	 * @param string|null  $now   Moment to count as now, null for the current time.
+	 * @return QueryBuilder
 	 */
 	public static function scopeClients( QueryBuilder $query, ?string $now = null ): QueryBuilder {
 		$now = $now ?? gmdate( 'Y-m-d H:i:s' );
@@ -43,6 +49,10 @@ trait QueriesClients {
 	/**
 	 * A client's last (before $now) or next (from $now) slot-holding start, as an aggregate.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $which 'last' or 'next'.
+	 * @param string $now   Moment to count as now, null for the current time.
 	 * @return array{0: string, 1: array} SQL and its bindings.
 	 */
 	private static function slotDate( string $which, string $now ): array {
@@ -55,12 +65,26 @@ trait QueriesClients {
 		return [ $sql, array_merge( [ $now ], $holding ) ];
 	}
 
-	/** Clients with at least two confirmed bookings. Use after clients(). */
+	/**
+	 * Clients with at least two confirmed bookings. Use after clients().
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query The query to add to.
+	 * @return QueryBuilder
+	 */
 	public static function scopeReturning( QueryBuilder $query ): QueryBuilder {
 		return $query->having( 'confirmed_count', '>=', 2 );
 	}
 
-	/** Clients with no upcoming slot-holding booking. Use after clients(). */
+	/**
+	 * Clients with no upcoming slot-holding booking. Use after clients().
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query The query to add to.
+	 * @return QueryBuilder
+	 */
 	public static function scopeWithoutNextBooking( QueryBuilder $query ): QueryBuilder {
 		return $query->having( 'next_booking', null );
 	}
@@ -68,6 +92,12 @@ trait QueriesClients {
 	/**
 	 * Clients with a booking whose name, email or phone contains $term; a term without letters
 	 * also matches the phone's digits ("5550101" finds "(555) 010-1"). Use after clients().
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query The query to add to.
+	 * @param string       $term  Text to look for.
+	 * @return QueryBuilder
 	 */
 	public static function scopeClientMatching( QueryBuilder $query, string $term ): QueryBuilder {
 		$term = trim( $term );
@@ -95,6 +125,16 @@ trait QueriesClients {
 	 * The Clients directory: clients( $now ) searched, filtered (all|returning|unbooked) and
 	 * sorted (CLIENT_SORTABLE keys; default nearest next booking first). Clients without a
 	 * last/next booking are last in both directions; ties go by name, then newest record.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query     The query to add to.
+	 * @param string       $search    Text to look for in name, email and phone.
+	 * @param string       $filter    'all', 'returning' or 'unbooked'.
+	 * @param string       $sort      A key of Booking::CLIENT_SORTABLE.
+	 * @param string       $direction 'asc' or 'desc'.
+	 * @param string|null  $now       Moment to count as now, null for the current time.
+	 * @return QueryBuilder
 	 */
 	public static function scopeClientDirectory( QueryBuilder $query, string $search, string $filter, string $sort, string $direction, ?string $now = null ): QueryBuilder {
 		$now = $now ?? gmdate( 'Y-m-d H:i:s' );

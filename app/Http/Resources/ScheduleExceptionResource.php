@@ -13,10 +13,20 @@ use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
 use Techimium\SoloBooking\Core\Http\JsonResource;
 use function Techimium\SoloBooking\app;
 
-/** Time off or extra hours, in business-local time. */
+/**
+ * Time off or extra hours, in business-local time.
+ *
+ * @since 1.0.0
+ */
 class ScheduleExceptionResource extends JsonResource {
 
-	/** Get the fields to send. */
+	/**
+	 * Get the fields to send.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array
+	 */
 	public function toArray(): array {
 		/** @var ScheduleException $exception */
 		$exception = $this->resource;

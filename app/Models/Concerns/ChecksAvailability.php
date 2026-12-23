@@ -22,6 +22,13 @@ trait ChecksAvailability {
 	 * ['Y-m-d' => [['H:i:s', 'H:i:s', buffer_minutes], ...]], where buffer_minutes is
 	 * the booking type's own buffer (0 when it has none). $excludeId leaves one booking out
 	 * (the one being edited).
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int      $month     Month, 1-12.
+	 * @param int      $year      Four-digit year.
+	 * @param int|null $excludeId Booking to ignore, e.g. the one being moved.
+	 * @return array
 	 */
 	public static function getBookedSlotsForMonth( int $month, int $year, ?int $excludeId = null ): array {
 		$firstDay = sprintf( '%04d-%02d-01 00:00:00', $year, $month );
@@ -52,11 +59,14 @@ trait ChecksAvailability {
 	 * after its end, and the proposed window holds $bufferMinutes after its own end, so
 	 * two bookings collide when [start, end + buffer) ranges overlap.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @param DateTimeImmutable $start         Start of the proposed slot (any timezone; converted to UTC internally).
 	 * @param DateTimeImmutable $end           End of the proposed slot.
 	 * @param int|null          $excludeId     Booking ID to exclude (used when updating an existing booking).
 	 * @param int               $bufferMinutes Buffer the proposed booking keeps after its end.
 	 * @param int               $defaultBuffer Buffer for existing bookings whose type has none.
+	 * @return bool
 	 */
 	public static function isBooked( DateTimeImmutable $start, DateTimeImmutable $end, ?int $excludeId = null, int $bufferMinutes = 0, int $defaultBuffer = 0 ): bool {
 		$utc           = new DateTimeZone( 'UTC' );

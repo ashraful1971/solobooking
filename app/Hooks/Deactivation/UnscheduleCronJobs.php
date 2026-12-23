@@ -10,9 +10,21 @@ use Techimium\SoloBooking\App\Hooks\Actions\ExpirePendingBookings;
 use Techimium\SoloBooking\App\Hooks\Actions\SendBookingReminders;
 use Techimium\SoloBooking\Core\Contracts\Action;
 
+/**
+ * Removes the recurring events.
+ *
+ * @since 1.0.0
+ */
 class UnscheduleCronJobs implements Action {
 
-	public function handle() {
+	/**
+	 * Remove the events.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
+	public function handle(): void {
 		ExpirePendingBookings::unschedule();
 		SendBookingReminders::unschedule();
 	}

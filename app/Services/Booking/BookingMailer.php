@@ -24,22 +24,53 @@ use Techimium\SoloBooking\Core\WordPress\Mailer;
  * Builds and sends the booking emails: the owner alert, and the customer's
  * confirmation, cancellation, reschedule and reminder. Times are shown in the
  * business's timezone, plus the customer's own when it differs.
+ *
+ * @since 1.0.0
  */
 class BookingMailer {
 
-	/** Creates the customer's manage link. */
+	/**
+	 * Creates the customer's manage link.
+	 *
+	 * @since 1.0.0
+	 * @var ManageLinks
+	 */
 	private ManageLinks $links;
 
-	/** Knows where the booking form is. */
+	/**
+	 * Knows where the booking form is.
+	 *
+	 * @since 1.0.0
+	 * @var BookingPage
+	 */
 	private BookingPage $page;
 
-	/** Attaches the calendar file. */
+	/**
+	 * Attaches the calendar file.
+	 *
+	 * @since 1.0.0
+	 * @var CalendarInvite
+	 */
 	private CalendarInvite $invite;
 
-	/** Sends the email. */
+	/**
+	 * Sends the email.
+	 *
+	 * @since 1.0.0
+	 * @var Mailer
+	 */
 	private Mailer $mailer;
 
-	/** Constructor. */
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param ManageLinks    $links  Creates and reads manage links.
+	 * @param BookingPage    $page   Page number, starting at 1.
+	 * @param CalendarInvite $invite Attaches the calendar file.
+	 * @param Mailer         $mailer Sends the email.
+	 */
 	public function __construct( ManageLinks $links, BookingPage $page, CalendarInvite $invite, Mailer $mailer ) {
 		$this->links  = $links;
 		$this->page   = $page;
@@ -47,6 +78,14 @@ class BookingMailer {
 		$this->mailer = $mailer;
 	}
 
+	/**
+	 * Tell the owner about a new booking and confirm it to the client.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @return void
+	 */
 	public function notify( Booking $booking ): void {
 		if ( empty( $booking->email ) ) {
 			return;
@@ -69,6 +108,17 @@ class BookingMailer {
 		);
 	}
 
+	/**
+	 * Tell the owner about a new booking.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking     The booking.
+	 * @param string  $service     Name of the booked service, '' when it no longer exists.
+	 * @param string  $amount      Formatted amount.
+	 * @param array   $attachments Paths of files to attach.
+	 * @return void
+	 */
 	private function notifyAdmin( Booking $booking, string $service, string $amount, array $attachments ): void {
 		$body = View::render(
 			'emails.admin_booking_notification',
@@ -89,6 +139,17 @@ class BookingMailer {
 		);
 	}
 
+	/**
+	 * Confirm a booking to the client.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking     The booking.
+	 * @param string  $service     Name of the booked service, '' when it no longer exists.
+	 * @param string  $amount      Formatted amount.
+	 * @param array   $attachments Paths of files to attach.
+	 * @return void
+	 */
 	private function notifyCustomer( Booking $booking, string $service, string $amount, array $attachments ): void {
 		$vars = $this->placeholders( $booking, $service );
 		$body = View::render(
@@ -114,7 +175,14 @@ class BookingMailer {
 		);
 	}
 
-	/** Confirmation to the customer only, even when the owner switched the automatic one off. */
+	/**
+	 * Confirm a booking to the client only, even when the owner switched the automatic email off.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @return void
+	 */
 	public function notifyCustomerOnly( Booking $booking ): void {
 		$service = $this->serviceName( $booking );
 		$amount  = $this->money( (int) $booking->amount );
@@ -128,6 +196,15 @@ class BookingMailer {
 		);
 	}
 
+	/**
+	 * Tell the client a booking was cancelled, and the owner when the client did it.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking    The booking.
+	 * @param bool    $byCustomer Whether the customer cancelled it themselves.
+	 * @return void
+	 */
 	public function sendCancelled( Booking $booking, bool $byCustomer ): void {
 		$service = $this->serviceName( $booking );
 
@@ -178,6 +255,12 @@ class BookingMailer {
 	/**
 	 * A card payment succeeded for a booking that could not be approved: tell the
 	 * owner to refund it in Stripe, and the customer that the business will.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking    The booking.
+	 * @param int     $paidAmount Amount paid, in minor units.
+	 * @return void
 	 */
 	public function sendPaymentConflict( Booking $booking, int $paidAmount ): void {
 		$service  = $this->serviceName( $booking );
@@ -231,6 +314,14 @@ class BookingMailer {
 		$this->sendUpdate( $email, $booking, $service );
 	}
 
+	/**
+	 * Tell the client about a new time.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @return void
+	 */
 	public function sendRescheduled( Booking $booking ): void {
 		if ( empty( $booking->email ) ) {
 			return;
@@ -260,6 +351,14 @@ class BookingMailer {
 		);
 	}
 
+	/**
+	 * Remind the client of a booking.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @return void
+	 */
 	public function sendReminder( Booking $booking ): void {
 		if ( empty( $booking->email ) ) {
 			return;
@@ -282,7 +381,15 @@ class BookingMailer {
 		$this->sendUpdate( $email, $booking, $service );
 	}
 
-	/** @return array<string, string> placeholder name => value */
+	/**
+	 * Get the values for the placeholders in the owner's texts.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @param string  $service Name of the booked service, '' when it no longer exists.
+	 * @return array<string, string> placeholder name => value
+	 */
 	private function placeholders( Booking $booking, string $service ): array {
 		return [
 			'customer_name' => (string) $booking->name,
@@ -292,7 +399,14 @@ class BookingMailer {
 		];
 	}
 
-	/** @return array<string, string> label => value, in the business timezone and (when different) the customer's. */
+	/**
+	 * Get the time in the business timezone and, when different, the client's.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @return array<string, string> label => value, in the business timezone and (when different) the customer's.
+	 */
 	private function whenRows( Booking $booking ): array {
 		$utc      = new DateTimeZone( 'UTC' );
 		$start    = ( new DateTimeImmutable( (string) $booking->start_utc, $utc ) )->getTimestamp();
@@ -313,10 +427,26 @@ class BookingMailer {
 		return $rows;
 	}
 
+	/**
+	 * Check whether a booking has begun.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @return bool
+	 */
 	private function hasStarted( Booking $booking ): bool {
 		return strtotime( (string) $booking->start_utc . ' UTC' ) < time();
 	}
 
+	/**
+	 * Get a timezone, UTC when the name is unknown.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $name IANA timezone name.
+	 * @return DateTimeZone
+	 */
 	private function zone( string $name ): DateTimeZone {
 		try {
 			return new DateTimeZone( $name );
@@ -325,10 +455,26 @@ class BookingMailer {
 		}
 	}
 
+	/**
+	 * Get the client's manage link.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @return string|null
+	 */
 	private function manageUrl( Booking $booking ): ?string {
 		return $this->links->url( $booking );
 	}
 
+	/**
+	 * Get the name of the booked service.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @return string
+	 */
 	private function serviceName( Booking $booking ): string {
 		if ( empty( $booking->booking_type_id ) ) {
 			return '';
@@ -339,11 +485,28 @@ class BookingMailer {
 		return $type ? (string) $type->name : '';
 	}
 
+	/**
+	 * Format an amount in the business currency.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $cents Amount in minor units.
+	 * @return string
+	 */
 	private function money( int $cents ): string {
 		return Money::format( $cents, BusinessProfile::currency() );
 	}
 
-	/** Render and send an update, with the booking's service and time. */
+	/**
+	 * Render and send an update, with the booking's service and time.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param BookingUpdateEmail $email   Email address.
+	 * @param Booking            $booking The booking.
+	 * @param string             $service Name of the booked service, '' when it no longer exists.
+	 * @return void
+	 */
 	private function sendUpdate( BookingUpdateEmail $email, Booking $booking, string $service ): void {
 		$rows = [];
 		if ( '' !== $service ) {

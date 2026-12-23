@@ -13,11 +13,26 @@ use Techimium\SoloBooking\Core\Database\Migration;
  * owner time-off / holidays (type=block), custom hours for a day (type=open),
  * and — later — imported Google Calendar busy events (source=google). Intervals
  * are stored in UTC, consistent with bookings.
+ *
+ * @since 1.0.0
  */
 class CreateScheduleExceptionsTable extends Migration {
 
+	/**
+	 * Table without the WordPress prefix.
+	 *
+	 * @since 1.0.0
+	 * @var string
+	 */
 	protected string $tableName = 'sb_schedule_exceptions';
 
+	/**
+	 * Create or change the table.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
 	public function up(): void {
 		global $wpdb;
 
@@ -42,6 +57,13 @@ class CreateScheduleExceptionsTable extends Migration {
 		$this->addTable( $sql );
 	}
 
+	/**
+	 * Drop the table.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
 	public function down(): void {
 		$this->dropTable( $this->getTableName() );
 	}

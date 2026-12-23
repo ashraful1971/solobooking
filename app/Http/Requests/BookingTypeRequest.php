@@ -15,10 +15,27 @@ use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use Techimium\SoloBooking\Core\Http\FormRequest;
 use function Techimium\SoloBooking\app;
 
+/**
+ * A service to create or change.
+ *
+ * @since 1.0.0
+ */
 class BookingTypeRequest extends FormRequest {
 
+	/**
+	 * Highest price, in minor units.
+	 *
+	 * @since 1.0.0
+	 */
 	public const MAX_CENTS = 100000000;
 
+	/**
+	 * Get the translated field names.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array
+	 */
 	public function labels(): array {
 		return [
 			'name'           => __( 'Name', 'solo-booking' ),
@@ -32,6 +49,13 @@ class BookingTypeRequest extends FormRequest {
 		];
 	}
 
+	/**
+	 * Get the validation rules.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array
+	 */
 	public function rules(): array {
 		return [
 			'name'           => [ 'required', 'max:255' ],

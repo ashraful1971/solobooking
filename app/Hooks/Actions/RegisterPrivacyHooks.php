@@ -13,21 +13,56 @@ use Techimium\SoloBooking\Core\WordPress\Hook;
  * Integrates Solo Booking with WordPress's built-in personal-data export/erasure
  * framework (Tools → Export/Erase Personal Data) and suggested privacy-policy
  * content (Settings → Privacy), for the customer data stored on bookings.
+ *
+ * @since 1.0.0
  */
 class RegisterPrivacyHooks extends Hook {
 
+	/**
+	 * Id of the exporter and eraser.
+	 *
+	 * @since 1.0.0
+	 */
 	private const EXPORTER_ERASER_ID = 'solo-booking-bookings';
-	private const PER_PAGE           = 20;
 
+	/**
+	 * Bookings handled per step.
+	 *
+	 * @since 1.0.0
+	 */
+	private const PER_PAGE = 20;
+
+	/**
+	 * Get the WordPress hook to listen to.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function getName(): string {
 		return 'admin_init';
 	}
 
+	/**
+	 * Get the hook type.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function getType(): string {
 		return self::ACTION;
 	}
 
-	public function handle( ...$args ) {
+	/**
+	 * Add the privacy policy text and subscribe the exporter and eraser.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed ...$args Arguments the hook passes.
+	 * @return void
+	 */
+	public function handle( ...$args ): void {
 		add_filter( 'wp_privacy_personal_data_exporters', [ $this, 'registerExporter' ] );
 		add_filter( 'wp_privacy_personal_data_erasers', [ $this, 'registerEraser' ] );
 
@@ -38,7 +73,11 @@ class RegisterPrivacyHooks extends Hook {
 	}
 
 	/**
-	 * @param array $exporters
+	 * Add the exporter.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $exporters Registered exporters.
 	 * @return array
 	 */
 	public function registerExporter( $exporters ) {
@@ -51,7 +90,11 @@ class RegisterPrivacyHooks extends Hook {
 	}
 
 	/**
-	 * @param array $erasers
+	 * Add the eraser.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $erasers Registered erasers.
 	 * @return array
 	 */
 	public function registerEraser( $erasers ) {
@@ -64,6 +107,12 @@ class RegisterPrivacyHooks extends Hook {
 	}
 
 	/**
+	 * Export one step of a person's bookings.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $email Email address.
+	 * @param int    $page  Page number, starting at 1.
 	 * @return array{data: array, done: bool}
 	 */
 	public function exportData( string $email, int $page = 1 ): array {
@@ -123,6 +172,10 @@ class RegisterPrivacyHooks extends Hook {
 	 * "next page" of remaining matches is always at offset 0. See
 	 * Booking::findByEmail()'s docblock.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $email Email address.
+	 * @param int    $page  Page number, starting at 1.
 	 * @return array{items_removed: bool, items_retained: bool, messages: array, done: bool}
 	 */
 	public function eraseData( string $email, int $page = 1 ): array {
@@ -147,6 +200,13 @@ class RegisterPrivacyHooks extends Hook {
 		];
 	}
 
+	/**
+	 * Get the suggested privacy policy text.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	private function policyContent(): string {
 		$collection = __(
 			'When you book an appointment, we collect your name, phone number, email address, and any message you submit with your booking. This data is used to manage your appointment and to contact you about it.',

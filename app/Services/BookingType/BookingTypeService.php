@@ -14,10 +14,28 @@ use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 
+/**
+ * Reads and changes services.
+ *
+ * @since 1.0.0
+ */
 class BookingTypeService {
 
+	/**
+	 * Computes free times.
+	 *
+	 * @since 1.0.0
+	 * @var SlotService
+	 */
 	private SlotService $slotService;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param SlotService $slotService Computes free times.
+	 */
 	public function __construct( SlotService $slotService ) {
 		$this->slotService = $slotService;
 	}
@@ -63,6 +81,14 @@ class BookingTypeService {
 		return BookingType::findOrFail( $id );
 	}
 
+	/**
+	 * Add a service.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $data Checked values by column.
+	 * @return BookingType
+	 */
 	public function create( array $data ): BookingType {
 		$type = BookingType::create( $data )->assignTileColor();
 		$this->slotService->flushCache();
@@ -70,6 +96,15 @@ class BookingTypeService {
 		return $type;
 	}
 
+	/**
+	 * Change a service.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int   $id   Id of the record.
+	 * @param array $data Checked values by column.
+	 * @return BookingType
+	 */
 	public function update( int $id, array $data ): BookingType {
 		$type = BookingType::findOrFail( $id )->update( $data );
 		$this->slotService->flushCache();
@@ -81,6 +116,9 @@ class BookingTypeService {
 	 * A type with bookings is archived (active = 0) rather than deleted, so the
 	 * foreign key holds and historical bookings keep their reference.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $id Id of the record.
 	 * @return bool True when the type was archived instead of deleted.
 	 */
 	public function delete( int $id ): bool {
@@ -98,7 +136,13 @@ class BookingTypeService {
 		return $archived;
 	}
 
-	/** Whole-catalogue totals and the settings the Services screen needs next to the list. */
+	/**
+	 * Whole-catalogue totals and the settings the Services screen needs next to the list.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array
+	 */
 	public function listContext(): array {
 		return [
 			'counts'  => BookingType::counts(),

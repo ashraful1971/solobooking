@@ -13,17 +13,44 @@ use Techimium\SoloBooking\App\Shortcodes\BookingForm;
 use Techimium\SoloBooking\Core\WordPress\Hook;
 use function Techimium\SoloBooking\app;
 
+/**
+ * Adds the booking form block.
+ *
+ * @since 1.0.0
+ */
 class RegisterBlocks extends Hook {
 
+	/**
+	 * Get the WordPress hook to listen to.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function getName(): string {
 		return 'init';
 	}
 
+	/**
+	 * Get the hook type.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function getType(): string {
 		return self::ACTION;
 	}
 
-	public function handle( ...$args ) {
+	/**
+	 * Register the block and its editor data.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed ...$args Arguments the hook passes.
+	 * @return void
+	 */
+	public function handle( ...$args ): void {
 		$block = register_block_type(
 			SOLO_BOOKING_PLUGIN_PATH . 'build/blocks/booking-form',
 			[
@@ -44,7 +71,14 @@ class RegisterBlocks extends Hook {
 		}
 	}
 
-	/** The editor preview needs only the site design and where to change it: no public API calls. */
+	/**
+	 * The editor preview needs only the site design and where to change it: no public API calls.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $handle Script handle.
+	 * @return void
+	 */
 	public function localizeEditor( string $handle ): void {
 		wp_localize_script(
 			$handle,
@@ -56,7 +90,14 @@ class RegisterBlocks extends Hook {
 		);
 	}
 
-	/** @param array $attributes */
+	/**
+	 * Render the block as the shortcode does.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $attributes Block attributes; `design` is the only one.
+	 * @return string
+	 */
 	public function render( $attributes = [] ): string {
 		$design = is_array( $attributes ) && isset( $attributes['design'] ) ? $attributes['design'] : '';
 

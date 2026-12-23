@@ -16,21 +16,52 @@ use function Techimium\SoloBooking\app;
  * online (card) payment. In that case SendPaymentConfirmation takes over once
  * the payment succeeds, so a "confirmed" email is never sent before the client
  * has actually paid.
+ *
+ * @since 1.0.0
  */
 class SendBookingNotification extends Hook {
 
+	/**
+	 * Get the WordPress hook to listen to.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function getName(): string {
 		return HookName::BOOKING_CREATED;
 	}
 
+	/**
+	 * Get the hook type.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function getType(): string {
 		return self::ACTION;
 	}
 
+	/**
+	 * Get how many arguments the hook passes on.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return int
+	 */
 	public function getArgsCount(): int {
 		return 3;
 	}
 
+	/**
+	 * Email the owner and the client.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed ...$args Arguments the hook passes.
+	 * @return void
+	 */
 	public function handle( ...$args ): void {
 		$booking             = $args[0] ?? null;
 		$awaitingCardPayment = $args[1] ?? false;

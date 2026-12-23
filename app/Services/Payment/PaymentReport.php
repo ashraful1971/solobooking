@@ -22,13 +22,33 @@ use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 /**
  * The Payments screen: one filtered query shared by the list and its export, and whole-period
  * figures for the summary. Filters come from PaymentFiltersRequest.
+ *
+ * @since 1.0.0
  */
 class PaymentReport {
 
+	/**
+	 * Cash payments listed in the summary.
+	 *
+	 * @since 1.0.0
+	 */
 	private const CASH_ITEMS = 2;
 
+	/**
+	 * Knows the business timezone.
+	 *
+	 * @since 1.0.0
+	 * @var TimezoneService
+	 */
 	private TimezoneService $tz;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param TimezoneService $tz Knows the business timezone.
+	 */
 	public function __construct( TimezoneService $tz ) {
 		$this->tz = $tz;
 	}
@@ -36,6 +56,10 @@ class PaymentReport {
 	/**
 	 * A preset, `all` (first payment through today, uncapped) or a custom range.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param PaymentFilters $filters What to include.
+	 * @return Period
 	 * @throws ValidationException
 	 */
 	public function period( PaymentFilters $filters ): Period {
@@ -54,7 +78,15 @@ class PaymentReport {
 		}
 	}
 
-	/** The list's match, in its order; the export walks the same query. */
+	/**
+	 * The list's match, in its order; the export walks the same query.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param PaymentFilters $filters What to include.
+	 * @param Period         $period  Business-local days to cover.
+	 * @return QueryBuilder
+	 */
 	public function query( PaymentFilters $filters, Period $period ): QueryBuilder {
 		return Payment::query()
 			->forList()
@@ -65,7 +97,16 @@ class PaymentReport {
 			->sortBy( $filters->sort, $filters->direction );
 	}
 
-	/** @throws ValidationException */
+	/**
+	 * Get a page of payments.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param PaymentFilters $filters    What to include.
+	 * @param Pagination     $pagination Which page to return.
+	 * @return array
+	 * @throws ValidationException
+	 */
 	public function list( PaymentFilters $filters, Pagination $pagination ): array {
 		$period = $this->period( $filters );
 		$page   = $this->query( $filters, $period )
@@ -80,6 +121,10 @@ class PaymentReport {
 	/**
 	 * Whole-period figures; the list's status, method and search filters do not apply.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param PaymentFilters $filters What to include.
+	 * @return array
 	 * @throws ValidationException
 	 */
 	public function summary( PaymentFilters $filters ): array {
@@ -148,7 +193,9 @@ class PaymentReport {
 	/**
 	 * Load what a row shows from each payment's booking.
 	 *
-	 * @param Payment[] $payments
+	 * @since 1.0.0
+	 *
+	 * @param Payment[] $payments The payments.
 	 * @return Payment[] The same payments.
 	 */
 	public function withServices( array $payments ): array {

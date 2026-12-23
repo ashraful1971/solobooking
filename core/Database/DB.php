@@ -15,6 +15,8 @@ use Throwable;
  * Small database helpers for the things wpdb does not expose directly:
  * transactions and MySQL named advisory locks. Both run on wpdb's single
  * shared connection, so every query inside a callback participates.
+ *
+ * @since 1.0.0
  */
 final class DB {
 
@@ -22,6 +24,9 @@ final class DB {
 	 * Run $callback inside a transaction — commit on success, roll back on throw.
 	 * The callback's return value is passed through.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param callable $callback Receives the query to add conditions to.
 	 * @return mixed
 	 */
 	public static function transaction( callable $callback ) {
@@ -45,6 +50,11 @@ final class DB {
 	 * critical section across requests and processes. The lock is always released,
 	 * even if the callback throws.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param string   $name     Name of the lock.
+	 * @param int      $timeout  Seconds to wait.
+	 * @param callable $callback Receives the query to add conditions to.
 	 * @return mixed
 	 * @throws RuntimeException When the lock cannot be acquired within $timeout seconds.
 	 */
@@ -68,6 +78,11 @@ final class DB {
 	/**
 	 * Namespace the lock by database + table prefix so installations sharing a
 	 * MySQL server never collide. MySQL caps lock names at 64 characters.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $name Name of the lock.
+	 * @return string
 	 */
 	private static function lockName( string $name ): string {
 		global $wpdb;

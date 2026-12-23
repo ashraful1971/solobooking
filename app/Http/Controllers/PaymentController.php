@@ -28,7 +28,12 @@ class PaymentController {
 	 */
 	private PaymentReport $report;
 
-	/** Builds the CSV. */
+	/**
+	 * Builds the CSV.
+	 *
+	 * @since 1.0.0
+	 * @var PaymentExport
+	 */
 	private PaymentExport $export;
 
 	/**

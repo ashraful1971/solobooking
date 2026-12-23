@@ -6,11 +6,28 @@ namespace Techimium\SoloBooking\App\Support;
 
 defined( 'ABSPATH' ) || exit;
 
-/** The pastel tile colour of a service: assigned once, starting at its id, avoiding same-initial peers. */
+/**
+ * The pastel tile colour of a service: assigned once, starting at its id, avoiding same-initial peers.
+ *
+ * @since 1.0.0
+ */
 final class TileColor {
 
+	/**
+	 * Colours a service can have.
+	 *
+	 * @since 1.0.0
+	 */
 	public const PALETTE = [ 'peach', 'lilac', 'aqua', 'honey', 'blue', 'rose', 'mint', 'orchid' ];
 
+	/**
+	 * Get the letter shown on the tile.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $name Name of the service.
+	 * @return string
+	 */
 	public static function initial( string $name ): string {
 		$name = trim( $name );
 
@@ -24,7 +41,14 @@ final class TileColor {
 	}
 
 	/**
+	 * Choose a colour that differs from services with the same initial.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int                                              $id     Id of the record.
+	 * @param string                                           $name   Name of the service.
 	 * @param array<int,array{name:string,tile_color:?string}> $others Every other service.
+	 * @return string
 	 */
 	public static function pick( int $id, string $name, array $others ): string {
 		$size  = count( self::PALETTE );

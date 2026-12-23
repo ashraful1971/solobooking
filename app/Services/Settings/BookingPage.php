@@ -13,12 +13,25 @@ use WP_Post;
 
 /**
  * The public page that carries the booking form block or the [solo-booking] shortcode.
+ *
+ * @since 1.0.0
  */
 class BookingPage {
 
+	/**
+	 * Name of the booking form block.
+	 *
+	 * @since 1.0.0
+	 */
 	public const BLOCK = 'solo-booking/booking-form';
 
-	/** The recorded page if it is still published, else a published page that already holds the block or shortcode. */
+	/**
+	 * The recorded page if it is still published, else a published page that already holds the block or shortcode.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return WP_Post|null
+	 */
 	public function current(): ?WP_Post {
 		$page = $this->recorded();
 
@@ -46,20 +59,41 @@ class BookingPage {
 		return null;
 	}
 
+	/**
+	 * Get the page's address, the home page when there is none.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function url(): string {
 		$page = $this->recorded();
 
 		return null !== $page ? (string) get_permalink( $page ) : home_url( '/' );
 	}
 
-	/** Remember the page the form is rendered on, unless a published one is already recorded. */
+	/**
+	 * Remember the page the form is rendered on, unless a published one is already recorded.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $postId Id of the page.
+	 * @return void
+	 */
 	public function recordIfMissing( int $postId ): void {
 		if ( $postId > 0 && null === $this->recorded() ) {
 			$this->record( $postId );
 		}
 	}
 
-	/** @return array{id: int, title: string, url: string, edit_url: ?string}|null */
+	/**
+	 * Get what the admin shows about the page.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param WP_Post|null $page Page number, starting at 1.
+	 * @return array{id: int, title: string, url: string, edit_url: ?string}|null
+	 */
 	public function summary( ?WP_Post $page ): ?array {
 		if ( null === $page ) {
 			return null;
@@ -77,6 +111,8 @@ class BookingPage {
 
 	/**
 	 * Reuse the booking page or publish one; `created` says which. Serialised so two tabs make one page.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return array{created: bool, id: int, title: string, url: string, edit_url: ?string}
 	 */
@@ -112,6 +148,13 @@ class BookingPage {
 		);
 	}
 
+	/**
+	 * Get the recorded page if it is still published.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return WP_Post|null
+	 */
 	private function recorded(): ?WP_Post {
 		$id = (int) ( Option::get( OptionName::BOOKING_PAGE ) ?? 0 );
 
@@ -124,6 +167,14 @@ class BookingPage {
 		return $post && 'publish' === $post->post_status ? $post : null;
 	}
 
+	/**
+	 * Remember a page.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $postId Id of the page.
+	 * @return void
+	 */
 	private function record( int $postId ): void {
 		Option::set( OptionName::BOOKING_PAGE, (string) $postId );
 	}

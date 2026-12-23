@@ -17,18 +17,47 @@ use Techimium\SoloBooking\Core\Database\DB;
 
 /**
  * Emails each customer one reminder, `reminder_hours` before their booking starts.
+ *
+ * @since 1.0.0
  */
 class ReminderService {
 
+	/**
+	 * Reads what clients may do themselves.
+	 *
+	 * @since 1.0.0
+	 * @var SelfServiceSettings
+	 */
 	private SelfServiceSettings $settings;
+
+	/**
+	 * Sends booking emails.
+	 *
+	 * @since 1.0.0
+	 * @var BookingMailer
+	 */
 	private BookingMailer $mailer;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param SelfServiceSettings $settings Reads the settings.
+	 * @param BookingMailer       $mailer   Sends the email.
+	 */
 	public function __construct( SelfServiceSettings $settings, BookingMailer $mailer ) {
 		$this->settings = $settings;
 		$this->mailer   = $mailer;
 	}
 
-	/** @return int Reminders sent. */
+	/**
+	 * Send every reminder that is due, and return how many were sent.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return int Reminders sent.
+	 */
 	public function sendDue(): int {
 		$hours = $this->settings->reminderHours();
 
@@ -50,6 +79,14 @@ class ReminderService {
 		}
 	}
 
+	/**
+	 * Send the reminders for one lead time.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $hours Computes working hours.
+	 * @return int
+	 */
 	private function sweep( int $hours ): int {
 		$utc    = new DateTimeZone( 'UTC' );
 		$now    = new DateTimeImmutable( 'now', $utc );

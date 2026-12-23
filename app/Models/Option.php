@@ -8,22 +8,66 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\Core\Database\Model;
 
+/**
+ * A setting.
+ *
+ * @since 1.0.0
+ */
 class Option extends Model {
 
-	protected static $tableName = 'sb_options';
+	/**
+	 * Table without the WordPress prefix.
+	 *
+	 * @since 1.0.0
+	 * @var string
+	 */
+	protected static string $tableName = 'sb_options';
 
-	protected static $fillable = [ 'name', 'value' ];
+	/**
+	 * Columns that may be written; others are ignored.
+	 *
+	 * @since 1.0.0
+	 * @var string[]
+	 */
+	protected static array $fillable = [ 'name', 'value' ];
 
-	protected static $casts = [ 'id' => 'int' ];
+	/**
+	 * Types columns are converted to when read.
+	 *
+	 * @since 1.0.0
+	 * @var array<string,string>
+	 */
+	protected static array $casts = [ 'id' => 'int' ];
 
-	/** @var array<string,string|null>|null name => value, loaded once per request. */
+	/**
+	 * Name => value, loaded once per request.
+	 *
+	 * @since 1.0.0
+	 * @var array<string,string|null>|null
+	 */
 	private static $loaded = null;
 
-	/** @return string|null */
+	/**
+	 * Get a setting, null when it was never stored.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $name One of the OptionName constants.
+	 * @return string|null
+	 */
 	public static function get( string $name ) {
 		return static::values()[ $name ] ?? null;
 	}
 
+	/**
+	 * Store a setting.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $name  One of the OptionName constants.
+	 * @param string $value Text to store.
+	 * @return void
+	 */
 	public static function set( string $name, string $value ): void {
 		$record = static::query()->where( 'name', $name )->first();
 
@@ -40,16 +84,35 @@ class Option extends Model {
 		);
 	}
 
+	/**
+	 * Get the translated message shown when a record does not exist.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public static function notFoundMessage(): string {
 		return __( 'Option not found.', 'solo-booking' );
 	}
 
-	/** Every write reloads the cached table on next read. */
+	/**
+	 * Every write reloads the cached table on next read.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
 	public static function written(): void {
 		static::$loaded = null;
 	}
 
-	/** @return array<string,string|null> */
+	/**
+	 * Get every setting.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array<string,string|null>
+	 */
 	private static function values(): array {
 		if ( null === static::$loaded ) {
 			static::$loaded = [];

@@ -18,8 +18,14 @@ trait PaginatesRows {
 	/**
 	 * One page of the query. Filters, grouping and having apply before LIMIT, and `total`
 	 * covers the whole match whatever limit/offset were set earlier.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $page  Page number, starting at 1.
+	 * @param int $limit Most rows to return.
+	 * @return array
 	 */
-	public function paginate( int $page = 1, int $limit = 10 ) {
+	public function paginate( int $page = 1, int $limit = 10 ): array {
 		if ( $limit < 1 ) {
 			throw new Exception( esc_html__( 'Limit cannot be less than 1', 'solo-booking' ) );
 		}
@@ -31,7 +37,17 @@ trait PaginatesRows {
 		return static::pageResult( $results, $total, $limit, $page );
 	}
 
-	/** The paginated response envelope, also for pages built from raw queries. */
+	/**
+	 * The paginated response envelope, also for pages built from raw queries.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $results Rows of this page.
+	 * @param int   $total   Rows on all pages.
+	 * @param int   $limit   Most rows to return.
+	 * @param int   $page    Page number, starting at 1.
+	 * @return array
+	 */
 	public static function pageResult( array $results, int $total, int $limit, int $page ): array {
 		return [
 			'results'      => $results,
@@ -48,6 +64,12 @@ trait PaginatesRows {
 	 * order (id when it has none); return false from it to stop. Throws if limit/offset are set.
 	 * Plain id order pages by keyset (`id > last`), so rows deleted meanwhile are never skipped;
 	 * any other order pages by offset.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int      $size     Rows per batch.
+	 * @param callable $callback Receives the query to add conditions to.
+	 * @return void
 	 */
 	public function chunk( int $size, callable $callback ): void {
 		if ( $size < 1 ) {

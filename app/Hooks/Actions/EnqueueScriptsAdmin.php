@@ -16,22 +16,53 @@ use function Techimium\SoloBooking\app;
 /**
  * Enqueue the admin app bundle — only on the plugin's own screens (no reason to
  * pay for it, or its fonts, anywhere else in wp-admin).
+ *
+ * @since 1.0.0
  */
 class EnqueueScriptsAdmin extends Hook {
 
+	/**
+	 * Get the WordPress hook to listen to.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function getName(): string {
 		return 'admin_enqueue_scripts';
 	}
 
+	/**
+	 * Get the hook type.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function getType(): string {
 		return self::ACTION;
 	}
 
+	/**
+	 * Get the priority; lower numbers run earlier.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return int
+	 */
 	public function getPriority(): int {
 		return 1;
 	}
 
-	public function handle( ...$args ) {
+	/**
+	 * Load the admin app on the plugin's own pages.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed ...$args Arguments the hook passes.
+	 * @return void
+	 */
+	public function handle( ...$args ): void {
 		$hookSuffix = (string) ( $args[0] ?? '' );
 
 		if ( strpos( $hookSuffix, 'solo-booking' ) === false ) {
@@ -42,7 +73,14 @@ class EnqueueScriptsAdmin extends Hook {
 		$this->registerStyles();
 	}
 
-	protected function registerScripts() {
+	/**
+	 * Load the script with the data it starts from.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
+	protected function registerScripts(): void {
 		$asset = include SOLO_BOOKING_PLUGIN_PATH . 'build/index.asset.php';
 		wp_register_script(
 			'solo-booking-bundle',
@@ -71,7 +109,14 @@ class EnqueueScriptsAdmin extends Hook {
 		);
 	}
 
-	protected function registerStyles() {
+	/**
+	 * Load the styles and fonts.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
+	 */
+	protected function registerStyles(): void {
 		$asset = include SOLO_BOOKING_PLUGIN_PATH . 'build/index.asset.php';
 		wp_register_style(
 			'solo-booking-style',

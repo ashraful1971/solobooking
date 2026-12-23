@@ -13,46 +13,57 @@ use Techimium\SoloBooking\Core\Support\Log;
 use Techimium\SoloBooking\Core\WordPress\Hook;
 use Techimium\SoloBooking\Core\WordPress\Shortcode;
 
+/**
+ * The plugin: starts it, and creates its classes.
+ *
+ * @since 1.0.0
+ */
 class Application extends Container {
 
 	/**
-	 * instance
+	 * The only instance.
 	 *
+	 * @since 1.0.0
 	 * @var Application
 	 */
 	protected static $instance;
 
 	/**
-	 * Hooks
+	 * Classes that listen to WordPress hooks.
 	 *
+	 * @since 1.0.0
 	 * @var array<string>
 	 */
 	protected array $hooks = [];
 
 	/**
-	 * Shortcodes
+	 * Shortcode classes.
 	 *
+	 * @since 1.0.0
 	 * @var array<string>
 	 */
 	protected array $shortcodes = [];
 
 	/**
-	 * Migrations
+	 * Migration classes, in the order they run.
 	 *
+	 * @since 1.0.0
 	 * @var array<string>
 	 */
 	protected array $migrations = [];
 
 	/**
-	 * Activation actions
+	 * Actions run on activation.
 	 *
+	 * @since 1.0.0
 	 * @var array<string>
 	 */
 	protected array $activationActions = [];
 
 	/**
-	 * Deactivation actions
+	 * Actions run on deactivation.
 	 *
+	 * @since 1.0.0
 	 * @var array<string>
 	 */
 	protected array $deactivationActions = [];
@@ -69,7 +80,9 @@ class Application extends Container {
 	}
 
 	/**
-	 * Get the instance of the application
+	 * Get the application, creating it on first use.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return Application The instance of the application
 	 */
@@ -82,7 +95,9 @@ class Application extends Container {
 	}
 
 	/**
-	 * Boot the plugin application.
+	 * Subscribe the plugin to WordPress.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -100,7 +115,9 @@ class Application extends Container {
 	}
 
 	/**
-	 * Activate the Solo Booking plugin.
+	 * Create the tables and run the activation actions.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -115,6 +132,8 @@ class Application extends Container {
 	 * (CREATE TABLE via dbDelta, guarded foreign keys),
 	 * so re-running the whole set when the stored DB version is behind the code
 	 * version is safe and self-healing for sites that updated without reactivating.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -132,7 +151,9 @@ class Application extends Container {
 	}
 
 	/**
-	 * Deactivate the Solo Booking plugin.
+	 * Run the deactivation actions.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
@@ -141,9 +162,11 @@ class Application extends Container {
 	}
 
 	/**
-	 * Set the migrations
+	 * Set the migrations.
 	 *
-	 * @param string[] $migrations
+	 * @since 1.0.0
+	 *
+	 * @param string[] $migrations Class names, in the order they run.
 	 * @return self
 	 */
 	public function withMigrations( array $migrations ): self {
@@ -153,9 +176,11 @@ class Application extends Container {
 	}
 
 	/**
-	 * Set the activation actions
+	 * Set what runs on activation.
 	 *
-	 * @param string[] $activationActions
+	 * @since 1.0.0
+	 *
+	 * @param string[] $activationActions Class names.
 	 * @return self
 	 */
 	public function withActivationActions( array $activationActions ): self {
@@ -165,9 +190,11 @@ class Application extends Container {
 	}
 
 	/**
-	 * Set the deactivation actions
+	 * Set what runs on deactivation.
 	 *
-	 * @param string[] $deactivationActions
+	 * @since 1.0.0
+	 *
+	 * @param string[] $deactivationActions Class names.
 	 * @return self
 	 */
 	public function withDeactivationActions( array $deactivationActions ): self {
@@ -177,11 +204,12 @@ class Application extends Container {
 	}
 
 	/**
-	 * Set hooks
+	 * Set the hooks.
 	 *
-	 * @param array $hookSubscribers
+	 * @since 1.0.0
+	 *
+	 * @param array $hookSubscribers Class names.
 	 * @return self
-	 * @since 3.0.0
 	 */
 	public function withHooks( array $hookSubscribers ): self {
 		$this->hooks = $hookSubscribers;
@@ -190,11 +218,12 @@ class Application extends Container {
 	}
 
 	/**
-	 * Set shortcodes
+	 * Set the shortcodes.
 	 *
-	 * @param array $shortcodes
+	 * @since 1.0.0
+	 *
+	 * @param array $shortcodes Class names.
 	 * @return self
-	 * @since 3.0.0
 	 */
 	public function withShortcodes( array $shortcodes ): self {
 		$this->shortcodes = $shortcodes;
@@ -205,6 +234,9 @@ class Application extends Container {
 	/**
 	 * Create or update every table.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
 	 * @throws Exception When a listed class is not a migration.
 	 */
 	protected function runMigrations(): void {
@@ -216,7 +248,10 @@ class Application extends Container {
 	/**
 	 * Run actions in order.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @param string[] $actions Class names.
+	 * @return void
 	 * @throws Exception When a listed class is not an action.
 	 */
 	protected function runActions( array $actions ): void {
@@ -228,6 +263,9 @@ class Application extends Container {
 	/**
 	 * Add the shortcodes to WordPress.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
 	 * @throws Exception When a listed class is not a shortcode.
 	 */
 	protected function registerShortcodes(): void {
@@ -241,6 +279,9 @@ class Application extends Container {
 	/**
 	 * Subscribe the hooks to WordPress.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @return void
 	 * @throws Exception When a listed class is not a hook.
 	 */
 	protected function registerHooks(): void {
@@ -254,6 +295,8 @@ class Application extends Container {
 
 	/**
 	 * Create a class listed in bootstrap/app.php.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @param string $class Class name.
 	 * @param string $type  Class or interface it must be.

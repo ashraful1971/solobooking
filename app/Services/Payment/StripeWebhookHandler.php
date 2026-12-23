@@ -26,17 +26,65 @@ use Techimium\SoloBooking\Core\Support\Log;
 
 /**
  * Applies verified Stripe events to bookings and payments.
+ *
+ * @since 1.0.0
  */
 class StripeWebhookHandler {
 
+	/**
+	 * The payment confirmed its booking.
+	 *
+	 * @since 1.0.0
+	 */
 	private const APPROVED = 'approved';
+
+	/**
+	 * The payment was stored without changing its booking.
+	 *
+	 * @since 1.0.0
+	 */
 	private const RECORDED = 'recorded';
+
+	/**
+	 * The money arrived but the booking could not be confirmed.
+	 *
+	 * @since 1.0.0
+	 */
 	private const CONFLICT = 'conflict';
 
+	/**
+	 * Prevents two bookings from taking the same time.
+	 *
+	 * @since 1.0.0
+	 * @var SlotGuard
+	 */
 	private SlotGuard $guard;
+
+	/**
+	 * Computes free times.
+	 *
+	 * @since 1.0.0
+	 * @var SlotService
+	 */
 	private SlotService $slotService;
+
+	/**
+	 * Reads the payment settings.
+	 *
+	 * @since 1.0.0
+	 * @var PaymentSettings
+	 */
 	private PaymentSettings $paymentSettings;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param SlotGuard       $guard           Prevents two bookings from taking the same time.
+	 * @param SlotService     $slotService     Computes free times.
+	 * @param PaymentSettings $paymentSettings Reads the payment settings.
+	 */
 	public function __construct( SlotGuard $guard, SlotService $slotService, PaymentSettings $paymentSettings ) {
 		$this->guard           = $guard;
 		$this->slotService     = $slotService;
@@ -44,6 +92,13 @@ class StripeWebhookHandler {
 	}
 
 	/**
+	 * Act on an event Stripe sent.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $payload   Raw request body.
+	 * @param string $signature Value of the Stripe-Signature header.
+	 * @return void
 	 * @throws \UnexpectedValueException|\Stripe\Exception\SignatureVerificationException
 	 */
 	public function handle( string $payload, string $signature ): void {
@@ -70,6 +125,11 @@ class StripeWebhookHandler {
 	 * A fully refunded charge marks the payment REFUNDED with the whole amount refunded; a partial
 	 * refund leaves it COMPLETED and records how much has been given back. Stripe reports the
 	 * cumulative amount, so a late, smaller event never lowers it or reopens a full refund.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $charge Stripe charge.
+	 * @return void
 	 */
 	private function recordRefund( $charge ): void {
 		if ( empty( $charge['payment_intent'] ) ) {
@@ -107,6 +167,11 @@ class StripeWebhookHandler {
 	 * intent recorded when it was created, same booking id, amount and currency.
 	 * Anything else is logged and ignored so a crafted or unrelated intent (or one
 	 * from another site on a shared Stripe account) cannot approve a booking.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $intent Stripe payment intent.
+	 * @return void
 	 */
 	private function approvePaidBooking( $intent ): void {
 		$booking = Booking::find( (int) ( $intent['metadata']['sb_booking_id'] ?? 0 ) );
@@ -161,7 +226,11 @@ class StripeWebhookHandler {
 	 * Runs inside the booking lock and a transaction, on freshly read rows, so a
 	 * duplicate delivery racing this one finds the payment already completed.
 	 *
-	 * @param bool $approve False records the payment but rejects the booking (the conflict path).
+	 * @since 1.0.0
+	 *
+	 * @param int   $bookingId Id of the booking.
+	 * @param mixed $intent    Stripe payment intent.
+	 * @param bool  $approve   False records the payment but rejects the booking (the conflict path).
 	 * @return array{result: string, payment_id: int}|null Null when the intent was ignored.
 	 * @throws DomainException When the booking can no longer be approved.
 	 */
@@ -217,6 +286,16 @@ class StripeWebhookHandler {
 		return array_merge( $result, [ 'result' => self::APPROVED ] );
 	}
 
+	/**
+	 * Check that an intent matches the booking it names.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking      $booking The booking.
+	 * @param Payment|null $payment The payment.
+	 * @param mixed        $intent  Stripe payment intent.
+	 * @return bool
+	 */
 	private function isExpectedPayment( Booking $booking, ?Payment $payment, $intent ): bool {
 		if ( $payment && PaymentStatus::COMPLETED === $payment->status && $payment->transaction_id === $intent['id'] ) {
 			return false;

@@ -16,16 +16,75 @@ use WP_REST_Response;
  */
 final class Response extends WP_REST_Response {
 
-	public const OK                    = 200;
-	public const CREATED               = 201;
-	public const BAD_REQUEST           = 400;
-	public const FORBIDDEN             = 403;
-	public const NOT_FOUND             = 404;
-	public const CONFLICT              = 409;
-	public const UNPROCESSABLE_ENTITY  = 422;
-	public const TOO_MANY_REQUESTS     = 429;
+	/**
+	 * Request succeeded.
+	 *
+	 * @since 1.0.0
+	 */
+	public const OK = 200;
+
+	/**
+	 * Something was created.
+	 *
+	 * @since 1.0.0
+	 */
+	public const CREATED = 201;
+
+	/**
+	 * Request could not be understood.
+	 *
+	 * @since 1.0.0
+	 */
+	public const BAD_REQUEST = 400;
+
+	/**
+	 * Not allowed.
+	 *
+	 * @since 1.0.0
+	 */
+	public const FORBIDDEN = 403;
+
+	/**
+	 * Does not exist.
+	 *
+	 * @since 1.0.0
+	 */
+	public const NOT_FOUND = 404;
+
+	/**
+	 * Clashes with the current state.
+	 *
+	 * @since 1.0.0
+	 */
+	public const CONFLICT = 409;
+
+	/**
+	 * Input is not valid.
+	 *
+	 * @since 1.0.0
+	 */
+	public const UNPROCESSABLE_ENTITY = 422;
+
+	/**
+	 * Sent too often.
+	 *
+	 * @since 1.0.0
+	 */
+	public const TOO_MANY_REQUESTS = 429;
+
+	/**
+	 * Something broke.
+	 *
+	 * @since 1.0.0
+	 */
 	public const INTERNAL_SERVER_ERROR = 500;
-	public const SERVICE_UNAVAILABLE   = 503;
+
+	/**
+	 * Busy; try again.
+	 *
+	 * @since 1.0.0
+	 */
+	public const SERVICE_UNAVAILABLE = 503;
 
 	/**
 	 * Create a successful response.

@@ -67,7 +67,7 @@ class Route {
 	 * Controller class and method.
 	 *
 	 * @since 1.0.0
-	 * @var array{0: string, 1: string}
+	 * @var array{0:
 	 */
 	protected array $action = [ '', '' ];
 

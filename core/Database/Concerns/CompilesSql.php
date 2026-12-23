@@ -15,11 +15,24 @@ use Exception;
  */
 trait CompilesSql {
 
-	public function toSql() {
+	/**
+	 * Get the finished SELECT statement.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
+	public function toSql(): string {
 		return $this->bind( $this->buildQuery() );
 	}
 
-	/** Build the SELECT statement, filling $this->bindings. */
+	/**
+	 * Build the SELECT statement, filling $this->bindings.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function buildQuery(): string {
 		if ( empty( $this->table ) ) {
 			throw new Exception( esc_html__( 'Table name is required', 'solo-booking' ) );
@@ -31,7 +44,13 @@ trait CompilesSql {
 		return $this->compile( 'SELECT ' . $select . ' FROM ' . $this->table, true, $this->bindings );
 	}
 
-	/** The select list; its bindings are left in $this->bindings, ahead of the WHERE ones. */
+	/**
+	 * The select list; its bindings are left in $this->bindings, ahead of the WHERE ones.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	protected function compileSelect(): string {
 		$parts = [];
 
@@ -55,7 +74,16 @@ trait CompilesSql {
 		return implode( ', ', $parts );
 	}
 
-	/** `(SELECT $select FROM related WHERE $link [AND (constraints)])`, registering the constraints' bindings. */
+	/**
+	 * `(SELECT $select FROM related WHERE $link [AND (constraints)])`, registering the constraints' bindings.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $select What to select.
+	 * @param string $link   Condition that ties both tables together.
+	 * @param self   $sub    Query on the related table.
+	 * @return string
+	 */
 	protected function subquery( string $select, string $link, self $sub ): string {
 		$sub->bindings  = [];
 		$inner          = $sub->compileConditions();
@@ -66,6 +94,16 @@ trait CompilesSql {
 		return '(SELECT ' . $select . ' FROM ' . $sub->table . ' WHERE ' . $link . $extra . ')';
 	}
 
+	/**
+	 * Build a statement and collect its bindings.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $head         Statement up to its conditions.
+	 * @param bool   $tail         Whether to add grouping, order and limit.
+	 * @param array  $headBindings Values for placeholders in the head.
+	 * @return string
+	 */
 	protected function compile( string $head, bool $tail = false, array $headBindings = [] ): string {
 		if ( empty( $this->table ) ) {
 			throw new Exception( esc_html__( 'Table name is required', 'solo-booking' ) );
@@ -109,13 +147,26 @@ trait CompilesSql {
 		return $sql . ';';
 	}
 
+	/**
+	 * Build the WHERE clause.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	protected function compileWhere(): string {
 		$conditions = $this->compileConditions();
 
 		return '' === $conditions ? '' : ' WHERE ' . $conditions;
 	}
 
-	/** `(a AND b) OR (c) OR (d)`: OR conditions are alternatives to the AND group as a whole. */
+	/**
+	 * `(a AND b) OR (c) OR (d)`: OR conditions are alternatives to the AND group as a whole.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	protected function compileConditions(): string {
 		$and = array_map( [ $this, 'compileCondition' ], $this->wheres );
 
@@ -138,7 +189,14 @@ trait CompilesSql {
 		return implode( ' OR ', $or );
 	}
 
-	/** Compile one [column, operator, value] condition and register its bindings. */
+	/**
+	 * Compile one [column, operator, value] condition and register its bindings.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $condition The condition.
+	 * @return string
+	 */
 	protected function compileCondition( array $condition ): string {
 		[ $column, $operator, $value ] = $condition;
 
@@ -192,17 +250,40 @@ trait CompilesSql {
 		return $column . ' ' . $operator . ' ' . $this->placeholderFor( $value );
 	}
 
-	/** Identifiers cannot be bound via prepare(), so only `column` or `table.column` are accepted. */
+	/**
+	 * Identifiers cannot be bound via prepare(), so only `column` or `table.column` are accepted.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $identifier Column or table.column.
+	 * @return void
+	 */
 	protected function assertIdentifier( string $identifier ): void {
 		if ( ! preg_match( '/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $identifier ) ) {
 			throw new Exception( esc_html__( 'Invalid column name.', 'solo-booking' ) );
 		}
 	}
 
+	/**
+	 * Fill the placeholders.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $sql SQL with placeholders.
+	 * @return string
+	 */
 	private function bind( string $sql ): string {
 		return empty( $this->bindings ) ? $sql : $this->db->prepare( $sql, $this->bindings );
 	}
 
+	/**
+	 * Get the placeholder for a value.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $value Value to bind.
+	 * @return string
+	 */
 	private function placeholderFor( $value ): string {
 		if ( is_null( $value ) ) {
 			return 'NULL';

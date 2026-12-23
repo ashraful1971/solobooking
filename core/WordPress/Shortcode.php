@@ -8,17 +8,25 @@ defined( 'ABSPATH' ) || exit;
 
 use Exception;
 
+/**
+ * A WordPress shortcode.
+ *
+ * @since 1.0.0
+ */
 abstract class Shortcode {
 
 	/**
 	 * Shortcode name.
 	 *
+	 * @since 1.0.0
 	 * @var string
 	 */
-	protected $name;
+	protected string $name;
 
 	/**
 	 * Get the shortcode name.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return void
 	 * @throws Exception
@@ -34,9 +42,11 @@ abstract class Shortcode {
 	/**
 	 * The shortcode callback function.
 	 *
-	 * @param array  $attributes
-	 * @param string $content
-	 * @param string $shortcodeTag
+	 * @since 1.0.0
+	 *
+	 * @param array  $attributes   Shortcode attributes, '' when there are none.
+	 * @param string $content      Text between the opening and closing tag.
+	 * @param string $shortcodeTag Name of the shortcode.
 	 * @return string
 	 */
 	abstract public function callback( $attributes, string $content = '', string $shortcodeTag = '' );

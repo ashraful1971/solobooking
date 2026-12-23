@@ -13,11 +13,28 @@ use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\App\Support\Money;
 use Techimium\SoloBooking\Core\Support\Csv;
 
+/**
+ * The bookings CSV: every booking the list matches, in its order.
+ *
+ * @since 1.0.0
+ */
 class BookingExport {
 
+	/**
+	 * Rows handled per batch.
+	 *
+	 * @since 1.0.0
+	 */
 	private const CHUNK = 500;
 
-	/** @return array{filename: string, csv: string, count: int} Rows in the agenda list's order. */
+	/**
+	 * Build the file.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param BookingFilters $filters What to include.
+	 * @return array{filename: string, csv: string, count: int} Rows in the agenda list's order.
+	 */
 	public function csv( BookingFilters $filters ): array {
 		$currency = BusinessProfile::currency();
 		$rows     = [];
@@ -41,7 +58,15 @@ class BookingExport {
 		];
 	}
 
-	/** @return array<int,int|string|null> */
+	/**
+	 * Build the cells of one booking.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking  The booking.
+	 * @param string  $currency ISO currency code.
+	 * @return array<int,int|string|null>
+	 */
 	private function row( Booking $booking, string $currency ): array {
 		$payment = $booking->payment;
 
@@ -66,7 +91,13 @@ class BookingExport {
 		];
 	}
 
-	/** @return string[] */
+	/**
+	 * Get the column titles.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string[]
+	 */
 	private function header(): array {
 		return [
 			__( 'Booking ID', 'solo-booking' ),

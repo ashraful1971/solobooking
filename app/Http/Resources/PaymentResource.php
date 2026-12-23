@@ -11,10 +11,20 @@ use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
 use Techimium\SoloBooking\Core\Http\JsonResource;
 use function Techimium\SoloBooking\app;
 
-/** A payment as the Payments screen shows it; never the gateway payload in `data`. */
+/**
+ * A payment as the Payments screen shows it; never the gateway payload in `data`.
+ *
+ * @since 1.0.0
+ */
 class PaymentResource extends JsonResource {
 
-	/** Get the fields to send. */
+	/**
+	 * Get the fields to send.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return array
+	 */
 	public function toArray(): array {
 		/** @var Payment $payment */
 		$payment = $this->resource;

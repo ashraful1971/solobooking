@@ -16,21 +16,61 @@ use Techimium\SoloBooking\App\Support\Period;
 use Techimium\SoloBooking\Core\Database\QueryBuilder;
 use Techimium\SoloBooking\Core\Exceptions\ModelNotFoundException;
 
-/** Clients are not stored: they are the distinct customer emails found in bookings. */
+/**
+ * Clients are not stored: they are the distinct customer emails found in bookings.
+ *
+ * @since 1.0.0
+ */
 class ClientService {
 
+	/**
+	 * Most bookings shown on a profile.
+	 *
+	 * @since 1.0.0
+	 */
 	public const HISTORY_LIMIT = 500;
 
+	/**
+	 * Knows the business timezone.
+	 *
+	 * @since 1.0.0
+	 * @var TimezoneService
+	 */
 	private TimezoneService $tz;
 
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param TimezoneService $tz Knows the business timezone.
+	 */
 	public function __construct( TimezoneService $tz ) {
 		$this->tz = $tz;
 	}
 
+	/**
+	 * Get the query behind the list and its export.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param ClientFilters $filters What to include.
+	 * @param string        $now     Moment to count as now, null for the current time.
+	 * @return QueryBuilder
+	 */
 	public function directory( ClientFilters $filters, string $now ): QueryBuilder {
 		return Booking::query()->clientDirectory( $filters->search, $filters->filter, $filters->sort, $filters->direction, $now );
 	}
 
+	/**
+	 * Get a page of clients with the totals above it.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param ClientFilters $filters    What to include.
+	 * @param Pagination    $pagination Which page to return.
+	 * @return array
+	 */
 	public function list( ClientFilters $filters, Pagination $pagination ): array {
 		$now  = gmdate( 'Y-m-d H:i:s' );
 		$page = $this->directory( $filters, $now )->paginate( $pagination->page, $pagination->perPage );
@@ -48,7 +88,9 @@ class ClientService {
 	/**
 	 * Turn scopeClients() groups into clients, with the contact details of each newest record.
 	 *
-	 * @param Booking[] $groups
+	 * @since 1.0.0
+	 *
+	 * @param Booking[] $groups Rows of Booking::scopeClients().
 	 * @return Client[]
 	 */
 	public function rows( array $groups ): array {
@@ -76,6 +118,9 @@ class ClientService {
 	/**
 	 * Get a client and their history, newest first.
 	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $email Email address.
 	 * @return array{client: Client, bookings: Booking[], truncated: bool, today: string}
 	 * @throws ModelNotFoundException When the email has no non-expired booking.
 	 */
@@ -112,7 +157,11 @@ class ClientService {
 	 * The service Book again offers: the latest past slot-holding booking's, else the earliest
 	 * upcoming one's, else the newest booking's. $bookings are newest first (the loaded history).
 	 *
-	 * @param Booking[] $bookings
+	 * @since 1.0.0
+	 *
+	 * @param Booking[] $bookings The bookings.
+	 * @param string    $now      Moment to count as now, null for the current time.
+	 * @return int|null
 	 */
 	private function rebookTypeId( array $bookings, string $now ): ?int {
 		$last   = null;
@@ -138,6 +187,13 @@ class ClientService {
 		return $pick ? (int) $pick->booking_type_id : null;
 	}
 
+	/**
+	 * Get the current business-local date.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	private function today(): string {
 		return Period::preset( 'today', $this->tz )->startDate();
 	}

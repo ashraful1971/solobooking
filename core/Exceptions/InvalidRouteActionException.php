@@ -10,6 +10,8 @@ use Exception;
 
 /**
  * Exception thrown when a route action is invalid or improperly defined.
+ *
+ * @since 1.0.0
  */
 class InvalidRouteActionException extends Exception {
 

@@ -11,18 +11,40 @@ use DateTimeZone;
 use Techimium\SoloBooking\App\Constants\OptionName;
 use Techimium\SoloBooking\App\Models\Option;
 
+/**
+ * Converts between business-local time and UTC.
+ *
+ * @since 1.0.0
+ */
 class TimezoneService {
 
+	/**
+	 * The business timezone, null until it is read.
+	 *
+	 * @since 1.0.0
+	 * @var DateTimeZone|null
+	 */
 	private ?DateTimeZone $businessTz;
 
 	/**
 	 * A fixed timezone may be injected (used in tests); otherwise it is resolved
 	 * lazily from the saved option / WordPress setting on first use.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param DateTimeZone|null $businessTz The business timezone.
 	 */
 	public function __construct( ?DateTimeZone $businessTz = null ) {
 		$this->businessTz = $businessTz;
 	}
 
+	/**
+	 * Get the timezone the business works in.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return DateTimeZone
+	 */
 	public function getBusinessTimezone(): DateTimeZone {
 		if ( $this->businessTz instanceof DateTimeZone ) {
 			return $this->businessTz;
@@ -39,6 +61,13 @@ class TimezoneService {
 		return $this->businessTz;
 	}
 
+	/**
+	 * Get whose timezone visitors see: 'business' or 'customer'.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
 	public function getMode(): string {
 		return Option::get( OptionName::TIMEZONE_MODE ) ?? 'business';
 	}
@@ -49,6 +78,12 @@ class TimezoneService {
 	 * Returns null when that wall time does not exist because it falls inside a
 	 * spring-forward DST gap. PHP would silently roll such a time forward; we
 	 * detect it by the formatted result drifting from the requested input.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $date Business-local date, Y-m-d.
+	 * @param string $time Time of day, H:i or H:i:s.
+	 * @return DateTimeImmutable|null
 	 */
 	public function parseWallTime( string $date, string $time ): ?DateTimeImmutable {
 		$tz = $this->getBusinessTimezone();
@@ -61,7 +96,15 @@ class TimezoneService {
 		return $dt;
 	}
 
-	/** Business-local rendering of a UTC `Y-m-d H:i:s` string, or null when it cannot be parsed. */
+	/**
+	 * Business-local rendering of a UTC `Y-m-d H:i:s` string, or null when it cannot be parsed.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $utc    UTC time, Y-m-d H:i:s.
+	 * @param string $format Date format.
+	 * @return string|null
+	 */
 	public function utcToLocal( string $utc, string $format = 'Y-m-d H:i:s' ): ?string {
 		$instant = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $utc, new DateTimeZone( 'UTC' ) );
 
@@ -75,6 +118,12 @@ class TimezoneService {
 	/**
 	 * Parse a business-timezone wall time straight to UTC. Null on a non-existent
 	 * (DST gap) wall time.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $date Business-local date, Y-m-d.
+	 * @param string $time Time of day, H:i or H:i:s.
+	 * @return DateTimeImmutable|null
 	 */
 	public function toUtc( string $date, string $time ): ?DateTimeImmutable {
 		$dt = $this->parseWallTime( $date, $time );
@@ -87,6 +136,12 @@ class TimezoneService {
 	 * ['Y-m-d' => [[startWall, endWall], ...]]. A segment running to local midnight
 	 * is marked with an end of "24:00:00" so wall-time comparisons treat it as
 	 * end-of-day. Used to project blocks / busy events onto the slot grid.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $startUtc Start in UTC, Y-m-d H:i:s.
+	 * @param string $endUtc   End in UTC, Y-m-d H:i:s.
+	 * @return array
 	 */
 	public function splitToLocalDays( string $startUtc, string $endUtc ): array {
 		$utc   = new DateTimeZone( 'UTC' );
