@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Techimium\SoloBooking\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Techimium\SoloBooking\Support\Money;
+use Techimium\SoloBooking\App\Support\Money;
 
 final class MoneyTest extends TestCase {
 

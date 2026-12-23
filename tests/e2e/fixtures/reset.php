@@ -8,8 +8,8 @@
 
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
-use Techimium\SoloBooking\App\Services\BookingPage;
-use Techimium\SoloBooking\App\Services\SlotService;
+use Techimium\SoloBooking\App\Services\Schedule\SlotService;
+use Techimium\SoloBooking\App\Services\Settings\BookingPage;
 use function Techimium\SoloBooking\app;
 
 global $wpdb;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\FormDesign;
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\ScheduleException;
-use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\App\Services\BookingService;
-use Techimium\SoloBooking\Enums\FormDesign;
-use Techimium\SoloBooking\Enums\PaymentMethod;
-use Techimium\SoloBooking\Support\WallClock;
+use Techimium\SoloBooking\App\Services\Booking\BookingService;
+use Techimium\SoloBooking\Core\Support\WallClock;
 use function Techimium\SoloBooking\app;
 
 class SettingsApiTest extends IntegrationTestCase {

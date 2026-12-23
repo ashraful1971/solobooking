@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\App\Services\DashboardService;
-use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Services\Dashboard\DashboardService;
 use function Techimium\SoloBooking\app;
 
 class DashboardCalendarTest extends DashboardTestCase {

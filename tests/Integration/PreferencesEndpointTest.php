@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\Hooks\Actions\EnqueueScriptsAdmin;
+use Techimium\SoloBooking\App\Hooks\Actions\EnqueueScriptsAdmin;
 
 class PreferencesEndpointTest extends IntegrationTestCase {
 

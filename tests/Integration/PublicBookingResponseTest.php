@@ -6,9 +6,9 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
+use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Enums\PaymentMethod;
 
 class PublicBookingResponseTest extends IntegrationTestCase {
 

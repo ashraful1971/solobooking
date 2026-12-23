@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
-use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Support\TileColor;
+use Techimium\SoloBooking\App\Support\TileColor;
 
 class BookingTypeListTest extends IntegrationTestCase {
 

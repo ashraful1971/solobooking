@@ -7,10 +7,10 @@ namespace Techimium\SoloBooking\Tests\Integration;
 use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\App\Services\BookingService;
-use Techimium\SoloBooking\App\Services\SlotService;
-use Techimium\SoloBooking\Enums\PaymentMethod;
+use Techimium\SoloBooking\App\Services\Booking\BookingService;
+use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use function Techimium\SoloBooking\app;
 
 class BufferTimeTest extends IntegrationTestCase {

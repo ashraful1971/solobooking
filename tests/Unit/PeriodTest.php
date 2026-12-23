@@ -8,8 +8,8 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
-use Techimium\SoloBooking\App\Services\TimezoneService;
-use Techimium\SoloBooking\Support\Period;
+use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
+use Techimium\SoloBooking\App\Support\Period;
 
 final class PeriodTest extends TestCase {
 

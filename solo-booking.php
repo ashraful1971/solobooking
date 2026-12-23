@@ -41,38 +41,38 @@ if ( ! file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 require_once __DIR__ . '/vendor/autoload.php';
 
 // Namespaced helper functions
-require_once __DIR__ . '/classes/Core/helpers.php';
+require_once __DIR__ . '/core/helpers.php';
 
 // Routes
 require_once __DIR__ . '/routes/api.php';
 
 // Imports
 
-use Techimium\SoloBooking\Core\Application;
-use Techimium\SoloBooking\Core\View;
-use Techimium\SoloBooking\Hooks\Actions\EnqueueScriptsAdmin;
-use Techimium\SoloBooking\Hooks\Actions\ExpirePendingBookings;
-use Techimium\SoloBooking\Hooks\Actions\RegisterAdminMenu;
-use Techimium\SoloBooking\Hooks\Actions\RegisterBlocks;
-use Techimium\SoloBooking\Hooks\Actions\SendBookingNotification;
-use Techimium\SoloBooking\Hooks\Actions\SendBookingReminders;
-use Techimium\SoloBooking\Hooks\Actions\SendCancellationNotification;
-use Techimium\SoloBooking\Hooks\Actions\SendRescheduleNotification;
-use Techimium\SoloBooking\Hooks\Actions\SendPaymentConfirmation;
-use Techimium\SoloBooking\Hooks\Actions\SendPaymentConflictNotification;
-use Techimium\SoloBooking\Hooks\Actions\RegisterPrivacyHooks;
-use Techimium\SoloBooking\Hooks\Actions\RegisterRestApi;
-use Techimium\SoloBooking\Hooks\Filters\AddAdminBodyClass;
-use Techimium\SoloBooking\Hooks\ActivationActions\ScheduleCronJobs;
-use Techimium\SoloBooking\Hooks\ActivationActions\SeedDefaultOptions;
-use Techimium\SoloBooking\Hooks\DeactivationAction\FlushRewriteRules;
-use Techimium\SoloBooking\Hooks\DeactivationAction\UnscheduleCronJobs;
-use Techimium\SoloBooking\Migrations\CreateBookingsTable;
-use Techimium\SoloBooking\Migrations\CreateBookingTypesTable;
-use Techimium\SoloBooking\Migrations\CreateOptionsTable;
-use Techimium\SoloBooking\Migrations\CreatePaymentsTable;
-use Techimium\SoloBooking\Migrations\CreateScheduleExceptionsTable;
-use Techimium\SoloBooking\Shortcodes\BookingForm;
+use Techimium\SoloBooking\App\Hooks\Actions\EnqueueScriptsAdmin;
+use Techimium\SoloBooking\App\Hooks\Actions\ExpirePendingBookings;
+use Techimium\SoloBooking\App\Hooks\Actions\RegisterAdminMenu;
+use Techimium\SoloBooking\App\Hooks\Actions\RegisterBlocks;
+use Techimium\SoloBooking\App\Hooks\Actions\RegisterPrivacyHooks;
+use Techimium\SoloBooking\App\Hooks\Actions\RegisterRestApi;
+use Techimium\SoloBooking\App\Hooks\Actions\SendBookingNotification;
+use Techimium\SoloBooking\App\Hooks\Actions\SendBookingReminders;
+use Techimium\SoloBooking\App\Hooks\Actions\SendCancellationNotification;
+use Techimium\SoloBooking\App\Hooks\Actions\SendPaymentConfirmation;
+use Techimium\SoloBooking\App\Hooks\Actions\SendPaymentConflictNotification;
+use Techimium\SoloBooking\App\Hooks\Actions\SendRescheduleNotification;
+use Techimium\SoloBooking\App\Hooks\Activation\ScheduleCronJobs;
+use Techimium\SoloBooking\App\Hooks\Activation\SeedDefaultOptions;
+use Techimium\SoloBooking\App\Hooks\Deactivation\FlushRewriteRules;
+use Techimium\SoloBooking\App\Hooks\Deactivation\UnscheduleCronJobs;
+use Techimium\SoloBooking\App\Hooks\Filters\AddAdminBodyClass;
+use Techimium\SoloBooking\App\Shortcodes\BookingForm;
+use Techimium\SoloBooking\Core\Foundation\Application;
+use Techimium\SoloBooking\Core\View\View;
+use Techimium\SoloBooking\Database\Migrations\CreateBookingsTable;
+use Techimium\SoloBooking\Database\Migrations\CreateBookingTypesTable;
+use Techimium\SoloBooking\Database\Migrations\CreateOptionsTable;
+use Techimium\SoloBooking\Database\Migrations\CreatePaymentsTable;
+use Techimium\SoloBooking\Database\Migrations\CreateScheduleExceptionsTable;
 
 // Constants
 define( 'SOLO_BOOKING_VERSION', '1.0.0' );

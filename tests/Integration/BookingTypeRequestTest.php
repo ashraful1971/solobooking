@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Http\Requests\BookingTypeRequest;
+use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 
 class BookingTypeRequestTest extends IntegrationTestCase {
 

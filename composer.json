@@ -5,7 +5,9 @@
     "license": "GPL-2.0-or-later",
     "autoload": {
         "psr-4": {
-            "Techimium\\SoloBooking\\": "classes/"
+            "Techimium\\SoloBooking\\App\\": "app/",
+            "Techimium\\SoloBooking\\Core\\": "core/",
+            "Techimium\\SoloBooking\\Database\\Migrations\\": "database/migrations/"
         }
     },
     "autoload-dev": {

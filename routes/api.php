@@ -14,15 +14,15 @@ use Techimium\SoloBooking\App\Http\Controllers\PreferenceController;
 use Techimium\SoloBooking\App\Http\Controllers\ScheduleExceptionController;
 use Techimium\SoloBooking\App\Http\Controllers\SetupController;
 use Techimium\SoloBooking\App\Http\Controllers\StripeController;
-use Techimium\SoloBooking\App\Http\Middlewares\AuthMiddleware;
-use Techimium\SoloBooking\App\Http\Middlewares\BookingTypesRateLimitMiddleware;
-use Techimium\SoloBooking\App\Http\Middlewares\ManageCancelMiddleware;
-use Techimium\SoloBooking\App\Http\Middlewares\ManageRateLimitMiddleware;
-use Techimium\SoloBooking\App\Http\Middlewares\NonceRateLimitMiddleware;
-use Techimium\SoloBooking\App\Http\Middlewares\PublicBookingMiddleware;
-use Techimium\SoloBooking\App\Http\Middlewares\SlotsRateLimitMiddleware;
-use Techimium\SoloBooking\App\Http\Middlewares\StripeCheckThrottleMiddleware;
-use Techimium\SoloBooking\Core\Route;
+use Techimium\SoloBooking\App\Http\Middleware\AuthMiddleware;
+use Techimium\SoloBooking\App\Http\Middleware\BookingTypesRateLimitMiddleware;
+use Techimium\SoloBooking\App\Http\Middleware\ManageCancelMiddleware;
+use Techimium\SoloBooking\App\Http\Middleware\ManageRateLimitMiddleware;
+use Techimium\SoloBooking\App\Http\Middleware\NonceRateLimitMiddleware;
+use Techimium\SoloBooking\App\Http\Middleware\PublicBookingMiddleware;
+use Techimium\SoloBooking\App\Http\Middleware\SlotsRateLimitMiddleware;
+use Techimium\SoloBooking\App\Http\Middleware\StripeCheckThrottleMiddleware;
+use Techimium\SoloBooking\Core\Routing\Route;
 
 Route::set_namespace('solo-booking/v1');
 

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\App\Exceptions\ValidationException;
+use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\App\Services\BookingService;
-use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Enums\PaymentMethod;
-use Techimium\SoloBooking\Enums\PaymentStatus;
+use Techimium\SoloBooking\App\Services\Booking\BookingService;
+use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use function Techimium\SoloBooking\app;
 
 class PaymentMethodsTest extends IntegrationTestCase {
@@ -90,7 +90,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 	}
 
 	public function test_form_flags_reflect_the_settings(): void {
-		$settings = app( \Techimium\SoloBooking\App\Services\PaymentSettings::class );
+		$settings = app( \Techimium\SoloBooking\App\Services\Payment\PaymentSettings::class );
 
 		$this->assertTrue( $settings->acceptsCash() );
 		$this->assertFalse( $settings->acceptsCard() );
@@ -109,7 +109,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 		$this->setOption( 'stripe_secret_key', 'sk_test_x' );
 		$type = $this->createBookingType();
 
-		$this->assertFalse( app( \Techimium\SoloBooking\App\Services\PaymentSettings::class )->acceptsCard() );
+		$this->assertFalse( app( \Techimium\SoloBooking\App\Services\Payment\PaymentSettings::class )->acceptsCard() );
 
 		$this->expectException( ValidationException::class );
 

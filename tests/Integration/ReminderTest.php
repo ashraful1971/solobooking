@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Hooks\Actions\SendBookingReminders;
 use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\App\Services\BookingService;
-use Techimium\SoloBooking\App\Services\ReminderService;
-use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Hooks\Actions\SendBookingReminders;
+use Techimium\SoloBooking\App\Services\Booking\BookingService;
+use Techimium\SoloBooking\App\Services\Booking\ReminderService;
 use function Techimium\SoloBooking\app;
 
 class ReminderTest extends IntegrationTestCase {

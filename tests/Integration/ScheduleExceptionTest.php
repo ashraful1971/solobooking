@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\App\Exceptions\ModelNotFoundException;
-use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Http\Controllers\ScheduleExceptionController;
 use Techimium\SoloBooking\App\Models\ScheduleException;
+use Techimium\SoloBooking\Core\Exceptions\ModelNotFoundException;
+use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use function Techimium\SoloBooking\app;
 
 class ScheduleExceptionTest extends IntegrationTestCase {

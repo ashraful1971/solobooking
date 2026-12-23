@@ -6,7 +6,7 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use ReflectionMethod;
 use Techimium\SoloBooking\Core\Contracts\Middleware;
-use Techimium\SoloBooking\Core\Route;
+use Techimium\SoloBooking\Core\Routing\Route;
 use WP_Error;
 use WP_REST_Request;
 
@@ -93,7 +93,7 @@ class RouteMiddlewareTest extends IntegrationTestCase {
 	}
 
 	public function test_a_missing_middleware_class_is_reported_when_the_route_is_registered(): void {
-		$this->expectException( \Techimium\SoloBooking\App\Exceptions\InvalidMiddlewareException::class );
+		$this->expectException( \Techimium\SoloBooking\Core\Exceptions\InvalidMiddlewareException::class );
 		$this->permission( 'Nope\\Missing' );
 	}
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\App\Services\BookingService;
+use Techimium\SoloBooking\App\Services\Booking\BookingService;
 use function Techimium\SoloBooking\app;
 
 class AdminSlotsTest extends IntegrationTestCase {

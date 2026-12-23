@@ -8,15 +8,15 @@
  * Prints @@{"timezone", "today", "clock"}@@ (clock = today 09:15 local, ISO 8601). Idempotent: replaces all plugin data.
  */
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\DepositType;
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\App\Services\SlotService;
-use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Enums\DepositType;
-use Techimium\SoloBooking\Enums\PaymentMethod;
-use Techimium\SoloBooking\Enums\PaymentStatus;
+use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use function Techimium\SoloBooking\app;
 
 global $wpdb;

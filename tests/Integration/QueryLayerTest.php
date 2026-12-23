@@ -7,11 +7,11 @@ namespace Techimium\SoloBooking\Tests\Integration;
 use BadMethodCallException;
 use Exception;
 use InvalidArgumentException;
+use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\Core\QueryBuilder;
-use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Core\Database\QueryBuilder;
 
 class QueryLayerTest extends IntegrationTestCase {
 

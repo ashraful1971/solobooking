@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\App\Exceptions\ModelNotFoundException;
-use Techimium\SoloBooking\App\Exceptions\ValidationException;
 use Techimium\SoloBooking\App\Http\Controllers\OptionController;
 use Techimium\SoloBooking\App\Models\Option;
+use Techimium\SoloBooking\Core\Exceptions\ModelNotFoundException;
+use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use function Techimium\SoloBooking\app;
 
 class OptionsTest extends IntegrationTestCase {

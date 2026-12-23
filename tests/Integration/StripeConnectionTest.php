@@ -9,7 +9,7 @@ use Stripe\ApiRequestor;
 use Stripe\Exception\ApiConnectionException;
 use Stripe\HttpClient\ClientInterface;
 use Techimium\SoloBooking\App\Models\Option;
-use Techimium\SoloBooking\App\Services\PaymentSettings;
+use Techimium\SoloBooking\App\Services\Payment\PaymentSettings;
 
 class StripeConnectionTest extends IntegrationTestCase {
 

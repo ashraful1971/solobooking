@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Admin\Menus\BookingTypes;
+use Techimium\SoloBooking\App\Admin\Menus\Options;
 use Techimium\SoloBooking\App\Models\Option;
-use Techimium\SoloBooking\App\Services\BookingPage;
-use Techimium\SoloBooking\App\Services\SetupService;
-use Techimium\SoloBooking\Menus\BookingTypes;
-use Techimium\SoloBooking\Menus\Options;
-use Techimium\SoloBooking\Shortcodes\BookingForm;
+use Techimium\SoloBooking\App\Services\Settings\BookingPage;
+use Techimium\SoloBooking\App\Services\Settings\SetupService;
+use Techimium\SoloBooking\App\Shortcodes\BookingForm;
 use function Techimium\SoloBooking\app;
 
 class SetupChecklistTest extends IntegrationTestCase {

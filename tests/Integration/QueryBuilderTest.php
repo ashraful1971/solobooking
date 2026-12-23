@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Techimium\SoloBooking\Tests\Integration;
 
 use Exception;
-use Techimium\SoloBooking\Core\QueryBuilder;
+use Techimium\SoloBooking\Core\Database\QueryBuilder;
 
 class QueryBuilderTest extends IntegrationTestCase {
 

@@ -6,13 +6,13 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\App\Services\DashboardService;
-use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Enums\PaymentMethod;
-use Techimium\SoloBooking\Enums\PaymentStatus;
+use Techimium\SoloBooking\App\Services\Dashboard\DashboardService;
 use function Techimium\SoloBooking\app;
 
 abstract class DashboardTestCase extends IntegrationTestCase {

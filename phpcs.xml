@@ -2,7 +2,11 @@
 <ruleset name="SoloBooking">
     <description>PHPCS ruleset for the Solo Booking plugin.</description>
 
-    <file>classes/</file>
+    <file>app/</file>
+    <file>core/</file>
+    <file>database/</file>
+    <file>routes/</file>
+    <file>config/</file>
     <file>solo-booking.php</file>
 
     <exclude-pattern>*/vendor/*</exclude-pattern>

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
-use Techimium\SoloBooking\App\Services\ManageLinks;
-use Techimium\SoloBooking\App\Services\SlotService;
-use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\App\Services\Booking\ManageLinks;
+use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use function Techimium\SoloBooking\app;
 
 class ManageBookingTest extends IntegrationTestCase {

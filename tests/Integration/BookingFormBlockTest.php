@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\App\Services\BookingPage;
-use Techimium\SoloBooking\Hooks\Actions\RegisterBlocks;
-use Techimium\SoloBooking\Shortcodes\BookingForm;
+use Techimium\SoloBooking\App\Hooks\Actions\RegisterBlocks;
+use Techimium\SoloBooking\App\Services\Settings\BookingPage;
+use Techimium\SoloBooking\App\Shortcodes\BookingForm;
 
 class BookingFormBlockTest extends IntegrationTestCase {
 

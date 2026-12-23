@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\Shortcodes\BookingForm;
+use Techimium\SoloBooking\App\Shortcodes\BookingForm;
 
 class BookingFormFlagsTest extends IntegrationTestCase {
 

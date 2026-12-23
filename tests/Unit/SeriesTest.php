@@ -6,9 +6,9 @@ namespace Techimium\SoloBooking\Tests\Unit;
 
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
-use Techimium\SoloBooking\App\Services\TimezoneService;
-use Techimium\SoloBooking\Support\Period;
-use Techimium\SoloBooking\Support\Series;
+use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
+use Techimium\SoloBooking\App\Support\Period;
+use Techimium\SoloBooking\App\Support\Series;
 
 final class SeriesTest extends TestCase {
 

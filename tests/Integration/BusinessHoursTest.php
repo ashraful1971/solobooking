@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Techimium\SoloBooking\Tests\Integration;
 
 use Techimium\SoloBooking\App\Models\ScheduleException;
-use Techimium\SoloBooking\App\Services\BusinessHours;
-use Techimium\SoloBooking\App\Services\TimezoneService;
-use Techimium\SoloBooking\Support\Period;
+use Techimium\SoloBooking\App\Services\Schedule\BusinessHours;
+use Techimium\SoloBooking\App\Services\Schedule\TimezoneService;
+use Techimium\SoloBooking\App\Support\Period;
 use function Techimium\SoloBooking\app;
 
 class BusinessHoursTest extends IntegrationTestCase {

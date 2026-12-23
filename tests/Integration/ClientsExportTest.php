@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\Enums\BookingStatus;
 
 class ClientsExportTest extends IntegrationTestCase {
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\ScheduleException;
-use Techimium\SoloBooking\Enums\BookingStatus;
 
 class BookingScheduleTest extends IntegrationTestCase {
 

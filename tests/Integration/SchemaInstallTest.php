@@ -6,16 +6,16 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use ReflectionProperty;
 use RuntimeException;
+use Techimium\SoloBooking\App\Hooks\Activation\SeedDefaultOptions;
 use Techimium\SoloBooking\App\Models\Option;
-use Techimium\SoloBooking\Core\Application;
-use Techimium\SoloBooking\Hooks\ActivationActions\SeedDefaultOptions;
-use Techimium\SoloBooking\Migrations\BaseMigration;
+use Techimium\SoloBooking\Core\Database\Migration;
+use Techimium\SoloBooking\Core\Foundation\Application;
 use function Techimium\SoloBooking\app;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,Generic.Files.OneObjectStructurePerFile -- inspects the schema directly.
 
 /** A migration that fails, to prove a broken install keeps the stored version. */
-class FailingMigration extends BaseMigration {
+class FailingMigration extends Migration {
 	public static int $runs = 0;
 
 	public function up(): void {

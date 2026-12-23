@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Hooks\Actions\ExpirePendingBookings;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
-use Techimium\SoloBooking\App\Services\BookingService;
-use Techimium\SoloBooking\App\Services\SlotService;
-use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Hooks\Actions\ExpirePendingBookings;
-use Techimium\SoloBooking\Enums\PaymentMethod;
+use Techimium\SoloBooking\App\Services\Booking\BookingService;
+use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use function Techimium\SoloBooking\app;
 
 class SlotCacheTest extends IntegrationTestCase {
@@ -77,8 +77,8 @@ class SlotCacheTest extends IntegrationTestCase {
 		$paymentId = \Techimium\SoloBooking\App\Models\Payment::create(
 			array(
 				'amount' => 2000,
-				'method' => \Techimium\SoloBooking\Enums\PaymentMethod::STRIPE,
-				'status' => \Techimium\SoloBooking\Enums\PaymentStatus::PENDING,
+				'method' => \Techimium\SoloBooking\App\Constants\PaymentMethod::STRIPE,
+				'status' => \Techimium\SoloBooking\App\Constants\PaymentStatus::PENDING,
 			)
 		)->id;
 		Booking::query()->where( 'id', $id )->update( array( 'status' => BookingStatus::PENDING, 'payment_id' => $paymentId ) );

@@ -6,17 +6,17 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
-use Techimium\SoloBooking\App\Exceptions\ValidationException;
+use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentStatus;
+use Techimium\SoloBooking\App\Hooks\Actions\ExpirePendingBookings;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\App\Services\BookingService;
-use Techimium\SoloBooking\App\Services\DashboardService;
-use Techimium\SoloBooking\App\Services\ReminderService;
-use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Enums\PaymentMethod;
-use Techimium\SoloBooking\Enums\PaymentStatus;
-use Techimium\SoloBooking\Hooks\Actions\ExpirePendingBookings;
+use Techimium\SoloBooking\App\Services\Booking\BookingService;
+use Techimium\SoloBooking\App\Services\Booking\ReminderService;
+use Techimium\SoloBooking\App\Services\Dashboard\DashboardService;
+use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use function Techimium\SoloBooking\app;
 
 class ReleaseReviewFixesTest extends IntegrationTestCase {

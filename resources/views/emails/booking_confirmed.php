@@ -40,7 +40,7 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
       <?php endforeach; ?>
       <div class="row">
         <span class="label"><?php esc_html_e( 'Status', 'solo-booking' ); ?></span>
-        <span class="value"><?php echo esc_html( \Techimium\SoloBooking\Enums\BookingStatus::label( (string) $booking->status ) ); ?></span>
+        <span class="value"><?php echo esc_html( \Techimium\SoloBooking\App\Constants\BookingStatus::label( (string) $booking->status ) ); ?></span>
       </div>
       <?php if ( (float) $booking->amount > 0 ) : ?>
       <div class="row">

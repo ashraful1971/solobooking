@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\App\Services\StripeWebhookHandler;
-use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Enums\PaymentMethod;
-use Techimium\SoloBooking\Enums\PaymentStatus;
+use Techimium\SoloBooking\App\Services\Payment\StripeWebhookHandler;
 use function Techimium\SoloBooking\app;
 
 class StripeWebhookTest extends IntegrationTestCase {
@@ -321,7 +321,7 @@ class StripeWebhookTest extends IntegrationTestCase {
 
 		$this->sendCharge( $this->charge( array( 'amount_refunded' => 500, 'refunded' => false ) ) );
 
-		$revenue = app( \Techimium\SoloBooking\App\Services\DashboardService::class )->statistics( 'last_7_days', null, null )['days'];
+		$revenue = app( \Techimium\SoloBooking\App\Services\Dashboard\DashboardService::class )->statistics( 'last_7_days', null, null )['days'];
 		$revenue = array_column( $revenue, 'received' );
 		$this->assertSame( 1500, $revenue[3] );
 		$this->assertSame( 0, $revenue[6] );
@@ -332,7 +332,7 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$booking = Booking::find( (int) $this->pendingStripeBooking()->id );
 		$booking->update( array( 'payment_id' => $payment->id ) );
 
-		app( \Techimium\SoloBooking\App\Services\BookingService::class )->markPaid( $booking->id );
+		app( \Techimium\SoloBooking\App\Services\Booking\BookingService::class )->markPaid( $booking->id );
 
 		$payment = Payment::find( $payment->id );
 		$this->assertNotEmpty( $payment->paid_at );

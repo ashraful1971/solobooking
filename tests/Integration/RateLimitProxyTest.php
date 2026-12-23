@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\App\Http\Middlewares\RateLimitMiddleware;
+use Techimium\SoloBooking\App\Http\Middleware\RateLimitMiddleware;
 
 class RateLimitProxyTest extends IntegrationTestCase {
 

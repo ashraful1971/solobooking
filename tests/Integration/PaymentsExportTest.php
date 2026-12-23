@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\App\Services\PaymentReport;
-use Techimium\SoloBooking\Enums\PaymentMethod;
-use Techimium\SoloBooking\Enums\PaymentStatus;
-use Techimium\SoloBooking\Support\Csv;
+use Techimium\SoloBooking\App\Constants\PaymentMethod;
+use Techimium\SoloBooking\App\Constants\PaymentStatus;
+use Techimium\SoloBooking\App\Services\Payment\PaymentReport;
+use Techimium\SoloBooking\Core\Support\Csv;
 use function Techimium\SoloBooking\app;
 
 class PaymentsExportTest extends PaymentsTestCase {

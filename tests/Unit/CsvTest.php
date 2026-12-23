@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Techimium\SoloBooking\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Techimium\SoloBooking\Support\Csv;
+use Techimium\SoloBooking\Core\Support\Csv;
 
 class CsvTest extends TestCase {
 

@@ -6,7 +6,7 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Option;
-use Techimium\SoloBooking\Core\Request;
+use Techimium\SoloBooking\Core\Http\Request;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_UnitTestCase;

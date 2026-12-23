@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Techimium\SoloBooking\App\Exceptions\ModelNotFoundException;
+use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\Core\ApiExceptionHandler;
-use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\Core\Exceptions\ApiExceptionHandler;
+use Techimium\SoloBooking\Core\Exceptions\ModelNotFoundException;
 
 class ModelTest extends IntegrationTestCase {
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Models\Option;
-use Techimium\SoloBooking\Enums\BookingStatus;
 use WP_REST_Request;
 
 class SetupEndpointTest extends DashboardTestCase {

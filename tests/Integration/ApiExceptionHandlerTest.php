@@ -6,9 +6,9 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Exception;
 use RuntimeException;
-use Techimium\SoloBooking\App\Exceptions\ValidationException;
-use Techimium\SoloBooking\Core\ApiExceptionHandler;
-use Techimium\SoloBooking\Core\QueryBuilder;
+use Techimium\SoloBooking\Core\Database\QueryBuilder;
+use Techimium\SoloBooking\Core\Exceptions\ApiExceptionHandler;
+use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 
 class ApiExceptionHandlerTest extends IntegrationTestCase {
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\App\Services\ClientService;
-use Techimium\SoloBooking\Enums\BookingStatus;
+use Techimium\SoloBooking\App\Services\Client\ClientService;
 
 class ClientsTest extends IntegrationTestCase {
 
@@ -308,7 +308,7 @@ class ClientsTest extends IntegrationTestCase {
 		$this->assertSame( $today, $this->profile( 'ana@example.com' )['today'] );
 	}
 
-	// ── Validation and access ───────────────────────────────────────────────
+	// ── Validator and access ───────────────────────────────────────────────
 
 	public function test_invalid_parameters_are_422(): void {
 		$this->actAsAdmin();

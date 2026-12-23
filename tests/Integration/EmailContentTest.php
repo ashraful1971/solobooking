@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
+use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Http\Controllers\OptionController;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Option;
-use Techimium\SoloBooking\App\Services\BookingMailer;
-use Techimium\SoloBooking\Enums\BookingStatus;
-use Techimium\SoloBooking\Support\EmailTemplates;
+use Techimium\SoloBooking\App\Services\Booking\BookingMailer;
+use Techimium\SoloBooking\App\Support\EmailTemplates;
 use function Techimium\SoloBooking\app;
 
 class EmailContentTest extends IntegrationTestCase {

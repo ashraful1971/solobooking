@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Techimium\SoloBooking\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Techimium\SoloBooking\Enums\DepositType;
-use Techimium\SoloBooking\Support\Pricing;
+use Techimium\SoloBooking\App\Constants\DepositType;
+use Techimium\SoloBooking\App\Support\Pricing;
 
 final class PricingTest extends TestCase {
 

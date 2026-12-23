@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\ScheduleException;
-use Techimium\SoloBooking\App\Services\SlotService;
+use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use function Techimium\SoloBooking\app;
 
 /**
