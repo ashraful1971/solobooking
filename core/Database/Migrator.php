@@ -43,6 +43,10 @@ final class Migrator {
 			'migrations',
 			self::LOCK_TIMEOUT,
 			static function () use ( $migrations ): void {
+				// Another request may have run some while this one waited for the lock.
+				wp_cache_delete( self::OPTION, 'options' );
+				wp_cache_delete( 'notoptions', 'options' );
+
 				$done = (array) get_option( self::OPTION, [] );
 
 				foreach ( $migrations as $migration ) {

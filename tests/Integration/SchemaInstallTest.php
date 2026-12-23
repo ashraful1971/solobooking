@@ -142,6 +142,22 @@ class SchemaInstallTest extends IntegrationTestCase {
 		$this->assertSame( SOLO_BOOKING_VERSION, get_option( 'sb_db_version' ) );
 	}
 
+	public function test_a_request_that_waited_for_the_lock_sees_what_the_other_one_ran(): void {
+		global $wpdb;
+		app()->maybeUpgrade();
+
+		// What this request read before it waited for the lock.
+		$before = get_option( Migrator::OPTION );
+
+		// What the other request stored meanwhile.
+		$after = maybe_serialize( array_merge( $before, [ 'FailingMigration' ] ) );
+		$wpdb->update( $wpdb->options, [ 'option_value' => $after ], [ 'option_name' => Migrator::OPTION ] );
+
+		( new Migrator() )->run( [ new FailingMigration() ] );
+
+		$this->assertSame( 0, FailingMigration::$runs );
+	}
+
 	public function test_no_migration_runs_once_the_version_is_stored(): void {
 		app()->maybeUpgrade();
 

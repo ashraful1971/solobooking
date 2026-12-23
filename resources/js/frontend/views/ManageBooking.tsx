@@ -204,7 +204,7 @@ function ManageView( {
 			<Heading>{ __( 'Your appointment', 'solo-booking' ) }</Heading>
 			<p>{ message }</p>
 			{ summary }
-			<p>{ paidLine( service, booking.paid_amount ?? 0 ) }</p>
+			<p>{ paidLine( service, booking.paid_amount ?? 0, booking.balance_due ) }</p>
 			{ cancelError && <InfoNotice text={ cancelError } alert /> }
 			{ booking.can_cancel && (
 				<Button

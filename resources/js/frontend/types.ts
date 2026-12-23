@@ -48,6 +48,8 @@ export interface ManagedBooking {
 	business_email: string;
 	amount?: number;
 	paid_amount?: number;
+	/** Still owed; 0 once settled, also when a part was refunded, and before the deposit is paid. */
+	balance_due: number;
 	currency: string;
 	payment_method?: PaymentChoice | null;
 }

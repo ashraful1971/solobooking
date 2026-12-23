@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T17:26:41+00:00\n"
+"POT-Creation-Date: 2026-12-23T17:29:43+00:00\n"
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -2325,7 +2325,7 @@ msgstr ""
 #. translators: %s: amount received, e.g. "$30"
 #. translators: %s: amount paid
 #: resources/js/features/clients/components/ProfileVisit.tsx:19
-#: resources/js/frontend/flow/billing.ts:64
+#: resources/js/frontend/flow/billing.ts:65
 #, js-format
 msgid "%s paid"
 msgstr ""
@@ -4198,7 +4198,7 @@ msgid "Book a time"
 msgstr ""
 
 #: resources/js/frontend/flow/billing.ts:32
-#: resources/js/frontend/flow/billing.ts:67
+#: resources/js/frontend/flow/billing.ts:68
 msgid "No payment needed"
 msgstr ""
 
@@ -4216,7 +4216,7 @@ msgstr ""
 
 #. translators: %s: amount paid at the appointment
 #: resources/js/frontend/flow/billing.ts:45
-#: resources/js/frontend/flow/billing.ts:71
+#: resources/js/frontend/flow/billing.ts:72
 #, js-format
 msgid "%s at your appointment"
 msgstr ""
@@ -4230,7 +4230,7 @@ msgid "Confirm booking"
 msgstr ""
 
 #. translators: 1: amount paid, 2: amount left
-#: resources/js/frontend/flow/billing.ts:62
+#: resources/js/frontend/flow/billing.ts:63
 #, js-format
 msgid "%1$s paid · %2$s left"
 msgstr ""

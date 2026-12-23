@@ -229,7 +229,7 @@ MySQL, and the plugin never queries inside it. 191 is the length WordPress core 
 | `POST bookings/{id}/balance` | new; admin; returns the booking; 422 when nothing is due |
 | `payments` | + `purpose`, `currency`, `booking.balance_due`; − `is_deposit`; `booking` is never null |
 | `payments/summary`, `dashboard/statistics`, `clients` | totals in the business currency |
-| `manage/{token}` | + `currency` |
+| `manage/{token}` | + `currency`, `balance_due` |
 
 ## Risks / Trade-offs
 

@@ -43,6 +43,7 @@ class ManagedBookingResource extends JsonResource {
 			'business_email'      => BusinessProfile::email(),
 			'amount'              => $booking->amount,
 			'paid_amount'         => $booking->paid_amount,
+			'balance_due'         => $booking->balanceDue(),
 			'currency'            => $booking->currency,
 			'payment_method'      => $booking->payment ? $booking->payment->method : null,
 		];

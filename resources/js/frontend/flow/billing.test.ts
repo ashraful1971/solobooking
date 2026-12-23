@@ -53,6 +53,7 @@ describe( 'billing', () => {
 		expect( submitLabel( service(), 'cash' ) ).toBe( 'Confirm booking' );
 		expect( paidLine( service(), 5000 ) ).toBe( '$50 paid · $100 left' );
 		expect( paidLine( service(), 15000 ) ).toBe( '$150 paid' );
+		expect( paidLine( service(), 14000, 0 ) ).toBe( '$140 paid' );
 		expect( paidLine( service(), 0 ) ).toBe( '$150 at your appointment' );
 		expect( paidLine( service( { price: 0 } ), 0 ) ).toBe( 'No payment needed' );
 		expect( paidLine( service( { currency: 'EUR' } ), 5000 ) ).toBe( '€50 paid · €100 left' );

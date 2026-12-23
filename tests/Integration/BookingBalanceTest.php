@@ -11,6 +11,8 @@ use Techimium\SoloBooking\App\Constants\PaymentPurpose;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\Payment;
+use Techimium\SoloBooking\App\Services\Booking\ManageLinks;
+use function Techimium\SoloBooking\app;
 
 /** Bookings with more than one payment: the balance, what was paid in total, and deletion. */
 class BookingBalanceTest extends IntegrationTestCase {
@@ -147,6 +149,10 @@ class BookingBalanceTest extends IntegrationTestCase {
 		$deposit->update( [ 'refunded_amount' => 500 ] );
 		$booking->updatePaidAmount();
 		$this->assertSame( 11500, Booking::find( $booking->id )->paid_amount );
+
+		// Money given back is not asked for again on the client's page either.
+		$managed = $this->dispatch( 'GET', '/manage/' . app( ManageLinks::class )->token( $booking ) )->get_data()['data'];
+		$this->assertSame( [ 11500, 0 ], [ $managed['paid_amount'], $managed['balance_due'] ] );
 
 		$deposit->update( [ 'status' => PaymentStatus::REFUNDED ] );
 		$booking->updatePaidAmount();

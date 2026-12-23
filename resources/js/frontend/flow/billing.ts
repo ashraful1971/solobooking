@@ -70,18 +70,20 @@ export function submitLabel( service: ServiceOption, method: PaymentChoice | '' 
  * The payment line under a confirmation, from what the server says was paid.
  * @param service
  * @param paid
+ * @param left
  */
 export function paidLine(
 	service: Pick< ServiceOption, 'price' | 'currency' >,
 	paid: number,
+	left: number = service.price - paid,
 ): string {
 	if ( paid > 0 ) {
-		return paid < service.price
+		return left > 0
 			? sprintf(
 					/* translators: 1: amount paid, 2: amount left */
 					__( '%1$s paid · %2$s left', 'solo-booking' ),
 					money( paid, service.currency ),
-					money( service.price - paid, service.currency ),
+					money( left, service.currency ),
 			  )
 			: /* translators: %s: amount paid */
 			  sprintf( __( '%s paid', 'solo-booking' ), money( paid, service.currency ) );
