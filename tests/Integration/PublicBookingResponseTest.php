@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Stripe\ApiRequestor;
-use Stripe\HttpClient\ClientInterface;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Models\Booking;
@@ -16,11 +14,6 @@ class PublicBookingResponseTest extends IntegrationTestCase {
 		parent::set_up();
 		$this->setOption( 'business_timezone', 'UTC' );
 		$this->captureMail();
-	}
-
-	public function tear_down() {
-		ApiRequestor::setHttpClient( null );
-		parent::tear_down();
 	}
 
 	private function book( array $payload ): array {
@@ -59,12 +52,14 @@ class PublicBookingResponseTest extends IntegrationTestCase {
 		$this->setOption( 'stripe_publishable_key', 'pk_test_x' );
 		$this->setOption( 'stripe_secret_key', 'sk_test_x' );
 		$this->setOption( 'stripe_webhook_secret', 'whsec_x' );
-		ApiRequestor::setHttpClient(
-			new class() implements ClientInterface {
-				public function request( $method, $absUrl, $headers, $params, $hasFile ) {
-					return [ '{"id":"pi_1","object":"payment_intent","client_secret":"pi_1_secret"}', 200, [] ];
-				}
-			}
+		$this->fakeStripe(
+			static fn () => [
+				[
+					'id'            => 'pi_1',
+					'client_secret' => 'pi_1_secret',
+				],
+				200,
+			]
 		);
 		$type = $this->createBookingType();
 		$data = $this->book( $this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::STRIPE ] ) );

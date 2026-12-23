@@ -3,7 +3,7 @@
 # The release build is expected to run, in the plugin root:
 #     composer install --no-dev --optimize-autoloader
 #     npm ci && npm run build
-# which produces build/ (React assets) and a runtime-only vendor/ (Stripe), then
+# which produces build/ (React assets) and a runtime-only vendor/ (the autoloader), then
 # archive the tree honouring this file — e.g. `wp dist-archive .` or the
 # 10up/action-wordpress-plugin-deploy GitHub Action. build/ and vendor/ are NOT
 # listed here: they are runtime payload and must be present in the package.
@@ -37,14 +37,10 @@
 
 # Tests
 /tests
-/vendor/stripe/stripe-php/tests
-/vendor/stripe/stripe-php/.git
-/vendor/stripe/stripe-php/phpunit.xml
 /phpunit.integration.xml
 /playwright.config.ts
 /playwright-report
 /test-results
-/vendor/stripe/stripe-php/phpunit.no_autoload.xml
 
 # Release/dev scripts and build output
 /bin
@@ -71,7 +67,7 @@ error.log
 
 # Dev-only Composer packages. Needed only if the package was built WITHOUT
 # `composer install --no-dev`; harmless to keep listed otherwise. The runtime
-# vendor payload is vendor/autoload.php, vendor/composer/, and vendor/stripe/.
+# vendor payload is vendor/autoload.php and vendor/composer/.
 /vendor/bin
 /vendor/dealerdirect
 /vendor/doctrine

@@ -20,6 +20,7 @@ use Techimium\SoloBooking\Core\Database\Relation;
  *
  * @since 1.0.0
  * @method static QueryBuilder cashPending()
+ * @method static QueryBuilder cardPending()
  * @method static QueryBuilder received()
  * @method static QueryBuilder inPeriod( Period $period )
  * @method static QueryBuilder receivedIn( Period $period )
@@ -99,6 +100,18 @@ class Payment extends Model {
 	 */
 	public static function scopeCashPending( QueryBuilder $query ): QueryBuilder {
 		return $query->where( 'method', PaymentMethod::CASH )->where( 'status', PaymentStatus::PENDING );
+	}
+
+	/**
+	 * Card payments that have not arrived.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query The query to add to.
+	 * @return QueryBuilder
+	 */
+	public static function scopeCardPending( QueryBuilder $query ): QueryBuilder {
+		return $query->where( 'method', PaymentMethod::STRIPE )->where( 'status', PaymentStatus::PENDING );
 	}
 
 	/**
@@ -312,6 +325,17 @@ class Payment extends Model {
 	 */
 	public function isDeposit(): bool {
 		return $this->booking !== null && $this->amount < $this->booking->amount;
+	}
+
+	/**
+	 * Whether a card checkout for this may still be open.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
+	public function awaitsCard(): bool {
+		return $this->method === PaymentMethod::STRIPE && $this->status === PaymentStatus::PENDING;
 	}
 
 	/**

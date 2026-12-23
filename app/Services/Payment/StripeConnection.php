@@ -6,17 +6,11 @@ namespace Techimium\SoloBooking\App\Services\Payment;
 
 defined( 'ABSPATH' ) || exit;
 
-use Stripe\Exception\ApiConnectionException;
-use Stripe\Exception\ApiErrorException;
-use Stripe\Exception\AuthenticationException;
-use Stripe\Exception\PermissionException;
-use Stripe\HttpClient\CurlClient;
-use Stripe\StripeClient;
 use Techimium\SoloBooking\App\Constants\OptionName;
+use Techimium\SoloBooking\App\Exceptions\PaymentGatewayException;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Support\StripeKeys;
 use Techimium\SoloBooking\Core\Support\Log;
-use Throwable;
 
 /**
  * The owner's Stripe connection. Secrets never leave the server: the status carries flags only,
@@ -31,7 +25,15 @@ class StripeConnection {
 	 *
 	 * @since 1.0.0
 	 */
-	public const WEBHOOK_EVENTS = [ 'payment_intent.succeeded', 'charge.refunded' ];
+	public const WEBHOOK_EVENTS = [ 'payment_intent.succeeded', 'charge.refunded', 'charge.dispute.created', 'charge.dispute.closed' ];
+
+	/**
+	 * Calls the API.
+	 *
+	 * @since 1.0.0
+	 * @var StripeClient
+	 */
+	private StripeClient $client;
 
 	/**
 	 * Reads the payment settings.
@@ -46,9 +48,11 @@ class StripeConnection {
 	 *
 	 * @since 1.0.0
 	 *
+	 * @param StripeClient    $client   Calls the API.
 	 * @param PaymentSettings $settings Reads the settings.
 	 */
-	public function __construct( PaymentSettings $settings ) {
+	public function __construct( StripeClient $client, PaymentSettings $settings ) {
+		$this->client   = $client;
 		$this->settings = $settings;
 	}
 
@@ -62,7 +66,7 @@ class StripeConnection {
 	public function status(): array {
 		$publishable = (string) Option::get( OptionName::STRIPE_PUBLISHABLE_KEY );
 		$secret      = (string) Option::get( OptionName::STRIPE_SECRET_KEY );
-		$webhookUrl  = rest_url( 'solo-booking/v1/stripe/webhook' );
+		$webhookUrl  = $this->webhookUrl();
 
 		return [
 			'publishable_key_set' => $publishable !== '',
@@ -78,33 +82,31 @@ class StripeConnection {
 	}
 
 	/**
-	 * Proves the saved secret key authenticates. An unsuccessful check is a result, not an error.
+	 * Proves the saved secret key authenticates, and that Stripe sends this site the events it needs.
+	 * An unsuccessful check is a result, not an error.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @return array
 	 */
 	public function check(): array {
-		$secret = (string) Option::get( OptionName::STRIPE_SECRET_KEY );
-		if ( $secret === '' ) {
+		if ( (string) Option::get( OptionName::STRIPE_SECRET_KEY ) === '' ) {
 			return $this->failed( 'missing_keys' );
 		}
 
-		CurlClient::instance()->setTimeout( 10 )->setConnectTimeout( 5 );
-
 		try {
-			$balance = ( new StripeClient( [ 'api_key' => $secret ] ) )->balance->retrieve();
-		} catch ( AuthenticationException $e ) {
-			return $this->failed( 'invalid_key', $e );
-		} catch ( PermissionException $e ) {
-			return $this->failed( 'permission', $e );
-		} catch ( ApiConnectionException $e ) {
-			return $this->failed( 'network', $e );
-		} catch ( Throwable $e ) {
-			return $this->failed( 'unexpected', $e );
+			$balance = $this->client->get( 'balance' );
+		} catch ( PaymentGatewayException $exception ) {
+			$errors = [
+				0   => 'network',
+				401 => 'invalid_key',
+				403 => 'permission',
+			];
+
+			return $this->failed( $errors[ $exception->status() ] ?? 'unexpected', $exception );
 		}
 
-		$mode = $balance->livemode ? 'live' : 'test';
+		$mode = ! empty( $balance['livemode'] ) ? 'live' : 'test';
 
 		return [
 			'ok'      => true,
@@ -113,7 +115,52 @@ class StripeConnection {
 			'message' => $mode === 'live'
 				? __( 'Connected to Stripe in live mode. Your secret key works.', 'solo-booking' )
 				: __( 'Connected to Stripe in test mode. Your secret key works.', 'solo-booking' ),
+			'warning' => $this->webhookWarning(),
 		];
+	}
+
+	/**
+	 * Get what is wrong with this site's webhook endpoint in Stripe.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string|null Null when it is fine, or when the key may not read endpoints.
+	 */
+	private function webhookWarning(): ?string {
+		try {
+			$endpoints = (array) ( $this->client->get( 'webhook_endpoints', [ 'limit' => 100 ] )['data'] ?? [] );
+		} catch ( PaymentGatewayException $exception ) {
+			return null;
+		}
+
+		$own = array_filter( $endpoints, fn ( array $endpoint ) => untrailingslashit( (string) ( $endpoint['url'] ?? '' ) ) === untrailingslashit( $this->webhookUrl() ) );
+		if ( ! $own ) {
+			return __( 'Stripe has no webhook endpoint with this site’s webhook address in this mode. Add it in Stripe, or refunds and disputes will not show up here.', 'solo-booking' );
+		}
+
+		$enabled = array_filter( $own, static fn ( array $endpoint ) => ( $endpoint['status'] ?? '' ) === 'enabled' );
+		if ( ! $enabled ) {
+			return __( 'This site’s webhook endpoint is disabled in Stripe. Enable it there.', 'solo-booking' );
+		}
+
+		$events  = array_merge( ...array_values( array_map( static fn ( array $endpoint ) => (array) ( $endpoint['enabled_events'] ?? [] ), $enabled ) ) );
+		$missing = in_array( '*', $events, true ) ? [] : array_diff( self::WEBHOOK_EVENTS, $events );
+
+		return $missing
+			/* translators: %s: Stripe event names, separated by commas */
+			? sprintf( __( 'This site’s webhook endpoint in Stripe does not send these events: %s. Add them there.', 'solo-booking' ), implode( ', ', $missing ) )
+			: null;
+	}
+
+	/**
+	 * Get the address Stripe sends events to.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return string
+	 */
+	private function webhookUrl(): string {
+		return rest_url( 'solo-booking/v1/stripe/webhook' );
 	}
 
 	/**
@@ -132,19 +179,13 @@ class StripeConnection {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string         $error What went wrong.
-	 * @param Throwable|null $e     The exception, when there is one.
+	 * @param string                       $error     What went wrong.
+	 * @param PaymentGatewayException|null $exception The exception, when there is one.
 	 * @return array
 	 */
-	private function failed( string $error, ?Throwable $e = null ): array {
-		if ( $e !== null ) {
-			Log::error(
-				sprintf(
-					'Stripe connection check failed: %s (HTTP %s)',
-					get_class( $e ),
-					$e instanceof ApiErrorException ? (string) $e->getHttpStatus() : '-'
-				)
-			);
+	private function failed( string $error, ?PaymentGatewayException $exception = null ): array {
+		if ( $exception !== null ) {
+			Log::error( 'Stripe connection check failed: ' . $exception->getMessage() );
 		}
 
 		return [
@@ -152,6 +193,7 @@ class StripeConnection {
 			'mode'    => null,
 			'error'   => $error,
 			'message' => $this->message( $error ),
+			'warning' => null,
 		];
 	}
 

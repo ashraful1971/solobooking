@@ -10,6 +10,7 @@ import type {
 } from '../types';
 import { offeredMethods } from './billing';
 import type { Reconciled } from './reconcile';
+import type { SavedCheckout } from '../lib/checkout';
 
 export type Step =
 	| 'loading'
@@ -72,6 +73,8 @@ export type FlowEvent =
 	| { type: 'PAY_FAILED'; message: string }
 	| { type: 'PAID' }
 	| { type: 'RECONCILED'; status: Reconciled }
+	| { type: 'RESUMED'; checkout: SavedCheckout; paid: boolean }
+	| { type: 'CHECKOUT_LEFT'; lapsed: boolean }
 	| { type: 'RESTART' };
 
 const emptyFields = (): DetailsFields => ( { name: '', email: '', phone: '', description: '' } );
@@ -79,6 +82,12 @@ const emptyFields = (): DetailsFields => ( { name: '', email: '', phone: '', des
 export const conflictNotice = () =>
 	__(
 		'That time was just booked. Choose another time. Your details are saved here.',
+		'solo-booking',
+	);
+
+export const lapsedNotice = () =>
+	__(
+		'Your time is no longer held and nothing was charged. Choose a time to continue. Your details are saved here.',
 		'solo-booking',
 	);
 
@@ -216,6 +225,28 @@ export function reducer( state: FlowState, event: FlowEvent ): FlowState {
 			};
 			return { ...state, step: map[ event.status ] };
 		}
+		case 'RESUMED': {
+			const { serviceId, slot, date, fields, booking } = event.checkout;
+			return {
+				...state,
+				step: event.paid ? 'success' : 'card',
+				serviceId,
+				slot,
+				date,
+				fields,
+				booking,
+				method: 'stripe',
+			};
+		}
+		case 'CHECKOUT_LEFT':
+			return {
+				...state,
+				step: 'time',
+				slot: null,
+				booking: null,
+				payError: '',
+				notice: event.lapsed ? lapsedNotice() : '',
+			};
 		case 'RESTART':
 			return arrive(
 				{ ...initialState( state.spec ), zone: state.zone, hour12: state.hour12 },

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T06:31:44+00:00\n"
+"POT-Creation-Date: 2026-12-23T14:08:02+00:00\n"
 "Project-Id-Version: Solo Booking 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
 "X-Domain: solo-booking\n"
@@ -132,7 +132,7 @@ msgstr ""
 msgid "Expired"
 msgstr ""
 
-#: app/Hooks/Actions/ExpirePendingBookings.php:71
+#: app/Hooks/Actions/ExpirePendingBookings.php:57
 msgid "Every five minutes"
 msgstr ""
 
@@ -147,7 +147,7 @@ msgstr ""
 #: app/Http/Requests/PublicBookingRequest.php:29
 #: app/Http/Requests/StoreBookingRequest.php:29
 #: app/Services/Booking/BookingExport.php:104
-#: app/Services/Booking/BookingMailer.php:513
+#: app/Services/Booking/BookingMailer.php:548
 #: app/Services/Payment/PaymentExport.php:133
 #: resources/views/emails/admin_booking_notification.php:45
 #: resources/views/emails/booking_confirmed.php:31
@@ -209,6 +209,7 @@ msgstr ""
 #: app/Http/Requests/StoreBookingRequest.php:31
 #: app/Services/Booking/BookingExport.php:107
 #: app/Services/Booking/BookingMailer.php:286
+#: app/Services/Booking/BookingMailer.php:345
 #: app/Services/Client/ClientExport.php:106
 #: resources/views/emails/admin_booking_notification.php:39
 #: resources/js/frontend/views/DetailsView.tsx:45
@@ -223,6 +224,7 @@ msgstr ""
 #: app/Services/Booking/BookingExport.php:106
 #: app/Services/Booking/BookingMailer.php:231
 #: app/Services/Booking/BookingMailer.php:285
+#: app/Services/Booking/BookingMailer.php:344
 #: app/Services/Client/ClientExport.php:105
 #: app/Services/Payment/PaymentExport.php:132
 #: resources/views/emails/admin_booking_notification.php:34
@@ -246,7 +248,7 @@ msgid "When you book an appointment, we collect your name, phone number, email a
 msgstr ""
 
 #: app/Hooks/Actions/RegisterPrivacyHooks.php:216
-msgid "If you pay by card, your payment details are sent directly to Stripe, our payment processor, to process the transaction. We do not store your card details. See Stripe's Privacy Policy at https://stripe.com/privacy for details on how Stripe handles your data."
+msgid "If you pay by card, your payment details are sent directly to Stripe, our payment processor, to process the transaction. We also send Stripe your email address and the name of the service you book, for your receipt. We do not store your card details. See Stripe's Privacy Policy at https://stripe.com/privacy for details on how Stripe handles your data."
 msgstr ""
 
 #: app/Hooks/Actions/RegisterPrivacyHooks.php:221
@@ -310,19 +312,11 @@ msgstr ""
 msgid "Stripe is disconnected."
 msgstr ""
 
-#: app/Http/Controllers/StripeWebhookController.php:55
-msgid "Invalid signature."
-msgstr ""
-
-#: app/Http/Controllers/StripeWebhookController.php:57
-msgid "Invalid payload."
-msgstr ""
-
-#: app/Http/Controllers/StripeWebhookController.php:61
+#: app/Http/Controllers/StripeWebhookController.php:58
 msgid "Internal error."
 msgstr ""
 
-#: app/Http/Controllers/StripeWebhookController.php:64
+#: app/Http/Controllers/StripeWebhookController.php:61
 msgid "Webhook processed"
 msgstr ""
 
@@ -602,7 +596,7 @@ msgstr ""
 msgid "Service #%d"
 msgstr ""
 
-#: app/Models/Booking.php:145
+#: app/Models/Booking.php:146
 msgid "Booking not found."
 msgstr ""
 
@@ -624,6 +618,7 @@ msgstr ""
 
 #: app/Services/Booking/BookingExport.php:105
 #: app/Services/Booking/BookingMailer.php:284
+#: app/Services/Booking/BookingMailer.php:343
 msgid "Customer"
 msgstr ""
 
@@ -757,58 +752,90 @@ msgstr ""
 msgid "Book another time:"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:340
+#. translators: %s: customer name
+#: app/Services/Booking/BookingMailer.php:332
+#, php-format
+msgid "[Solo Booking] Action needed: %s disputed a payment"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:333
+msgid "A card payment was disputed"
+msgstr ""
+
+#. translators: 1: customer name, 2: formatted amount
+#: app/Services/Booking/BookingMailer.php:336
+#, php-format
+msgid "%1$s asked their bank to reverse a card payment of %2$s. Stripe holds the amount until the dispute is decided."
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:337
+msgid "Answer the dispute in your Stripe dashboard before its deadline: without an answer the money goes back to the customer."
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:346
+msgid "Disputed"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:375
 msgid "Booking time changed"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:345
+#: app/Services/Booking/BookingMailer.php:380
 msgid "If this time does not work for you, just reply to this email."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:373
+#: app/Services/Booking/BookingMailer.php:408
 msgid "See you soon"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:378
+#: app/Services/Booking/BookingMailer.php:413
 msgid "Need to change plans? Use the link above or reply to this email."
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:420
+#: app/Services/Booking/BookingMailer.php:455
 #: resources/views/emails/admin_booking_notification.php:50
 msgid "Date & Time"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:424
+#: app/Services/Booking/BookingMailer.php:459
 msgid "Your local time"
 msgstr ""
 
-#: app/Services/Booking/BookingMailer.php:523
+#: app/Services/Booking/BookingMailer.php:558
 msgid "Manage or cancel your booking:"
 msgstr ""
 
 #. translators: %s: booking status
-#: app/Services/Booking/BookingService.php:244
+#: app/Services/Booking/BookingService.php:264
 #, php-format
 msgid "Cannot cancel a booking with status: %s"
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:273
+#: app/Services/Booking/BookingService.php:293
+msgid "The card payment of this booking could not be cancelled because Stripe did not answer. Try again in a moment."
+msgstr ""
+
+#: app/Services/Booking/BookingService.php:300
 msgid "This booking has a recorded payment. Cancel it instead to keep your payment records accurate."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:308
+#: app/Services/Booking/BookingService.php:352
 msgid "The service can't be changed after a payment was received."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:328
+#: app/Services/Booking/BookingService.php:356
+msgid "The service can't be changed while the client can still pay by card. An unfinished card payment closes by itself after about 30 minutes."
+msgstr ""
+
+#: app/Services/Booking/BookingService.php:376
 msgid "A cancelled or expired booking cannot be marked as paid."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:332
+#: app/Services/Booking/BookingService.php:380
 msgid "There is no pending payment for this booking."
 msgstr ""
 
-#: app/Services/Booking/BookingService.php:336
+#: app/Services/Booking/BookingService.php:384
 msgid "Card payments are confirmed automatically once the customer has paid."
 msgstr ""
 
@@ -818,38 +845,44 @@ msgstr ""
 msgid "Booking for %1$s with %2$s."
 msgstr ""
 
-#: app/Services/Booking/CustomerBookingService.php:91
+#: app/Services/Booking/CustomerBookingService.php:146
 msgid "Online cancellation is not available. Please contact us to cancel."
 msgstr ""
 
-#: app/Services/Booking/CustomerBookingService.php:95
+#: app/Services/Booking/CustomerBookingService.php:150
 msgid "This booking can no longer be cancelled."
 msgstr ""
 
-#: app/Services/Booking/CustomerBookingService.php:103
+#: app/Services/Booking/CustomerBookingService.php:158
 msgid "This booking has already started, so it can no longer be cancelled online."
 msgstr ""
 
-#: app/Services/Booking/CustomerBookingService.php:105
+#: app/Services/Booking/CustomerBookingService.php:160
 #, php-format
 msgid "Bookings can only be cancelled online more than %d hour before they start. Please contact us."
 msgid_plural "Bookings can only be cancelled online more than %d hours before they start. Please contact us."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Services/Booking/PublicBookingService.php:193
-msgid "Payment method is required."
-msgstr ""
-
-#: app/Services/Booking/PublicBookingService.php:197
-msgid "Cash payments are not accepted."
+#. translators: 1: service name, 2: business name, 3: booking number
+#: app/Services/Booking/PublicBookingService.php:173
+#, php-format
+msgid "%1$s, %2$s (booking %3$d)"
 msgstr ""
 
 #: app/Services/Booking/PublicBookingService.php:201
-msgid "Card payments are not available."
+msgid "Payment method is required."
 msgstr ""
 
 #: app/Services/Booking/PublicBookingService.php:205
+msgid "Cash payments are not accepted."
+msgstr ""
+
+#: app/Services/Booking/PublicBookingService.php:209
+msgid "Card payments are not available."
+msgstr ""
+
+#: app/Services/Booking/PublicBookingService.php:213
 msgid "Card payment is not available for this amount. Please choose to pay at the appointment."
 msgstr ""
 
@@ -995,37 +1028,58 @@ msgstr ""
 msgid "Choose a valid date range."
 msgstr ""
 
-#: app/Services/Payment/StripeConnection.php:114
+#: app/Services/Payment/StripeConnection.php:116
 msgid "Connected to Stripe in live mode. Your secret key works."
 msgstr ""
 
-#: app/Services/Payment/StripeConnection.php:115
+#: app/Services/Payment/StripeConnection.php:117
 msgid "Connected to Stripe in test mode. Your secret key works."
 msgstr ""
 
-#: app/Services/Payment/StripeConnection.php:169
+#: app/Services/Payment/StripeConnection.php:138
+msgid "Stripe has no webhook endpoint with this site’s webhook address in this mode. Add it in Stripe, or refunds and disputes will not show up here."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:143
+msgid "This site’s webhook endpoint is disabled in Stripe. Enable it there."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:151
+#, php-format
+msgid "This site’s webhook endpoint in Stripe does not send these events: %s. Add them there."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:211
 #: resources/js/features/settings/stripe/lib/stripeStatus.ts:62
 msgid "Save your secret key first."
 msgstr ""
 
-#: app/Services/Payment/StripeConnection.php:171
+#: app/Services/Payment/StripeConnection.php:213
 #: resources/js/features/settings/stripe/lib/stripeStatus.ts:64
 msgid "Stripe rejected the saved secret key. Check it in your Stripe dashboard and save it again."
 msgstr ""
 
-#: app/Services/Payment/StripeConnection.php:173
+#: app/Services/Payment/StripeConnection.php:215
 #: resources/js/features/settings/stripe/lib/stripeStatus.ts:66
 msgid "Stripe accepted the key but it can’t read your account. Card payments may still work if the key can create payments."
 msgstr ""
 
-#: app/Services/Payment/StripeConnection.php:175
+#: app/Services/Payment/StripeConnection.php:217
 #: resources/js/features/settings/stripe/lib/stripeStatus.ts:68
 msgid "Couldn’t reach Stripe. Try again in a moment."
 msgstr ""
 
-#: app/Services/Payment/StripeConnection.php:177
+#: app/Services/Payment/StripeConnection.php:219
 #: resources/js/features/settings/stripe/lib/stripeStatus.ts:72
 msgid "Something went wrong while checking Stripe."
+msgstr ""
+
+#: app/Services/Payment/StripeWebhookHandler.php:75
+msgid "Invalid signature."
+msgstr ""
+
+#: app/Services/Payment/StripeWebhookHandler.php:82
+msgid "Invalid payload."
 msgstr ""
 
 #: app/Services/Schedule/ScheduleExceptionService.php:124
@@ -1193,7 +1247,7 @@ msgstr ""
 msgid "Database error: %s"
 msgstr ""
 
-#: core/Exceptions/ApiExceptionHandler.php:52
+#: core/Exceptions/ApiExceptionHandler.php:51
 msgid "Something went wrong. Please try again."
 msgstr ""
 
@@ -1485,7 +1539,7 @@ msgstr ""
 #: resources/js/features/payments/components/CustomRangeDialog.tsx:39
 #: resources/js/features/settings/components/AddDateDialog.tsx:102
 #: resources/js/features/settings/components/CopyHoursDialog.tsx:39
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:175
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:179
 #: resources/js/shared/booking-editor/components/BookingForm.tsx:185
 #: resources/js/shared/setup/components/dialogs/PublishView.tsx:47
 msgid "Cancel"
@@ -3942,7 +3996,7 @@ msgid "Manage"
 msgstr ""
 
 #: resources/js/features/settings/stripe/StripeRow.tsx:56
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:111
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:112
 #: resources/js/shared/setup/lib/steps.ts:72
 msgid "Set up Stripe"
 msgstr ""
@@ -3951,80 +4005,80 @@ msgstr ""
 msgid "Stripe keys saved"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:94
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:96
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:95
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:97
 msgid "Saved — leave blank to keep"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:111
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:112
 msgid "Manage Stripe"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:111
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:112
 msgid "Find your keys in Stripe under Developers → API keys. Card payments start once all three are saved."
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:121
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:122
 msgid "Saved keys"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:128
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:129
 msgid "Saved"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:128
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:129
 msgid "Not saved"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:143
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:144
 msgid "Webhook"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:145
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:146
 msgid "In Stripe, add a webhook endpoint with this address and these events, then paste its signing secret above."
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:147
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:148
 msgid "Webhook address"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:152
-msgid "Stripe only sends webhooks to https addresses. Card bookings stay unpaid until this site uses https."
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:153
+msgid "Stripe only sends webhooks to https addresses. Refunds and disputes won’t show up here until this site uses https."
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:156
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:157
 msgid "Connection"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:158
-msgid "Checks the saved secret key with Stripe. Stripe can’t confirm the webhook signing secret until a payment arrives."
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:159
+msgid "Checks the saved secret key and the webhook endpoint with Stripe. The signing secret can’t be checked until Stripe sends an event."
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:162
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:163
 msgid "Check connection"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:171
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:175
 msgid "Disconnect Stripe"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:178
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:182
 msgid "Save keys"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:182
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:186
 msgid "Disconnect Stripe?"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:182
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:186
 msgid "This removes all three keys from this site. Clients can’t pay by card until you set up Stripe again. Past payments are kept."
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:182
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:186
 msgid "Disconnect"
 msgstr ""
 
-#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:185
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:189
 msgid "Stripe disconnected"
 msgstr ""
 
@@ -4121,29 +4175,37 @@ msgstr ""
 msgid "Display time zone"
 msgstr ""
 
-#: resources/js/frontend/components/organisms/StripeCheckout.tsx:46
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:57
 msgid "There was a problem with your payment."
 msgstr ""
 
 #. translators: %s: amount
-#: resources/js/frontend/components/organisms/StripeCheckout.tsx:52
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:71
 #, js-format
 msgid "Retry %s"
 msgstr ""
 
 #. translators: %s: amount
-#: resources/js/frontend/components/organisms/StripeCheckout.tsx:53
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:72
 #, js-format
 msgid "Pay %s"
 msgstr ""
 
-#: resources/js/frontend/components/organisms/StripeCheckout.tsx:55
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:74
 msgid "Processing…"
 msgstr ""
 
-#: resources/js/frontend/components/organisms/StripeCheckout.tsx:58
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:77
 #: resources/js/frontend/views/DetailsView.tsx:36
 msgid "Confirming…"
+msgstr ""
+
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:83
+msgid "The card form couldn’t load. Check your connection or ad blocker, then reload this page."
+msgstr ""
+
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:90
+msgid "Choose another time"
 msgstr ""
 
 #: resources/js/frontend/designs/index.ts:6
@@ -4218,7 +4280,11 @@ msgstr ""
 msgid "That time was just booked. Choose another time. Your details are saved here."
 msgstr ""
 
-#: resources/js/frontend/flow/machine.ts:108
+#: resources/js/frontend/flow/machine.ts:5
+msgid "Your time is no longer held and nothing was charged. Choose a time to continue. Your details are saved here."
+msgstr ""
+
+#: resources/js/frontend/flow/machine.ts:109
 msgid "We could not complete your booking. Please try again."
 msgstr ""
 

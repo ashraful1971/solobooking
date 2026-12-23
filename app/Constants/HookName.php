@@ -63,6 +63,13 @@ final class HookName {
 	public const PAYMENT_CONFLICT = 'solo_booking/payment_conflict';
 
 	/**
+	 * A client disputed a card payment with their bank. Args: Booking, int disputed amount in minor units.
+	 *
+	 * @since 1.0.0
+	 */
+	public const PAYMENT_DISPUTED = 'solo_booking/payment_disputed';
+
+	/**
 	 * Args: Booking.
 	 *
 	 * @since 1.0.0

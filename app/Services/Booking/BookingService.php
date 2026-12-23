@@ -12,13 +12,16 @@ use Techimium\SoloBooking\App\Constants\HookName;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\DTOs\AdminBookingData;
+use Techimium\SoloBooking\App\Exceptions\PaymentGatewayException;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Payment;
+use Techimium\SoloBooking\App\Services\Payment\CardPayments;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use Techimium\SoloBooking\Core\Database\DB;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use Techimium\SoloBooking\Core\Http\Response;
+use Techimium\SoloBooking\Core\Support\Log;
 
 /**
  * What the owner does with a booking: create, edit, mark as paid, cancel and delete.
@@ -44,16 +47,26 @@ class BookingService {
 	private SlotGuard $guard;
 
 	/**
+	 * Closes card payments that are no longer wanted.
+	 *
+	 * @since 1.0.0
+	 * @var CardPayments
+	 */
+	private CardPayments $cardPayments;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param SlotService $slots Knows which times are offered.
-	 * @param SlotGuard   $guard Prevents double bookings.
+	 * @param SlotService  $slots        Knows which times are offered.
+	 * @param SlotGuard    $guard        Prevents double bookings.
+	 * @param CardPayments $cardPayments Closes card payments that are no longer wanted.
 	 */
-	public function __construct( SlotService $slots, SlotGuard $guard ) {
-		$this->slots = $slots;
-		$this->guard = $guard;
+	public function __construct( SlotService $slots, SlotGuard $guard, CardPayments $cardPayments ) {
+		$this->slots        = $slots;
+		$this->guard        = $guard;
+		$this->cardPayments = $cardPayments;
 	}
 
 	/**
@@ -158,6 +171,10 @@ class BookingService {
 			$columns['amount'] = $bookingType->price;
 		}
 
+		if ( $data->status !== null && BookingStatus::isTerminal( $data->status ) ) {
+			$this->closeCardPayment( $booking );
+		}
+
 		$this->guard->claim(
 			$slot,
 			$this->slots->bufferMinutes( $bookingType ),
@@ -236,6 +253,9 @@ class BookingService {
 	 * @throws RuntimeException When the booking has already ended in another state.
 	 */
 	public function cancel( int $id, bool $byCustomer = false ): void {
+		// Before the booking is read: this records a payment that has just arrived.
+		$this->closeCardPayment( Booking::findOrFail( $id ) );
+
 		$booking = Booking::findOrFail( $id );
 
 		if ( BookingStatus::isTerminal( $booking->status ) ) {
@@ -263,9 +283,16 @@ class BookingService {
 	 *
 	 * @param int $id Booking id.
 	 * @return void
-	 * @throws ValidationException When a payment was received, because the record must be kept.
+	 * @throws ValidationException When a payment was received, because the record must be kept, or could still arrive.
 	 */
 	public function delete( int $id ): void {
+		try {
+			$this->cardPayments->close( Booking::findOrFail( $id ) );
+		} catch ( PaymentGatewayException $exception ) {
+			// Without its booking, money that still arrives could not be traced to anyone.
+			throw new ValidationException( esc_html__( 'The card payment of this booking could not be cancelled because Stripe did not answer. Try again in a moment.', 'solo-booking' ) );
+		}
+
 		$booking = Booking::findOrFail( $id );
 		$payment = $booking->payment;
 
@@ -287,6 +314,23 @@ class BookingService {
 	}
 
 	/**
+	 * Stop a card payment for a booking that ends. A gateway that does not answer must not keep it
+	 * from ending: a payment that arrives later is reported to the owner for a refund.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @return void
+	 */
+	private function closeCardPayment( Booking $booking ): void {
+		try {
+			$this->cardPayments->close( $booking );
+		} catch ( PaymentGatewayException $exception ) {
+			Log::error( sprintf( 'The card payment of booking %d could not be cancelled: %s', $booking->id, $exception->getMessage() ) );
+		}
+	}
+
+	/**
 	 * Set what is owed after the service changed.
 	 *
 	 * @since 1.0.0
@@ -294,7 +338,7 @@ class BookingService {
 	 * @param Booking $booking The booking being edited.
 	 * @param int     $deposit New deposit in minor units.
 	 * @return void
-	 * @throws ValidationException When a payment was already received.
+	 * @throws ValidationException When a payment was already received or is being made.
 	 */
 	private function repricePayment( Booking $booking, int $deposit ): void {
 		// Read under the lock: a payment may have arrived since the booking was loaded.
@@ -306,6 +350,10 @@ class BookingService {
 
 		if ( $payment->status === PaymentStatus::COMPLETED ) {
 			throw new ValidationException( esc_html__( "The service can't be changed after a payment was received.", 'solo-booking' ) );
+		}
+
+		if ( $payment->awaitsCard() && BookingStatus::holdsSlot( $booking->status ) ) {
+			throw new ValidationException( esc_html__( "The service can't be changed while the client can still pay by card. An unfinished card payment closes by itself after about 30 minutes.", 'solo-booking' ) );
 		}
 
 		if ( $payment->status === PaymentStatus::PENDING ) {

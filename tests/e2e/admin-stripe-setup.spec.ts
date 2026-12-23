@@ -58,6 +58,7 @@ test.describe( 'Stripe setup', () => {
 		await expect( setup.getByRole( 'textbox', { name: 'Webhook address' } ) ).toHaveValue( /\/solo-booking\/v1\/stripe\/webhook$/ );
 		await expect( setup.getByText( 'payment_intent.succeeded' ) ).toBeVisible();
 		await expect( setup.getByText( 'charge.refunded' ) ).toBeVisible();
+		await expect( setup.getByText( 'charge.dispute.created' ) ).toBeVisible();
 		await axe( page );
 
 		await page.keyboard.press( 'Escape' );
@@ -129,7 +130,7 @@ test.describe( 'Stripe setup', () => {
 		setOption( 'stripe_publishable_key', 'pk_test_e2eKey' );
 		setOption( 'stripe_secret_key', 'sk_test_e2eKey' );
 		const answers = [
-			{ status: 200, body: { success: true, data: { ok: true, mode: 'test', error: null, message: 'Connected to Stripe in test mode. Your secret key works.' } } },
+			{ status: 200, body: { success: true, data: { ok: true, mode: 'test', error: null, message: 'Connected to Stripe in test mode. Your secret key works.', warning: 'This site’s webhook endpoint is disabled in Stripe. Enable it there.' } } },
 			{ status: 200, body: { success: true, data: { ok: false, mode: null, error: 'invalid_key', message: 'Stripe rejected the saved secret key. Check it in your Stripe dashboard and save it again.' } } },
 			{ status: 429, body: { code: 'too_many_requests', message: 'Too many checks. Wait a minute and try again.', data: { status: 429 } } },
 		];
@@ -147,6 +148,7 @@ test.describe( 'Stripe setup', () => {
 
 		await check.click();
 		await expect( setup.getByRole( 'status' ).filter( { hasText: 'Connected to Stripe in test mode.' } ) ).toBeVisible();
+		await expect( setup.getByRole( 'status' ).filter( { hasText: 'webhook endpoint is disabled' } ) ).toBeVisible();
 		await axe( page );
 
 		await check.click();

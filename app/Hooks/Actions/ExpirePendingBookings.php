@@ -6,14 +6,7 @@ namespace Techimium\SoloBooking\App\Hooks\Actions;
 
 defined( 'ABSPATH' ) || exit;
 
-use DateTimeImmutable;
-use DateTimeZone;
-use Techimium\SoloBooking\App\Constants\BookingStatus;
-use Techimium\SoloBooking\App\Constants\PaymentMethod;
-use Techimium\SoloBooking\App\Constants\PaymentStatus;
-use Techimium\SoloBooking\App\Models\Booking;
-use Techimium\SoloBooking\App\Models\Payment;
-use Techimium\SoloBooking\App\Services\Schedule\SlotService;
+use Techimium\SoloBooking\App\Services\Booking\UnpaidCardHolds;
 use Techimium\SoloBooking\Core\WordPress\Hook;
 use function Techimium\SoloBooking\app;
 
@@ -37,13 +30,6 @@ class ExpirePendingBookings extends Hook {
 	 * @since 1.0.0
 	 */
 	public const RECURRENCE = 'sb_five_minutes';
-
-	/**
-	 * How long an unpaid card booking holds its slot.
-	 *
-	 * @since 1.0.0
-	 */
-	private const HOLD_MINUTES = 30;
 
 	/**
 	 * Constructor.
@@ -97,7 +83,7 @@ class ExpirePendingBookings extends Hook {
 	}
 
 	/**
-	 * Expire the bookings and make their times free again.
+	 * End the checkouts that ran out of time.
 	 *
 	 * @since 1.0.0
 	 *
@@ -105,30 +91,7 @@ class ExpirePendingBookings extends Hook {
 	 * @return void
 	 */
 	public function handle( ...$args ): void {
-		$cutoff = ( new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ) )
-			->modify( '-' . self::HOLD_MINUTES . ' minutes' )
-			->format( 'Y-m-d H:i:s' );
-
-		// Only unpaid card holds expire: a pending booking without a waiting Stripe
-		// payment (set by the owner, or cash) holds its slot until the owner acts.
-		$cardPaymentIds = Payment::query()
-			->where( 'method', PaymentMethod::STRIPE )
-			->where( 'status', PaymentStatus::PENDING )
-			->pluck( 'id' );
-
-		if ( empty( $cardPaymentIds ) ) {
-			return;
-		}
-
-		$expired = Booking::query()
-			->where( 'status', BookingStatus::PENDING )
-			->where( 'created_at', '<', $cutoff )
-			->whereIn( 'payment_id', array_map( 'intval', $cardPaymentIds ) )
-			->update( [ 'status' => BookingStatus::EXPIRED ] );
-
-		if ( $expired ) {
-			app( SlotService::class )->flushCache();
-		}
+		app( UnpaidCardHolds::class )->sweep();
 	}
 
 	/**

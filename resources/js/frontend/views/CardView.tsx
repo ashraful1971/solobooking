@@ -50,9 +50,10 @@ export default function CardView( {
 				amountCents={ due }
 				accent={ design.accent }
 				stripeKey={ config.stripeKey }
-				returnUrl={ config.redirectUrl || window.location.href }
 				confirming={ state.step === 'confirming' }
 				onPaid={ flow.paid }
+				onClosed={ flow.checkoutClosed }
+				onLeave={ flow.leaveCheckout }
 			/>
 		</>
 	);

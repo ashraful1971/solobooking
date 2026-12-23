@@ -97,6 +97,55 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		return $response;
 	}
 
+	/** @var array<int, array{method: string, path: string, body: array, headers: array}> Requests sent to the faked Stripe. */
+	protected array $stripeCalls = [];
+
+	/**
+	 * Answer requests to Stripe instead of sending them.
+	 *
+	 * @param callable $answer Receives "METHOD path"; returns [ decoded body, status ] or a WP_Error.
+	 */
+	protected function fakeStripe( callable $answer ): void {
+		$this->stripeCalls = [];
+
+		remove_all_filters( 'pre_http_request' );
+		add_filter(
+			'pre_http_request',
+			function ( $short, array $args, string $url ) use ( $answer ) {
+				$path = (string) preg_replace( '#^https://api\\.stripe\\.com/v1/|\\?.*$#', '', $url );
+				parse_str( (string) $args['body'], $body );
+				$this->stripeCalls[] = [
+					'method'  => $args['method'],
+					'path'    => $path,
+					'body'    => $body,
+					'headers' => $args['headers'],
+				];
+
+				$result = $answer( $args['method'] . ' ' . $path );
+				if ( is_wp_error( $result ) ) {
+					return $result;
+				}
+
+				return [
+					'headers'  => [],
+					'body'     => (string) wp_json_encode( $result[0] ),
+					'response' => [
+						'code'    => $result[1],
+						'message' => '',
+					],
+					'cookies'  => [],
+				];
+			},
+			10,
+			3
+		);
+	}
+
+	/** @return string[] The faked requests as "METHOD path". */
+	protected function stripeLog(): array {
+		return array_map( static fn ( array $call ) => $call['method'] . ' ' . $call['path'], $this->stripeCalls );
+	}
+
 	protected function actAsAdmin(): void {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
 	}

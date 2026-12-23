@@ -74,5 +74,19 @@ export const submitBooking = ( values: BookingRequest ) =>
 
 export const getManaged = ( token: string ) => read< ManagedBooking >( `manage/${ token }` );
 
+/**
+ * Has the server look for the card payment itself, so confirming never waits for Stripe's webhook.
+ * @param token
+ */
+export const syncPayment = ( token: string ) =>
+	call< ManagedBooking >( `manage/${ token }/payment`, { method: 'POST' } );
+
+/**
+ * Leaves the card checkout and frees its time.
+ * @param token
+ */
+export const abandonPayment = ( token: string ) =>
+	call< ManagedBooking >( `manage/${ token }/payment`, { method: 'DELETE' } );
+
 export const cancelManaged = ( token: string ) =>
 	call< ManagedBooking >( `manage/${ token }/cancel`, { method: 'POST' } );

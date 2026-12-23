@@ -113,6 +113,7 @@ const StripeSetupDialog = ( { stripe, onClose, onCloseAutoFocus }: StripeSetupDi
 					ok: false,
 					mode: null,
 					error: 'unexpected',
+					warning: null,
 					message:
 						failure instanceof ApiError && failure.status === 429
 							? THROTTLED_MESSAGE()
@@ -240,7 +241,7 @@ const StripeSetupDialog = ( { stripe, onClose, onCloseAutoFocus }: StripeSetupDi
 					{ ! stripe.webhook_url_secure && (
 						<Notice tone="warning">
 							{ __(
-								'Stripe only sends webhooks to https addresses. Card bookings stay unpaid until this site uses https.',
+								'Stripe only sends webhooks to https addresses. Refunds and disputes won’t show up here until this site uses https.',
 								'solo-booking',
 							) }
 						</Notice>
@@ -251,7 +252,7 @@ const StripeSetupDialog = ( { stripe, onClose, onCloseAutoFocus }: StripeSetupDi
 						<h3 id="sb-stripe-check-title">{ __( 'Connection', 'solo-booking' ) }</h3>
 						<p>
 							{ __(
-								'Checks the saved secret key with Stripe. Stripe can’t confirm the webhook signing secret until a payment arrives.',
+								'Checks the saved secret key and the webhook endpoint with Stripe. The signing secret can’t be checked until Stripe sends an event.',
 								'solo-booking',
 							) }
 						</p>
@@ -267,6 +268,11 @@ const StripeSetupDialog = ( { stripe, onClose, onCloseAutoFocus }: StripeSetupDi
 								className="sb-stripe-result"
 							>
 								{ checkMessage( result ) }
+							</Notice>
+						) }
+						{ result?.warning && (
+							<Notice tone="warning" live="polite" className="sb-stripe-result">
+								{ result.warning }
 							</Notice>
 						) }
 					</section>

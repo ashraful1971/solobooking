@@ -7,7 +7,6 @@ namespace Techimium\SoloBooking\App\Http\Controllers;
 defined( 'ABSPATH' ) || exit;
 
 use Exception;
-use Stripe\Exception\SignatureVerificationException;
 use Techimium\SoloBooking\App\Services\Payment\StripeWebhookHandler;
 use Techimium\SoloBooking\Core\Http\Request;
 use Techimium\SoloBooking\Core\Http\Response;
@@ -51,10 +50,8 @@ class StripeWebhookController {
 	public function store( Request $request ): Response {
 		try {
 			$this->webhook->handle( $request->rawBody(), (string) $request->header( 'Stripe-Signature' ) );
-		} catch ( SignatureVerificationException $exception ) {
-			return Response::error( __( 'Invalid signature.', 'solo-booking' ) );
 		} catch ( UnexpectedValueException $exception ) {
-			return Response::error( __( 'Invalid payload.', 'solo-booking' ) );
+			return Response::error( $exception->getMessage() );
 		} catch ( Exception $exception ) {
 			Log::error( 'Webhook error: ' . $exception->getMessage() );
 

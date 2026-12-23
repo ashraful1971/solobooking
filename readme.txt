@@ -39,7 +39,7 @@ The booking form is rendered in an isolated Shadow DOM, so your theme's styles n
 
 = Third Party Services =
 
-If you enable Stripe as a payment option, Solo Booking uses [Stripe](https://stripe.com) to process card payments. When a customer pays by card, their payment and billing details are sent directly to Stripe to process the charge — Solo Booking itself never receives or stores card numbers. Stripe's handling of this data is governed by their [Terms of Service](https://stripe.com/legal) and [Privacy Policy](https://stripe.com/privacy). If you only accept cash, no customer data is ever sent to Stripe.
+If you enable Stripe as a payment option, Solo Booking uses [Stripe](https://stripe.com) to process card payments. When a customer pays by card, their payment and billing details are sent directly to Stripe to process the charge — Solo Booking itself never receives or stores card numbers. Solo Booking also sends Stripe the customer's email address (for the receipt), the service name, your business name and the booking number. Stripe's handling of this data is governed by their [Terms of Service](https://stripe.com/legal) and [Privacy Policy](https://stripe.com/privacy). If you only accept cash, no customer data is ever sent to Stripe.
 
 == Installation ==
 
@@ -59,7 +59,7 @@ No. You can accept cash only and no customer data is sent to any external servic
 
 = How do I set up Stripe? =
 
-Open **Settings → Payments** and choose **Set up Stripe**, then paste your Stripe publishable and secret keys. In your Stripe dashboard, add a webhook endpoint with the webhook address shown there, listening to the `payment_intent.succeeded` and `charge.refunded` events, and paste its signing secret back into Solo Booking. Then use **Check connection**: it confirms your secret key works and whether it is in test or live mode. Saved keys are never shown again. Use test keys first and make a test booking before you switch to live keys.
+Open **Settings → Payments** and choose **Set up Stripe**, then paste your Stripe publishable and secret keys. In your Stripe dashboard, add a webhook endpoint with the webhook address shown there, listening to the `payment_intent.succeeded`, `charge.refunded`, `charge.dispute.created` and `charge.dispute.closed` events, and paste its signing secret back into Solo Booking. Then use **Check connection**: it confirms your secret key works, whether it is in test or live mode, and that the webhook endpoint sends these events. Saved keys are never shown again. Use test keys first and make a test booking before you switch to live keys.
 
 = Which currencies are supported? =
 

@@ -6,6 +6,7 @@ namespace Techimium\SoloBooking\Tests\Integration;
 
 use Exception;
 use RuntimeException;
+use Techimium\SoloBooking\App\Exceptions\PaymentGatewayException;
 use Techimium\SoloBooking\Core\Database\QueryBuilder;
 use Techimium\SoloBooking\Core\Exceptions\ApiExceptionHandler;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
@@ -51,8 +52,8 @@ class ApiExceptionHandlerTest extends IntegrationTestCase {
 		$this->assertStringNotContainsString( 'secret', wp_json_encode( $response->get_data() ) );
 	}
 
-	public function test_stripe_sdk_errors_are_not_leaked_even_with_a_4xx_code(): void {
-		$response = ApiExceptionHandler::getResponse( new \Stripe\Exception\AuthenticationException( 'Invalid API Key provided: sk_live_***', 401 ) );
+	public function test_payment_gateway_errors_are_not_leaked_even_with_a_4xx_status(): void {
+		$response = ApiExceptionHandler::getResponse( new PaymentGatewayException( 'Invalid API Key provided: sk_live_***', 401 ) );
 
 		$this->assertSame( 500, $response->get_status() );
 		$this->assertStringNotContainsString( 'sk_live', wp_json_encode( $response->get_data() ) );

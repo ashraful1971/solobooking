@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Techimium\SoloBooking\Tests\Integration;
 
-use Stripe\ApiRequestor;
-use Stripe\HttpClient\ClientInterface;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\Constants\PaymentStatus;
@@ -30,7 +28,6 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		global $wpdb;
 
 		$wpdb->query( "SET time_zone = 'SYSTEM'" );
-		ApiRequestor::setHttpClient( null );
 
 		parent::tear_down();
 	}
@@ -303,21 +300,14 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 
 	public function test_the_payment_intent_id_is_stored_and_the_intent_is_tagged_with_the_site(): void {
 		$this->enableCard();
-		$requests = [];
-		ApiRequestor::setHttpClient(
-			new class( $requests ) implements ClientInterface {
-				public array $seen;
-
-				public function __construct( array &$seen ) {
-					$this->seen = &$seen;
-				}
-
-				public function request( $method, $absUrl, $headers, $params, $hasFile ) {
-					$this->seen[] = [ $headers, $params ];
-
-					return [ '{"id":"pi_created","object":"payment_intent","client_secret":"pi_created_secret"}', 200, [] ];
-				}
-			}
+		$this->fakeStripe(
+			static fn () => [
+				[
+					'id'            => 'pi_created',
+					'client_secret' => 'pi_created_secret',
+				],
+				200,
+			]
 		);
 		$type = $this->createBookingType();
 
@@ -338,8 +328,8 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 		$this->assertSame( 'pi_created_secret', $result['client_secret'] );
 
 		$site = substr( hash( 'sha256', home_url() ), 0, 12 );
-		$this->assertSame( $site, $requests[0][1]['metadata']['sb_site'] );
-		$this->assertStringContainsString( $site, implode( ' ', $requests[0][0] ) );
+		$this->assertSame( $site, $this->stripeCalls[0]['body']['metadata']['sb_site'] );
+		$this->assertStringContainsString( $site, $this->stripeCalls[0]['headers']['Idempotency-Key'] );
 	}
 
 	// ── Dashboard revenue nets out partial refunds ───────────────────────────

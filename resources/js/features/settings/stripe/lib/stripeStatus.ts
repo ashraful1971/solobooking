@@ -31,6 +31,8 @@ export interface CheckResult {
 	mode: 'test' | 'live' | null;
 	error: CheckError | null;
 	message: string;
+	/** What is wrong with the webhook endpoint in Stripe, when the key itself works. */
+	warning: string | null;
 }
 
 export type ConnectionState = 'connected' | 'attention' | 'incomplete' | 'not_connected';

@@ -14,6 +14,8 @@ jest.mock( '../api/client', () => ( {
 	getSlotMonth: jest.fn(),
 	submitBooking: jest.fn(),
 	getManaged: jest.fn(),
+	syncPayment: jest.fn(),
+	abandonPayment: jest.fn(),
 	cancelManaged: jest.fn(),
 } ) );
 
@@ -53,7 +55,7 @@ async function until( check: () => boolean ) {
 	expect( check() ).toBe( true );
 }
 
-async function mountFlow( overrides: Partial< VisitorConfig > = {}, navigate = jest.fn() ) {
+async function mountForm( overrides: Partial< VisitorConfig > = {}, navigate = jest.fn() ) {
 	const holder: { flow?: BookingFlow } = {};
 	function Probe() {
 		holder.flow = useBookingFlow( {
@@ -74,7 +76,11 @@ async function mountFlow( overrides: Partial< VisitorConfig > = {}, navigate = j
 			</QueryClientProvider>,
 		);
 	} );
-	const flow = () => holder.flow as BookingFlow;
+	return () => holder.flow as BookingFlow;
+}
+
+async function mountFlow( overrides: Partial< VisitorConfig > = {}, navigate = jest.fn() ) {
+	const flow = await mountForm( overrides, navigate );
 	await until( () => flow().state.step === 'services' );
 	await act( async () => flow().dispatch( { type: 'CHOOSE_SERVICE', id: '1' } ) );
 	await until( () => !! flow().byDate.get( tomorrow ) );
@@ -90,6 +96,7 @@ async function mountFlow( overrides: Partial< VisitorConfig > = {}, navigate = j
 
 beforeEach( () => {
 	jest.clearAllMocks();
+	window.sessionStorage.clear();
 	client.getServices.mockResolvedValue( [
 		{
 			id: 1,
@@ -165,9 +172,9 @@ describe( 'useBookingFlow', () => {
 		client.submitBooking.mockResolvedValue(
 			booked( { client_secret: 'pi_secret', status: 'pending' } ),
 		);
-		client.getManaged
-			.mockResolvedValueOnce( { status: 'pending' } )
-			.mockResolvedValueOnce( { status: 'approved' } );
+		client.syncPayment
+			.mockResolvedValueOnce( { ok: true, data: { status: 'pending' } } )
+			.mockResolvedValueOnce( { ok: true, data: { status: 'approved' } } );
 		const flow = await mountFlow();
 		await act( async () => {
 			await flow().submit();
@@ -176,7 +183,7 @@ describe( 'useBookingFlow', () => {
 		await act( async () => {
 			await flow().paid();
 		} );
-		expect( client.getManaged ).toHaveBeenCalledTimes( 2 );
+		expect( client.syncPayment ).toHaveBeenCalledTimes( 2 );
 		expect( flow().state.step ).toBe( 'success' );
 	} );
 
@@ -191,7 +198,7 @@ describe( 'useBookingFlow', () => {
 
 		const pending = jest.fn();
 		client.submitBooking.mockResolvedValue( booked( { client_secret: 'pi', status: 'pending' } ) );
-		client.getManaged.mockResolvedValue( { status: 'pending' } );
+		client.syncPayment.mockResolvedValue( { ok: true, data: { status: 'pending' } } );
 		const card = await mountFlow( { redirectUrl: 'https://site.test/thanks' }, pending );
 		await act( async () => {
 			await card().submit();
@@ -199,5 +206,107 @@ describe( 'useBookingFlow', () => {
 		} );
 		expect( pending ).not.toHaveBeenCalled();
 		expect( card().state.step ).toBe( 'processing' );
+	} );
+
+	describe( 'an open card checkout', () => {
+		const answer = ( status: string ) => ( { ok: true, data: { status } } );
+
+		async function toCheckout() {
+			client.submitBooking.mockResolvedValue(
+				booked( { client_secret: 'pi_secret', status: 'pending' } ),
+			);
+			const flow = await mountFlow();
+			await act( async () => {
+				await flow().submit();
+			} );
+			expect( flow().state.step ).toBe( 'card' );
+			return flow;
+		}
+
+		it( 'comes back after a reload with the same payment and details', async () => {
+			await toCheckout();
+			client.syncPayment.mockResolvedValue( answer( 'pending' ) );
+
+			const reloaded = await mountForm();
+			await until( () => reloaded().state.step === 'card' );
+
+			expect( client.syncPayment ).toHaveBeenCalledWith( '3-x' );
+			expect( reloaded().state.booking?.client_secret ).toBe( 'pi_secret' );
+			expect( reloaded().state.fields.email ).toBe( 'sam@example.com' );
+			expect( reloaded().service?.name ).toBe( 'Strategy' );
+			expect( client.submitBooking ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'stays open when the check after a reload gets no answer', async () => {
+			await toCheckout();
+			client.syncPayment.mockResolvedValue( { ok: false } );
+
+			const reloaded = await mountForm();
+
+			await until( () => reloaded().state.step === 'card' );
+		} );
+
+		it( 'shows success, or the thank-you page, when it was paid meanwhile', async () => {
+			await toCheckout();
+			client.syncPayment.mockResolvedValue( answer( 'approved' ) );
+			const reloaded = await mountForm();
+			await until( () => reloaded().state.step === 'success' );
+
+			await toCheckout();
+			const navigate = jest.fn();
+			await mountForm( { redirectUrl: 'https://site.test/thanks' }, navigate );
+			await until( () => navigate.mock.calls.length > 0 );
+			expect( navigate ).toHaveBeenCalledWith( 'https://site.test/thanks' );
+		} );
+
+		it( 'starts over once the hold has ended', async () => {
+			await toCheckout();
+			client.syncPayment.mockResolvedValue( answer( 'expired' ) );
+
+			for ( let visit = 0; visit < 2; visit++ ) {
+				const reloaded = await mountForm();
+				await until( () => reloaded().state.step === 'services' );
+			}
+
+			expect( client.syncPayment ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'frees the time when the visitor leaves and keeps their details', async () => {
+			const flow = await toCheckout();
+			client.abandonPayment.mockResolvedValue( answer( 'expired' ) );
+			await act( async () => {
+				await flow().leaveCheckout();
+			} );
+
+			expect( client.abandonPayment ).toHaveBeenCalledWith( '3-x' );
+			expect( flow().state ).toMatchObject( {
+				step: 'time',
+				slot: null,
+				booking: null,
+				notice: '',
+			} );
+			expect( flow().state.fields.name ).toBe( 'Sam' );
+		} );
+
+		it( 'confirms instead of leaving when the payment had arrived', async () => {
+			const flow = await toCheckout();
+			client.abandonPayment.mockResolvedValue( answer( 'approved' ) );
+			await act( async () => {
+				await flow().leaveCheckout();
+			} );
+
+			expect( flow().state.step ).toBe( 'success' );
+		} );
+
+		it( 'explains a hold that ran out', async () => {
+			const flow = await toCheckout();
+			client.abandonPayment.mockResolvedValue( answer( 'expired' ) );
+			await act( async () => {
+				await flow().checkoutClosed();
+			} );
+
+			expect( flow().state.step ).toBe( 'time' );
+			expect( flow().state.notice ).toContain( 'no longer held' );
+		} );
 	} );
 } );

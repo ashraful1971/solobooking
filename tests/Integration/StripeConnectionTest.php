@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Techimium\SoloBooking\Tests\Integration;
 
 use RuntimeException;
-use Stripe\ApiRequestor;
-use Stripe\Exception\ApiConnectionException;
-use Stripe\HttpClient\ClientInterface;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Services\Payment\PaymentSettings;
+use Techimium\SoloBooking\App\Services\Payment\StripeConnection;
+use WP_Error;
 
 class StripeConnectionTest extends IntegrationTestCase {
 
@@ -17,20 +16,15 @@ class StripeConnectionTest extends IntegrationTestCase {
 	private const LEAK     = 'sk_test_****abcd';
 	private const PROVIDER = 'Invalid API Key provided: sk_test_****abcd';
 
-	/** @var array<int, array{string, string}> */
-	private array $calls = [];
-
 	public function set_up() {
 		parent::set_up();
 
 		global $wpdb;
 		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%\\_sb\\_stripe\\_check\\_%'" );
-		$this->calls = [];
 		$this->actAsAdmin();
 	}
 
 	public function tear_down() {
-		ApiRequestor::setHttpClient( null );
 		wp_set_current_user( 0 );
 
 		parent::tear_down();
@@ -42,27 +36,24 @@ class StripeConnectionTest extends IntegrationTestCase {
 		$this->setOption( 'stripe_webhook_secret', $webhook );
 	}
 
-	/** @param callable(): array $answer [body, status] or throws */
-	private function stripeAnswers( callable $answer ): void {
-		$calls = &$this->calls;
-		ApiRequestor::setHttpClient(
-			new class( $calls, $answer ) implements ClientInterface {
-				private array $calls;
-				private $answer;
+	/** Answer the balance check; the webhook endpoint is set up correctly unless a test says otherwise. */
+	private function stripeAnswers( callable $balance, ?callable $endpoints = null ): void {
+		$endpoints = $endpoints ?? fn () => $this->endpoints();
 
-				public function __construct( array &$calls, callable $answer ) {
-					$this->calls  = &$calls;
-					$this->answer = $answer;
-				}
+		$this->fakeStripe( static fn ( string $request ) => $request === 'GET balance' ? $balance() : $endpoints() );
+	}
 
-				public function request( $method, $absUrl, $headers, $params, $hasFile ) {
-					$this->calls[]         = [ $method, $absUrl ];
-					list( $body, $status ) = ( $this->answer )();
-
-					return [ $body, $status, [] ];
-				}
-			}
+	private function endpoints( array $overrides = [] ): array {
+		$endpoint = array_merge(
+			[
+				'url'            => rest_url( 'solo-booking/v1/stripe/webhook' ),
+				'status'         => 'enabled',
+				'enabled_events' => StripeConnection::WEBHOOK_EVENTS,
+			],
+			$overrides
 		);
+
+		return [ [ 'data' => [ $endpoint ] ], 200 ];
 	}
 
 	private function logText(): string {
@@ -87,7 +78,7 @@ class StripeConnectionTest extends IntegrationTestCase {
 		$this->assertFalse( $stripe['mode_mismatch'] );
 		$this->assertFalse( $stripe['ready'] );
 		$this->assertSame( rest_url( 'solo-booking/v1/stripe/webhook' ), $stripe['webhook_url'] );
-		$this->assertSame( [ 'payment_intent.succeeded', 'charge.refunded' ], $stripe['webhook_events'] );
+		$this->assertSame( [ 'payment_intent.succeeded', 'charge.refunded', 'charge.dispute.created', 'charge.dispute.closed' ], $stripe['webhook_events'] );
 		$this->assertSame( wp_parse_url( $stripe['webhook_url'], PHP_URL_SCHEME ) === 'https', $stripe['webhook_url_secure'] );
 	}
 
@@ -182,7 +173,7 @@ class StripeConnectionTest extends IntegrationTestCase {
 		$this->connect();
 		$this->stripeAnswers(
 			static function () {
-				return [ '{"object":"balance","livemode":false,"available":[],"pending":[]}', 200 ];
+				return [ [ 'livemode' => false ], 200 ];
 			}
 		);
 
@@ -192,8 +183,43 @@ class StripeConnectionTest extends IntegrationTestCase {
 		$this->assertSame( true, $response->get_data()['data']['ok'] );
 		$this->assertSame( 'test', $response->get_data()['data']['mode'] );
 		$this->assertNull( $response->get_data()['data']['error'] );
-		$this->assertSame( 'get', strtolower( $this->calls[0][0] ) );
-		$this->assertStringEndsWith( '/v1/balance', $this->calls[0][1] );
+		$this->assertNull( $response->get_data()['data']['warning'] );
+		$this->assertSame( [ 'GET balance', 'GET webhook_endpoints' ], $this->stripeLog() );
+		$this->assertSame( 'Bearer ' . self::SECRET, $this->stripeCalls[0]['headers']['Authorization'] );
+	}
+
+	/** @dataProvider webhookProblems */
+	public function test_the_check_warns_about_a_webhook_endpoint_that_would_miss_events( ?array $endpoint, string $expected ): void {
+		$this->connect();
+		$this->stripeAnswers(
+			static fn () => [ [ 'livemode' => false ], 200 ],
+			fn () => $endpoint === null ? [ [ 'data' => [] ], 200 ] : $this->endpoints( $endpoint )
+		);
+
+		$data = $this->dispatch( 'POST', '/stripe/check' )->get_data()['data'];
+
+		$this->assertTrue( $data['ok'], 'the key itself works' );
+		$this->assertStringContainsString( $expected, $data['warning'] );
+	}
+
+	public function webhookProblems(): array {
+		return [
+			'none'           => [ null, 'no webhook endpoint' ],
+			'another site'   => [ [ 'url' => 'https://other.example/webhook' ], 'no webhook endpoint' ],
+			'disabled'       => [ [ 'status' => 'disabled' ], 'disabled' ],
+			'missing events' => [ [ 'enabled_events' => [ 'payment_intent.succeeded', 'charge.refunded' ] ], 'charge.dispute.created, charge.dispute.closed' ],
+		];
+	}
+
+	public function test_no_warning_when_the_endpoint_sends_everything_or_the_key_may_not_read_it(): void {
+		$this->connect();
+
+		foreach ( [ fn () => $this->endpoints( [ 'enabled_events' => [ '*' ] ] ), static fn () => [ [ 'error' => [] ], 403 ] ] as $endpoints ) {
+			$this->stripeAnswers( static fn () => [ [ 'livemode' => false ], 200 ], $endpoints );
+			$data = $this->dispatch( 'POST', '/stripe/check' )->get_data()['data'];
+			$this->assertTrue( $data['ok'] );
+			$this->assertNull( $data['warning'] );
+		}
 	}
 
 	public function test_missing_keys_make_no_call(): void {
@@ -207,7 +233,7 @@ class StripeConnectionTest extends IntegrationTestCase {
 
 		$this->assertFalse( $data['ok'] );
 		$this->assertSame( 'missing_keys', $data['error'] );
-		$this->assertSame( [], $this->calls );
+		$this->assertSame( [], $this->stripeCalls );
 	}
 
 	/** @dataProvider failures */
@@ -237,14 +263,12 @@ class StripeConnectionTest extends IntegrationTestCase {
 		$error = static function ( int $status ): callable {
 			return static function () use ( $status ) {
 				return [
-					(string) wp_json_encode(
-						[
-							'error' => [
-								'message' => self::PROVIDER,
-								'type'    => 'invalid_request_error',
-							],
-						]
-					),
+					[
+						'error' => [
+							'message' => self::PROVIDER,
+							'type'    => 'invalid_request_error',
+						],
+					],
 					$status,
 				];
 			};
@@ -255,15 +279,9 @@ class StripeConnectionTest extends IntegrationTestCase {
 			'403'        => [ $error( 403 ), 'permission' ],
 			'network'    => [
 				static function () {
-					throw new ApiConnectionException( 'Could not connect with ' . self::PROVIDER );
+					return new WP_Error( 'http_request_failed', 'Could not connect with ' . self::PROVIDER );
 				},
 				'network',
-			],
-			'unexpected' => [
-				static function () {
-					throw new RuntimeException( self::PROVIDER );
-				},
-				'unexpected',
 			],
 			'500'        => [ $error( 500 ), 'unexpected' ],
 		];
@@ -273,7 +291,7 @@ class StripeConnectionTest extends IntegrationTestCase {
 		$this->connect();
 		$this->stripeAnswers(
 			static function () {
-				return [ '{"object":"balance","livemode":true}', 200 ];
+				return [ [ 'livemode' => true ], 200 ];
 			}
 		);
 
@@ -283,11 +301,11 @@ class StripeConnectionTest extends IntegrationTestCase {
 		$throttled = $this->dispatch( 'POST', '/stripe/check' );
 		$this->assertSame( 429, $throttled->get_status() );
 		$this->assertSame( 'too_many_requests', $throttled->get_data()['code'] );
-		$this->assertCount( 6, $this->calls );
+		$this->assertCount( 12, $this->stripeCalls );
 
 		$this->actAsAdmin();
 		$this->assertSame( 200, $this->dispatch( 'POST', '/stripe/check' )->get_status() );
-		$this->assertCount( 7, $this->calls );
+		$this->assertCount( 14, $this->stripeCalls );
 	}
 
 	/** A real HTTP request: dispatch, then the Allow header, which re-runs the permission callbacks. */
@@ -311,7 +329,7 @@ class StripeConnectionTest extends IntegrationTestCase {
 		$this->connect();
 		$this->stripeAnswers(
 			static function () {
-				return [ '{"object":"balance","livemode":false}', 200 ];
+				return [ [ 'livemode' => false ], 200 ];
 			}
 		);
 
@@ -319,7 +337,7 @@ class StripeConnectionTest extends IntegrationTestCase {
 			$this->assertSame( 200, $this->serve( 'POST', '/stripe/check' ), "check $i" );
 		}
 		$this->assertSame( 429, $this->serve( 'POST', '/stripe/check' ) );
-		$this->assertCount( 6, $this->calls );
+		$this->assertCount( 12, $this->stripeCalls );
 	}
 
 	public function test_each_real_request_counts_once_against_the_public_booking_limit(): void {
@@ -364,7 +382,7 @@ class StripeConnectionTest extends IntegrationTestCase {
 			$this->assertSame( 403, $this->dispatch( 'GET', '/options' )->get_status() );
 		}
 
-		$this->assertSame( [], $this->calls );
+		$this->assertSame( [], $this->stripeCalls );
 		$this->assertSame( self::SECRET, Option::get( 'stripe_secret_key' ) );
 		$this->assertFalse( get_transient( 'sb_stripe_check_0' ) );
 	}

@@ -82,7 +82,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 | State | TanStack Query (server state); UI state stays local |
 | Build | Webpack (`webpack.config.js`) → outputs to `build/` |
 | DB | WordPress `wpdb`, custom `QueryBuilder`, migrations via `dbDelta` |
-| Payments | Stripe (via `stripe/stripe-php`) |
+| Payments | Stripe REST API via the WordPress HTTP API (`Services\Payment\StripeClient`); no bundled SDK, so other plugins' copies cannot clash |
 
 ### Conventions: read first
 
@@ -136,6 +136,7 @@ solo-booking/
 - **Migrations** — listed in `bootstrap/app.php` (`withMigrations`); while the plugin is unreleased, change the `Create*` migration itself instead of adding an upgrade migration; after 1.0.0 ships, append new ones at the end. They re-run whenever `sb_db_version` differs from `SOLO_BOOKING_VERSION`, so they must be idempotent (dbDelta). Uninstall is the standalone `uninstall.php`: anything new (tables, options, cron hooks, transients) must be removed there. Tables are InnoDB (transactions + FKs).
 - **Models** — `$fillable` guards writes (unlisted keys are dropped), `$casts`, `$hidden`, `belongsTo`/`hasMany` + `with()`, `findOrFail()` (→ 404). Raw SQL only in `Core\Database`, `selectRaw()`/`orderByRaw()` scopes on models, migrations and `uninstall.php`.
 - **Concurrency** — booking time writes go through `Services\Booking\SlotGuard` (MySQL advisory lock via `Core\Database\DB::withLock` + a transaction). Never insert/update a booking's slot outside it, or double-booking becomes possible.
+- **Card payments** — `Services\Payment\CardPayments` is the only place that records one: the webhook, the visitor's return (`POST /manage/{token}/payment`) and the expiry sweep (`UnpaidCardHolds`) all end in `settle()`. Anything that ends a booking must `close()` its open payment first, outside the booking lock (it calls Stripe).
 - **Timezone** — UTC is authoritative (stored alongside the business-local copy). Parse business wall-clock times ONLY via `TimezoneService::parseWallTime()`, which returns null for non-existent spring-forward times. A slot's end always derives from the booking-type duration, never the client.
 
 ### Commands
@@ -171,7 +172,7 @@ are in place. Current hardening/finishing status:
 | Tests & CI | Unit + WP integration suites, Jest, Playwright e2e; lint/compat, Plugin Check, release zip | ✅ Done |
 | Data integrity | InnoDB, FKs, indexes, transactions + advisory lock → no double-booking | ✅ Done |
 | Timezone / DST | Centralized parsing, spring-forward handling, DST test matrix | ✅ Done |
-| Payment integrity | Reserve-then-pay, idempotency key, webhook matches booking/amount/currency, failed card keeps slot until 30-min expiry, cash = pay at appointment | ✅ Done |
+| Payment integrity | Reserve-then-pay, idempotency key, payment matches booking/amount/currency, confirmed without the webhook too, failed card keeps slot until 30-min expiry (then cancelled at Stripe), disputes reported, cash = pay at appointment | ✅ Done |
 | Server-side validation | Reject slots the business doesn't actually offer (`SlotService`) | ✅ Done |
 | Architecture cleanup | Rate-limit dedup, Log fallback, PHP 7.4 floor + compat lint | ✅ Done |
 | Money → integer cents | Schema + API + UI all in cents | ✅ Done |

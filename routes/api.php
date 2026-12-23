@@ -12,6 +12,7 @@ use Techimium\SoloBooking\App\Http\Controllers\ClientController;
 use Techimium\SoloBooking\App\Http\Controllers\DashboardController;
 use Techimium\SoloBooking\App\Http\Controllers\HoursPreviewController;
 use Techimium\SoloBooking\App\Http\Controllers\ManageController;
+use Techimium\SoloBooking\App\Http\Controllers\ManagePaymentController;
 use Techimium\SoloBooking\App\Http\Controllers\OptionController;
 use Techimium\SoloBooking\App\Http\Controllers\PaymentController;
 use Techimium\SoloBooking\App\Http\Controllers\PreferenceController;
@@ -82,3 +83,5 @@ Route::post( '/bookings/book', [ PublicBookingController::class, 'store' ] )->mi
 Route::post( '/stripe/webhook', [ StripeWebhookController::class, 'store' ] );
 Route::get( '/manage/{token}', [ ManageController::class, 'show' ] )->where( 'token', '[A-Za-z0-9_-]+' )->middleware( RateLimitMiddleware::class . ':manage,60' );
 Route::post( '/manage/{token}/cancel', [ ManageController::class, 'cancel' ] )->where( 'token', '[A-Za-z0-9_-]+' )->middleware( [ PublicNonceMiddleware::class, RateLimitMiddleware::class . ':cancel,10' ] );
+Route::post( '/manage/{token}/payment', [ ManagePaymentController::class, 'store' ] )->where( 'token', '[A-Za-z0-9_-]+' )->middleware( [ PublicNonceMiddleware::class, RateLimitMiddleware::class . ':payment,30' ] );
+Route::delete( '/manage/{token}/payment', [ ManagePaymentController::class, 'destroy' ] )->where( 'token', '[A-Za-z0-9_-]+' )->middleware( [ PublicNonceMiddleware::class, RateLimitMiddleware::class . ':abandon,10' ] );

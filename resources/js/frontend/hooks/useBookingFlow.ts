@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useReducer, useRef } from '@wordpress/element';
-import { getManaged, refreshNonce, submitBooking } from '../api/client';
+import { abandonPayment, refreshNonce, submitBooking, syncPayment } from '../api/client';
 import { useAvailability, useServices, visitorKeys } from '../api/queries';
 import type { VisitorConfig } from '../config';
 import { offeredMethods, paymentBlocked } from '../flow/billing';
@@ -8,8 +8,9 @@ import { initialState, reducer, selectedService } from '../flow/machine';
 import { waitForApproval } from '../flow/reconcile';
 import { groupByLocalDate, remapDate } from '../flow/slots';
 import { firstInvalid, validateDetails } from '../flow/validation';
+import { clearCheckout, loadCheckout, saveCheckout } from '../lib/checkout';
 import { customerTimeZone } from '../lib/timezone';
-import type { FieldKey, PaymentChoice, SlotRecord } from '../types';
+import type { FieldKey, PaymentChoice, ServiceOption, SlotRecord } from '../types';
 
 interface Options {
 	config: VisitorConfig;
@@ -40,21 +41,63 @@ export function useBookingFlow( {
 	const client = useQueryClient();
 	const services = useServices();
 	const latch = useRef( false );
+	const resuming = useRef( false );
 	const service = selectedService( state );
 
+	const nonce = useRef< Promise< void > >();
 	useEffect( () => {
-		refreshNonce();
+		nonce.current = refreshNonce();
 	}, [] );
+
+	const confirmed = ( event: Parameters< typeof dispatch >[ 0 ] ) => {
+		clearCheckout();
+		if ( config.redirectUrl ) {
+			navigate( config.redirectUrl );
+			return;
+		}
+		dispatch( event );
+	};
+
+	/**
+	 * Shows the services, or the card checkout this tab was in before a reload or bank redirect.
+	 * @param loaded
+	 */
+	const open = async ( loaded: ServiceOption[] ) => {
+		if ( resuming.current ) {
+			return;
+		}
+		const checkout = loadCheckout();
+		if ( ! checkout || ! loaded.some( item => String( item.id ) === checkout.serviceId ) ) {
+			dispatch( { type: 'SERVICES_LOADED', services: loaded } );
+			return;
+		}
+		resuming.current = true;
+		// A cached page carries an old nonce; the check below needs the fresh one.
+		await nonce.current;
+		const result = await syncPayment( checkout.booking.manage_token );
+		resuming.current = false;
+		dispatch( { type: 'SERVICES_LOADED', services: loaded } );
+		// An unanswered check says nothing about the payment, so the checkout stays open.
+		const status = result.data?.status ?? ( result.status === 404 ? 'expired' : 'pending' );
+		if ( status === 'approved' ) {
+			confirmed( { type: 'RESUMED', checkout, paid: true } );
+		} else if ( status === 'pending' ) {
+			dispatch( { type: 'RESUMED', checkout, paid: false } );
+		} else {
+			clearCheckout();
+		}
+	};
 
 	useEffect( () => {
 		if ( state.step !== 'loading' ) {
 			return;
 		}
 		if ( services.isSuccess ) {
-			dispatch( { type: 'SERVICES_LOADED', services: services.data } );
+			open( services.data );
 		} else if ( services.isError ) {
 			dispatch( { type: 'SERVICES_FAILED' } );
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ state.step, services.isSuccess, services.isError, services.data ] );
 
 	const availability = useAvailability(
@@ -150,6 +193,15 @@ export function useBookingFlow( {
 			navigate( config.redirectUrl );
 			return undefined;
 		}
+		if ( booked.client_secret ) {
+			saveCheckout( {
+				serviceId: String( service.id ),
+				slot: state.slot,
+				date: state.date ?? state.slot.businessDate,
+				fields: state.fields,
+				booking: booked,
+			} );
+		}
 		dispatch( { type: 'BOOKED', result: booked } );
 		return undefined;
 	};
@@ -158,22 +210,33 @@ export function useBookingFlow( {
 		const token = state.booking?.manage_token ?? '';
 		dispatch( { type: 'PAID' } );
 		const status = await waitForApproval(
-			async () =>
-				(
-					await client.fetchQuery( {
-						queryKey: visitorKeys.manage( token ),
-						queryFn: () => getManaged( token ),
-						staleTime: 0,
-					} )
-				).status,
+			async () => ( await syncPayment( token ) ).data?.status ?? '',
 			{ sleep },
 		);
-		if ( status === 'approved' && config.redirectUrl ) {
-			navigate( config.redirectUrl );
+		if ( status === 'approved' ) {
+			confirmed( { type: 'RECONCILED', status } );
 			return;
 		}
+		clearCheckout();
 		dispatch( { type: 'RECONCILED', status } );
 	};
+
+	const endCheckout = async ( lapsed: boolean ) => {
+		const result = await abandonPayment( state.booking?.manage_token ?? '' );
+		if ( result.data?.status === 'approved' ) {
+			confirmed( { type: 'RECONCILED', status: 'approved' } );
+			return;
+		}
+		clearCheckout();
+		invalidateSlots();
+		dispatch( { type: 'CHECKOUT_LEFT', lapsed } );
+	};
+
+	/** The visitor goes back to choose another time; the held one becomes free. */
+	const leaveCheckout = () => endCheckout( false );
+
+	/** Stripe says the payment was cancelled, because the hold ran out or the owner ended it. */
+	const checkoutClosed = () => endCheckout( true );
 
 	return {
 		state,
@@ -188,6 +251,8 @@ export function useBookingFlow( {
 		setZone,
 		submit,
 		paid,
+		leaveCheckout,
+		checkoutClosed,
 	};
 }
 

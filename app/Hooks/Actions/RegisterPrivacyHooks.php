@@ -214,7 +214,7 @@ class RegisterPrivacyHooks extends Hook {
 		);
 
 		$stripe = __(
-			'If you pay by card, your payment details are sent directly to Stripe, our payment processor, to process the transaction. We do not store your card details. See Stripe\'s Privacy Policy at https://stripe.com/privacy for details on how Stripe handles your data.',
+			'If you pay by card, your payment details are sent directly to Stripe, our payment processor, to process the transaction. We also send Stripe your email address and the name of the service you book, for your receipt. We do not store your card details. See Stripe\'s Privacy Policy at https://stripe.com/privacy for details on how Stripe handles your data.',
 			'solo-booking'
 		);
 

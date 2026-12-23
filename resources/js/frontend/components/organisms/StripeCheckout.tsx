@@ -1,7 +1,7 @@
 import type { Appearance, Stripe } from '@stripe/stripe-js';
 import { loadStripe } from '@stripe/stripe-js/pure';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import { useMemo, useRef, useState } from '@wordpress/element';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { money } from '../../flow/format';
 import Icon from '../atoms/Icon';
@@ -13,24 +13,36 @@ interface Props {
 	amountCents: number;
 	accent: string;
 	stripeKey: string;
-	returnUrl: string;
 	confirming: boolean;
-	onPaid: () => void;
+	onPaid: () => Promise< void >;
+	/** The payment was cancelled, as it is when the hold runs out. */
+	onClosed: () => Promise< void >;
+	onLeave: () => Promise< void >;
 }
+
+type CheckoutFormProps = Pick<
+	Props,
+	'amountCents' | 'confirming' | 'onPaid' | 'onClosed' | 'onLeave'
+> & { loadFailed: boolean };
 
 export default function StripeCheckout( {
 	clientSecret,
 	amountCents,
 	accent,
 	stripeKey,
-	returnUrl,
 	confirming,
 	onPaid,
+	onClosed,
+	onLeave,
 }: Props ) {
+	const [ loadFailed, setLoadFailed ] = useState( false );
 	const stripe = useMemo< Promise< Stripe | null > >(
 		() => loadStripe( stripeKey ),
 		[ stripeKey ],
 	);
+	useEffect( () => {
+		stripe.catch( () => setLoadFailed( true ) );
+	}, [ stripe ] );
 	// Stripe's iframe cannot see the shadow root's fonts, so it uses the system stack.
 	const appearance: Appearance = {
 		theme: 'stripe',
@@ -44,9 +56,11 @@ export default function StripeCheckout( {
 		<Elements stripe={ stripe } options={ { clientSecret, appearance } }>
 			<CheckoutForm
 				amountCents={ amountCents }
-				returnUrl={ returnUrl }
 				confirming={ confirming }
 				onPaid={ onPaid }
+				onClosed={ onClosed }
+				onLeave={ onLeave }
+				loadFailed={ loadFailed }
 			/>
 		</Elements>
 	);
@@ -54,11 +68,14 @@ export default function StripeCheckout( {
 
 function CheckoutForm( {
 	amountCents,
-	returnUrl,
 	confirming,
 	onPaid,
-}: Pick< Props, 'amountCents' | 'returnUrl' | 'confirming' | 'onPaid' > ) {
+	onClosed,
+	onLeave,
+	loadFailed,
+}: CheckoutFormProps ) {
 	const [ paying, setPaying ] = useState( false );
+	const [ leaving, setLeaving ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const latch = useRef( false );
 	const stripe = useStripe();
@@ -74,9 +91,15 @@ function CheckoutForm( {
 		setError( '' );
 		const result = await stripe.confirmPayment( {
 			elements,
-			confirmParams: { return_url: returnUrl },
+			// This page picks the checkout up again and only then moves on to the thank-you page.
+			confirmParams: { return_url: window.location.href },
 			redirect: 'if_required',
 		} );
+		if ( result.error?.code === 'payment_intent_unexpected_state' ) {
+			// Closed since the form was shown: cancelled, or paid already in another tab.
+			await ( result.error.payment_intent?.status === 'canceled' ? onClosed() : onPaid() );
+			return;
+		}
 		latch.current = false;
 		setPaying( false );
 		if ( result.error ) {
@@ -86,6 +109,15 @@ function CheckoutForm( {
 			return;
 		}
 		onPaid();
+	};
+
+	const leave = async () => {
+		if ( latch.current ) {
+			return;
+		}
+		latch.current = true;
+		setLeaving( true );
+		await onLeave();
 	};
 
 	let label = error
@@ -105,11 +137,30 @@ function CheckoutForm( {
 			<div className="card-field">
 				<PaymentElement />
 			</div>
+			{ loadFailed && (
+				<InfoNotice
+					text={ __(
+						'The card form couldn’t load. Check your connection or ad blocker, then reload this page.',
+						'solo-booking',
+					) }
+					alert
+				/>
+			) }
 			{ error && <InfoNotice text={ error } alert /> }
-			<Button type="submit" variant="primary" busy={ paying || confirming } disabled={ ! stripe }>
+			<Button
+				type="submit"
+				variant="primary"
+				busy={ paying || confirming }
+				disabled={ ! stripe || leaving }
+			>
 				{ ! paying && ! confirming && <Icon name="lock" /> }
 				{ label }
 			</Button>
+			{ ! confirming && (
+				<Button variant="back" busy={ leaving } disabled={ paying } onClick={ leave }>
+					{ __( 'Choose another time', 'solo-booking' ) }
+				</Button>
+			) }
 		</form>
 	);
 }

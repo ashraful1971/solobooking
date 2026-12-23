@@ -11,6 +11,7 @@ use DateTimeZone;
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\DTOs\ManagedBooking;
 use Techimium\SoloBooking\App\Models\Booking;
+use Techimium\SoloBooking\App\Services\Payment\CardPayments;
 use Techimium\SoloBooking\App\Services\Settings\SelfServiceSettings;
 use Techimium\SoloBooking\Core\Exceptions\ModelNotFoundException;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
@@ -47,18 +48,38 @@ class CustomerBookingService {
 	private SelfServiceSettings $settings;
 
 	/**
+	 * Knows whether a card payment has arrived.
+	 *
+	 * @since 1.0.0
+	 * @var CardPayments
+	 */
+	private CardPayments $cardPayments;
+
+	/**
+	 * Ends unfinished checkouts.
+	 *
+	 * @since 1.0.0
+	 * @var UnpaidCardHolds
+	 */
+	private UnpaidCardHolds $holds;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param ManageLinks         $links    Creates and reads manage links.
-	 * @param BookingService      $bookings The bookings.
-	 * @param SelfServiceSettings $settings Reads the settings.
+	 * @param ManageLinks         $links        Creates and reads manage links.
+	 * @param BookingService      $bookings     The bookings.
+	 * @param SelfServiceSettings $settings     Reads the settings.
+	 * @param CardPayments        $cardPayments Knows whether a card payment has arrived.
+	 * @param UnpaidCardHolds     $holds        Ends unfinished checkouts.
 	 */
-	public function __construct( ManageLinks $links, BookingService $bookings, SelfServiceSettings $settings ) {
-		$this->links    = $links;
-		$this->bookings = $bookings;
-		$this->settings = $settings;
+	public function __construct( ManageLinks $links, BookingService $bookings, SelfServiceSettings $settings, CardPayments $cardPayments, UnpaidCardHolds $holds ) {
+		$this->links        = $links;
+		$this->bookings     = $bookings;
+		$this->settings     = $settings;
+		$this->cardPayments = $cardPayments;
+		$this->holds        = $holds;
 	}
 
 	/**
@@ -72,6 +93,40 @@ class CustomerBookingService {
 	 */
 	public function view( string $token ): ManagedBooking {
 		return $this->describe( $this->findOrFail( $token ) );
+	}
+
+	/**
+	 * Get the booking after checking whether its card payment has arrived.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $token Token of the booking.
+	 * @return ManagedBooking
+	 * @throws ModelNotFoundException
+	 */
+	public function syncPayment( string $token ): ManagedBooking {
+		$booking = $this->findOrFail( $token );
+
+		$this->cardPayments->sync( $booking );
+
+		return $this->describe( Booking::findOrFail( $booking->id ) );
+	}
+
+	/**
+	 * Leave the card checkout and free the booking's time. A booking that was paid stays confirmed.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $token Token of the booking.
+	 * @return ManagedBooking
+	 * @throws ModelNotFoundException
+	 */
+	public function abandonPayment( string $token ): ManagedBooking {
+		$booking = $this->findOrFail( $token );
+
+		$this->holds->release( $booking );
+
+		return $this->describe( Booking::findOrFail( $booking->id ) );
 	}
 
 	/**

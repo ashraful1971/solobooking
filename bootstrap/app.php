@@ -14,6 +14,7 @@ use Techimium\SoloBooking\App\Hooks\Actions\RegisterRestApi;
 use Techimium\SoloBooking\App\Hooks\Actions\SendBookingNotification;
 use Techimium\SoloBooking\App\Hooks\Actions\SendBookingReminders;
 use Techimium\SoloBooking\App\Hooks\Actions\SendCancellationNotification;
+use Techimium\SoloBooking\App\Hooks\Actions\SendDisputeNotification;
 use Techimium\SoloBooking\App\Hooks\Actions\SendPaymentConfirmation;
 use Techimium\SoloBooking\App\Hooks\Actions\SendPaymentConflictNotification;
 use Techimium\SoloBooking\App\Hooks\Actions\SendRescheduleNotification;
@@ -71,6 +72,7 @@ Application::getInstance()
 			SendBookingReminders::class,
 			SendPaymentConfirmation::class,
 			SendPaymentConflictNotification::class,
+			SendDisputeNotification::class,
 			RegisterPrivacyHooks::class,
 			RegisterBlocks::class,
 		]

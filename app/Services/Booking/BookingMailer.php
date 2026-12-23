@@ -315,6 +315,41 @@ class BookingMailer {
 	}
 
 	/**
+	 * Tell the owner that a client disputed a card payment.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Booking $booking The booking.
+	 * @param int     $amount  Disputed amount, in minor units.
+	 * @return void
+	 */
+	public function sendDisputeOpened( Booking $booking, int $amount ): void {
+		$disputed = $this->money( $amount );
+
+		$email = new BookingUpdateEmail(
+			(string) get_option( 'admin_email' ),
+			/* translators: %s: customer name */
+			sprintf( __( '[Solo Booking] Action needed: %s disputed a payment', 'solo-booking' ), $booking->name ),
+			__( 'A card payment was disputed', 'solo-booking' ),
+			[
+				/* translators: 1: customer name, 2: formatted amount */
+				sprintf( __( '%1$s asked their bank to reverse a card payment of %2$s. Stripe holds the amount until the dispute is decided.', 'solo-booking' ), $booking->name, $disputed ),
+				__( 'Answer the dispute in your Stripe dashboard before its deadline: without an answer the money goes back to the customer.', 'solo-booking' ),
+			],
+			$booking->email
+		);
+
+		$email->rows = [
+			__( 'Customer', 'solo-booking' ) => $booking->name,
+			__( 'Email', 'solo-booking' )    => $booking->email,
+			__( 'Phone', 'solo-booking' )    => $booking->phone,
+			__( 'Disputed', 'solo-booking' ) => $disputed,
+		];
+
+		$this->sendUpdate( $email, $booking, $this->serviceName( $booking ) );
+	}
+
+	/**
 	 * Tell the client about a new time.
 	 *
 	 * @since 1.0.0

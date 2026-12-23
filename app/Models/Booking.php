@@ -21,6 +21,7 @@ use Techimium\SoloBooking\Core\Database\Relation;
  *
  * @since 1.0.0
  * @method static QueryBuilder holdingSlot()
+ * @method static QueryBuilder awaitingCard( string $createdBefore )
  * @method static QueryBuilder status( string $status )
  * @method static QueryBuilder matching( string $term )
  * @method static QueryBuilder clients( ?string $now = null )
@@ -155,6 +156,21 @@ class Booking extends Model {
 	 */
 	public static function scopeHoldingSlot( QueryBuilder $query ): QueryBuilder {
 		return $query->whereIn( 'status', BookingStatus::HOLDING_SLOT );
+	}
+
+	/**
+	 * Bookings that hold their time while their card payment has not arrived.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param QueryBuilder $query         The query to add to.
+	 * @param string       $createdBefore Only bookings made before this UTC time, Y-m-d H:i:s.
+	 * @return QueryBuilder
+	 */
+	public static function scopeAwaitingCard( QueryBuilder $query, string $createdBefore ): QueryBuilder {
+		return $query->holdingSlot()
+			->where( 'created_at', '<', $createdBefore )
+			->whereHas( 'payment', static fn ( QueryBuilder $payment ) => $payment->cardPending() );
 	}
 
 	/**

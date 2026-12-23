@@ -18,6 +18,7 @@ use Techimium\SoloBooking\App\Models\BookingType;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Payment\PaymentSettings;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
+use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use Throwable;
 
@@ -143,7 +144,7 @@ class PublicBookingService {
 		do_action( HookName::BOOKING_CREATED, $booking, $awaitsCard );
 		$this->slots->flushCache();
 
-		$clientSecret = $awaitsCard ? $this->startCardPayment( $booking ) : null;
+		$clientSecret = $awaitsCard ? $this->startCardPayment( $booking, $bookingType ) : null;
 
 		// Re-read, so a token seed already written by the confirmation email is reused.
 		$booking = Booking::findOrFail( $booking->id );
@@ -156,18 +157,25 @@ class PublicBookingService {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Booking $booking The pending booking.
+	 * @param Booking     $booking     The pending booking.
+	 * @param BookingType $bookingType The booked service.
 	 * @return string Client secret the form confirms the card with.
 	 * @throws Throwable When Stripe refuses; the held time is released first.
 	 */
-	private function startCardPayment( Booking $booking ): string {
+	private function startCardPayment( Booking $booking, BookingType $bookingType ): string {
 		$payment = $booking->payment;
 
 		try {
-			$intent = $this->gateway->create( $payment->amount, (string) $booking->id );
-			$payment->update( [ 'transaction_id' => $intent['id'] ] );
+			$card = $this->gateway->create(
+				$payment->amount,
+				(string) $booking->id,
+				/* translators: 1: service name, 2: business name, 3: booking number */
+				sprintf( __( '%1$s, %2$s (booking %3$d)', 'solo-booking' ), $bookingType->name, BusinessProfile::name(), $booking->id ),
+				$booking->email
+			);
+			$payment->update( [ 'transaction_id' => $card->id ] );
 
-			return $intent['client_secret'];
+			return $card->clientSecret;
 		} catch ( Throwable $exception ) {
 			// Release the time now instead of leaving it to the expiry cron job.
 			$booking->update( [ 'status' => BookingStatus::EXPIRED ] );

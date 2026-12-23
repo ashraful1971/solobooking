@@ -133,23 +133,25 @@ class StripeWebhookTest extends IntegrationTestCase {
 		$this->assertSame( BookingStatus::PENDING, Booking::query()->find( (int) $booking->id )->status );
 	}
 
-	public function test_amount_mismatch_is_ignored(): void {
+	public function test_an_unexpected_amount_is_recorded_for_a_refund_and_never_approves(): void {
 		$booking = $this->pendingStripeBooking();
 
 		$this->send( 'payment_intent.succeeded', $this->intent( $booking, [ 'amount' => 1 ] ) );
 
-		$fresh = Booking::query()->find( (int) $booking->id );
-		$this->assertSame( BookingStatus::PENDING, $fresh->status );
-		$this->assertSame( 0, (int) $fresh->paid_amount );
-		$this->assertSame( PaymentStatus::PENDING, Payment::query()->find( (int) $fresh->payment_id )->status );
+		$fresh   = Booking::query()->find( (int) $booking->id );
+		$payment = Payment::query()->find( (int) $fresh->payment_id );
+		$this->assertSame( BookingStatus::REJECTED, $fresh->status );
+		$this->assertSame( 1, $fresh->paid_amount );
+		$this->assertSame( PaymentStatus::COMPLETED, $payment->status );
+		$this->assertSame( 1, $payment->amount, 'what was really charged' );
 	}
 
-	public function test_currency_mismatch_is_ignored(): void {
+	public function test_another_currency_never_approves(): void {
 		$booking = $this->pendingStripeBooking();
 
 		$this->send( 'payment_intent.succeeded', $this->intent( $booking, [ 'currency' => 'eur' ] ) );
 
-		$this->assertSame( BookingStatus::PENDING, Booking::query()->find( (int) $booking->id )->status );
+		$this->assertSame( BookingStatus::REJECTED, Booking::query()->find( (int) $booking->id )->status );
 	}
 
 	public function test_payment_failure_keeps_the_booking_pending_so_the_customer_can_retry(): void {
@@ -426,5 +428,83 @@ class StripeWebhookTest extends IntegrationTestCase {
 			)
 		);
 		$this->assertSame( 0, $paid(), 'a late partial event after a full refund keeps it at 0' );
+	}
+
+	private function dispute( array $overrides = [] ): array {
+		return $this->charge(
+			array_merge(
+				[
+					'id'     => 'dp_1',
+					'object' => 'dispute',
+					'amount' => 2000,
+					'status' => 'needs_response',
+				],
+				$overrides
+			)
+		);
+	}
+
+	public function test_a_new_dispute_tells_only_the_owner_and_changes_no_figures(): void {
+		$booking = $this->pendingStripeBooking();
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+		$this->captureMail();
+
+		$this->send( 'charge.dispute.created', $this->dispute() );
+
+		$owner = $this->mailTo( get_option( 'admin_email' ) );
+		$this->assertCount( 1, $owner );
+		$this->assertCount( 1, $this->sentMail );
+		$this->assertStringContainsString( 'disputed', $owner[0]['subject'] );
+		$this->assertStringContainsString( '20.00', $owner[0]['message'] );
+		$this->assertSame( 2000, Booking::find( $booking->id )->paid_amount );
+	}
+
+	public function test_a_lost_dispute_takes_the_money_back_once(): void {
+		$booking = $this->pendingStripeBooking();
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+		$this->sendCharge(
+			$this->charge(
+				[
+					'amount_refunded' => 500,
+					'refunded'        => false,
+				]
+			)
+		);
+		$lost = $this->dispute(
+			[
+				'amount' => 1000,
+				'status' => 'lost',
+			]
+		);
+
+		$this->send( 'charge.dispute.closed', $lost );
+		$this->send( 'charge.dispute.closed', $lost );
+
+		$this->assertSame( 500, Booking::find( $booking->id )->paid_amount );
+		$this->assertSame( 1500, Booking::find( $booking->id )->payment->refunded_amount );
+	}
+
+	public function test_a_won_dispute_changes_nothing(): void {
+		$booking = $this->pendingStripeBooking();
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking ) );
+
+		$this->send( 'charge.dispute.closed', $this->dispute( [ 'status' => 'won' ] ) );
+
+		$this->assertSame( 2000, Booking::find( $booking->id )->paid_amount );
+		$this->assertSame( PaymentStatus::COMPLETED, Booking::find( $booking->id )->payment->status );
+	}
+
+	public function test_the_client_secret_is_not_kept(): void {
+		$booking = $this->pendingStripeBooking();
+
+		$this->send( 'payment_intent.succeeded', $this->intent( $booking, [ 'client_secret' => 'pi_123_secret_x' ] ) );
+
+		$this->assertStringNotContainsString( 'secret_x', (string) wp_json_encode( Booking::find( $booking->id )->payment->data ) );
+	}
+
+	public function test_an_unsigned_request_is_refused(): void {
+		$response = $this->dispatch( 'POST', '/stripe/webhook', [ 'type' => 'payment_intent.succeeded' ], [ 'Stripe-Signature' => 't=1,v1=abc' ] );
+
+		$this->assertSame( 400, $response->get_status() );
 	}
 }
