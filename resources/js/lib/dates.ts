@@ -1,4 +1,5 @@
 import { siteLocale } from './format';
+import { zoneOffsetMs } from './timezone';
 
 /**
  * Business-local calendar dates ("Y-m-d") as wall dates: they are formatted and stepped
@@ -21,6 +22,12 @@ export const addDays = ( ymd: string, days: number ): string => {
 	return toYmd( date );
 };
 
+/**
+ * "2026-12-16" → "2026-12"
+ * @param ymd
+ */
+export const monthOf = ( ymd: string ): string => ymd.slice( 0, 7 );
+
 export const formatWallDate = ( ymd: string, options: Intl.DateTimeFormatOptions ): string =>
 	new Intl.DateTimeFormat( siteLocale(), options ).format( wallDate( ymd ) );
 
@@ -32,20 +39,16 @@ export const shortDay = ( ymd: string ): string =>
 	formatWallDate( ymd, { weekday: 'short', month: 'short', day: 'numeric' } );
 
 /**
- * Today's date in the business time zone (the browser's zone when unknown).
+ * Today's date in the business time zone (the browser's zone when missing or unknown).
  * @param timeZone
  * @param now
  */
 export function businessToday( timeZone?: string, now: number = Date.now() ): string {
+	if ( ! timeZone ) {
+		return toYmd( new Date( now ) );
+	}
 	try {
-		const parts = new Intl.DateTimeFormat( 'en-CA', {
-			timeZone: timeZone || undefined,
-			year: 'numeric',
-			month: '2-digit',
-			day: '2-digit',
-		} ).formatToParts( new Date( now ) );
-		const get = ( type: string ) => parts.find( part => part.type === type )?.value ?? '';
-		return `${ get( 'year' ) }-${ get( 'month' ) }-${ get( 'day' ) }`;
+		return new Date( now + zoneOffsetMs( now, timeZone ) ).toISOString().slice( 0, 10 );
 	} catch {
 		return toYmd( new Date( now ) );
 	}

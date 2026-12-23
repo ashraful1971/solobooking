@@ -1,7 +1,6 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { describe, expect, it } from '@jest/globals';
 import {
-	clampPage,
 	exportParams,
 	initialFilters,
 	isFiltered,
@@ -169,14 +168,5 @@ describe( 'params', () => {
 		expect( isFiltered( initialFilters(), '' ) ).toBe( false );
 		expect( isFiltered( initialFilters(), 'a' ) ).toBe( true );
 		expect( isFiltered( busy(), '' ) ).toBe( true );
-	} );
-} );
-
-describe( 'clampPage', () => {
-	it( 'steps back only when a later page came back empty', () => {
-		expect( clampPage( 3, 0, 8 ) ).toBe( 2 );
-		expect( clampPage( 3, 0, 0 ) ).toBe( 1 );
-		expect( clampPage( 2, 1, 8 ) ).toBeNull();
-		expect( clampPage( 1, 0, 0 ) ).toBeNull();
 	} );
 } );

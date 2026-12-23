@@ -1,19 +1,20 @@
 import { useEffect, useReducer, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useSearchParams } from 'react-router';
-import { toast } from '@/lib/toast';
 import type { FilterChip } from '@/components/molecules/FilterChips';
 import { useAllBookingTypes } from '@/hooks/useBookingTypes';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useOpener } from '@/hooks/useOpener';
+import { useScrollWhenStacked } from '@/hooks/useScrollWhenStacked';
 import { addDays, businessToday, shortDay } from '@/lib/dates';
-import { useReducedMotion } from '@/lib/motion';
+import { clampedPage } from '@/lib/pagination';
+import { toast } from '@/lib/toast';
 import { weekStartsOn } from '@/lib/week';
 import { isUpcoming, type BookingChange, type BookingPrefill } from '@/shared/booking-editor';
 import { useBookingPageDialogs } from '@/shared/setup';
 import type { Booking } from '@/types/api';
 import { PER_PAGE, useBookingsList, useExportBookings, useWeekSchedule } from './api';
 import { statusOptions } from './components/FilterBox';
-import { clampedPage } from './lib/pageSummary';
 import { nextRefreshDelay } from './lib/refresh';
 import {
 	initialList,
@@ -46,9 +47,9 @@ export function useBookingsScreen() {
 	const [ highlightId, setHighlightId ] = useState< number | null >( null );
 	const [ focusTarget, setFocusTarget ] = useState< string[] >( [] );
 	const [ retrying, setRetrying ] = useState( false );
-	const opener = useRef< HTMLElement | null >( null );
+	const opener = useOpener();
 	const agenda = useRef< HTMLHeadingElement >( null );
-	const reducedMotion = useReducedMotion();
+	const scrollWhenStacked = useScrollWhenStacked();
 	const [ params, setParams ] = useSearchParams();
 	const pageDialogs = useBookingPageDialogs();
 	const services = useAllBookingTypes();
@@ -134,31 +135,21 @@ export function useBookingsScreen() {
 		return () => document.removeEventListener( 'visibilitychange', onVisible );
 	}, [ refetch ] );
 
-	const rememberOpener = () => {
-		// eslint-disable-next-line @wordpress/no-global-active-element -- the opener must be read before the dialog takes focus
-		opener.current = document.activeElement as HTMLElement | null;
-	};
-
 	const restoreFocus = ( event: Event ) => {
 		event.preventDefault();
 		if ( focusTarget.length > 0 ) {
 			return;
 		}
-		const element = opener.current;
-		if ( element?.isConnected ) {
-			element.focus();
-		} else {
-			agenda.current?.focus();
-		}
+		( opener.connected() ?? agenda.current )?.focus();
 	};
 
 	const openBooking = ( booking: Booking ) => {
-		rememberOpener();
+		opener.remember();
 		setViewing( booking );
 	};
 
 	const openNew = ( prefill: BookingPrefill = {} ) => {
-		rememberOpener();
+		opener.remember();
 		setCreating( prefill );
 	};
 
@@ -183,12 +174,7 @@ export function useBookingsScreen() {
 
 	const selectDay = ( date: string ) => {
 		dispatch( { type: 'day', date } );
-		if ( window.matchMedia( '(max-width: 1000px)' ).matches ) {
-			agenda.current?.scrollIntoView( {
-				block: 'start',
-				behavior: reducedMotion ? 'auto' : 'smooth',
-			} );
-		}
+		scrollWhenStacked( agenda.current, 'start' );
 	};
 
 	const retry = () => {

@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n';
 import Icon, { type IconName } from '@/components/atoms/Icon';
 import { formatDate, formatTime } from '@/lib/format';
 import { useAllBookingTypes } from '@/hooks/useBookingTypes';
-import { addDays } from '../lib/preview';
+import { addDays } from '@/lib/dates';
 
 // Reference: design-concepts/coast-v8/settings.css (.client-view, .profile-top, .ticket-view).
 

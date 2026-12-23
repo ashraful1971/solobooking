@@ -1,6 +1,6 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { describe, expect, it } from '@jest/globals';
-import { monthGrid, monthOf, shiftMonth } from './calendarGrid';
+import { monthGrid, shiftMonth } from './calendarGrid';
 
 describe( 'monthGrid', () => {
 	it( 'pads December 2026 to whole weeks starting Monday', () => {
@@ -26,6 +26,5 @@ describe( 'monthGrid', () => {
 	it( 'shifts months across years', () => {
 		expect( shiftMonth( '2026-12', 1 ) ).toBe( '2027-01' );
 		expect( shiftMonth( '2026-01', -1 ) ).toBe( '2025-12' );
-		expect( monthOf( '2026-12-16' ) ).toBe( '2026-12' );
 	} );
 } );

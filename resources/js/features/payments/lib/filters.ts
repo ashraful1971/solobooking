@@ -129,16 +129,3 @@ export const listParams = ( state: FilterState, search: string ): Record< string
 	page: String( state.page ),
 	per_page: String( PER_PAGE ),
 } );
-
-/**
- * The page to step back to once a change emptied the current one, else null.
- * @param page
- * @param rows
- * @param total
- */
-export function clampPage( page: number, rows: number, total: number ): number | null {
-	if ( rows > 0 || page <= 1 ) {
-		return null;
-	}
-	return Math.max( 1, Math.ceil( total / PER_PAGE ) );
-}

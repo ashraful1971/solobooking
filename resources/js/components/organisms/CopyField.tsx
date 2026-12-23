@@ -1,10 +1,9 @@
-import { useEffect, useId, useRef, useState } from '@wordpress/element';
+import { useEffect, useId, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import Button from '@/components/atoms/Button';
 import Icon, { type IconName } from '@/components/atoms/Icon';
 import Dialog from '@/components/organisms/Dialog';
-
-const COPIED_MS = 1800;
+import { useCopy } from '@/hooks/useCopy';
 
 interface CopyFieldProps {
 	value: string;
@@ -26,24 +25,15 @@ const CopyRow = ( {
 	icon,
 	onCopied,
 }: Pick< CopyFieldProps, 'value' | 'label' | 'icon' | 'onCopied' > ) => {
-	const reset = useRef( 0 );
 	const input = useRef< HTMLInputElement >( null );
 	const button = useRef< HTMLButtonElement >( null );
-	const [ copied, setCopied ] = useState( false );
-	const [ manual, setManual ] = useState( false );
+	const { state, copy, reset } = useCopy();
+	const copied = state === 'copied';
 	const fieldId = useId();
 
-	useEffect( () => () => window.clearTimeout( reset.current ), [] );
-
-	const copy = async () => {
-		try {
-			await navigator.clipboard.writeText( value );
-			setCopied( true );
-			window.clearTimeout( reset.current );
-			reset.current = window.setTimeout( () => setCopied( false ), COPIED_MS );
+	const onCopy = async () => {
+		if ( await copy( value ) ) {
 			onCopied?.();
-		} catch {
-			setManual( true );
 		}
 	};
 
@@ -52,7 +42,7 @@ const CopyRow = ( {
 			<button
 				ref={ button }
 				type="button"
-				onClick={ copy }
+				onClick={ onCopy }
 				aria-label={ `${ label }, ${ value }` }
 				title={ label }
 				data-copied={ copied || undefined }
@@ -67,8 +57,8 @@ const CopyRow = ( {
 				/>
 			</button>
 			<Dialog
-				open={ manual }
-				onOpenChange={ setManual }
+				open={ state === 'failed' }
+				onOpenChange={ open => ! open && reset() }
 				title={ label }
 				onOpenAutoFocus={ event => {
 					event.preventDefault();
@@ -109,33 +99,24 @@ const CopyField = ( {
 	icon,
 }: CopyFieldProps ) => {
 	const input = useRef< HTMLInputElement >( null );
-	const reset = useRef( 0 );
-	const [ state, setState ] = useState< 'idle' | 'copied' | 'failed' >( 'idle' );
+	const { state, copy } = useCopy( selectOnMount ? 'failed' : 'idle' );
 
 	useEffect( () => {
 		if ( selectOnMount ) {
 			input.current?.focus();
 			input.current?.select();
-			setState( 'failed' );
 		}
 	}, [ selectOnMount ] );
-
-	useEffect( () => () => window.clearTimeout( reset.current ), [] );
 
 	if ( variant === 'row' ) {
 		return <CopyRow value={ value } label={ label } icon={ icon } onCopied={ onCopied } />;
 	}
 
-	const copy = async () => {
-		try {
-			await navigator.clipboard.writeText( value );
-			setState( 'copied' );
-			window.clearTimeout( reset.current );
-			reset.current = window.setTimeout( () => setState( 'idle' ), COPIED_MS );
+	const onCopy = async () => {
+		if ( await copy( value ) ) {
 			onCopied?.();
-		} catch {
+		} else {
 			input.current?.select();
-			setState( 'failed' );
 		}
 	};
 
@@ -153,7 +134,7 @@ const CopyField = ( {
 				<Button
 					size="sm"
 					icon={ state === 'copied' ? 'check' : 'copy' }
-					onClick={ copy }
+					onClick={ onCopy }
 					className="h-8 rounded-item px-[11px]"
 				>
 					{ state === 'copied' ? __( 'Copied', 'solo-booking' ) : copyLabel }

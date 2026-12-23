@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useLocation, useNavigate } from 'react-router';
+import { useOpener } from '@/hooks/useOpener';
 import { toast } from '@/lib/toast';
 import { orderedDayKeys } from '@/lib/week';
 import { useSetupReturn } from '@/shared/setup';
 import { useSaveDraft, type SettingsSnapshot } from './api';
 import { useLeaveGuard } from './hooks/useLeaveGuard';
-import { useOpener } from './hooks/useOpener';
 import { useSettingFocus } from './hooks/useSettingFocus';
 import { useSettingsShortcuts } from './hooks/useSettingsShortcuts';
 import {

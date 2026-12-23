@@ -4,7 +4,8 @@ import Switch from '@/components/atoms/Switch';
 import Menu, { type MenuItem } from '@/components/molecules/Menu';
 import { cn } from '@/lib/utils';
 import type { BookingType } from '@/types/api';
-import { durationLabel, priceLabel, serviceMeta } from '../lib/pricing';
+import { durationLabel, serviceMeta } from '../lib/pricing';
+import { priceLabel } from '@/shared/booking-editor';
 import ServiceTile from './ServiceTile';
 
 export interface RowActions {

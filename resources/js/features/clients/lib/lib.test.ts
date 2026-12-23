@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from '@jest/globals';
 import { bookingDateCell, visitWhen } from './bookingDate';
 import { clientSince } from './clientSince';
-import { clampedPage, DEFAULT_QUERY, exportParams, listParams } from './params';
+import { DEFAULT_QUERY, exportParams, listParams } from './params';
 import { resolveSelection, sameClient } from './selection';
 import { nextSortState } from './sort';
 import { recentVisits, timeline } from './timeline';
@@ -126,12 +126,5 @@ describe( 'params', () => {
 				page: 2,
 			} ).toString(),
 		).toBe( 'search=ana&filter=returning&sort=paid&direction=desc&page=2&per_page=7' );
-	} );
-
-	it( 'steps back to the last page with rows', () => {
-		expect( clampedPage( 3, 0, 12 ) ).toBe( 2 );
-		expect( clampedPage( 3, 0, 3 ) ).toBe( 1 );
-		expect( clampedPage( 2, 3, 10 ) ).toBeNull();
-		expect( clampedPage( 1, 0, 0 ) ).toBeNull();
 	} );
 } );

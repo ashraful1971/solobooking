@@ -1,12 +1,6 @@
-import {
-	createContext,
-	useCallback,
-	useContext,
-	useMemo,
-	useRef,
-	useState,
-} from '@wordpress/element';
+import { createContext, useCallback, useContext, useMemo, useState } from '@wordpress/element';
 import type { ReactNode } from 'react';
+import { useOpener } from '@/hooks/useOpener';
 import BookingPageDialog from './components/dialogs/BookingPageDialog';
 import type { PublishResult } from './types';
 
@@ -41,21 +35,23 @@ export const BookingPageDialogsProvider = ( { children }: { children: ReactNode 
 	const [ selectLink, setSelectLink ] = useState( false );
 	const [ result, setResult ] = useState< PublishResult | null >( null );
 	const [ busy, setBusy ] = useState( false );
-	const opener = useRef< Element | null >( null );
+	const opener = useOpener();
 
-	const open = useCallback( ( next: DialogView, options?: OpenOptions ) => {
-		if ( next !== 'created' && next !== 'publish' ) {
-			setResult( null );
-		}
-		setView( current => {
-			if ( current === null ) {
-				// eslint-disable-next-line @wordpress/no-global-active-element -- whatever opened the dialog gets focus back
-				opener.current = document.activeElement;
+	const open = useCallback(
+		( next: DialogView, options?: OpenOptions ) => {
+			if ( next !== 'created' && next !== 'publish' ) {
+				setResult( null );
 			}
-			return next;
-		} );
-		setSelectLink( Boolean( options?.selectLink ) );
-	}, [] );
+			setView( current => {
+				if ( current === null ) {
+					opener.remember();
+				}
+				return next;
+			} );
+			setSelectLink( Boolean( options?.selectLink ) );
+		},
+		[ opener ],
+	);
 
 	const api = useMemo( () => ( { open } ), [ open ] );
 
@@ -67,7 +63,7 @@ export const BookingPageDialogsProvider = ( { children }: { children: ReactNode 
 				selectLink={ selectLink }
 				result={ result }
 				busy={ busy }
-				opener={ opener }
+				getOpener={ opener.connected }
 				onView={ setView }
 				onBusy={ setBusy }
 				onPublished={ published => {

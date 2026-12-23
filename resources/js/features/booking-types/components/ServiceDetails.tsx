@@ -5,7 +5,8 @@ import Panel from '@/components/atoms/Panel';
 import Skeleton from '@/components/atoms/Skeleton';
 import { formatMoney } from '@/lib/money';
 import type { BookingType } from '@/types/api';
-import { depositBreakdown, effectiveBuffer, priceLabel } from '../lib/pricing';
+import { depositBreakdown, effectiveBuffer } from '../lib/pricing';
+import { priceLabel } from '@/shared/booking-editor';
 import TimeOnCalendar from './TimeOnCalendar';
 
 interface ServiceDetailsProps {

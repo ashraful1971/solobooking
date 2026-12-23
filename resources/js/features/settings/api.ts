@@ -4,6 +4,7 @@ import { setCurrency } from '@/lib/money';
 import { queryKeys } from '@/lib/queryKeys';
 import type { ApiResponse, ScheduleException } from '@/types/api';
 import type { Draft, DraftAction, PendingException } from './lib/draft';
+import { minutesToClock } from './lib/hours';
 import { saveDraft, type SaveApi } from './lib/save';
 import { emptyStripeStatus, type StripeStatus } from './stripe/lib/stripeStatus';
 import { EMAIL_KINDS, type EmailDefaults } from './lib/templates';
@@ -108,12 +109,6 @@ export interface HoursPreviewInput {
 	dates: string[];
 }
 
-const clock = ( minutes: number ) =>
-	`${ String( Math.floor( minutes / 60 ) ).padStart( 2, '0' ) }:${ String( minutes % 60 ).padStart(
-		2,
-		'0',
-	) }`;
-
 /**
  * Draft hours projected by the server's BusinessHours (custom hours replace, time off subtracts).
  * @param input
@@ -132,8 +127,8 @@ export const useHoursPreview = ( input: HoursPreviewInput | null ) =>
 				creates: body.creates.map( entry => ( {
 					type: entry.type,
 					date: entry.date,
-					start: clock( entry.start ),
-					end: clock( entry.end ),
+					start: minutesToClock( entry.start ),
+					end: minutesToClock( entry.end ),
 				} ) ),
 				deletes: body.deletes,
 				dates: body.dates,

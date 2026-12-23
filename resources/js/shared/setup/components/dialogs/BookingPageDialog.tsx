@@ -1,4 +1,3 @@
-import type { MutableRefObject } from 'react';
 import { __ } from '@wordpress/i18n';
 import Dialog from '@/components/organisms/Dialog';
 import type { DialogView } from '../../context';
@@ -14,7 +13,8 @@ interface BookingPageDialogProps {
 	selectLink: boolean;
 	result: PublishResult | null;
 	busy: boolean;
-	opener: MutableRefObject< Element | null >;
+	/** The control to focus when the dialog closes, if it is still on the page. */
+	getOpener: () => HTMLElement | null;
 	onView: ( view: DialogView ) => void;
 	onBusy: ( busy: boolean ) => void;
 	onPublished: ( result: PublishResult ) => void;
@@ -44,7 +44,7 @@ const BookingPageDialog = ( {
 	selectLink,
 	result,
 	busy,
-	opener,
+	getOpener,
 	onView,
 	onBusy,
 	onPublished,
@@ -64,9 +64,7 @@ const BookingPageDialog = ( {
 			onOpenChange={ next => ! next && ! busy && onClose() }
 			onCloseAutoFocus={ event => {
 				event.preventDefault();
-				const target = opener.current?.isConnected
-					? ( opener.current as HTMLElement )
-					: document.querySelector< HTMLElement >( '#solo-booking h1' );
+				const target = getOpener() ?? document.querySelector< HTMLElement >( '#solo-booking h1' );
 				target?.focus();
 			} }
 		>

@@ -17,7 +17,7 @@ import {
 } from '../lib/hours';
 import { timezoneLabel } from '../lib/timezones';
 import { hoursSlotId } from '../lib/validation';
-import { useOpener } from '../hooks/useOpener';
+import { useOpener } from '@/hooks/useOpener';
 import DayRow from './DayRow';
 import CopyHoursDialog from './CopyHoursDialog';
 

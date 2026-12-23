@@ -47,14 +47,5 @@ export function listParams( query: DirectoryQuery & { page: number } ): URLSearc
 	return params;
 }
 
-/**
- * The last page with rows when a refetch emptied the current one; null when nothing to do.
- * @param page
- * @param count
- * @param total
- */
-export const clampedPage = ( page: number, count: number, total: number ): number | null =>
-	count === 0 && total > 0 && page > 1 ? Math.min( page - 1, Math.ceil( total / PER_PAGE ) ) : null;
-
 /** The profile endpoint's history cap (ClientService::HISTORY_LIMIT). */
 export const HISTORY_LIMIT = 500;

@@ -13,7 +13,8 @@ import { cn } from '@/lib/utils';
 import type { DashboardBooking } from '../../types';
 import { move, slide } from '../../lib/animate';
 import { buildStops, stopPosition } from '../../lib/tour';
-import { clockString, noonOf } from '../../lib/time';
+import { noonOf } from '../../lib/time';
+import { clockString } from '@/lib/clock';
 import { useTourPlayer } from '../../hooks/useTourPlayer';
 import type { BookingPrefill } from '../../seams';
 

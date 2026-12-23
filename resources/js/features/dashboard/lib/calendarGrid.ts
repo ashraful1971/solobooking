@@ -1,4 +1,4 @@
-import { addDays } from './time';
+import { addDays, monthOf } from '@/lib/dates';
 
 export interface GridCell {
 	date: string;
@@ -13,8 +13,6 @@ export interface MonthGrid {
 }
 
 const pad = ( n: number ) => String( n ).padStart( 2, '0' );
-
-export const monthOf = ( date: string ): string => date.slice( 0, 7 );
 
 export const shiftMonth = ( month: string, by: number ): string => {
 	const [ year, m ] = month.split( '-' ).map( Number );

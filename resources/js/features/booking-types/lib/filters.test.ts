@@ -1,6 +1,6 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { describe, expect, it } from '@jest/globals';
-import { clampedPage, matchesFilters, resolveSelection, summaryText } from './filters';
+import { matchesFilters, resolveSelection, summaryText } from './filters';
 import type { BookingType } from '@/types/api';
 
 const service = ( id: number, name: string, active = true ): BookingType => ( {
@@ -39,18 +39,5 @@ describe( 'summaryText', () => {
 	it( 'reads "N active · M hidden"', () => {
 		expect( summaryText( { active: 4, hidden: 1 } ) ).toBe( '4 active · 1 hidden' );
 		expect( summaryText( { active: 0, hidden: 0 } ) ).toBe( '0 active · 0 hidden' );
-	} );
-} );
-
-describe( 'clampedPage', () => {
-	it( 'steps back to the last page that still has rows', () => {
-		expect( clampedPage( 3, 0, 20, 10 ) ).toBe( 2 );
-		expect( clampedPage( 5, 0, 20, 10 ) ).toBe( 2 );
-	} );
-
-	it( 'does nothing while the page has rows or the list is empty', () => {
-		expect( clampedPage( 2, 3, 13, 10 ) ).toBeNull();
-		expect( clampedPage( 2, 0, 0, 10 ) ).toBeNull();
-		expect( clampedPage( 1, 0, 5, 10 ) ).toBeNull();
 	} );
 } );

@@ -2,7 +2,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import Icon from '@/components/atoms/Icon';
 import { formatDuration, formatTime } from '@/lib/format';
 import type { OpenGap } from '../../lib/openGaps';
-import { clockString } from '../../lib/time';
+import { clockString } from '@/lib/clock';
 
 // Reference: design-concepts/coast-v8/style.css (.gap).
 interface OpenGapRowProps {

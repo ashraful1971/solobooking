@@ -11,8 +11,6 @@ export interface SlotConflict {
  */
 export const slotTime = ( slot: string ): string => slot.split( '-' )[ 0 ].slice( 0, 5 );
 
-export const monthOf = ( date: string ): string => date.slice( 0, 7 );
-
 export const isSlotConflict = ( error: unknown ): boolean =>
 	error instanceof ApiError && error.code === 'slot_unavailable';
 

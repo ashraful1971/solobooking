@@ -45,9 +45,6 @@ export const parseLocal = ( value: string ): LocalMoment => ( {
 export const dayDiff = ( a: string, b: string ): number =>
 	Math.round( ( utcDay( a ) - utcDay( b ) ) / MS_PER_DAY );
 
-export const addDays = ( date: string, days: number ): string =>
-	new Date( utcDay( date ) + days * MS_PER_DAY ).toISOString().slice( 0, 10 );
-
 /**
  * Minutes of `moment` counted from midnight of `base` (may exceed a day or be negative).
  * @param moment
@@ -67,26 +64,6 @@ export const momentAt = ( instantMs: number, timeZone: string ): LocalMoment => 
 		date: shifted.toISOString().slice( 0, 10 ),
 		minutes: shifted.getUTCHours() * 60 + shifted.getUTCMinutes(),
 	};
-};
-
-/**
- * "09:30" / "24:00" → minutes since midnight.
- * @param time
- */
-export const clockMinutes = ( time: string ): number => {
-	const [ hours, minutes ] = time.split( ':' ).map( Number );
-	return hours * 60 + ( minutes || 0 );
-};
-
-/**
- * Minutes since midnight → "HH:MM" for the shared time formatter.
- * @param minutes
- */
-export const clockString = ( minutes: number ): string => {
-	const wrapped = ( ( minutes % MINUTES_PER_DAY ) + MINUTES_PER_DAY ) % MINUTES_PER_DAY;
-	return `${ String( Math.floor( wrapped / 60 ) ).padStart( 2, '0' ) }:${ String(
-		wrapped % 60,
-	).padStart( 2, '0' ) }`;
 };
 
 /**

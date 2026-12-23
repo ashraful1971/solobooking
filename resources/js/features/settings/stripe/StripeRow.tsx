@@ -4,7 +4,7 @@ import Badge from '@/components/atoms/Badge';
 import Button from '@/components/atoms/Button';
 import Notice from '@/components/molecules/Notice';
 import type { SettingsSnapshot } from '../api';
-import { useOpener } from '../hooks/useOpener';
+import { useOpener } from '@/hooks/useOpener';
 import { fieldId } from '../types';
 import StripeSetupDialog from './StripeSetupDialog';
 import {

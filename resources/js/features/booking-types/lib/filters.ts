@@ -30,20 +30,3 @@ export const summaryText = ( counts: { active: number; hidden: number } ): strin
 		counts.active,
 		counts.hidden,
 	);
-
-/**
- * The page to show when the current one has emptied (last row deleted or hidden), else null.
- * @param page
- * @param resultCount
- * @param total
- * @param limit
- */
-export const clampedPage = (
-	page: number,
-	resultCount: number,
-	total: number,
-	limit: number,
-): number | null =>
-	resultCount === 0 && total > 0 && limit > 0 && page > 1
-		? Math.min( page - 1, Math.ceil( total / limit ) )
-		: null;

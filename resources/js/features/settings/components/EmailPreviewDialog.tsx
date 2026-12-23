@@ -1,7 +1,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import Dialog from '@/components/organisms/Dialog';
 import { emailKey, fillPlaceholders, type EmailDefaults, type EmailKind } from '../lib/templates';
-import { businessToday } from '../lib/preview';
+import { businessToday } from '@/lib/dates';
 import type { SettingsValues } from '../lib/values';
 import { Ticket, sampleClient, sampleWhen, usePreviewServices } from './PreviewParts';
 

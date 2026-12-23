@@ -5,7 +5,7 @@ import DateExceptions from '../components/DateExceptions';
 import WeeklyHours from '../components/WeeklyHours';
 import { Grouping } from '../components/parts';
 import { visibleEntries } from '../lib/exceptions';
-import { businessToday } from '../lib/preview';
+import { businessToday } from '@/lib/dates';
 import { availabilityTab, type AvailabilityTab } from '../lib/routes';
 import { fieldId, type SectionProps } from '../types';
 

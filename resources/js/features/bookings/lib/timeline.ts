@@ -1,4 +1,5 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
+import { clockMinutes, clockString } from '@/lib/clock';
 import { addDays, wallDate } from '@/lib/dates';
 import { formatDuration, formatTime, siteLocale } from '@/lib/format';
 import type { ScheduleBooking, WeekSchedule } from '@/types/api';
@@ -17,11 +18,6 @@ export interface Block {
 
 const DEFAULT_START = 9 * 60;
 const DEFAULT_END = 17 * 60;
-
-export const clockMinutes = ( time: string ): number => {
-	const [ hours, minutes ] = time.split( ':' ).map( Number );
-	return hours * 60 + ( minutes || 0 );
-};
 
 const startOf = ( booking: ScheduleBooking ) => clockMinutes( booking.start_local.slice( 11, 16 ) );
 
@@ -135,18 +131,13 @@ export const weekRange = ( weekStart: string ): string =>
 		} ) as Intl.DateTimeFormat & { formatRange: ( from: Date, to: Date ) => string }
 	 ).formatRange( wallDate( weekStart ), wallDate( addDays( weekStart, 6 ) ) );
 
-const clock = ( minutes: number ) =>
-	`${ String( Math.floor( minutes / 60 ) % 24 ).padStart( 2, '0' ) }:${ String(
-		minutes % 60,
-	).padStart( 2, '0' ) }`;
-
 /**
  * "9 AM" on the hour, "1:30 PM" otherwise.
  * @param minutes
  */
 export function axisLabel( minutes: number ): string {
 	if ( minutes % 60 !== 0 ) {
-		return formatTime( clock( minutes ) );
+		return formatTime( clockString( minutes ) );
 	}
 	return new Intl.DateTimeFormat( siteLocale(), { hour: 'numeric' } ).format(
 		new Date( 2000, 0, 1, Math.floor( minutes / 60 ) % 24 ),
@@ -168,7 +159,7 @@ export function blockTip( booking: ScheduleBooking, kind: Block[ 'kind' ] ): str
 		);
 	}
 	const start = startOf( booking );
-	return `${ formatTime( clock( start ) ) } – ${ formatTime(
-		clock( start + booking.duration_minutes ),
+	return `${ formatTime( clockString( start ) ) } – ${ formatTime(
+		clockString( start + booking.duration_minutes ),
 	) } · ${ booking.name }`;
 }

@@ -1,7 +1,8 @@
 /*
  * The dashboard's entry into C6's shared booking editor (docs/redesign/CONTRACTS.md).
  */
-import { useRef, useState } from '@wordpress/element';
+import { useState } from '@wordpress/element';
+import { useOpener } from '@/hooks/useOpener';
 import { BookingDialog, NewBookingDialog, type BookingPrefill } from '@/shared/booking-editor';
 import type { Booking } from '@/types/api';
 import type { DashboardBooking } from './types';
@@ -42,25 +43,22 @@ export const useBookingEditor = ( fresh: DashboardBooking[] = [] ) => {
 	const [ viewing, setViewing ] = useState< DashboardBooking | null >( null );
 	const [ creating, setCreating ] = useState< BookingPrefill | null >( null );
 	const shown = viewing ? fresh.find( b => b.id === viewing.id ) ?? viewing : null;
-	const opener = useRef< HTMLElement | null >( null );
-	const remember = () => {
-		// eslint-disable-next-line @wordpress/no-global-active-element -- the opener must be read before the dialog takes focus
-		opener.current = document.activeElement as HTMLElement | null;
-	};
+	const opener = useOpener();
 	const restore = ( event: Event ) => {
-		if ( opener.current?.isConnected ) {
+		const target = opener.connected();
+		if ( target ) {
 			event.preventDefault();
-			opener.current.focus();
+			target.focus();
 		}
 	};
 
 	return {
 		openBooking: ( booking: DashboardBooking ) => {
-			remember();
+			opener.remember();
 			setViewing( booking );
 		},
 		openNew: ( prefill?: BookingPrefill ) => {
-			remember();
+			opener.remember();
 			setCreating( prefill ?? {} );
 		},
 		dialogs: (

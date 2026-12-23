@@ -36,9 +36,6 @@ export const depositLabel = ( service: Priced ): string => {
 	return percent === null ? formatMoney( deposit ) : `${ percent }%`;
 };
 
-export const priceLabel = ( cents: number ): string =>
-	cents ? formatMoney( cents ) : __( 'Free', 'solo-booking' );
-
 export const bufferLabel = ( minutes: number ): string =>
 	minutes
 		? sprintf(

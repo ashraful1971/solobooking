@@ -14,7 +14,8 @@ import { cn } from '@/lib/utils';
 import type { CalendarData, HoursWindow } from '../../types';
 import { monthGrid } from '../../lib/calendarGrid';
 import { move, slide } from '../../lib/animate';
-import { addDays, noonOf } from '../../lib/time';
+import { noonOf } from '../../lib/time';
+import { addDays } from '@/lib/dates';
 
 const monthTitle = ( month: string ) =>
 	new Intl.DateTimeFormat( siteLocale(), { month: 'long', year: 'numeric' } ).format(

@@ -6,10 +6,11 @@ import { Input } from '@/components/atoms/Input';
 import Skeleton from '@/components/atoms/Skeleton';
 import FormField from '@/components/molecules/FormField';
 import Notice from '@/components/molecules/Notice';
+import { monthOf } from '@/lib/dates';
 import { formatTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useNextAvailableDate, useSlots } from '../api';
-import { monthOf, visibleChips, type SlotConflict } from '../lib/slots';
+import { visibleChips, type SlotConflict } from '../lib/slots';
 
 export interface SlotPickerProps {
 	bookingTypeId: number;

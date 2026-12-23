@@ -7,7 +7,8 @@ import { EmptyState, ErrorState } from '@/components/molecules/StateViews';
 import Dialog from '@/components/organisms/Dialog';
 import { cn } from '@/lib/utils';
 import { useServicePreview } from '../api';
-import { depositBreakdown, depositLabel, durationLabel, priceLabel } from '../lib/pricing';
+import { depositBreakdown, depositLabel, durationLabel } from '../lib/pricing';
+import { priceLabel } from '@/shared/booking-editor';
 
 interface ClientPreviewDialogProps {
 	onClose: () => void;

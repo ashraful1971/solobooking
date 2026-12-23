@@ -10,7 +10,7 @@ import { rangesText } from '../lib/hours';
 import type { DateEntry } from '../lib/exceptions';
 import type { PendingException } from '../lib/draft';
 import { fieldId } from '../types';
-import { useOpener } from '../hooks/useOpener';
+import { useOpener } from '@/hooks/useOpener';
 import AddDateDialog from './AddDateDialog';
 
 interface DateExceptionsProps {

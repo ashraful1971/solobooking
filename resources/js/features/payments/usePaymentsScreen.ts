@@ -2,12 +2,13 @@ import { useEffect, useReducer, useRef, useState } from '@wordpress/element';
 import { useSearchParams } from 'react-router';
 import type { FilterChip } from '@/components/molecules/FilterChips';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useScrollWhenStacked } from '@/hooks/useScrollWhenStacked';
 import { businessToday } from '@/lib/dates';
-import { useReducedMotion } from '@/lib/motion';
+import { clampedPage } from '@/lib/pagination';
 import type { PaymentRow } from '@/types/api';
 import { useExportPayments, usePayments, usePaymentSummary } from './api';
 import { bucketLabel } from './lib/chart';
-import { clampPage, exportParams, initialFilters, listParams, reduceFilters } from './lib/filters';
+import { PER_PAGE, exportParams, initialFilters, listParams, reduceFilters } from './lib/filters';
 import { periodFromSearch, periodParams } from './lib/period';
 import { methodLabel } from './lib/state';
 
@@ -24,7 +25,7 @@ export function usePaymentsScreen() {
 	const list = usePayments( listParams( state, search ) );
 	const summary = usePaymentSummary( periodParams( state.period ) );
 	const exporter = useExportPayments();
-	const reducedMotion = useReducedMotion();
+	const scrollWhenStacked = useScrollWhenStacked();
 
 	const [ selected, setSelected ] = useState< PaymentRow | null >( null );
 	const [ bookingId, setBookingId ] = useState< number | null >( null );
@@ -41,7 +42,9 @@ export function usePaymentsScreen() {
 
 	// A change that emptied the current page steps back to the last one.
 	const stepBack =
-		data && ! list.isPlaceholderData ? clampPage( state.page, rows.length, data.total ) : null;
+		data && ! list.isPlaceholderData
+			? clampedPage( state.page, rows.length, data.total, PER_PAGE )
+			: null;
 	useEffect( () => {
 		if ( stepBack ) {
 			dispatch( { type: 'page', page: stepBack } );
@@ -50,12 +53,7 @@ export function usePaymentsScreen() {
 
 	const fromSide = ( action: Parameters< typeof dispatch >[ 0 ] ) => {
 		dispatch( action );
-		if ( window.innerWidth <= 1000 ) {
-			document.getElementById( 'sb-payments-list' )?.scrollIntoView( {
-				block: 'start',
-				behavior: reducedMotion ? 'auto' : 'smooth',
-			} );
-		}
+		scrollWhenStacked( document.getElementById( 'sb-payments-list' ), 'start' );
 	};
 
 	const open = ( payment: PaymentRow, from?: HTMLElement ) => {

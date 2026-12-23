@@ -1,15 +1,14 @@
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import Icon from '@/components/atoms/Icon';
+import { useCopy } from '@/hooks/useCopy';
 
 // Reference: design-concepts/coast-v8/payments.js (showPayment, data-do="copy").
 const ReferenceCopy = ( { value }: { value: string } ) => {
-	const [ state, setState ] = useState< 'idle' | 'copied' | 'failed' >( 'idle' );
-	const timer = useRef( 0 );
+	const { state, copy } = useCopy();
 	const field = useRef< HTMLInputElement >( null );
 	const label = __( 'Copy payment reference', 'solo-booking' );
 
-	useEffect( () => () => window.clearTimeout( timer.current ), [] );
 	useEffect( () => {
 		if ( state === 'failed' ) {
 			field.current?.focus();
@@ -34,16 +33,7 @@ const ReferenceCopy = ( { value }: { value: string } ) => {
 				type="button"
 				data-copy-reference
 				className="inline-flex min-h-8 cursor-pointer items-center gap-[6px] rounded-item px-[5px] font-mono text-[13px] font-[550] text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus max-wp:min-h-10"
-				onClick={ async () => {
-					try {
-						await navigator.clipboard.writeText( value );
-						setState( 'copied' );
-						window.clearTimeout( timer.current );
-						timer.current = window.setTimeout( () => setState( 'idle' ), 1600 );
-					} catch {
-						setState( 'failed' );
-					}
-				} }
+				onClick={ () => void copy( value ) }
 			>
 				{ state === 'copied' ? (
 					__( 'Copied', 'solo-booking' )
