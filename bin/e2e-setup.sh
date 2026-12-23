@@ -13,7 +13,7 @@ set -euo pipefail
 
 plugin_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 wp_cli="${E2E_WP_CLI:-wp --allow-root}"
-wp() { $wp_cli --path="$E2E_WP_PATH" "$@"; }
+wp() { command $wp_cli --path="$E2E_WP_PATH" "$@"; }
 admin_user="${E2E_ADMIN_USER:-admin}"
 admin_pass="${E2E_ADMIN_PASS:-admin}"
 
