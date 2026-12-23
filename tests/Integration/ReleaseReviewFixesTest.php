@@ -10,6 +10,7 @@ use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\App\Hooks\Actions\ExpirePendingBookings;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Models\BookingType;
+use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Booking\BookingService;
 use Techimium\SoloBooking\App\Services\Booking\ReminderService;
@@ -84,6 +85,9 @@ class ReleaseReviewFixesTest extends IntegrationTestCase {
 
 		$this->assertEqualsWithDelta( time(), strtotime( $booking->created_at . ' UTC' ), 5 );
 		$this->assertEqualsWithDelta( time(), strtotime( $payment->updated_at . ' UTC' ), 5 );
+		$this->assertEqualsWithDelta( time(), strtotime( $this->createBookingType()->created_at . ' UTC' ), 5 );
+		Option::set( 'business_name', 'Jane' );
+		$this->assertEqualsWithDelta( time(), strtotime( Option::query()->where( 'name', 'business_name' )->first()->created_at . ' UTC' ), 5 );
 
 		$this->setTimestamp( 'sb_bookings', $booking->id, 'updated_at', '2000-01-01 00:00:00' );
 		$booking->update( [ 'name' => 'Renamed' ] );

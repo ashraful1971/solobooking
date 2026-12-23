@@ -70,6 +70,7 @@ class UninstallTest extends IntegrationTestCase {
 
 		$this->assertSame( [], $this->pluginTables() );
 		$this->assertFalse( get_option( 'sb_db_version' ) );
+		$this->assertFalse( get_option( 'sb_migrations' ) );
 		$this->assertFalse( get_option( 'sb_slots_version' ) );
 		$this->assertFalse( get_option( 'solo_booking_log_suffix' ) );
 		$this->assertFalse( get_transient( 'sb_slots_test' ) );

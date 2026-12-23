@@ -81,7 +81,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 | Components | Own atoms/molecules/organisms on Radix UI primitives (dialog, alert dialog, dropdown menu, popover, switch, toast, tooltip), `class-variance-authority` |
 | State | TanStack Query (server state); UI state stays local |
 | Build | Webpack (`webpack.config.js`) → outputs to `build/` |
-| DB | WordPress `wpdb`, custom `QueryBuilder`, migrations via `dbDelta` |
+| DB | WordPress `wpdb`, custom `QueryBuilder`, Laravel-style migrations (`Core\Database\Schema`) |
 | Payments | Stripe REST API via the WordPress HTTP API (`Services\Payment\StripeClient`); no bundled SDK, so other plugins' copies cannot clash |
 
 ### Conventions: read first
@@ -104,7 +104,7 @@ solo-booking/
 │                             #   Admin/Menus, Shortcodes, Support
 ├── core/                     # The framework: Foundation, Http, Routing, Validation, Database, View,
 │                             #   WordPress, Support, Contracts, Exceptions — never imports app/
-├── database/migrations/      # One dbDelta-based class per table, with up() and down()
+├── database/migrations/      # One Schema::create() class per table, with up() and down()
 ├── resources/
 │   ├── views/                # PHP email templates
 │   └── js/                   # ALL frontend code (package.json and tool configs are at the root)
@@ -134,8 +134,8 @@ solo-booking/
 - **Admin components** — style with token-backed classes only; no static `style={{}}` in `components/**` or `layout/**` (ESLint `react/forbid-dom-props`), a dynamic value goes in a CSS custom property behind `-- dynamic`. Logical properties only (`ms-*`, `start-*`, `margin-inline`); never set `direction`. Overlays portal into `#solo-booking-portal` (`lib/portal.ts`).
 - **`build/` at plugin root** — PHP enqueues from `SOLO_BOOKING_PLUGIN_PATH/build/`. Tailwind scans `resources/js` only (`postcss.config.js`).
 - **Text domain** — always `'solo-booking'`, never `'crowdfunding'` (legacy leftover).
-- **Migrations** — listed in `bootstrap/app.php` (`withMigrations`); while the plugin is unreleased, change the `Create*` migration itself instead of adding an upgrade migration; after 1.0.0 ships, append new ones at the end. They re-run whenever `sb_db_version` differs from `SOLO_BOOKING_VERSION`, so they must be idempotent (dbDelta). Uninstall is the standalone `uninstall.php`: anything new (tables, options, cron hooks, transients) must be removed there. Tables are InnoDB (transactions + FKs).
-- **Models** — `$fillable` guards writes (unlisted keys are dropped), `$casts`, `$hidden`, `belongsTo`/`hasMany` + `with()`, `findOrFail()` (→ 404). Raw SQL only in `Core\Database`, `selectRaw()`/`orderByRaw()` scopes on models, migrations and `uninstall.php`.
+- **Migrations** — listed in `bootstrap/app.php` (`withMigrations`); written with `Schema`/`Blueprint` (no SQL). While the plugin is unreleased, change the `Create*` migration itself and reinstall; after 1.0.0 ships, never edit one, append new ones at the end. `Migrator` runs each once per site (names in the option `sb_migrations`), looking for new ones when `sb_db_version` differs from `SOLO_BOOKING_VERSION`. Uninstall is the standalone `uninstall.php`: anything new (tables, options, cron hooks, transients) must be removed there. Tables are InnoDB (transactions + FKs).
+- **Models** — `$fillable` guards writes (unlisted keys are dropped), `$casts`, `$hidden`, `belongsTo`/`hasMany` + `with()`, `findOrFail()` (→ 404). Raw SQL only in `Core\Database`, `selectRaw()`/`orderByRaw()` scopes on models and `uninstall.php`. `created_at`/`updated_at` are written in UTC on every model.
 - **Concurrency** — booking time writes go through `Services\Booking\SlotGuard` (MySQL advisory lock via `Core\Database\DB::withLock` + a transaction). Never insert/update a booking's slot outside it, or double-booking becomes possible.
 - **Card payments** — `Services\Payment\CardPayments` is the only place that records one: the webhook, the visitor's return (`POST /manage/{token}/payment`) and the expiry sweep (`UnpaidCardHolds`) all end in `settle()`. Anything that ends a booking must `close()` its open payment first, outside the booking lock (it calls Stripe).
 - **Timezone** — UTC is authoritative (stored alongside the business-local copy). Parse business wall-clock times ONLY via `TimezoneService::parseWallTime()`, which returns null for non-existent spring-forward times. A slot's end always derives from the booking-type duration, never the client.
@@ -156,7 +156,7 @@ solo-booking/
 ### Conventions
 
 - **Services** — fire `HookName` actions at key lifecycle points.
-- **Migrations** — always implement `down()`. Use `$wpdb->get_charset_collate()`. Follow `dbDelta` spacing rules (two spaces before PRIMARY KEY).
+- **Migrations** — always implement `down()`. See "Migrations" in docs/CONVENTIONS.md.
 - **Status constants** — use `BookingStatus` and `PaymentMethod` class constants everywhere (e.g. `BookingStatus::PENDING`). Never raw strings for status values. These are final classes with string constants, NOT PHP 8.1 enums — do not convert back to enums.
 - **Deposit type** — use `DepositType::FIXED` / `DepositType::PERCENT` constants, never raw `'fixed'` / `'percent'` strings.
 - **Money** — stored/computed as integer minor units (cents) via `Support\Money` and `Support\Pricing`. Never float math for amounts. (Schema conversion lands with the frontend money rework.)

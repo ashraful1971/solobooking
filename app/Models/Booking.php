@@ -53,14 +53,6 @@ class Booking extends Model {
 	protected static string $tableName = 'sb_bookings';
 
 	/**
-	 * Whether created_at and updated_at are maintained.
-	 *
-	 * @since 1.0.0
-	 * @var bool
-	 */
-	protected static bool $timestamps = true;
-
-	/**
 	 * Columns that may be written; others are ignored.
 	 *
 	 * @since 1.0.0

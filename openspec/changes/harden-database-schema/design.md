@@ -138,7 +138,7 @@ Tables are described with chained methods. This is the whole payments migration:
 public function up(): void {
 	Schema::create( 'sb_payments', static function ( Blueprint $table ): void {
 		$table->id();
-		$table->foreignId( 'booking_id' )->constrained( 'sb_bookings' )->restrictOnDelete();
+		$table->foreignId( 'booking_id' )->constrained( 'sb_bookings' );
 		$table->string( 'purpose', 20 );
 		$table->bigInteger( 'amount' )->default( 0 );
 		$table->bigInteger( 'refunded_amount' )->default( 0 );
@@ -176,9 +176,10 @@ Schema::table( 'sb_bookings', static function ( Blueprint $table ): void {
 | `Migrator` | Runs the migrations that are not recorded yet, in order |
 | `Schema` | `create`, `table`, `dropIfExists`, `hasTable`, `hasColumn`; runs the SQL |
 | `Blueprint` | Collects columns, indexes, foreign keys and changes, and turns them into SQL |
-| `ColumnDefinition` | `nullable`, `default`, `unsigned`, `index`, `unique`, `change`, `constrained`, `restrictOnDelete` |
+| `ColumnDefinition` | `nullable`, `default`, `index`, `unique`, `change`, `constrained` |
 
-Only methods that a migration or the change example above uses are written. The prefix, `InnoDB`, the
+Only methods that a migration or the change example above uses are written, and their opposites. Foreign keys always refuse to
+delete a row that is referred to, so there is no method to choose that. The prefix, `InnoDB`, the
 site's charset and the names of indexes (`idx_…`, `uq_…`) and foreign keys (`{prefix}sb_{table}_{column}_fk`)
 are added by the builder, so a migration cannot forget them. Default values are escaped with
 `$wpdb->prepare()`, table and column names with `%i`.

@@ -6,55 +6,42 @@ namespace Techimium\SoloBooking\Database\Migrations;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\ExceptionType;
 use Techimium\SoloBooking\Core\Database\Migration;
+use Techimium\SoloBooking\Core\Database\Schema\Blueprint;
+use Techimium\SoloBooking\Core\Database\Schema\Schema;
 
 /**
  * Single source of truth for date-specific deviations from the weekly schedule:
- * owner time-off / holidays (type=block), custom hours for a day (type=open),
- * and — later — imported Google Calendar busy events (source=google). Intervals
- * are stored in UTC, consistent with bookings.
  *
  * @since 1.0.0
  */
 class CreateScheduleExceptionsTable extends Migration {
 
 	/**
-	 * Table without the WordPress prefix.
-	 *
-	 * @since 1.0.0
-	 * @var string
-	 */
-	protected string $tableName = 'sb_schedule_exceptions';
-
-	/**
-	 * Create or change the table.
+	 * Create the table.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
 	public function up(): void {
-		global $wpdb;
+		Schema::create(
+			'sb_schedule_exceptions',
+			static function ( Blueprint $table ): void {
+				$table->id();
+				$table->string( 'type', 20 )->default( ExceptionType::BLOCK );
+				$table->dateTime( 'start_utc' );
+				$table->dateTime( 'end_utc' );
+				$table->string( 'source', 50 )->default( 'manual' );
+				$table->string( 'external_id', 191 )->nullable();
+				$table->string( 'title' )->nullable();
+				$table->timestamps();
 
-		$charsetCollate = $wpdb->get_charset_collate();
-		$tableName      = $this->getTableName();
-
-		$sql = "CREATE TABLE $tableName (
-            `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
-            `type` enum('block','open') NOT NULL DEFAULT 'block',
-            `start_utc` datetime NOT NULL,
-            `end_utc` datetime NOT NULL,
-            `source` varchar(50) NOT NULL DEFAULT 'manual',
-            `external_id` varchar(255) DEFAULT NULL,
-            `title` varchar(255) DEFAULT NULL,
-            `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            PRIMARY KEY  (`id`),
-            KEY `idx_range` (`start_utc`, `end_utc`),
-            KEY `idx_source_external` (`source`, `external_id`)
-        ) ENGINE=InnoDB $charsetCollate;";
-
-		$this->addTable( $sql );
+				$table->index( [ 'start_utc', 'end_utc' ] );
+				$table->index( [ 'source', 'external_id' ] );
+			}
+		);
 	}
 
 	/**
@@ -65,6 +52,6 @@ class CreateScheduleExceptionsTable extends Migration {
 	 * @return void
 	 */
 	public function down(): void {
-		$this->dropTable( $this->getTableName() );
+		Schema::dropIfExists( 'sb_schedule_exceptions' );
 	}
 }

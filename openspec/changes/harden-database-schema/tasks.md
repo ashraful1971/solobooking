@@ -5,13 +5,13 @@ the UI, `npm run typecheck && npm run build && npm run lint:js && npm test` pass
 
 ## 1. Laravel-style migrations
 
-- [ ] 1.1 `Core\Database\Schema\Blueprint` and `ColumnDefinition`: columns, modifiers, indexes and foreign keys to SQL (design D10) → verify: unit tests compare the SQL of each method, incl. an escaped default and a long index
-- [ ] 1.2 `Schema`: `create`, `table`, `dropIfExists`, `hasTable`, `hasColumn`; a failed statement throws, a refused foreign key is logged → verify: integration tests on a scratch table for create, add, change, rename and drop, each run twice; a refused key; two prefixes in one database
-- [ ] 1.3 `Migrator` with the option `sb_migrations`, under a lock; `Application` uses it for activation and updates; `uninstall.php` deletes the option → verify: `SchemaInstallTest` for first run, second run (no migration runs), a new migration added later (only that one runs), a failing one (earlier ones recorded, version not stored)
-- [ ] 1.4 Rewrite the five `Create*` migrations with `Schema::create()`; `enum` → `string( 20 )`, `json` → `longText`; remove `addTable()`, `dropTable()` and `addForeignKey()` (D11) → verify: `SchemaInstallTest`; `ArchitectureTest` gains a rule that `database/migrations` contains no SQL or `$wpdb`
-- [ ] 1.5 `Model::$timestamps` on by default; remove the overrides (D12) → verify: test with a -06:00 session for services, time off and options
+- [x] 1.1 `Core\Database\Schema\Blueprint` and `ColumnDefinition`: columns, modifiers, indexes and foreign keys to SQL (design D10) → verify: `SchemaBuilderTest` reads the created table back, incl. an escaped default and a long index
+- [x] 1.2 `Schema`: `create`, `table`, `dropIfExists`, `hasTable`, `hasColumn`; a failed statement throws, a refused foreign key is logged → verify: integration tests on a scratch table for create, add, change, rename and drop, each run twice; a refused key; two prefixes in one database
+- [x] 1.3 `Migrator` with the option `sb_migrations`, under a lock; `Application` uses it for activation and updates; `uninstall.php` deletes the option → verify: `SchemaInstallTest` for first run, second run (no migration runs), a new migration added later (only that one runs), a failing one (earlier ones recorded, version not stored)
+- [x] 1.4 Rewrite the five `Create*` migrations with `Schema::create()`; `enum` → `string( 20 )`, `json` → `longText`; remove `addTable()`, `dropTable()` and `addForeignKey()` (D11) → verify: `SchemaInstallTest`; `ArchitectureTest` gains a rule that `database/migrations` contains no SQL or `$wpdb`
+- [x] 1.5 `Model::$timestamps` on by default; remove the overrides (D12) → verify: test with a -06:00 session for services and options; the flag had no other value left, so it is removed
 - [ ] 1.6 Install, use and uninstall once by hand on WordPress 6.2 and the latest version, with MariaDB and MySQL 8 → verify: same tables on all four, noted in this file
-- [ ] 1.7 Document creating and changing a table in `docs/CONVENTIONS.md`; update the migrations notes in `CLAUDE.md` → verify: the documented example runs as written
+- [x] 1.7 Document creating and changing a table in `docs/CONVENTIONS.md`; update the migrations notes in `CLAUDE.md` → verify: the documented example runs as written
 
 ## 2. Payments belong to bookings
 

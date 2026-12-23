@@ -9,18 +9,23 @@ use RuntimeException;
 use Techimium\SoloBooking\App\Hooks\Activation\SeedDefaultOptions;
 use Techimium\SoloBooking\App\Models\Option;
 use Techimium\SoloBooking\Core\Database\Migration;
+use Techimium\SoloBooking\Core\Database\Migrator;
+use Techimium\SoloBooking\Core\Database\Schema\Schema;
 use Techimium\SoloBooking\Core\Foundation\Application;
 use function Techimium\SoloBooking\app;
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,Generic.Files.OneObjectStructurePerFile -- inspects the schema directly.
 
-/** A migration that fails, to prove a broken install keeps the stored version. */
+/** A migration that fails until it is told not to. */
 class FailingMigration extends Migration {
-	public static int $runs = 0;
+	public static int $runs  = 0;
+	public static bool $fail = true;
 
 	public function up(): void {
 		++self::$runs;
-		throw new RuntimeException( 'forced migration failure' );
+		if ( self::$fail ) {
+			throw new RuntimeException( 'forced migration failure' );
+		}
 	}
 
 	public function down(): void {}
@@ -45,8 +50,12 @@ class SchemaInstallTest extends IntegrationTestCase {
 		remove_filter( 'query', [ $this, '_create_temporary_tables' ] );
 		remove_filter( 'query', [ $this, '_drop_temporary_tables' ] );
 
+		FailingMigration::$runs = 0;
+		FailingMigration::$fail = true;
+
 		$this->dropTables();
 		delete_option( 'sb_db_version' );
+		delete_option( Migrator::OPTION );
 		wp_cache_flush();
 		Option::written();
 	}
@@ -58,9 +67,8 @@ class SchemaInstallTest extends IntegrationTestCase {
 		// DDL commits implicitly, so what was written here outlives the rollback.
 		global $wpdb;
 		$this->dropTables();
-		foreach ( $this->migrations as $migration ) {
-			( new $migration() )->up();
-		}
+		delete_option( Migrator::OPTION );
+		( new Migrator() )->run( array_map( static fn ( string $migration ) => new $migration(), $this->migrations ) );
 		update_option( 'sb_db_version', SOLO_BOOKING_VERSION );
 		$wpdb->query( 'COMMIT' );
 		wp_cache_flush();
@@ -99,7 +107,7 @@ class SchemaInstallTest extends IntegrationTestCase {
 		foreach ( [ '`paid_at`', '`refunded_amount`', '`idx_paid_at`' ] as $part ) {
 			$this->assertStringContainsString( $part, $schema['sb_payments'] );
 		}
-		foreach ( [ '`manage_seed`', '`reminder_sent_at`', '`idx_status_start_utc`', '`idx_payment_id`', '`idx_email`', '`fk_bookings_booking_type`', '`fk_bookings_payment`' ] as $part ) {
+		foreach ( [ '`manage_seed`', '`reminder_sent_at`', '`idx_status_start_utc`', '`idx_status_end_utc`', '`idx_payment_id`', '`idx_email` (`email`(191))', '_sb_bookings_booking_type_id_fk`', '_sb_bookings_payment_id_fk`' ] as $part ) {
 			$this->assertStringContainsString( $part, $schema['sb_bookings'] );
 		}
 		$this->assertSame( SOLO_BOOKING_VERSION, get_option( 'sb_db_version' ) );
@@ -109,16 +117,34 @@ class SchemaInstallTest extends IntegrationTestCase {
 		app()->maybeUpgrade();
 		$first = $this->schema();
 
+		// As on a site whose record of finished migrations was lost.
 		delete_option( 'sb_db_version' );
+		delete_option( Migrator::OPTION );
 		app()->maybeUpgrade();
 
 		$this->assertSame( $first, $this->schema() );
+		$this->assertSame( SOLO_BOOKING_VERSION, get_option( 'sb_db_version' ) );
+	}
+
+	public function test_an_update_runs_only_the_new_migration(): void {
+		app()->maybeUpgrade();
+		$this->dropTables();
+
+		FailingMigration::$fail = false;
+		app()->withMigrations( array_merge( $this->migrations, [ FailingMigration::class ] ) );
+		update_option( 'sb_db_version', '0.9.0' );
+		app()->maybeUpgrade();
+		update_option( 'sb_db_version', '0.9.1' );
+		app()->maybeUpgrade();
+
+		$this->assertSame( 1, FailingMigration::$runs );
+		$this->assertFalse( Schema::hasTable( 'sb_bookings' ), 'A finished migration ran again.' );
+		$this->assertSame( SOLO_BOOKING_VERSION, get_option( 'sb_db_version' ) );
 	}
 
 	public function test_no_migration_runs_once_the_version_is_stored(): void {
 		app()->maybeUpgrade();
 
-		FailingMigration::$runs = 0;
 		app()->withMigrations( [ FailingMigration::class ] );
 		app()->maybeUpgrade();
 
@@ -140,11 +166,17 @@ class SchemaInstallTest extends IntegrationTestCase {
 		app()->maybeUpgrade();
 
 		$this->assertFalse( get_option( 'sb_db_version' ) );
+		$this->assertCount( count( $this->migrations ), get_option( Migrator::OPTION ) );
 		foreach ( (array) glob( get_temp_dir() . 'sb-install-test/solo-booking/error-*.log' ) as $file ) {
 			$errors[] = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 			wp_delete_file( $file );
 		}
 		$this->assertStringContainsString( 'forced migration failure', implode( '', $errors ) );
+
+		FailingMigration::$fail = false;
+		app()->maybeUpgrade();
+		$this->assertSame( 2, FailingMigration::$runs );
+		$this->assertSame( SOLO_BOOKING_VERSION, get_option( 'sb_db_version' ) );
 	}
 
 	public function test_activation_seeds_the_self_service_defaults(): void {

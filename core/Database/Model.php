@@ -45,14 +45,6 @@ abstract class Model implements JsonSerializable {
 	protected static array $casts = [];
 
 	/**
-	 * Whether created_at / updated_at are written by the model, in UTC, instead of the database's session timezone.
-	 *
-	 * @since 1.0.0
-	 * @var bool
-	 */
-	protected static bool $timestamps = false;
-
-	/**
 	 * Sort keys the API accepts => the columns they sort by.
 	 *
 	 * @since 1.0.0
@@ -266,7 +258,7 @@ abstract class Model implements JsonSerializable {
 	public static function forStorage( array $data, bool $creating = false ): array {
 		$data = array_intersect_key( $data, array_flip( static::$fillable ) );
 
-		if ( static::$timestamps && ! empty( $data ) ) {
+		if ( ! empty( $data ) ) {
 			$now                = gmdate( 'Y-m-d H:i:s' );
 			$data['updated_at'] = $now;
 			if ( $creating ) {

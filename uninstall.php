@@ -20,6 +20,7 @@ foreach ( $solo_booking_tables as $solo_booking_table ) {
 }
 
 delete_option( 'sb_db_version' );
+delete_option( 'sb_migrations' );
 delete_option( 'sb_slots_version' );
 delete_option( 'solo_booking_log_suffix' );
 delete_metadata( 'user', 0, 'sb_layout_preferences', '', true );

@@ -6,7 +6,10 @@ namespace Techimium\SoloBooking\Database\Migrations;
 
 defined( 'ABSPATH' ) || exit;
 
+use Techimium\SoloBooking\App\Constants\PaymentStatus;
 use Techimium\SoloBooking\Core\Database\Migration;
+use Techimium\SoloBooking\Core\Database\Schema\Blueprint;
+use Techimium\SoloBooking\Core\Database\Schema\Schema;
 
 /**
  * The table of payments.
@@ -16,45 +19,27 @@ use Techimium\SoloBooking\Core\Database\Migration;
 class CreatePaymentsTable extends Migration {
 
 	/**
-	 * Table without the WordPress prefix.
-	 *
-	 * @since 1.0.0
-	 * @var string
-	 */
-	protected string $tableName = 'sb_payments';
-
-	/**
-	 * Create or change the table.
+	 * Create the table.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @return void
 	 */
 	public function up(): void {
-		global $wpdb;
-
-		$charsetCollate = $wpdb->get_charset_collate();
-		$tableName      = $this->getTableName();
-
-		// transaction_id is nullable — cash payments have no gateway transaction.
-		$sql = "CREATE TABLE $tableName (
-            `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
-            `amount` bigint NOT NULL DEFAULT 0,
-            `method` varchar(50) NOT NULL,
-            `transaction_id` varchar(255) DEFAULT NULL,
-            `status` enum('pending','completed','rejected','refunded') NOT NULL DEFAULT 'pending',
-            `data` json,
-            `paid_at` datetime DEFAULT NULL,
-            `refunded_amount` bigint NOT NULL DEFAULT 0,
-            `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            PRIMARY KEY  (`id`),
-            KEY `idx_status` (`status`),
-            KEY `idx_paid_at` (`paid_at`),
-            UNIQUE KEY `uq_transaction_id` (`transaction_id`)
-        ) ENGINE=InnoDB $charsetCollate;";
-
-		$this->addTable( $sql );
+		Schema::create(
+			'sb_payments',
+			static function ( Blueprint $table ): void {
+				$table->id();
+				$table->bigInteger( 'amount' )->default( 0 );
+				$table->bigInteger( 'refunded_amount' )->default( 0 );
+				$table->string( 'method', 50 );
+				$table->string( 'transaction_id', 191 )->nullable()->unique();
+				$table->string( 'status', 20 )->default( PaymentStatus::PENDING )->index();
+				$table->longText( 'data' )->nullable();
+				$table->dateTime( 'paid_at' )->nullable()->index();
+				$table->timestamps();
+			}
+		);
 	}
 
 	/**
@@ -65,6 +50,6 @@ class CreatePaymentsTable extends Migration {
 	 * @return void
 	 */
 	public function down(): void {
-		$this->dropTable( $this->getTableName() );
+		Schema::dropIfExists( 'sb_payments' );
 	}
 }

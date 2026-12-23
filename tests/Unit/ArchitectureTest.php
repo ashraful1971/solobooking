@@ -47,6 +47,10 @@ class ArchitectureTest extends TestCase {
 		$this->assertNoneMatch( '/Core\\\\Http\\\\(Form)?Request;|App\\\\Http\\\\/', $this->sources( 'app/Models', 'app/Services', 'app/DTOs' ) );
 	}
 
+	public function test_migrations_are_written_with_the_schema_builder(): void {
+		$this->assertNoneMatch( '/\$wpdb|dbDelta|CREATE TABLE|ALTER TABLE/', $this->sources( 'database' ) );
+	}
+
 	public function test_every_file_uses_strict_types_and_blocks_direct_access(): void {
 		foreach ( $this->sources( 'app', 'bootstrap', 'core', 'database', 'routes' ) as $path => $source ) {
 			$this->assertStringContainsString( 'declare(strict_types=1);', $source, $path );

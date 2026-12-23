@@ -38,8 +38,10 @@ if [ ! -e "$plugin_link" ]; then
 	ln -s "$plugin_root" "$plugin_link"
 fi
 
+# Each migration runs once, so start from no tables: that is how an edited Create* migration arrives.
+wp plugin deactivate solo-booking >/dev/null 2>&1 || true
+wp eval "define( 'WP_UNINSTALL_PLUGIN', 'solo-booking/solo-booking.php' ); require '$plugin_root/uninstall.php';" --skip-plugins
 wp plugin activate solo-booking
 wp rewrite structure '/%postname%/' --hard
-wp option delete sb_db_version >/dev/null 2>&1 || true
 wp eval-file "$plugin_root/tests/e2e/fixtures/reset.php" "${E2E_RESET_MODE:-fixture}"
 wp cache flush >/dev/null

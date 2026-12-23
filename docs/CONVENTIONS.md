@@ -24,7 +24,7 @@ app/                   This plugin.
   Hooks                WordPress actions and filters the plugin subscribes to.
   Admin/Menus, Shortcodes, Support
 core/                  The framework. Knows nothing about bookings; never imports from app/.
-database/migrations/   One class per table.
+database/migrations/   The history of the tables. Each class runs once per site.
 resources/             Views (emails) and the React app.
 ```
 
@@ -82,7 +82,42 @@ validated, `int $id` comes from the URL, and any other class comes from the cont
     condition: `$value === null`, never `null === $value` (JS too). No `match`, enums,
     `readonly`, `?->`, constructor promotion or named arguments.
 
-Raw SQL lives only in `Core\Database`, `selectRaw()`-style scopes on models, migrations and `uninstall.php`.
+Raw SQL lives only in `Core\Database`, `selectRaw()`-style scopes on models and `uninstall.php`.
+
+## Migrations
+
+Tables are created and changed with `Schema` and `Blueprint`, never with SQL:
+
+```php
+Schema::create(
+	'sb_locations',
+	static function ( Blueprint $table ): void {
+		$table->id();
+		$table->foreignId( 'booking_type_id' )->constrained( 'sb_booking_types' );
+		$table->string( 'name' );
+		$table->string( 'status', 20 )->default( LocationStatus::OPEN )->index();
+		$table->timestamps();
+	}
+);
+
+Schema::table(
+	'sb_bookings',
+	static function ( Blueprint $table ): void {
+		$table->string( 'room', 100 )->nullable();
+		$table->string( 'phone', 50 )->change();
+		$table->renameColumn( 'description', 'notes' );
+		$table->dropColumn( 'customer_tz' );
+	}
+);
+```
+
+- The builder adds the prefix, the engine, the charset and the names of indexes and foreign keys.
+- `Migrator` runs each class once per site, in the order of `bootstrap/app.php`, and stores its name in the
+  option `sb_migrations`. It looks for new ones when `SOLO_BOOKING_VERSION` changes.
+- **Before 1.0.0 ships**, edit the `Create…Table` class and reinstall the plugin on your site.
+  **After that**, never edit a migration: add a class such as `AddRoomToBookingsTable` at the end of the list.
+- A status is a `string( …, 20 )` with a constants class, never an `enum`. JSON is `longText()`.
+- `up()` may run again after a failure halfway. `Schema` skips what is done; a data change has to do so itself.
 
 ## What we leave out on purpose
 
@@ -93,7 +128,7 @@ Raw SQL lives only in `Core\Database`, `selectRaw()`-style scopes on models, mig
 
 ## Adding a feature
 
-1. Table: `database/migrations/Create…Table.php`, listed in `bootstrap/app.php` and dropped in `uninstall.php`.
+1. Table: `database/migrations/Create…Table.php` (see Migrations), listed in `bootstrap/app.php` and dropped in `uninstall.php`.
 2. Model in `app/Models`, with casts, relations and scopes.
 3. DTO, then a service method in `app/Services/<Area>`.
 4. Form request with `rules()`, `labels()` and `toDto()`.

@@ -57,7 +57,7 @@ Webpack writes its output to `build/`; PHP enqueues the bundles from there.
 | `app/DTOs/` · `Constants/` · `Support/` | Typed data between layers, fixed values, small helpers |
 | `app/Hooks/` · `Admin/` · `Shortcodes/` | WordPress integration |
 | `core/` | Framework: container, routing, HTTP, validation, database, views; never depends on `app/` |
-| `database/migrations/` | One class per table |
+| `database/migrations/` | Creates and changes the tables; each class runs once per site |
 | `resources/views/` | Email templates |
 | `resources/js/features/` · `layout/` · `design-system/` | Admin app (TypeScript, Tailwind v4 in cascade layers) |
 | `resources/js/frontend/` | Customer booking form (closed Shadow DOM; Coast, Bloom and Tempo designs; see its README) |

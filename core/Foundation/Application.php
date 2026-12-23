@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Exception;
 use Techimium\SoloBooking\Core\Contracts\Action;
 use Techimium\SoloBooking\Core\Database\Migration;
+use Techimium\SoloBooking\Core\Database\Migrator;
 use Techimium\SoloBooking\Core\Support\Log;
 use Techimium\SoloBooking\Core\WordPress\Hook;
 use Techimium\SoloBooking\Core\WordPress\Shortcode;
@@ -128,10 +129,8 @@ class Application extends Container {
 	}
 
 	/**
-	 * Run pending migrations after a plugin update. Every migration is idempotent
-	 * (CREATE TABLE via dbDelta, guarded foreign keys),
-	 * so re-running the whole set when the stored DB version is behind the code
-	 * version is safe and self-healing for sites that updated without reactivating.
+	 * Run pending migrations after a plugin update. The version is stored only when all of them
+	 * succeeded, so after a failure the next request tries again.
 	 *
 	 * @since 1.0.0
 	 *
@@ -232,7 +231,7 @@ class Application extends Container {
 	}
 
 	/**
-	 * Create or update every table.
+	 * Run the migrations that have not run on this site.
 	 *
 	 * @since 1.0.0
 	 *
@@ -240,9 +239,7 @@ class Application extends Container {
 	 * @throws Exception When a listed class is not a migration.
 	 */
 	protected function runMigrations(): void {
-		foreach ( $this->migrations as $migration ) {
-			$this->resolve( $migration, Migration::class )->up();
-		}
+		( new Migrator() )->run( array_map( fn ( string $migration ) => $this->resolve( $migration, Migration::class ), $this->migrations ) );
 	}
 
 	/**

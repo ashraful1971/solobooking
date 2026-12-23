@@ -51,7 +51,7 @@ Application::getInstance()
 	)
 	->withMigrations(
 		[
-			// Bookings come last: their foreign keys point at booking types and payments.
+			// In the order they run: a table comes after the tables its foreign keys point at.
 			CreateBookingTypesTable::class,
 			CreatePaymentsTable::class,
 			CreateOptionsTable::class,
