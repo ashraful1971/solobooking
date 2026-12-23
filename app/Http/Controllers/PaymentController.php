@@ -38,10 +38,10 @@ class PaymentController {
 
 	private function ok( array $data ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $data,
-			),
+			],
 			Response::OK
 		);
 	}

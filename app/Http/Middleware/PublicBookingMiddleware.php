@@ -25,7 +25,7 @@ class PublicBookingMiddleware extends RateLimitMiddleware {
 			return new WP_Error(
 				'rest_forbidden',
 				esc_html__( 'Invalid or missing nonce.', 'solo-booking' ),
-				array( 'status' => 403 )
+				[ 'status' => 403 ]
 			);
 		}
 

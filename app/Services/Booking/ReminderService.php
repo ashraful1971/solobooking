@@ -71,7 +71,7 @@ class ReminderService {
 			}
 
 			// Marked before sending, so a crash can never cause a second reminder.
-			$booking->update( array( 'reminder_sent_at' => $now->format( 'Y-m-d H:i:s' ) ) );
+			$booking->update( [ 'reminder_sent_at' => $now->format( 'Y-m-d H:i:s' ) ] );
 
 			$this->mailer->sendReminder( $booking );
 			do_action( 'solo_booking/reminder_sent', $booking );

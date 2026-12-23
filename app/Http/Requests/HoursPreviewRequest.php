@@ -20,47 +20,47 @@ class HoursPreviewRequest {
 
 	public const MAX_DATES = 31;
 
-	private const DAYS = array( 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' );
+	private const DAYS = [ 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ];
 
 	/**
 	 * @return array{weekly: array, staged: array, skip: int[], dates: string[]}
 	 * @throws ValidationException
 	 */
 	public function validate( array $data ): array {
-		$weekly = array();
+		$weekly = [];
 		foreach ( self::DAYS as $day ) {
 			// Overlaps are merged by the projection: a draft with an error can still be previewed.
-			foreach ( (array) ( $data['availability'][ $day ] ?? array() ) as $range ) {
+			foreach ( (array) ( $data['availability'][ $day ] ?? [] ) as $range ) {
 				$weekly[ $day ][] = $this->range( $range );
 			}
 		}
 
-		$staged = array();
-		foreach ( (array) ( $data['creates'] ?? array() ) as $entry ) {
+		$staged = [];
+		foreach ( (array) ( $data['creates'] ?? [] ) as $entry ) {
 			if ( ! is_array( $entry ) || ! ExceptionType::isValid( (string) ( $entry['type'] ?? '' ) ) ) {
 				$this->fail();
 			}
 			[ $start, $end ] = $this->range( $entry );
-			$staged[]        = array(
+			$staged[]        = [
 				'type'  => (string) $entry['type'],
 				'date'  => $this->date( $entry['date'] ?? null ),
 				'start' => $start,
 				'end'   => $end,
-			);
+			];
 		}
 
-		$dates = array_values( array_unique( array_map( array( $this, 'date' ), (array) ( $data['dates'] ?? array() ) ) ) );
+		$dates = array_values( array_unique( array_map( [ $this, 'date' ], (array) ( $data['dates'] ?? [] ) ) ) );
 		sort( $dates );
 		if ( ! $dates || count( $dates ) > self::MAX_DATES || $this->spanDays( $dates ) > Period::MAX_DAYS ) {
 			$this->fail();
 		}
 
-		return array(
+		return [
 			'weekly' => $weekly,
 			'staged' => $staged,
-			'skip'   => array_map( 'intval', (array) ( $data['deletes'] ?? array() ) ),
+			'skip'   => array_map( 'intval', (array) ( $data['deletes'] ?? [] ) ),
 			'dates'  => $dates,
-		);
+		];
 	}
 
 	/**
@@ -75,7 +75,7 @@ class HoursPreviewRequest {
 			$this->fail();
 		}
 
-		return array( $start, $end );
+		return [ $start, $end ];
 	}
 
 	private function spanDays( array $dates ): int {

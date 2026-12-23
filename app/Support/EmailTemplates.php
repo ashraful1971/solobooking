@@ -19,34 +19,34 @@ final class EmailTemplates {
 	public const RESCHEDULE   = 'reschedule';
 	public const CANCELLATION = 'cancellation';
 
-	public const KINDS = array( self::CONFIRMATION, self::REMINDER, self::RESCHEDULE, self::CANCELLATION );
+	public const KINDS = [ self::CONFIRMATION, self::REMINDER, self::RESCHEDULE, self::CANCELLATION ];
 
-	public const PLACEHOLDERS = array( 'customer_name', 'service', 'business_name', 'date_time' );
+	public const PLACEHOLDERS = [ 'customer_name', 'service', 'business_name', 'date_time' ];
 
 	/** @return array<string, array{subject: string, message: string}> */
 	public static function defaults(): array {
-		return array(
-			self::CONFIRMATION => array(
+		return [
+			self::CONFIRMATION => [
 				'subject' => __( 'Your booking is confirmed', 'solo-booking' ),
 				/* translators: keep {customer_name} as is: it is replaced with the client's name. */
 				'message' => __( "Hi {customer_name},\n\nYour booking has been received. Here are your details:", 'solo-booking' ),
-			),
-			self::REMINDER     => array(
+			],
+			self::REMINDER     => [
 				'subject' => __( 'Reminder: your upcoming booking', 'solo-booking' ),
 				/* translators: keep {customer_name} as is: it is replaced with the client's name. */
 				'message' => __( "Hi {customer_name},\n\nThis is a friendly reminder about your upcoming booking:", 'solo-booking' ),
-			),
-			self::RESCHEDULE   => array(
+			],
+			self::RESCHEDULE   => [
 				'subject' => __( 'Your booking has a new time', 'solo-booking' ),
 				/* translators: keep {customer_name} as is: it is replaced with the client's name. */
 				'message' => __( "Hi {customer_name},\n\nYour booking has moved to a new time:", 'solo-booking' ),
-			),
-			self::CANCELLATION => array(
+			],
+			self::CANCELLATION => [
 				'subject' => __( 'Your booking has been cancelled', 'solo-booking' ),
 				/* translators: keep {customer_name} as is: it is replaced with the client's name. */
 				'message' => __( "Hi {customer_name},\n\nYour booking has been cancelled. Here is what was booked:", 'solo-booking' ),
-			),
-		);
+			],
+		];
 	}
 
 	/** @param array<string, string> $vars placeholder name => value */
@@ -65,7 +65,7 @@ final class EmailTemplates {
 
 	/** @param array<string, string> $vars placeholder name => value */
 	public static function replace( string $text, array $vars ): string {
-		$pairs = array();
+		$pairs = [];
 		foreach ( $vars as $name => $value ) {
 			$pairs[ '{' . $name . '}' ] = $value;
 		}

@@ -33,7 +33,7 @@ final class Ics {
 		$title   = '' !== $service ? $service : 'Booking';
 		$summary = '' !== $business ? $title . ' - ' . $business : $title;
 
-		$lines = array(
+		$lines = [
 			'BEGIN:VCALENDAR',
 			'VERSION:2.0',
 			'PRODID:-//Solo Booking//EN',
@@ -50,16 +50,16 @@ final class Ics {
 			'STATUS:CONFIRMED',
 			'END:VEVENT',
 			'END:VCALENDAR',
-		);
+		];
 
 		return implode( "\r\n", array_filter( $lines, 'is_string' ) ) . "\r\n";
 	}
 
 	private static function escape( string $value ): string {
 		return str_replace(
-			array( '\\', ';', ',', "\n" ),
-			array( '\\\\', '\\;', '\\,', '\\n' ),
-			str_replace( array( "\r\n", "\r" ), "\n", $value )
+			[ '\\', ';', ',', "\n" ],
+			[ '\\\\', '\\;', '\\,', '\\n' ],
+			str_replace( [ "\r\n", "\r" ], "\n", $value )
 		);
 	}
 }

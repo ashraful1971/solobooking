@@ -21,7 +21,7 @@ use Techimium\SoloBooking\Core\Support\WallClock;
  */
 class OptionService {
 
-	private const ALLOWED = array(
+	private const ALLOWED = [
 		'name',
 		'business_name',
 		'admin_email',
@@ -46,24 +46,24 @@ class OptionService {
 		'allow_customer_cancel',
 		'cancel_cutoff_hours',
 		'form_design',
-	);
+	];
 
 	/** Secrets are write-only: never returned to the browser, never overwritten with an empty value. */
-	private const SECRETS = array( 'stripe_secret_key', 'stripe_webhook_secret' );
+	private const SECRETS = [ 'stripe_secret_key', 'stripe_webhook_secret' ];
 
-	private const URLS = array( 'redirect_url' );
+	private const URLS = [ 'redirect_url' ];
 
-	private const HOURS = array( 'reminder_hours', 'cancel_cutoff_hours' );
+	private const HOURS = [ 'reminder_hours', 'cancel_cutoff_hours' ];
 
 	/** Whole-number booking rules => [min, max]: notice in hours, advance in days, buffers in minutes. */
-	private const RULE_LIMITS = array(
-		'min_notice'    => array( 0, 720 ),
-		'max_advance'   => array( 1, 366 ),
-		'buffer_before' => array( 0, 240 ),
-		'buffer_after'  => array( 0, 240 ),
-	);
+	private const RULE_LIMITS = [
+		'min_notice'    => [ 0, 720 ],
+		'max_advance'   => [ 1, 366 ],
+		'buffer_before' => [ 0, 240 ],
+		'buffer_after'  => [ 0, 240 ],
+	];
 
-	private const DAYS = array( 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' );
+	private const DAYS = [ 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ];
 
 	private const EMAIL_SUBJECT_MAX = 200;
 
@@ -77,7 +77,7 @@ class OptionService {
 
 	/** @return Option[] */
 	public function all(): array {
-		return array_map( array( $this, 'redact' ), Option::query()->get() );
+		return array_map( [ $this, 'redact' ], Option::query()->get() );
 	}
 
 	public function find( int $id ): Option {
@@ -122,7 +122,7 @@ class OptionService {
 
 	/** @throws ValidationException */
 	private function validate( array $input ): void {
-		$errors = array();
+		$errors = [];
 
 		if ( array_key_exists( 'form_design', $input ) && null === FormDesign::sanitize( $input['form_design'] ) ) {
 			$errors['form_design'] = __( 'Choose one of the available form designs.', 'solo-booking' );
@@ -132,12 +132,12 @@ class OptionService {
 			$errors['currency'] = __( 'Choose one of the supported currencies.', 'solo-booking' );
 		}
 
-		$modes = array( 'business', 'customer' );
+		$modes = [ 'business', 'customer' ];
 		if ( array_key_exists( 'timezone_mode', $input ) && ! in_array( $input['timezone_mode'], $modes, true ) ) {
 			$errors['timezone_mode'] = __( 'Choose how times are shown to clients.', 'solo-booking' );
 		}
 
-		foreach ( array( 'admin_email', 'reply_to_email' ) as $key ) {
+		foreach ( [ 'admin_email', 'reply_to_email' ] as $key ) {
 			if ( array_key_exists( $key, $input ) && ! $this->isEmailOrEmpty( $input[ $key ] ) ) {
 				$errors[ $key ] = __( 'Enter a valid email address.', 'solo-booking' );
 			}
@@ -247,7 +247,7 @@ class OptionService {
 		$host   = wp_parse_url( $url, PHP_URL_HOST );
 
 		return filter_var( $url, FILTER_VALIDATE_URL )
-			&& in_array( $scheme, array( 'http', 'https' ), true )
+			&& in_array( $scheme, [ 'http', 'https' ], true )
 			&& wp_parse_url( get_site_url(), PHP_URL_HOST ) === $host;
 	}
 
@@ -294,7 +294,7 @@ class OptionService {
 		}
 
 		if ( 'allow_customer_cancel' === $key ) {
-			return in_array( (string) $value, array( '0', 'false', '' ), true ) ? '0' : '1';
+			return in_array( (string) $value, [ '0', 'false', '' ], true ) ? '0' : '1';
 		}
 
 		if ( $this->isEmailContent( $key ) ) {

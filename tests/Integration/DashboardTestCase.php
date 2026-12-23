@@ -34,12 +34,12 @@ abstract class DashboardTestCase extends IntegrationTestCase {
 	}
 
 	/** A slot-holding booking at UTC wall times (business zone is UTC unless a test changes it). */
-	protected function bookingAt( string $start, string $end, array $overrides = array() ): Booking {
+	protected function bookingAt( string $start, string $end, array $overrides = [] ): Booking {
 		$this->type = $this->type ?? $this->createBookingType();
 
 		return Booking::create(
 			array_merge(
-				array(
+				[
 					'booking_type_id' => $this->type->id,
 					'name'            => 'Jane',
 					'phone'           => '1',
@@ -51,7 +51,7 @@ abstract class DashboardTestCase extends IntegrationTestCase {
 					'business_tz'     => 'UTC',
 					'amount'          => 9000,
 					'status'          => BookingStatus::APPROVED,
-				),
+				],
 				$overrides
 			)
 		);
@@ -59,11 +59,11 @@ abstract class DashboardTestCase extends IntegrationTestCase {
 
 	protected function payment( string $method, string $status, int $amount = 2000 ): Payment {
 		return Payment::create(
-			array(
+			[
 				'amount' => $amount,
 				'method' => $method,
 				'status' => $status,
-			)
+			]
 		);
 	}
 }

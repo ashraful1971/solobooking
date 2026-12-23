@@ -13,12 +13,12 @@ use Techimium\SoloBooking\Core\Exceptions\ModelNotFoundException;
 
 class ModelTest extends IntegrationTestCase {
 
-	private function booking( BookingType $type, array $overrides = array() ): Booking {
+	private function booking( BookingType $type, array $overrides = [] ): Booking {
 		$date = $this->futureDate();
 
 		return Booking::create(
 			array_merge(
-				array(
+				[
 					'booking_type_id' => $type->id,
 					'name'            => 'Jane',
 					'phone'           => '1',
@@ -30,7 +30,7 @@ class ModelTest extends IntegrationTestCase {
 					'business_tz'     => 'UTC',
 					'amount'          => 5000,
 					'status'          => BookingStatus::PENDING,
-				),
+				],
 				$overrides
 			)
 		);
@@ -62,20 +62,20 @@ class ModelTest extends IntegrationTestCase {
 
 	public function test_json_columns_are_decoded_and_encoded(): void {
 		$payment = Payment::create(
-			array(
+			[
 				'amount' => 100,
 				'method' => 'stripe',
-				'data'   => array( 'id' => 'pi_1' ),
-			)
+				'data'   => [ 'id' => 'pi_1' ],
+			]
 		);
 
-		$this->assertSame( array( 'id' => 'pi_1' ), Payment::find( $payment->id )->data );
+		$this->assertSame( [ 'id' => 'pi_1' ], Payment::find( $payment->id )->data );
 	}
 
 	public function test_create_ignores_columns_that_are_not_fillable(): void {
 		$type = $this->createBookingType();
 
-		$booking = $this->booking( $type, array( 'id' => 999999, 'created_at' => '2001-01-01 00:00:00' ) );
+		$booking = $this->booking( $type, [ 'id' => 999999, 'created_at' => '2001-01-01 00:00:00' ] );
 
 		$this->assertNotSame( 999999, $booking->id );
 		$this->assertNotSame( '2001-01-01 00:00:00', $booking->created_at );
@@ -85,10 +85,10 @@ class ModelTest extends IntegrationTestCase {
 		$booking = $this->booking( $this->createBookingType() );
 
 		$booking->update(
-			array(
+			[
 				'name' => 'Renamed',
 				'id'   => 424242,
-			)
+			]
 		);
 
 		$this->assertSame( 'Renamed', Booking::find( $booking->id )->name );
@@ -100,7 +100,7 @@ class ModelTest extends IntegrationTestCase {
 			Booking::findOrFail( 123456 );
 			$this->fail( 'Expected ModelNotFoundException.' );
 		} catch ( ModelNotFoundException $e ) {
-			$response = ApiExceptionHandler::get_response( $e );
+			$response = ApiExceptionHandler::getResponse( $e );
 		}
 
 		$this->assertSame( 404, $response->get_status() );
@@ -116,36 +116,36 @@ class ModelTest extends IntegrationTestCase {
 
 	public function test_belongs_to_is_eager_loaded_in_one_query(): void {
 		global $wpdb;
-		$type = $this->createBookingType( array( 'name' => 'Massage' ) );
+		$type = $this->createBookingType( [ 'name' => 'Massage' ] );
 		$this->booking( $type );
 		$this->booking( $type );
-		$this->booking( $this->createBookingType( array( 'name' => 'Facial' ) ) );
+		$this->booking( $this->createBookingType( [ 'name' => 'Facial' ] ) );
 
 		$before   = $wpdb->num_queries;
-		$bookings = Booking::query()->with( 'bookingType' )->order_by( 'id', 'ASC' )->get();
+		$bookings = Booking::query()->with( 'bookingType' )->orderBy( 'id', 'ASC' )->get();
 		$names    = array_map( static fn ( $booking ) => $booking->bookingType->name, $bookings );
 
-		$this->assertSame( array( 'Massage', 'Massage', 'Facial' ), $names );
+		$this->assertSame( [ 'Massage', 'Massage', 'Facial' ], $names );
 		$this->assertSame( 2, $wpdb->num_queries - $before );
 		$this->assertSame( 'Massage', json_decode( wp_json_encode( $bookings[0] ), true )['booking_type']['name'] );
 	}
 
 	public function test_has_many_is_eager_loaded_and_empty_when_there_are_none(): void {
 		$busy = $this->createBookingType();
-		$idle = $this->createBookingType( array( 'name' => 'Idle' ) );
+		$idle = $this->createBookingType( [ 'name' => 'Idle' ] );
 		$this->booking( $busy );
 		$this->booking( $busy );
 
-		$types = BookingType::query()->with( 'bookings' )->order_by( 'id', 'ASC' )->get();
+		$types = BookingType::query()->with( 'bookings' )->orderBy( 'id', 'ASC' )->get();
 
 		$this->assertCount( 2, $types[0]->bookings );
 		$this->assertContainsOnlyInstancesOf( Booking::class, $types[0]->bookings );
-		$this->assertSame( array(), $types[1]->bookings );
+		$this->assertSame( [], $types[1]->bookings );
 		$this->assertSame( $idle->id, $types[1]->id );
 	}
 
 	public function test_a_relation_loads_lazily_when_it_was_not_eager_loaded(): void {
-		$booking = $this->booking( $this->createBookingType( array( 'name' => 'Lazy' ) ) );
+		$booking = $this->booking( $this->createBookingType( [ 'name' => 'Lazy' ] ) );
 
 		$this->assertSame( 'Lazy', Booking::find( $booking->id )->bookingType->name );
 	}
@@ -158,14 +158,14 @@ class ModelTest extends IntegrationTestCase {
 	}
 
 	public function test_search_matches_the_booking_or_its_type_name_and_treats_wildcards_literally(): void {
-		$massage = $this->createBookingType( array( 'name' => 'Deep massage' ) );
-		$facial  = $this->createBookingType( array( 'name' => 'Facial' ) );
-		$byName  = $this->booking( $facial, array( 'name' => 'Mass Effect 100%' ) );
-		$byType  = $this->booking( $massage, array( 'name' => 'Bob' ) );
-		$this->booking( $facial, array( 'name' => 'Nobody' ) );
+		$massage = $this->createBookingType( [ 'name' => 'Deep massage' ] );
+		$facial  = $this->createBookingType( [ 'name' => 'Facial' ] );
+		$byName  = $this->booking( $facial, [ 'name' => 'Mass Effect 100%' ] );
+		$byType  = $this->booking( $massage, [ 'name' => 'Bob' ] );
+		$this->booking( $facial, [ 'name' => 'Nobody' ] );
 
-		$this->assertEqualsCanonicalizing( array( $byName->id, $byType->id ), Booking::search( 'mass' ) );
-		$this->assertSame( array( $byName->id ), Booking::search( '100%' ) );
-		$this->assertSame( array(), Booking::search( 'zzz' ) );
+		$this->assertEqualsCanonicalizing( [ $byName->id, $byType->id ], Booking::search( 'mass' ) );
+		$this->assertSame( [ $byName->id ], Booking::search( '100%' ) );
+		$this->assertSame( [], Booking::search( 'zzz' ) );
 	}
 }

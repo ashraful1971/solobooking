@@ -21,10 +21,10 @@ class ScheduleExceptionController {
 
 	public function index( Request $request ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $this->exceptions->all(),
-			),
+			],
 			Response::OK
 		);
 	}
@@ -34,11 +34,11 @@ class ScheduleExceptionController {
 		$exception = $this->exceptions->create( $data );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Schedule exception saved', 'solo-booking' ),
-				'data'    => array( 'id' => $exception->id ),
-			),
+				'data'    => [ 'id' => $exception->id ],
+			],
 			Response::CREATED
 		);
 	}
@@ -47,11 +47,11 @@ class ScheduleExceptionController {
 		$this->exceptions->delete( (int) $request->id );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Schedule exception removed', 'solo-booking' ),
-				'data'    => array(),
-			),
+				'data'    => [],
+			],
 			Response::OK
 		);
 	}

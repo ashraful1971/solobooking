@@ -29,10 +29,10 @@ class PreferenceController {
 		}
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $this->preferences->update( get_current_user_id(), $changes ),
-			),
+			],
 			Response::OK
 		);
 	}

@@ -18,23 +18,23 @@ class PaymentsExportTest extends PaymentsTestCase {
 
 	public function test_export_has_every_matching_row_in_the_list_order(): void {
 		for ( $i = 0; $i < 12; $i++ ) {
-			$this->pay( array( 'method' => PaymentMethod::CASH, 'amount' => 1000 + $i ), array( 'name' => 'Client ' . $i ), $this->ago( $i / 10 ) );
+			$this->pay( [ 'method' => PaymentMethod::CASH, 'amount' => 1000 + $i ], [ 'name' => 'Client ' . $i ], $this->ago( $i / 10 ) );
 		}
-		$this->pay( array( 'method' => PaymentMethod::STRIPE ) );
-		$query = array( 'method' => 'cash', 'sort' => 'amount', 'direction' => 'asc' );
+		$this->pay( [ 'method' => PaymentMethod::STRIPE ] );
+		$query = [ 'method' => 'cash', 'sort' => 'amount', 'direction' => 'asc' ];
 
-		$list   = array();
+		$list   = [];
 		for ( $page = 1; $page <= 3; $page++ ) {
-			$list = array_merge( $list, $this->get( '/payments', $query + array( 'per_page' => 5, 'page' => $page ) )['results'] );
+			$list = array_merge( $list, $this->get( '/payments', $query + [ 'per_page' => 5, 'page' => $page ] )['results'] );
 		}
-		$export = $this->get( '/payments/export', $query + array( 'per_page' => 5, 'page' => 2 ) );
+		$export = $this->get( '/payments/export', $query + [ 'per_page' => 5, 'page' => 2 ] );
 		$lines  = $this->lines( $export );
 
 		$this->assertMatchesRegularExpression( '/^solo-booking-payments-\d{4}-\d{2}-\d{2}\.csv$/', $export['filename'] );
 		$this->assertSame( 'Reference', $lines[0][0] );
 		$this->assertCount( 13, $lines );
 		$this->assertSame( array_column( $list, 'reference' ), array_column( array_slice( $lines, 1 ), 0 ) );
-		$this->assertSame( array( 'Cash', 'Deposit', 'Paid', 'USD', '10.00', '0.00', '10.00' ), array_slice( $lines[1], 6 ) );
+		$this->assertSame( [ 'Cash', 'Deposit', 'Paid', 'USD', '10.00', '0.00', '10.00' ], array_slice( $lines[1], 6 ) );
 	}
 
 	public function test_export_walks_more_than_one_chunk_of_500(): void {
@@ -52,32 +52,32 @@ class PaymentsExportTest extends PaymentsTestCase {
 
 	public function test_cells_are_spreadsheet_safe_and_dates_business_local(): void {
 		$this->setOption( 'business_timezone', 'America/New_York' );
-		$this->pay( array( 'status' => PaymentStatus::REFUNDED, 'amount' => 4000, 'refunded_amount' => 4000, 'paid_at' => '2026-12-20 02:00:00' ), array( 'name' => '=HYPERLINK("x")' ), '2026-12-20 02:00:00' );
+		$this->pay( [ 'status' => PaymentStatus::REFUNDED, 'amount' => 4000, 'refunded_amount' => 4000, 'paid_at' => '2026-12-20 02:00:00' ], [ 'name' => '=HYPERLINK("x")' ], '2026-12-20 02:00:00' );
 
-		$lines = $this->lines( $this->get( '/payments/export', array( 'from' => '2026-12-19', 'to' => '2026-12-19' ) ) );
+		$lines = $this->lines( $this->get( '/payments/export', [ 'from' => '2026-12-19', 'to' => '2026-12-19' ] ) );
 
 		$this->assertSame( "'=HYPERLINK(\"x\")", $lines[1][2] );
 		$this->assertSame( '2026-12-19', $lines[1][5] );
-		$this->assertSame( array( 'Refunded', 'USD', '40.00', '40.00', '0.00' ), array_slice( $lines[1], 8 ) );
+		$this->assertSame( [ 'Refunded', 'USD', '40.00', '40.00', '0.00' ], array_slice( $lines[1], 8 ) );
 	}
 
 	private function filters(): array {
-		return array(
+		return [
 			'period' => null,
 			'from'   => null,
 			'to'     => null,
 			'status' => '',
 			'method' => '',
 			'search' => '',
-		);
+		];
 	}
 
 	private function listing(): array {
-		return array(
+		return [
 			'page'      => 1,
 			'per_page'  => 10,
 			'sort'      => 'date',
 			'direction' => 'desc',
-		);
+		];
 	}
 }

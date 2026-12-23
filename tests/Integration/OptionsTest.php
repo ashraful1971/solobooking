@@ -51,11 +51,11 @@ class OptionsTest extends IntegrationTestCase {
 
 	public function test_only_listed_keys_can_be_stored(): void {
 		$this->store(
-			array(
+			[
 				'currency'      => 'EUR',
 				'evil_key'      => 'x',
 				'sb_db_version' => '0',
-			)
+			]
 		);
 
 		$this->assertSame( 'EUR', Option::get( 'currency' ) );
@@ -66,19 +66,19 @@ class OptionsTest extends IntegrationTestCase {
 
 	public function test_values_are_sanitized_and_arrays_stored_as_json(): void {
 		$this->store(
-			array(
+			[
 				'success_message' => '<b>Thanks</b>',
-				'availability'    => array( 'monday' => array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) ) ),
-			)
+				'availability'    => [ 'monday' => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ] ],
+			]
 		);
 
 		$this->assertSame( 'Thanks', Option::get( 'success_message' ) );
-		$this->assertSame( array( 'monday' => array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) ) ), json_decode( Option::get( 'availability' ), true ) );
+		$this->assertSame( [ 'monday' => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ] ], json_decode( Option::get( 'availability' ), true ) );
 	}
 
 	public function test_secrets_are_never_returned_and_an_empty_value_keeps_the_stored_secret(): void {
-		$this->store( array( 'stripe_secret_key' => 'sk_test_123' ) );
-		$this->store( array( 'stripe_secret_key' => '' ) );
+		$this->store( [ 'stripe_secret_key' => 'sk_test_123' ] );
+		$this->store( [ 'stripe_secret_key' => '' ] );
 
 		$this->assertSame( 'sk_test_123', Option::get( 'stripe_secret_key' ) );
 
@@ -89,22 +89,22 @@ class OptionsTest extends IntegrationTestCase {
 		$this->assertTrue( $data['has_stripe_secret'] );
 		$this->assertFalse( $data['has_stripe_webhook_secret'] );
 
-		$this->store( array( 'stripe_webhook_secret' => 'whsec_1' ) );
+		$this->store( [ 'stripe_webhook_secret' => 'whsec_1' ] );
 		$this->assertTrue( app( OptionController::class )->index( $this->request() )->get_data()['has_stripe_webhook_secret'] );
 	}
 
 	public function test_a_redirect_url_must_be_a_link_on_this_site(): void {
-		$this->store( array( 'redirect_url' => home_url( '/thank-you/' ) ) );
+		$this->store( [ 'redirect_url' => home_url( '/thank-you/' ) ] );
 		$this->assertSame( home_url( '/thank-you/' ), Option::get( 'redirect_url' ) );
 
-		$bad_urls = array( 'not a url', 'https://elsewhere.example/thanks', 'javascript:alert(1)', '/thank-you/' );
+		$bad_urls = [ 'not a url', 'https://elsewhere.example/thanks', 'javascript:alert(1)', '/thank-you/' ];
 		foreach ( $bad_urls as $bad ) {
 			try {
 				$this->store(
-					array(
+					[
 						'success_message' => 'Changed',
 						'redirect_url'    => $bad,
-					)
+					]
 				);
 				$this->fail( "Accepted redirect URL: $bad" );
 			} catch ( ValidationException $e ) {
@@ -116,12 +116,12 @@ class OptionsTest extends IntegrationTestCase {
 		$this->assertSame( home_url( '/thank-you/' ), Option::get( 'redirect_url' ) );
 		$this->assertNotSame( 'Changed', Option::get( 'success_message' ) );
 
-		$this->store( array( 'redirect_url' => '' ) );
+		$this->store( [ 'redirect_url' => '' ] );
 		$this->assertSame( '', Option::get( 'redirect_url' ) );
 	}
 
 	public function test_a_missing_option_is_a_404(): void {
 		$this->expectException( ModelNotFoundException::class );
-		app( OptionController::class )->show( $this->request( array(), array( 'id' => 99999 ) ) );
+		app( OptionController::class )->show( $this->request( [], [ 'id' => 99999 ] ) );
 	}
 }

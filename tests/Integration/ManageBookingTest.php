@@ -21,16 +21,16 @@ class ManageBookingTest extends IntegrationTestCase {
 		$this->setOption( 'business_name', 'Sunny Studio' );
 		$this->setOption( 'reply_to_email', 'hello@sunny.test' );
 		$this->type = $this->createBookingType(
-			array(
+			[
 				'name'           => 'Haircut',
 				'price'          => 0,
 				'deposit_amount' => 0,
-			)
+			]
 		);
 		$this->captureMail();
 	}
 
-	private function book( array $overrides = array() ): Booking {
+	private function book( array $overrides = [] ): Booking {
 		$response = $this->dispatch( 'POST', '/bookings/book', $this->publicPayload( $this->type, '10:00:00-11:00:00', $overrides ), $this->publicNonce() );
 		$this->assertSame( 201, $response->get_status() );
 
@@ -42,7 +42,7 @@ class ManageBookingTest extends IntegrationTestCase {
 	}
 
 	public function test_the_token_shows_the_booking_to_its_customer(): void {
-		$booking  = $this->book( array( 'customer_tz' => 'Asia/Tokyo' ) );
+		$booking  = $this->book( [ 'customer_tz' => 'Asia/Tokyo' ] );
 		$response = $this->dispatch( 'GET', '/manage/' . $this->token( $booking ) );
 		$data     = $response->get_data()['data'];
 
@@ -66,8 +66,8 @@ class ManageBookingTest extends IntegrationTestCase {
 		$this->assertNull( $free['payment_method'] );
 		$this->assertArrayNotHasKey( 'manage_seed', $free );
 
-		$this->type = $this->createBookingType( array( 'name' => 'Colour', 'price' => 5000, 'deposit_amount' => 2000 ) );
-		$cash       = $this->book( array( 'payment_method' => 'cash', 'date' => $this->futureDate( 6 ) ) );
+		$this->type = $this->createBookingType( [ 'name' => 'Colour', 'price' => 5000, 'deposit_amount' => 2000 ] );
+		$cash       = $this->book( [ 'payment_method' => 'cash', 'date' => $this->futureDate( 6 ) ] );
 		$data       = $this->dispatch( 'GET', '/manage/' . $this->token( $cash ) )->get_data()['data'];
 
 		$this->assertSame( 5000, $data['amount'] );
@@ -78,11 +78,11 @@ class ManageBookingTest extends IntegrationTestCase {
 	public function test_unknown_malformed_and_tampered_tokens_are_404(): void {
 		$booking = $this->book();
 		$token   = $this->token( $booking );
-		$other   = $this->book( array( 'date' => $this->futureDate( 4 ) ) );
+		$other   = $this->book( [ 'date' => $this->futureDate( 4 ) ] );
 
-		foreach ( array( 'nonsense', '999999-' . str_repeat( 'a', 43 ), $booking->id . '-' . str_repeat( 'a', 43 ), $other->id . '-' . substr( $token, strpos( $token, '-' ) + 1 ) ) as $bad ) {
+		foreach ( [ 'nonsense', '999999-' . str_repeat( 'a', 43 ), $booking->id . '-' . str_repeat( 'a', 43 ), $other->id . '-' . substr( $token, strpos( $token, '-' ) + 1 ) ] as $bad ) {
 			$this->assertSame( 404, $this->dispatch( 'GET', '/manage/' . $bad )->get_status(), $bad );
-			$this->assertSame( 404, $this->dispatch( 'POST', '/manage/' . $bad . '/cancel', array(), $this->publicNonce() )->get_status(), $bad );
+			$this->assertSame( 404, $this->dispatch( 'POST', '/manage/' . $bad . '/cancel', [], $this->publicNonce() )->get_status(), $bad );
 		}
 
 		$this->assertSame( BookingStatus::APPROVED, Booking::find( $booking->id )->status );
@@ -105,9 +105,9 @@ class ManageBookingTest extends IntegrationTestCase {
 				++$fired;
 			}
 		);
-		$this->sentMail = array();
+		$this->sentMail = [];
 
-		$response = $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', array(), $this->publicNonce() );
+		$response = $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', [], $this->publicNonce() );
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( BookingStatus::CANCELLED, $response->get_data()['data']['status'] );
@@ -138,7 +138,7 @@ class ManageBookingTest extends IntegrationTestCase {
 		$this->setOption( 'cancel_cutoff_hours', '1000' );
 
 		$view     = $this->dispatch( 'GET', '/manage/' . $this->token( $booking ) )->get_data()['data'];
-		$response = $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', array(), $this->publicNonce() );
+		$response = $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', [], $this->publicNonce() );
 
 		$this->assertFalse( $view['can_cancel'] );
 		$this->assertSame( 422, $response->get_status() );
@@ -150,12 +150,12 @@ class ManageBookingTest extends IntegrationTestCase {
 		$booking = $this->book();
 		$this->setOption( 'cancel_cutoff_hours', '0' );
 
-		$this->assertSame( 200, $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', array(), $this->publicNonce() )->get_status() );
+		$this->assertSame( 200, $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', [], $this->publicNonce() )->get_status() );
 
-		$started = $this->book( array( 'date' => $this->futureDate( 5 ) ) );
+		$started = $this->book( [ 'date' => $this->futureDate( 5 ) ] );
 		$this->setTimestamp( 'sb_bookings', $started->id, 'start_utc', gmdate( 'Y-m-d H:i:s', strtotime( '-1 hour' ) ) );
 
-		$this->assertSame( 422, $this->dispatch( 'POST', '/manage/' . $this->token( $started ) . '/cancel', array(), $this->publicNonce() )->get_status() );
+		$this->assertSame( 422, $this->dispatch( 'POST', '/manage/' . $this->token( $started ) . '/cancel', [], $this->publicNonce() )->get_status() );
 	}
 
 	public function test_cancel_is_refused_when_the_owner_switched_it_off_or_it_is_already_cancelled(): void {
@@ -163,18 +163,18 @@ class ManageBookingTest extends IntegrationTestCase {
 		$this->setOption( 'allow_customer_cancel', '0' );
 
 		$this->assertFalse( $this->dispatch( 'GET', '/manage/' . $this->token( $booking ) )->get_data()['data']['can_cancel'] );
-		$this->assertSame( 422, $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', array(), $this->publicNonce() )->get_status() );
+		$this->assertSame( 422, $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', [], $this->publicNonce() )->get_status() );
 
 		$this->setOption( 'allow_customer_cancel', '1' );
-		$this->assertSame( 200, $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', array(), $this->publicNonce() )->get_status() );
-		$this->assertSame( 422, $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', array(), $this->publicNonce() )->get_status() );
+		$this->assertSame( 200, $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', [], $this->publicNonce() )->get_status() );
+		$this->assertSame( 422, $this->dispatch( 'POST', '/manage/' . $this->token( $booking ) . '/cancel', [], $this->publicNonce() )->get_status() );
 	}
 
 	public function test_the_confirmation_email_links_to_the_booking_page_and_shows_both_timezones(): void {
-		$page = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[solo-booking]' ) );
+		$page = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[solo-booking]' ] );
 		$this->setOption( 'booking_page_id', (string) $page );
 
-		$booking = $this->book( array( 'customer_tz' => 'Asia/Tokyo' ) );
+		$booking = $this->book( [ 'customer_tz' => 'Asia/Tokyo' ] );
 		$mail    = $this->mailTo( 'jane@example.com' );
 
 		$this->assertCount( 1, $mail );
@@ -193,7 +193,7 @@ class ManageBookingTest extends IntegrationTestCase {
 	}
 
 	public function test_the_customer_is_not_shown_a_timezone_row_when_it_matches(): void {
-		$this->book( array( 'customer_tz' => 'UTC' ) );
+		$this->book( [ 'customer_tz' => 'UTC' ] );
 
 		$this->assertStringNotContainsString( 'Your local time', $this->mailTo( 'jane@example.com' )[0]['message'] );
 	}

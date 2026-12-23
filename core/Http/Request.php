@@ -21,7 +21,7 @@ class Request {
 	 * @since 3.0.0
 	 * @var array
 	 */
-	protected $attributes = array();
+	protected $attributes = [];
 
 	/**
 	 * The HTTP method used for the request (e.g. GET, POST).
@@ -88,7 +88,7 @@ class Request {
 	 * @param WP_REST_Request $request The WordPress REST request object.
 	 * @return self
 	 */
-	public static function from_wp_rest_request( WP_REST_Request $request ) {
+	public static function fromWpRestRequest( WP_REST_Request $request ) {
 		$instance = new static();
 
 		$instance->attributes = array_merge( $instance->attributes, $request->get_params(), $request->get_file_params() );

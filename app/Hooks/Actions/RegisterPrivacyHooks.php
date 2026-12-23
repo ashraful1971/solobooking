@@ -19,21 +19,21 @@ class RegisterPrivacyHooks extends Hook {
 	private const EXPORTER_ERASER_ID = 'solo-booking-bookings';
 	private const PER_PAGE           = 20;
 
-	public function get_name() {
+	public function getName() {
 		return 'admin_init';
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 
 	public function handle( ...$args ) {
-		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
-		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_eraser' ) );
+		add_filter( 'wp_privacy_personal_data_exporters', [ $this, 'registerExporter' ] );
+		add_filter( 'wp_privacy_personal_data_erasers', [ $this, 'registerEraser' ] );
 
 		wp_add_privacy_policy_content(
 			__( 'Solo Booking', 'solo-booking' ),
-			$this->policy_content(),
+			$this->policyContent(),
 		);
 	}
 
@@ -41,11 +41,11 @@ class RegisterPrivacyHooks extends Hook {
 	 * @param array $exporters
 	 * @return array
 	 */
-	public function register_exporter( $exporters ) {
-		$exporters[ self::EXPORTER_ERASER_ID ] = array(
+	public function registerExporter( $exporters ) {
+		$exporters[ self::EXPORTER_ERASER_ID ] = [
 			'exporter_friendly_name' => __( 'Solo Booking', 'solo-booking' ),
-			'callback'               => array( $this, 'export_data' ),
-		);
+			'callback'               => [ $this, 'exportData' ],
+		];
 
 		return $exporters;
 	}
@@ -54,11 +54,11 @@ class RegisterPrivacyHooks extends Hook {
 	 * @param array $erasers
 	 * @return array
 	 */
-	public function register_eraser( $erasers ) {
-		$erasers[ self::EXPORTER_ERASER_ID ] = array(
+	public function registerEraser( $erasers ) {
+		$erasers[ self::EXPORTER_ERASER_ID ] = [
 			'eraser_friendly_name' => __( 'Solo Booking', 'solo-booking' ),
-			'callback'             => array( $this, 'erase_data' ),
-		);
+			'callback'             => [ $this, 'eraseData' ],
+		];
 
 		return $erasers;
 	}
@@ -66,56 +66,56 @@ class RegisterPrivacyHooks extends Hook {
 	/**
 	 * @return array{data: array, done: bool}
 	 */
-	public function export_data( string $email, int $page = 1 ): array {
+	public function exportData( string $email, int $page = 1 ): array {
 		$bookings = Booking::findByEmail( $email, $page, self::PER_PAGE );
 
-		$data = array();
+		$data = [];
 		foreach ( $bookings as $booking ) {
-			$data[] = array(
+			$data[] = [
 				'group_id'    => self::EXPORTER_ERASER_ID,
 				'group_label' => __( 'Solo Booking Bookings', 'solo-booking' ),
 				'item_id'     => 'solo-booking-booking-' . $booking->id,
-				'data'        => array(
-					array(
+				'data'        => [
+					[
 						'name'  => __( 'Service', 'solo-booking' ),
 						'value' => (string) ( $booking->bookingType ? $booking->bookingType->name : '' ),
-					),
-					array(
+					],
+					[
 						'name'  => __( 'Date', 'solo-booking' ),
 						'value' => substr( (string) $booking->start_local, 0, 10 ),
-					),
-					array(
+					],
+					[
 						'name'  => __( 'Time', 'solo-booking' ),
 						'value' => substr( (string) $booking->start_local, 11 ),
-					),
-					array(
+					],
+					[
 						'name'  => __( 'Status', 'solo-booking' ),
 						'value' => (string) $booking->status,
-					),
-					array(
+					],
+					[
 						'name'  => __( 'Name', 'solo-booking' ),
 						'value' => (string) $booking->name,
-					),
-					array(
+					],
+					[
 						'name'  => __( 'Phone', 'solo-booking' ),
 						'value' => (string) $booking->phone,
-					),
-					array(
+					],
+					[
 						'name'  => __( 'Email', 'solo-booking' ),
 						'value' => (string) $booking->email,
-					),
-					array(
+					],
+					[
 						'name'  => __( 'Message', 'solo-booking' ),
 						'value' => (string) ( $booking->description ?? '' ),
-					),
-				),
-			);
+					],
+				],
+			];
 		}
 
-		return array(
+		return [
 			'data' => $data,
 			'done' => count( $bookings ) < self::PER_PAGE,
-		);
+		];
 	}
 
 	/**
@@ -125,29 +125,29 @@ class RegisterPrivacyHooks extends Hook {
 	 *
 	 * @return array{items_removed: bool, items_retained: bool, messages: array, done: bool}
 	 */
-	public function erase_data( string $email, int $page = 1 ): array {
+	public function eraseData( string $email, int $page = 1 ): array {
 		$bookings = Booking::findByEmail( $email, 1, self::PER_PAGE );
 
 		foreach ( $bookings as $booking ) {
 			Booking::query()->where( 'id', $booking->id )->update(
-				array(
+				[
 					'name'        => __( 'Erased customer', 'solo-booking' ),
 					'email'       => '',
 					'phone'       => '',
 					'description' => '',
-				)
+				]
 			);
 		}
 
-		return array(
+		return [
 			'items_removed'  => count( $bookings ) > 0,
 			'items_retained' => false,
-			'messages'       => array(),
+			'messages'       => [],
 			'done'           => count( $bookings ) < self::PER_PAGE,
-		);
+		];
 	}
 
-	private function policy_content(): string {
+	private function policyContent(): string {
 		$collection = __(
 			'When you book an appointment, we collect your name, phone number, email address, and any message you submit with your booking. This data is used to manage your appointment and to contact you about it.',
 			'solo-booking'
@@ -163,6 +163,6 @@ class RegisterPrivacyHooks extends Hook {
 			'solo-booking'
 		);
 
-		return wpautop( implode( "\n\n", array( $collection, $stripe, $retention ) ) );
+		return wpautop( implode( "\n\n", [ $collection, $stripe, $retention ] ) );
 	}
 }

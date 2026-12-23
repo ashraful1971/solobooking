@@ -17,7 +17,7 @@ final class SlotGeneratorTest extends TestCase {
 
 	private function weekly( array $ranges ): array {
 		return array_fill_keys(
-			array( 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' ),
+			[ 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' ],
 			$ranges
 		);
 	}
@@ -34,13 +34,13 @@ final class SlotGeneratorTest extends TestCase {
 
 	public function test_generates_expected_slots_for_a_normal_day(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( array( array( 'start' => '09:00:00', 'end' => '11:00:00' ) ) ),
-			array(),
+			$this->weekly( [ [ 'start' => '09:00:00', 'end' => '11:00:00' ] ] ),
+			[],
 			30,
 			0,
 			6,
 			2030,
-			array(),
+			[],
 			$this->tz( 'America/New_York' ),
 			0,
 			100000
@@ -49,20 +49,20 @@ final class SlotGeneratorTest extends TestCase {
 		$slots = $gen->generateMonthlySlots();
 
 		$this->assertSame(
-			array( '09:00:00-09:30:00', '09:30:00-10:00:00', '10:00:00-10:30:00', '10:30:00-11:00:00' ),
+			[ '09:00:00-09:30:00', '09:30:00-10:00:00', '10:00:00-10:30:00', '10:30:00-11:00:00' ],
 			$slots['2030-06-03']
 		);
 	}
 
 	public function test_buffer_is_applied_between_slots(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( array( array( 'start' => '09:00:00', 'end' => '11:00:00' ) ) ),
-			array(),
+			$this->weekly( [ [ 'start' => '09:00:00', 'end' => '11:00:00' ] ] ),
+			[],
 			30,
 			15,
 			6,
 			2030,
-			array(),
+			[],
 			$this->tz( 'UTC' ),
 			0,
 			100000
@@ -72,20 +72,20 @@ final class SlotGeneratorTest extends TestCase {
 
 		// 30 min slot + 15 min buffer = 45 min step.
 		$this->assertSame(
-			array( '09:00:00-09:30:00', '09:45:00-10:15:00', '10:30:00-11:00:00' ),
+			[ '09:00:00-09:30:00', '09:45:00-10:15:00', '10:30:00-11:00:00' ],
 			$slots['2030-06-03']
 		);
 	}
 
 	public function test_spring_forward_gap_slots_are_skipped(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( array( array( 'start' => '01:00:00', 'end' => '04:00:00' ) ) ),
-			array(),
+			$this->weekly( [ [ 'start' => '01:00:00', 'end' => '04:00:00' ] ] ),
+			[],
 			30,
 			0,
 			3,
 			2030,
-			array(),
+			[],
 			$this->tz( 'America/New_York' ),
 			0,
 			100000
@@ -109,13 +109,13 @@ final class SlotGeneratorTest extends TestCase {
 
 	public function test_blocked_override_produces_no_slots(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( array( array( 'start' => '09:00:00', 'end' => '11:00:00' ) ) ),
-			array( array( 'date' => '2030-06-10', 'status' => false, 'slots' => array() ) ),
+			$this->weekly( [ [ 'start' => '09:00:00', 'end' => '11:00:00' ] ] ),
+			[ [ 'date' => '2030-06-10', 'status' => false, 'slots' => [] ] ],
 			30,
 			0,
 			6,
 			2030,
-			array(),
+			[],
 			$this->tz( 'UTC' ),
 			0,
 			100000
@@ -128,19 +128,19 @@ final class SlotGeneratorTest extends TestCase {
 
 	public function test_custom_override_replaces_day_hours(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) ) ),
-			array(
-				array(
+			$this->weekly( [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ] ),
+			[
+				[
 					'date'   => '2030-06-10',
 					'status' => true,
-					'slots'  => array( array( 'start' => '13:00:00', 'end' => '14:00:00' ) ),
-				),
-			),
+					'slots'  => [ [ 'start' => '13:00:00', 'end' => '14:00:00' ] ],
+				],
+			],
 			30,
 			0,
 			6,
 			2030,
-			array(),
+			[],
 			$this->tz( 'UTC' ),
 			0,
 			100000
@@ -148,18 +148,18 @@ final class SlotGeneratorTest extends TestCase {
 
 		$slots = $gen->generateMonthlySlots();
 
-		$this->assertSame( array( '13:00:00-13:30:00', '13:30:00-14:00:00' ), $slots['2030-06-10'] );
+		$this->assertSame( [ '13:00:00-13:30:00', '13:30:00-14:00:00' ], $slots['2030-06-10'] );
 	}
 
 	public function test_booked_slots_are_excluded(): void {
 		$gen = new SlotGenerator(
-			$this->weekly( array( array( 'start' => '09:00:00', 'end' => '11:00:00' ) ) ),
-			array(),
+			$this->weekly( [ [ 'start' => '09:00:00', 'end' => '11:00:00' ] ] ),
+			[],
 			30,
 			0,
 			6,
 			2030,
-			array( '2030-06-03' => array( array( '09:30:00', '10:00:00' ) ) ),
+			[ '2030-06-03' => [ [ '09:30:00', '10:00:00' ] ] ],
 			$this->tz( 'UTC' ),
 			0,
 			100000

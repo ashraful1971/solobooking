@@ -44,7 +44,7 @@ class BookingTypeService {
 		$archived = Booking::query()->where( 'booking_type_id', $id )->exists();
 
 		if ( $archived ) {
-			$type->update( array( 'active' => 0 ) );
+			$type->update( [ 'active' => 0 ] );
 		} else {
 			$type->delete();
 		}
@@ -56,12 +56,12 @@ class BookingTypeService {
 
 	/** Whole-catalogue totals and the settings the Services screen needs next to the list. */
 	public function listContext(): array {
-		return array(
+		return [
 			'counts'  => BookingType::counts(),
-			'context' => array(
+			'context' => [
 				'default_buffer' => $this->slotService->defaultBufferMinutes(),
 				'owner_name'     => (string) Option::get( 'name' ),
-			),
-		);
+			],
+		];
 	}
 }

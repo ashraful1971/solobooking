@@ -42,7 +42,7 @@ final class WallClock {
 			return null;
 		}
 
-		$pairs = array();
+		$pairs = [];
 		foreach ( $ranges as $range ) {
 			$start = is_array( $range ) ? self::minutes( $range['start'] ?? null ) : null;
 			$end   = is_array( $range ) ? self::minutes( $range['end'] ?? null ) : null;
@@ -50,7 +50,7 @@ final class WallClock {
 			if ( null === $start || null === $end || $end <= $start ) {
 				return null;
 			}
-			$pairs[] = array( $start, $end );
+			$pairs[] = [ $start, $end ];
 		}
 
 		usort( $pairs, static fn ( array $a, array $b ) => $a[0] <=> $b[0] );

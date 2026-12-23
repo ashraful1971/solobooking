@@ -10,15 +10,15 @@ use Techimium\SoloBooking\Core\Database\Migration;
 
 class CreateBookingTypesTable extends Migration {
 
-	protected string $table_name = 'sb_booking_types';
+	protected string $tableName = 'sb_booking_types';
 
 	public function up(): void {
 		global $wpdb;
 
-		$charset_collate = $wpdb->get_charset_collate();
-		$table_name      = $this->get_table_name();
+		$charsetCollate = $wpdb->get_charset_collate();
+		$tableName      = $this->getTableName();
 
-		$sql = "CREATE TABLE $table_name (
+		$sql = "CREATE TABLE $tableName (
             `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
             `name` varchar(255) NOT NULL,
             `description` text,
@@ -32,12 +32,12 @@ class CreateBookingTypesTable extends Migration {
             `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
             `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY  (`id`)
-        ) ENGINE=InnoDB $charset_collate;";
+        ) ENGINE=InnoDB $charsetCollate;";
 
-		$this->add_table( $sql );
+		$this->addTable( $sql );
 	}
 
 	public function down(): void {
-		$this->drop_table( $this->get_table_name() );
+		$this->dropTable( $this->getTableName() );
 	}
 }

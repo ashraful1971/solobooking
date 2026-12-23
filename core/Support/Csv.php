@@ -17,9 +17,9 @@ final class Csv {
 	 * @param array[]    $rows
 	 */
 	public static function build( array $header, array $rows ): string {
-		$lines = array();
-		foreach ( array_merge( array( $header ), $rows ) as $row ) {
-			$lines[] = implode( ',', array_map( array( self::class, 'cell' ), $row ) );
+		$lines = [];
+		foreach ( array_merge( [ $header ], $rows ) as $row ) {
+			$lines[] = implode( ',', array_map( [ self::class, 'cell' ], $row ) );
 		}
 
 		return self::BOM . implode( "\r\n", $lines ) . "\r\n";

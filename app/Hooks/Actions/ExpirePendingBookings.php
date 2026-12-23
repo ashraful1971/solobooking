@@ -30,23 +30,23 @@ class ExpirePendingBookings extends Hook {
 		// Must be registered on every request, not just at activation: WP-Cron
 		// can only reschedule a recurring event whose schedule it still knows.
 		// phpcs:ignore WordPress.WP.CronInterval.CronSchedulesInterval -- 30-minute card holds need a sweep far more often than hourly
-		add_filter( 'cron_schedules', array( self::class, 'addCronSchedule' ) );
+		add_filter( 'cron_schedules', [ self::class, 'addCronSchedule' ] );
 	}
 
 	public static function addCronSchedule( array $schedules ): array {
-		$schedules[ self::RECURRENCE ] = array(
+		$schedules[ self::RECURRENCE ] = [
 			'interval' => 5 * MINUTE_IN_SECONDS,
 			'display'  => __( 'Every five minutes', 'solo-booking' ),
-		);
+		];
 
 		return $schedules;
 	}
 
-	public function get_name() {
+	public function getName() {
 		return self::CRON_HOOK;
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 
@@ -69,8 +69,8 @@ class ExpirePendingBookings extends Hook {
 		$expired = Booking::query()
 			->where( 'status', BookingStatus::PENDING )
 			->where( 'created_at', '<', $cutoff )
-			->where_in( 'payment_id', array_map( 'intval', $cardPaymentIds ) )
-			->update( array( 'status' => BookingStatus::EXPIRED ) );
+			->whereIn( 'payment_id', array_map( 'intval', $cardPaymentIds ) )
+			->update( [ 'status' => BookingStatus::EXPIRED ] );
 
 		if ( $expired ) {
 			app( SlotService::class )->flushCache();

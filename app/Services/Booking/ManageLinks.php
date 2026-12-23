@@ -35,7 +35,7 @@ class ManageLinks {
 
 		if ( '' === $seed ) {
 			$seed = bin2hex( random_bytes( 32 ) );
-			$booking->update( array( 'manage_seed' => $seed ) );
+			$booking->update( [ 'manage_seed' => $seed ] );
 		}
 
 		return $booking->id . '-' . $this->mac( (int) $booking->id, $seed );

@@ -13,14 +13,14 @@ use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 class ApiExceptionHandlerTest extends IntegrationTestCase {
 
 	public function test_validation_message_is_exposed_with_422(): void {
-		$response = ApiExceptionHandler::get_response( new ValidationException( 'Name is required.' ) );
+		$response = ApiExceptionHandler::getResponse( new ValidationException( 'Name is required.' ) );
 
 		$this->assertSame( 422, $response->get_status() );
 		$this->assertSame( 'Name is required.', $response->get_data()['message'] );
 	}
 
 	public function test_deliberate_4xx_message_is_exposed(): void {
-		$response = ApiExceptionHandler::get_response( new Exception( 'This time slot is already booked.', 409 ) );
+		$response = ApiExceptionHandler::getResponse( new Exception( 'This time slot is already booked.', 409 ) );
 
 		$this->assertSame( 409, $response->get_status() );
 		$this->assertSame( 'This time slot is already booked.', $response->get_data()['message'] );
@@ -35,7 +35,7 @@ class ApiExceptionHandlerTest extends IntegrationTestCase {
 			$this->fail( 'Expected a database error.' );
 		} catch ( Exception $e ) {
 			$this->assertStringContainsString( 'table_that_does_not_exist', $e->getMessage() );
-			$response = ApiExceptionHandler::get_response( $e );
+			$response = ApiExceptionHandler::getResponse( $e );
 		} finally {
 			$wpdb->suppress_errors( false );
 		}
@@ -45,21 +45,21 @@ class ApiExceptionHandlerTest extends IntegrationTestCase {
 	}
 
 	public function test_unexpected_exceptions_get_a_generic_500_even_with_an_http_looking_code(): void {
-		$response = ApiExceptionHandler::get_response( new RuntimeException( 'secret internals', 500 ) );
+		$response = ApiExceptionHandler::getResponse( new RuntimeException( 'secret internals', 500 ) );
 
 		$this->assertSame( 500, $response->get_status() );
 		$this->assertStringNotContainsString( 'secret', wp_json_encode( $response->get_data() ) );
 	}
 
 	public function test_stripe_sdk_errors_are_not_leaked_even_with_a_4xx_code(): void {
-		$response = ApiExceptionHandler::get_response( new \Stripe\Exception\AuthenticationException( 'Invalid API Key provided: sk_live_***', 401 ) );
+		$response = ApiExceptionHandler::getResponse( new \Stripe\Exception\AuthenticationException( 'Invalid API Key provided: sk_live_***', 401 ) );
 
 		$this->assertSame( 500, $response->get_status() );
 		$this->assertStringNotContainsString( 'sk_live', wp_json_encode( $response->get_data() ) );
 	}
 
 	public function test_lock_timeout_message_is_still_shown(): void {
-		$response = ApiExceptionHandler::get_response( new RuntimeException( 'The server is busy. Please try again.', 503 ) );
+		$response = ApiExceptionHandler::getResponse( new RuntimeException( 'The server is busy. Please try again.', 503 ) );
 
 		$this->assertSame( 503, $response->get_status() );
 		$this->assertSame( 'The server is busy. Please try again.', $response->get_data()['message'] );
@@ -76,13 +76,13 @@ class ApiExceptionHandlerTest extends IntegrationTestCase {
 			$response = $this->dispatch(
 				'POST',
 				'/booking_types',
-				array(
+				[
 					'name'           => 'Cut',
 					'duration'       => 30,
 					'price'          => 5000,
 					'deposit_type'   => 'percent',
 					'deposit_amount' => 150,
-				)
+				]
 			);
 		} finally {
 			remove_filter( 'gettext', $filter, 10 );

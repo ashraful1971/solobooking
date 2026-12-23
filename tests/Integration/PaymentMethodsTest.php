@@ -18,7 +18,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 	public function test_cash_booking_is_approved_with_a_pending_payment_and_nothing_received(): void {
 		$type   = $this->createBookingType();
 		$result = app( BookingService::class )->createFromPublic(
-			$this->publicPayload( $type, '10:00:00-11:00:00', array( 'payment_method' => PaymentMethod::CASH ) )
+			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::CASH ] )
 		);
 
 		$booking = Booking::query()->find( $result['booking_id'] );
@@ -35,7 +35,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 		$type = $this->createBookingType();
 
 		$result = app( BookingService::class )->createFromPublic(
-			$this->publicPayload( $type, '10:00:00-11:00:00', array( 'payment_method' => PaymentMethod::CASH ) )
+			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::CASH ] )
 		);
 
 		$this->assertGreaterThan( 0, $result['booking_id'] );
@@ -48,7 +48,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 		$this->expectException( ValidationException::class );
 
 		app( BookingService::class )->createFromPublic(
-			$this->publicPayload( $type, '10:00:00-11:00:00', array( 'payment_method' => PaymentMethod::CASH ) )
+			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::CASH ] )
 		);
 	}
 
@@ -58,7 +58,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 
 		try {
 			app( BookingService::class )->createFromPublic(
-				$this->publicPayload( $type, '10:00:00-11:00:00', array( 'payment_method' => PaymentMethod::CASH ) )
+				$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::CASH ] )
 			);
 		} catch ( ValidationException $e ) {
 			$this->assertSame( 0, Booking::query()->count() );
@@ -74,7 +74,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 		$this->expectException( ValidationException::class );
 
 		app( BookingService::class )->createFromPublic(
-			$this->publicPayload( $type, '10:00:00-11:00:00', array( 'payment_method' => PaymentMethod::STRIPE ) )
+			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::STRIPE ] )
 		);
 	}
 
@@ -85,7 +85,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 		$this->expectException( ValidationException::class );
 
 		app( BookingService::class )->createFromPublic(
-			$this->publicPayload( $type, '10:00:00-11:00:00', array( 'payment_method' => PaymentMethod::STRIPE ) )
+			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::STRIPE ] )
 		);
 	}
 
@@ -114,7 +114,7 @@ class PaymentMethodsTest extends IntegrationTestCase {
 		$this->expectException( ValidationException::class );
 
 		app( BookingService::class )->createFromPublic(
-			$this->publicPayload( $type, '10:00:00-11:00:00', array( 'payment_method' => PaymentMethod::STRIPE ) )
+			$this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => PaymentMethod::STRIPE ] )
 		);
 	}
 }

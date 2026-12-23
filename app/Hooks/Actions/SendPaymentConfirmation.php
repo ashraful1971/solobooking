@@ -17,11 +17,11 @@ use function Techimium\SoloBooking\app;
  */
 class SendPaymentConfirmation extends Hook {
 
-	public function get_name() {
+	public function getName() {
 		return 'solo_booking/payment_completed';
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 

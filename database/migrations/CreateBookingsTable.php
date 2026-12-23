@@ -12,17 +12,17 @@ use Techimium\SoloBooking\Core\Database\Migration;
 
 class CreateBookingsTable extends Migration {
 
-	protected string $table_name = 'sb_bookings';
+	protected string $tableName = 'sb_bookings';
 
 	public function up(): void {
 		global $wpdb;
 
-		$charset_collate = $wpdb->get_charset_collate();
-		$table_name      = $this->get_table_name();
+		$charsetCollate = $wpdb->get_charset_collate();
+		$tableName      = $this->getTableName();
 
 		// Status enum kept in sync with Enums\BookingStatus.
 		// payment_id is nullable — cash bookings have no payment record.
-		$sql = "CREATE TABLE $table_name (
+		$sql = "CREATE TABLE $tableName (
             `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
             `booking_type_id` bigint UNSIGNED NOT NULL,
             `payment_id` bigint UNSIGNED DEFAULT NULL,
@@ -52,23 +52,23 @@ class CreateBookingsTable extends Migration {
             KEY `idx_status_start_utc` (`status`, `start_utc`),
             KEY `idx_payment_id` (`payment_id`),
             KEY `idx_email` (`email`)
-        ) ENGINE=InnoDB $charset_collate;";
+        ) ENGINE=InnoDB $charsetCollate;";
 
-		$this->add_table( $sql );
+		$this->addTable( $sql );
 
 		// dbDelta cannot express foreign keys.
-		$this->add_foreign_key( 'fk_bookings_booking_type', 'booking_type_id', $wpdb->prefix . 'sb_booking_types', 'RESTRICT' );
-		$this->add_foreign_key( 'fk_bookings_payment', 'payment_id', $wpdb->prefix . 'sb_payments', 'SET NULL' );
+		$this->addForeignKey( 'fk_bookings_booking_type', 'booking_type_id', $wpdb->prefix . 'sb_booking_types', 'RESTRICT' );
+		$this->addForeignKey( 'fk_bookings_payment', 'payment_id', $wpdb->prefix . 'sb_payments', 'SET NULL' );
 	}
 
 	public function down(): void {
-		$this->drop_table( $this->get_table_name() );
+		$this->dropTable( $this->getTableName() );
 	}
 
-	private function add_foreign_key( string $name, string $column, string $ref_table, string $on_delete ): void {
+	private function addForeignKey( string $name, string $column, string $refTable, string $onDelete ): void {
 		global $wpdb;
 
-		$table  = $this->get_table_name();
+		$table  = $this->getTableName();
 		$exists = $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND CONSTRAINT_NAME = %s AND CONSTRAINT_TYPE = %s',
@@ -84,6 +84,6 @@ class CreateBookingsTable extends Migration {
 		}
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- $on_delete is a fixed keyword supplied by up()
-		$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD CONSTRAINT %i FOREIGN KEY (%i) REFERENCES %i (`id`) ON DELETE $on_delete ON UPDATE CASCADE", $table, $name, $column, $ref_table ) );
+		$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD CONSTRAINT %i FOREIGN KEY (%i) REFERENCES %i (`id`) ON DELETE $onDelete ON UPDATE CASCADE", $table, $name, $column, $refTable ) );
 	}
 }

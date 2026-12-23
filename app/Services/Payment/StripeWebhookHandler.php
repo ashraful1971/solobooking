@@ -87,17 +87,17 @@ class StripeWebhookHandler {
 
 				if ( true === $charge['refunded'] || PaymentStatus::REFUNDED === $payment->status ) {
 					$payment->update(
-						array(
+						[
 							'status'          => PaymentStatus::REFUNDED,
 							'refunded_amount' => (int) $payment->amount,
-						)
+						]
 					);
 				} else {
-					$payment->update( array( 'refunded_amount' => max( (int) $payment->refunded_amount, min( (int) $payment->amount, (int) $charge['amount_refunded'] ) ) ) );
+					$payment->update( [ 'refunded_amount' => max( (int) $payment->refunded_amount, min( (int) $payment->amount, (int) $charge['amount_refunded'] ) ) ] );
 				}
 
 				// bookings.paid_amount is always net of refunds; refunded_amount is the one record of the refund.
-				Booking::query()->where( 'payment_id', $payment->id )->update( array( 'paid_amount' => Payment::findOrFail( (int) $payment->id )->netAmount() ) );
+				Booking::query()->where( 'payment_id', $payment->id )->update( [ 'paid_amount' => Payment::findOrFail( (int) $payment->id )->netAmount() ] );
 			}
 		);
 	}
@@ -186,48 +186,48 @@ class StripeWebhookHandler {
 			return null;
 		}
 
-		$received = array(
+		$received = [
 			'status'  => PaymentStatus::COMPLETED,
 			'paid_at' => gmdate( 'Y-m-d H:i:s' ),
 			'data'    => wp_json_encode( $intent->toArray() ),
-		);
+		];
 		$paid     = (int) $intent['amount'];
-		$result   = array( 'payment_id' => $payment->id );
+		$result   = [ 'payment_id' => $payment->id ];
 
 		if ( ! $approve ) {
 			$payment->update( $received );
 			$booking->update(
-				array(
+				[
 					'status'      => BookingStatus::REJECTED,
 					'paid_amount' => $paid,
-				)
+				]
 			);
 
-			return array_merge( $result, array( 'result' => self::CONFLICT ) );
+			return array_merge( $result, [ 'result' => self::CONFLICT ] );
 		}
 
 		if ( BookingStatus::APPROVED === $booking->status ) {
 			// Approved by the owner while the card payment was still outstanding: record
 			// the money without touching the status.
 			$payment->update( $received );
-			$booking->update( array( 'paid_amount' => $paid ) );
+			$booking->update( [ 'paid_amount' => $paid ] );
 
-			return array_merge( $result, array( 'result' => self::RECORDED ) );
+			return array_merge( $result, [ 'result' => self::RECORDED ] );
 		}
 
-		if ( ! in_array( $booking->status, array( BookingStatus::PENDING, BookingStatus::EXPIRED ), true ) ) {
+		if ( ! in_array( $booking->status, [ BookingStatus::PENDING, BookingStatus::EXPIRED ], true ) ) {
 			throw new DomainException( 'The booking can no longer be approved.' );
 		}
 
 		$payment->update( $received );
 		$booking->update(
-			array(
+			[
 				'status'      => BookingStatus::APPROVED,
 				'paid_amount' => $paid,
-			)
+			]
 		);
 
-		return array_merge( $result, array( 'result' => self::APPROVED ) );
+		return array_merge( $result, [ 'result' => self::APPROVED ] );
 	}
 
 	private function isExpectedPayment( Booking $booking, ?Payment $payment, $intent ): bool {

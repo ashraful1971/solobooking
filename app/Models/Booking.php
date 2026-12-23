@@ -35,11 +35,11 @@ use Techimium\SoloBooking\Core\Database\Relation;
  */
 class Booking extends Model {
 
-	protected static $table_name = 'sb_bookings';
+	protected static $tableName = 'sb_bookings';
 
 	protected static $timestamps = true;
 
-	protected static $fillable = array(
+	protected static $fillable = [
 		'booking_type_id',
 		'payment_id',
 		'name',
@@ -57,34 +57,34 @@ class Booking extends Model {
 		'status',
 		'manage_seed',
 		'reminder_sent_at',
-	);
+	];
 
-	protected static $hidden = array( 'manage_seed' );
+	protected static $hidden = [ 'manage_seed' ];
 
 	/** Client directory sort keys → aggregate aliases of scopeClients(). */
-	public const CLIENT_SORTABLE = array(
+	public const CLIENT_SORTABLE = [
 		'name'  => 'client_name',
 		'count' => 'bookings_count',
 		'last'  => 'last_booking',
 		'next'  => 'next_booking',
 		'paid'  => 'total_paid',
-	);
+	];
 
-	protected static $sortable = array(
+	protected static $sortable = [
 		'date'    => 'start_utc',
 		'client'  => 'name',
 		'status'  => 'status',
 		'amount'  => 'amount',
 		'created' => 'created_at',
-	);
+	];
 
-	protected static $casts = array(
+	protected static $casts = [
 		'id'              => 'int',
 		'booking_type_id' => 'int',
 		'payment_id'      => 'int',
 		'amount'          => 'int',
 		'paid_amount'     => 'int',
-	);
+	];
 
 	public static function notFoundMessage(): string {
 		return __( 'Booking not found.', 'solo-booking' );
@@ -92,12 +92,12 @@ class Booking extends Model {
 
 	/** Bookings that currently hold their time slot. */
 	public static function scopeHoldingSlot( QueryBuilder $query ): QueryBuilder {
-		return $query->where_in( 'status', BookingStatus::HOLDING_SLOT );
+		return $query->whereIn( 'status', BookingStatus::HOLDING_SLOT );
 	}
 
 	/** Bookings starting inside a business-local period. */
 	public static function scopeStartingIn( QueryBuilder $query, Period $period ): QueryBuilder {
-		return $query->where_range( 'start_utc', ...$period->bounds() );
+		return $query->whereRange( 'start_utc', ...$period->bounds() );
 	}
 
 	/** Bookings starting at or after a UTC instant. */
@@ -107,7 +107,7 @@ class Booking extends Model {
 
 	/** Bookings created inside a business-local period. */
 	public static function scopeCreatedIn( QueryBuilder $query, Period $period ): QueryBuilder {
-		return $query->where_range( 'created_at', ...$period->bounds() );
+		return $query->whereRange( 'created_at', ...$period->bounds() );
 	}
 
 	/** Everything except abandoned card checkouts. */
@@ -120,13 +120,13 @@ class Booking extends Model {
 	 * appointments whose cash has not been collected.
 	 */
 	public static function scopeNeedsAttention( QueryBuilder $query, string $nowUtc ): QueryBuilder {
-		return $query->where_group(
+		return $query->whereGroup(
 			static function ( QueryBuilder $group ) use ( $nowUtc ) {
-				$group->where( 'status', BookingStatus::PENDING )->or_where_group(
+				$group->where( 'status', BookingStatus::PENDING )->orWhereGroup(
 					static function ( QueryBuilder $cash ) use ( $nowUtc ) {
 						$cash->where( 'status', BookingStatus::APPROVED )
 							->where( 'end_utc', '<', $nowUtc )
-							->where_has(
+							->whereHas(
 								'payment',
 								static fn ( QueryBuilder $payment ) => $payment->cashPending()
 							);
@@ -152,12 +152,12 @@ class Booking extends Model {
 		$like    = QueryBuilder::like( $term );
 		$typeIds = array_map( 'intval', BookingType::query()->where( 'name', 'LIKE', $like )->pluck( 'id' ) );
 
-		return $query->where_group(
+		return $query->whereGroup(
 			static function ( QueryBuilder $group ) use ( $like, $typeIds ) {
-				$group->or_where( 'name', 'LIKE', $like )
-					->or_where( 'email', 'LIKE', $like )
-					->or_where( 'phone', 'LIKE', $like )
-					->or_where( 'booking_type_id', 'IN', $typeIds );
+				$group->orWhere( 'name', 'LIKE', $like )
+					->orWhere( 'email', 'LIKE', $like )
+					->orWhere( 'phone', 'LIKE', $like )
+					->orWhere( 'booking_type_id', 'IN', $typeIds );
 			}
 		);
 	}
@@ -171,17 +171,17 @@ class Booking extends Model {
 		switch ( $view ) {
 			case 'upcoming':
 				return $query->holdingSlot()->where( 'end_utc', '>', $nowUtc )
-					->order_by( 'start_utc', 'ASC' )->order_by( 'id', 'ASC' );
+					->orderBy( 'start_utc', 'ASC' )->orderBy( 'id', 'ASC' );
 			case 'pending':
 				return $query->where( 'status', BookingStatus::PENDING )
-					->order_by( 'start_utc', 'ASC' )->order_by( 'id', 'ASC' );
+					->orderBy( 'start_utc', 'ASC' )->orderBy( 'id', 'ASC' );
 			case 'past':
 				return $query->where( 'end_utc', '<=', $nowUtc )
-					->order_by( 'start_utc', 'DESC' )->order_by( 'id', 'DESC' );
+					->orderBy( 'start_utc', 'DESC' )->orderBy( 'id', 'DESC' );
 			default:
-				return $query->order_by_raw( 'end_utc > %s DESC', array( $nowUtc ) )
-					->order_by_raw( 'CASE WHEN end_utc > %s THEN start_utc END ASC', array( $nowUtc ) )
-					->order_by( 'start_utc', 'DESC' )->order_by( 'id', 'DESC' );
+				return $query->orderByRaw( 'end_utc > %s DESC', [ $nowUtc ] )
+					->orderByRaw( 'CASE WHEN end_utc > %s THEN start_utc END ASC', [ $nowUtc ] )
+					->orderBy( 'start_utc', 'DESC' )->orderBy( 'id', 'DESC' );
 		}
 	}
 
@@ -210,18 +210,18 @@ class Booking extends Model {
 		[ $start, $end ] = $today->bounds();
 
 		$row = static::query()
-			->select_raw( 'COUNT(*) AS all_count' )
-			->select_raw( "SUM(status IN ({$in}) AND end_utc > %s) AS upcoming_count", array_merge( $holding, array( $nowUtc ) ) )
-			->select_raw( "SUM(status IN ({$in}) AND start_utc >= %s AND start_utc < %s) AS today_count", array_merge( $holding, array( $start, $end ) ) )
-			->select_raw( 'SUM(status = %s) AS pending_count', array( BookingStatus::PENDING ) )
+			->selectRaw( 'COUNT(*) AS all_count' )
+			->selectRaw( "SUM(status IN ({$in}) AND end_utc > %s) AS upcoming_count", array_merge( $holding, [ $nowUtc ] ) )
+			->selectRaw( "SUM(status IN ({$in}) AND start_utc >= %s AND start_utc < %s) AS today_count", array_merge( $holding, [ $start, $end ] ) )
+			->selectRaw( 'SUM(status = %s) AS pending_count', [ BookingStatus::PENDING ] )
 			->first();
 
-		return array(
+		return [
 			'upcoming' => (int) ( $row->upcoming_count ?? 0 ),
 			'today'    => (int) ( $row->today_count ?? 0 ),
 			'pending'  => (int) ( $row->pending_count ?? 0 ),
 			'all'      => (int) ( $row->all_count ?? 0 ),
-		);
+		];
 	}
 
 	/**
@@ -229,7 +229,7 @@ class Booking extends Model {
 	 * or the booking is not in the match.
 	 */
 	public static function pageOf( int $id, BookingFilters $filters, int $perPage ): ?int {
-		if ( ! in_array( $filters->view, array( 'upcoming', 'pending', 'past' ), true ) ) {
+		if ( ! in_array( $filters->view, [ 'upcoming', 'pending', 'past' ], true ) ) {
 			return null;
 		}
 
@@ -243,9 +243,9 @@ class Booking extends Model {
 		$start  = $booking->start_utc;
 		$count  = static::query()
 			->filtered( $filters )
-			->where_group(
+			->whereGroup(
 				static function ( QueryBuilder $group ) use ( $before, $start, $id ) {
-					$group->where( 'start_utc', $before, $start )->or_where_group(
+					$group->where( 'start_utc', $before, $start )->orWhereGroup(
 						static fn ( QueryBuilder $same ) => $same->where( 'start_utc', $start )->where( 'id', $before, $id )
 					);
 				}
@@ -269,14 +269,14 @@ class Booking extends Model {
 
 		return $query
 			->where( 'status', '!=', BookingStatus::EXPIRED )
-			->select_raw( 'LOWER(email) AS client_key, MAX(id) AS latest_id, COUNT(*) AS bookings_count' )
-			->select_raw( 'SUM(paid_amount) AS total_paid, MAX(start_utc) AS activity_utc, MIN(start_local) AS first_booking' )
+			->selectRaw( 'LOWER(email) AS client_key, MAX(id) AS latest_id, COUNT(*) AS bookings_count' )
+			->selectRaw( 'SUM(paid_amount) AS total_paid, MAX(start_utc) AS activity_utc, MIN(start_local) AS first_booking' )
 			// The newest record's name: ids are zero-padded so MAX() picks the highest id.
-			->select_raw( "SUBSTRING(MAX(CONCAT(LPAD(id, 12, '0'), name)), 13) AS client_name" )
-			->select_raw( "{$last} AS last_booking", $lastBindings )
-			->select_raw( "{$next} AS next_booking", $nextBindings )
-			->select_raw( 'SUM(status = %s) AS confirmed_count', array( BookingStatus::APPROVED ) )
-			->group_by( 'client_key' );
+			->selectRaw( "SUBSTRING(MAX(CONCAT(LPAD(id, 12, '0'), name)), 13) AS client_name" )
+			->selectRaw( "{$last} AS last_booking", $lastBindings )
+			->selectRaw( "{$next} AS next_booking", $nextBindings )
+			->selectRaw( 'SUM(status = %s) AS confirmed_count', [ BookingStatus::APPROVED ] )
+			->groupBy( 'client_key' );
 	}
 
 	/**
@@ -291,7 +291,7 @@ class Booking extends Model {
 			? "MAX(CASE WHEN start_utc < %s AND status IN ({$in}) THEN start_local END)"
 			: "MIN(CASE WHEN start_utc >= %s AND status IN ({$in}) THEN start_local END)";
 
-		return array( $sql, array_merge( array( $now ), $holding ) );
+		return [ $sql, array_merge( [ $now ], $holding ) ];
 	}
 
 	/** Clients with at least two confirmed bookings. Use after clients(). */
@@ -317,7 +317,7 @@ class Booking extends Model {
 
 		$like     = QueryBuilder::like( $term );
 		$digits   = (string) preg_replace( '/\D+/', '', $term );
-		$bindings = array( $like, $like, $like );
+		$bindings = [ $like, $like, $like ];
 		$phone    = '';
 
 		if ( '' !== $digits && ! preg_match( '/\p{L}/u', $term ) ) {
@@ -326,7 +326,7 @@ class Booking extends Model {
 		}
 
 		return $query
-			->select_raw( "SUM(name LIKE %s OR email LIKE %s OR phone LIKE %s{$phone}) AS matches", $bindings )
+			->selectRaw( "SUM(name LIKE %s OR email LIKE %s OR phone LIKE %s{$phone}) AS matches", $bindings )
 			->having( 'matches', '>', 0 );
 	}
 
@@ -351,14 +351,14 @@ class Booking extends Model {
 		if ( 'last' === $sort || 'next' === $sort ) {
 			// MySQL cannot order by an expression over an aggregate alias, so the NULL flag is its own column.
 			[ $date, $bindings ] = self::slotDate( $sort, $now );
-			$query->select_raw( "{$date} IS NULL AS sort_missing", $bindings )
-				->order_by( 'sort_missing', 'ASC' )
-				->order_by( self::CLIENT_SORTABLE[ $sort ], strtoupper( $direction ) );
+			$query->selectRaw( "{$date} IS NULL AS sort_missing", $bindings )
+				->orderBy( 'sort_missing', 'ASC' )
+				->orderBy( self::CLIENT_SORTABLE[ $sort ], strtoupper( $direction ) );
 		} else {
-			$query->sort_by( $sort, $direction, self::CLIENT_SORTABLE );
+			$query->sortBy( $sort, $direction, self::CLIENT_SORTABLE );
 		}
 
-		return $query->order_by( 'client_name', 'ASC' )->order_by( 'latest_id', 'DESC' );
+		return $query->orderBy( 'client_name', 'ASC' )->orderBy( 'latest_id', 'DESC' );
 	}
 
 	/**
@@ -382,7 +382,7 @@ class Booking extends Model {
 		return static::query()
 			->with( 'bookingType' )
 			->where( 'email', $email )
-			->order_by( 'id', 'ASC' )
+			->orderBy( 'id', 'ASC' )
 			->limit( $perPage )
 			->offset( ( max( 1, $page ) - 1 ) * $perPage )
 			->get();
@@ -398,19 +398,19 @@ class Booking extends Model {
 		$firstDay = sprintf( '%04d-%02d-01 00:00:00', $year, $month );
 		$lastDay  = sprintf( '%04d-%02d-%02d 23:59:59', $year, $month, (int) ( new DateTimeImmutable( $firstDay ) )->format( 't' ) );
 
-		$byDate = array();
+		$byDate   = [];
 		$bookings = static::holdingSlot()
 			->with( 'bookingType' )
-			->where_between( 'start_local', $firstDay, $lastDay )
+			->whereBetween( 'start_local', $firstDay, $lastDay )
 			->when( null !== $excludeId, static fn ( $q ) => $q->where( 'id', '!=', $excludeId ) )
 			->get();
 
 		foreach ( $bookings as $booking ) {
-			$byDate[ substr( $booking->start_local, 0, 10 ) ][] = array(
+			$byDate[ substr( $booking->start_local, 0, 10 ) ][] = [
 				substr( $booking->start_local, 11 ),
 				substr( $booking->end_local, 11 ),
 				$booking->ownBufferMinutes(),
-			);
+			];
 		}
 
 		return $byDate;

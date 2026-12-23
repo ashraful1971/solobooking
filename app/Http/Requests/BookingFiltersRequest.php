@@ -18,7 +18,7 @@ class BookingFiltersRequest extends FormRequest {
 	public const MAX_PER_PAGE     = 100;
 
 	public function labels(): array {
-		return array(
+		return [
 			'view'            => __( 'View', 'solo-booking' ),
 			'status'          => __( 'Status', 'solo-booking' ),
 			'search'          => __( 'Search', 'solo-booking' ),
@@ -27,20 +27,20 @@ class BookingFiltersRequest extends FormRequest {
 			'page'            => __( 'Page', 'solo-booking' ),
 			'per_page'        => __( 'Per page', 'solo-booking' ),
 			'locate'          => __( 'Booking', 'solo-booking' ),
-		);
+		];
 	}
 
 	public function rules(): array {
-		return array(
-			'view'            => array( 'nullable', 'in:' . implode( ',', BookingFilters::VIEWS ) ),
-			'status'          => array( 'nullable', 'in:all,pending,approved,rejected,cancelled,expired' ),
-			'search'          => array( 'nullable', 'max:200' ),
-			'booking_type_id' => array( 'nullable', 'integer' ),
-			'date'            => array( 'nullable', 'date' ),
-			'page'            => array( 'nullable', 'integer' ),
-			'per_page'        => array( 'nullable', 'integer', 'min:1' ),
-			'locate'          => array( 'nullable', 'integer' ),
-		);
+		return [
+			'view'            => [ 'nullable', 'in:' . implode( ',', BookingFilters::VIEWS ) ],
+			'status'          => [ 'nullable', 'in:all,pending,approved,rejected,cancelled,expired' ],
+			'search'          => [ 'nullable', 'max:200' ],
+			'booking_type_id' => [ 'nullable', 'integer' ],
+			'date'            => [ 'nullable', 'date' ],
+			'page'            => [ 'nullable', 'integer' ],
+			'per_page'        => [ 'nullable', 'integer', 'min:1' ],
+			'locate'          => [ 'nullable', 'integer' ],
+		];
 	}
 
 	/** @throws \Techimium\SoloBooking\Core\Exceptions\ValidationException */
@@ -66,10 +66,10 @@ class BookingFiltersRequest extends FormRequest {
 		$perPage = (int) ( $valid['per_page'] ?? 0 );
 		$locate  = (int) ( $valid['locate'] ?? 0 );
 
-		return array(
+		return [
 			'page'     => max( 1, (int) ( $valid['page'] ?? 1 ) ),
 			'per_page' => $perPage < 1 ? self::DEFAULT_PER_PAGE : min( self::MAX_PER_PAGE, $perPage ),
 			'locate'   => $locate > 0 ? $locate : null,
-		);
+		];
 	}
 }

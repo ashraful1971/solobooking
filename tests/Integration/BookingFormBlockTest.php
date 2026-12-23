@@ -25,15 +25,15 @@ class BookingFormBlockTest extends IntegrationTestCase {
 		parent::tear_down();
 	}
 
-	private function block( array $attrs = array() ): string {
+	private function block( array $attrs = [] ): string {
 		return render_block(
-			array(
+			[
 				'blockName'    => 'solo-booking/booking-form',
 				'attrs'        => $attrs,
-				'innerBlocks'  => array(),
+				'innerBlocks'  => [],
 				'innerHTML'    => '',
-				'innerContent' => array(),
-			)
+				'innerContent' => [],
+			]
 		);
 	}
 
@@ -53,7 +53,7 @@ class BookingFormBlockTest extends IntegrationTestCase {
 
 		$this->assertNotNull( $block );
 		$this->assertTrue( $block->is_dynamic() );
-		$this->assertSame( array( 'coast', 'bloom', 'tempo' ), $block->attributes['design']['enum'] );
+		$this->assertSame( [ 'coast', 'bloom', 'tempo' ], $block->attributes['design']['enum'] );
 		$this->assertArrayNotHasKey( 'default', $block->attributes['design'] );
 	}
 
@@ -62,7 +62,7 @@ class BookingFormBlockTest extends IntegrationTestCase {
 
 		$this->assertSame( $this->mount( 'coast' ), $shortcode );
 		$this->assertSame( $shortcode, $this->block() );
-		$this->assertSame( do_shortcode( '[solo-booking design="tempo"]' ), $this->block( array( 'design' => 'tempo' ) ) );
+		$this->assertSame( do_shortcode( '[solo-booking design="tempo"]' ), $this->block( [ 'design' => 'tempo' ] ) );
 		$this->assertTrue( wp_script_is( 'solo-booking-frontend-script', 'enqueued' ) );
 	}
 
@@ -76,7 +76,7 @@ class BookingFormBlockTest extends IntegrationTestCase {
 	public function test_an_override_wins_over_the_site_design(): void {
 		$this->setOption( 'form_design', 'bloom' );
 
-		$this->assertSame( $this->mount( 'tempo' ), $this->block( array( 'design' => 'tempo' ) ) );
+		$this->assertSame( $this->mount( 'tempo' ), $this->block( [ 'design' => 'tempo' ] ) );
 		$this->assertSame( 'tempo', $this->localizedDesign() );
 		$this->assertSame( $this->mount( 'coast' ), do_shortcode( '[solo-booking design=" Coast "]' ) );
 	}
@@ -84,8 +84,8 @@ class BookingFormBlockTest extends IntegrationTestCase {
 	public function test_an_invalid_override_falls_back_silently(): void {
 		$this->setOption( 'form_design', 'tempo' );
 
-		foreach ( array( 'neon', 7, array( 'bloom' ), '' ) as $bad ) {
-			$this->assertSame( $this->mount( 'tempo' ), ( new BookingForm() )->callback( array( 'design' => $bad ) ) );
+		foreach ( [ 'neon', 7, [ 'bloom' ], '' ] as $bad ) {
+			$this->assertSame( $this->mount( 'tempo' ), ( new BookingForm() )->callback( [ 'design' => $bad ] ) );
 		}
 		$this->assertSame( $this->mount( 'tempo' ), do_shortcode( '[solo-booking design="<script>"]' ) );
 	}
@@ -94,7 +94,7 @@ class BookingFormBlockTest extends IntegrationTestCase {
 		$this->setOption( 'form_design', 'neon' );
 
 		$this->assertSame( $this->mount( 'coast' ), $this->block() );
-		$this->assertSame( $this->mount( 'bloom' ), $this->block( array( 'design' => 'bloom' ) ) );
+		$this->assertSame( $this->mount( 'bloom' ), $this->block( [ 'design' => 'bloom' ] ) );
 		$this->assertSame( $this->mount( 'bloom' ), do_shortcode( '[solo-booking design="BLOOM"]' ) );
 	}
 
@@ -106,14 +106,14 @@ class BookingFormBlockTest extends IntegrationTestCase {
 	}
 
 	public function test_legacy_and_attributed_blocks_are_both_found_as_the_booking_page(): void {
-		foreach ( array( '<!-- wp:solo-booking/booking-form /-->', '<!-- wp:solo-booking/booking-form {"design":"bloom"} /-->' ) as $content ) {
+		foreach ( [ '<!-- wp:solo-booking/booking-form /-->', '<!-- wp:solo-booking/booking-form {"design":"bloom"} /-->' ] as $content ) {
 			$this->setOption( BookingPage::OPTION, '0' );
 			$id = self::factory()->post->create(
-				array(
+				[
 					'post_type'    => 'page',
 					'post_status'  => 'publish',
 					'post_content' => $content,
-				)
+				]
 			);
 
 			$this->assertSame( $id, ( new BookingPage() )->current()->ID ?? null, $content );

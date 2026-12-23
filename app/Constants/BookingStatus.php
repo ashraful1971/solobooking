@@ -15,16 +15,16 @@ final class BookingStatus {
 	const EXPIRED   = 'expired';
 
 	/** Statuses whose booking keeps its time slot. */
-	const HOLDING_SLOT = array( self::APPROVED, self::PENDING );
+	const HOLDING_SLOT = [ self::APPROVED, self::PENDING ];
 
 	public static function label( string $status ): string {
-		$labels = array(
+		$labels = [
 			self::PENDING   => __( 'Pending', 'solo-booking' ),
 			self::APPROVED  => __( 'Confirmed', 'solo-booking' ),
 			self::REJECTED  => __( 'Rejected', 'solo-booking' ),
 			self::CANCELLED => __( 'Cancelled', 'solo-booking' ),
 			self::EXPIRED   => __( 'Expired', 'solo-booking' ),
-		);
+		];
 
 		return $labels[ $status ] ?? ucfirst( $status );
 	}
@@ -38,6 +38,6 @@ final class BookingStatus {
 	 * terminal: a confirmed appointment can still be cancelled by the owner.
 	 */
 	public static function isTerminal( string $status ): bool {
-		return in_array( $status, array( self::REJECTED, self::CANCELLED, self::EXPIRED ), true );
+		return in_array( $status, [ self::REJECTED, self::CANCELLED, self::EXPIRED ], true );
 	}
 }

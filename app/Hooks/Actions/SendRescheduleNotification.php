@@ -13,15 +13,15 @@ use function Techimium\SoloBooking\app;
 /** Tell the customer when the owner moves their booking to a new time. */
 class SendRescheduleNotification extends Hook {
 
-	public function get_name() {
+	public function getName() {
 		return 'solo_booking/booking_rescheduled';
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 
-	public function get_args_count() {
+	public function getArgsCount() {
 		return 2;
 	}
 

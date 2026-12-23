@@ -46,7 +46,7 @@ class PaymentReport {
 		try {
 			if ( 'all' === $filters['period'] ) {
 				$today = Period::preset( 'today', $this->tz )->startDate();
-				$first = Payment::query()->select_raw( 'MIN(COALESCE(paid_at, created_at)) AS first_at' )->first();
+				$first = Payment::query()->selectRaw( 'MIN(COALESCE(paid_at, created_at)) AS first_at' )->first();
 				$start = $first && $first->first_at ? $this->tz->utcToLocal( (string) $first->first_at, 'Y-m-d' ) : null;
 
 				return Period::between( null === $start || $start > $today ? $today : $start, $today, $this->tz, PHP_INT_MAX );
@@ -66,7 +66,7 @@ class PaymentReport {
 			->state( $filters['status'] )
 			->method( $filters['method'] )
 			->matching( $filters['search'] )
-			->sort_by( $sort, $direction );
+			->sortBy( $sort, $direction );
 	}
 
 	/** @throws ValidationException */
@@ -89,18 +89,18 @@ class PaymentReport {
 	public function summary( array $filters ): array {
 		$period   = $this->period( $filters );
 		$received = Payment::query()->receivedIn( $period )
-			->select( array( 'method', 'status', 'amount', 'refunded_amount', 'paid_at', 'created_at' ) )
+			->select( [ 'method', 'status', 'amount', 'refunded_amount', 'paid_at', 'created_at' ] )
 			->get();
-		$methods  = array(
-			PaymentMethod::STRIPE => array(
+		$methods  = [
+			PaymentMethod::STRIPE => [
 				'amount' => 0,
 				'count'  => 0,
-			),
-			PaymentMethod::CASH   => array(
+			],
+			PaymentMethod::CASH   => [
 				'amount' => 0,
 				'count'  => 0,
-			),
-		);
+			],
+		];
 		foreach ( $received as $payment ) {
 			if ( isset( $methods[ $payment->method ] ) ) {
 				$methods[ $payment->method ]['amount'] += $payment->netAmount();
@@ -108,7 +108,7 @@ class PaymentReport {
 			}
 		}
 
-		$byDay   = Series::byDay(
+		$byDay    = Series::byDay(
 			$period,
 			$received,
 			static fn ( Payment $payment ) => $payment->paid_at ?? $payment->created_at,
@@ -117,36 +117,36 @@ class PaymentReport {
 		$statuses = Payment::query()->inPeriod( $period )->countBy( 'status' );
 		$pending  = Payment::query()->inPeriod( $period )->state( 'pending' )->count();
 		$cash     = Payment::query()->forList()->inPeriod( $period )->cashToCollect( gmdate( 'Y-m-d H:i:s' ) )
-			->order_by( 'appointment_utc', 'ASC' )->order_by( 'id', 'ASC' )->get();
+			->orderBy( 'appointment_utc', 'ASC' )->orderBy( 'id', 'ASC' )->get();
 
-		return array(
-			'period'          => array(
+		return [
+			'period'          => [
 				'start' => $period->startDate(),
 				'end'   => $period->endDate(),
 				'days'  => $period->dayCount(),
 				'today' => Period::preset( 'today', $this->tz )->startDate(),
-			),
+			],
 			'has_any'         => Payment::query()->exists(),
-			'received'        => array(
+			'received'        => [
 				'amount' => array_sum( $byDay ),
 				'count'  => count( $received ),
-			),
+			],
 			'methods'         => $methods,
 			'chart'           => Series::buckets( $byDay ),
-			'counts'          => array(
+			'counts'          => [
 				'all'       => array_sum( $statuses ),
 				'completed' => $statuses[ PaymentStatus::COMPLETED ] ?? 0,
 				'pending'   => $pending,
 				'refunded'  => $statuses[ PaymentStatus::REFUNDED ] ?? 0,
 				'rejected'  => $statuses[ PaymentStatus::REJECTED ] ?? 0,
 				'closed'    => ( $statuses[ PaymentStatus::PENDING ] ?? 0 ) - $pending,
-			),
-			'cash_to_collect' => array(
+			],
+			'cash_to_collect' => [
 				'amount' => array_sum( array_map( static fn ( Payment $payment ) => (int) $payment->amount, $cash ) ),
 				'count'  => count( $cash ),
 				'items'  => $this->present( array_slice( $cash, 0, self::CASH_ITEMS ) ),
-			),
-		);
+			],
+		];
 	}
 
 	/**
@@ -158,7 +158,7 @@ class PaymentReport {
 	public function export( array $filters, array $listing ): array {
 		$period   = $this->period( $filters );
 		$currency = BusinessProfile::currency();
-		$rows     = array();
+		$rows     = [];
 
 		$this->query( $filters, $period, $listing['sort'], $listing['direction'] )->chunk(
 			self::CHUNK,
@@ -169,11 +169,11 @@ class PaymentReport {
 			}
 		);
 
-		return array(
+		return [
 			'filename' => 'solo-booking-payments-' . gmdate( 'Y-m-d' ) . '.csv',
 			'csv'      => Csv::build( $this->csvHeader(), $rows ),
 			'count'    => count( $rows ),
-		);
+		];
 	}
 
 	/**
@@ -184,16 +184,16 @@ class PaymentReport {
 	 */
 	public function present( array $payments ): array {
 		$bookings = array_values( array_filter( array_map( static fn ( Payment $payment ) => $payment->booking, $payments ) ) );
-		Booking::loadRelations( $bookings, array( 'bookingType' ) );
+		Booking::loadRelations( $bookings, [ 'bookingType' ] );
 
-		return array_map( array( $this, 'presentOne' ), $payments );
+		return array_map( [ $this, 'presentOne' ], $payments );
 	}
 
 	private function presentOne( Payment $payment ): array {
 		$booking  = $payment->booking;
 		$occurred = (string) ( $payment->paid_at ?? $payment->created_at );
 
-		return array(
+		return [
 			'id'              => $payment->id,
 			'amount'          => (int) $payment->amount,
 			'refunded_amount' => (int) $payment->refunded_amount,
@@ -212,7 +212,7 @@ class PaymentReport {
 				&& ! BookingStatus::isTerminal( (string) $booking->status )
 				&& PaymentStatus::PENDING === $payment->status
 				&& PaymentMethod::CASH === $payment->method,
-			'booking'         => null === $booking ? null : array(
+			'booking'         => null === $booking ? null : [
 				'id'              => $booking->id,
 				'name'            => $booking->name,
 				'email'           => $booking->email,
@@ -224,15 +224,15 @@ class PaymentReport {
 				'end_local'       => $booking->end_local,
 				'booking_type_id' => $booking->booking_type_id,
 				'service'         => $booking->bookingType ? $booking->bookingType->name : null,
-			),
-		);
+			],
+		];
 	}
 
 	/** @return array<int,int|string|null> */
 	private function csvRow( array $payment, string $currency ): array {
 		$booking = $payment['booking'];
 
-		return array(
+		return [
 			$payment['reference'],
 			(string) $payment['transaction_id'],
 			$booking ? $booking['name'] : '',
@@ -246,12 +246,12 @@ class PaymentReport {
 			Money::toDecimal( $payment['amount'] ),
 			Money::toDecimal( $payment['refunded_amount'] ),
 			Money::toDecimal( $payment['received_amount'] ),
-		);
+		];
 	}
 
 	/** @return string[] */
 	private function csvHeader(): array {
-		return array(
+		return [
 			__( 'Reference', 'solo-booking' ),
 			__( 'Transaction ID', 'solo-booking' ),
 			__( 'Client', 'solo-booking' ),
@@ -265,7 +265,7 @@ class PaymentReport {
 			__( 'Amount', 'solo-booking' ),
 			__( 'Refunded', 'solo-booking' ),
 			__( 'Received', 'solo-booking' ),
-		);
+		];
 	}
 
 	private static function stateLabel( string $state ): string {

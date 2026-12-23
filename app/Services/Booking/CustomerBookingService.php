@@ -90,7 +90,7 @@ class CustomerBookingService {
 			&& BookingStatus::holdsSlot( $booking->status )
 			&& $this->beforeCutoff( $booking );
 
-		return array(
+		return [
 			'id'                  => $booking->id,
 			'service_name'        => $type ? $type->name : '',
 			'start_local'         => $booking->start_local,
@@ -105,6 +105,6 @@ class CustomerBookingService {
 			'amount'              => (int) $booking->amount,
 			'paid_amount'         => (int) $booking->paid_amount,
 			'payment_method'      => $booking->payment ? $booking->payment->method : null,
-		);
+		];
 	}
 }

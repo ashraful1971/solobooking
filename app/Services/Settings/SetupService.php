@@ -34,7 +34,7 @@ class SetupService {
 		$page     = $this->page->current();
 		$weekdays = $this->weekdays();
 
-		return array(
+		return [
 			'has_service'      => BookingType::offered()->exists(),
 			'has_availability' => $weekdays > 0,
 			'has_booking_page' => null !== $page,
@@ -43,34 +43,34 @@ class SetupService {
 			'payments_blocked' => $this->payments->blocksPaidServices(),
 			'accepts_cash'     => $this->payments->acceptsCash(),
 			'booking_page'     => $this->page->summary( $page ),
-			'profile'          => array(
+			'profile'          => [
 				'business_name' => BusinessProfile::name(),
 				'owner_name'    => BusinessProfile::ownerName(),
-			),
-			'hours'            => array(
+			],
+			'hours'            => [
 				'weekdays' => $weekdays,
 				'timezone' => $this->tz->getBusinessTimezone()->getName(),
-			),
+			],
 			'services'         => $this->services(),
-		);
+		];
 	}
 
 	private function services(): array {
-		$preview = BookingType::offered()->order_by( 'id', 'ASC' )->limit( self::PREVIEW_SERVICES )->get();
+		$preview = BookingType::offered()->orderBy( 'id', 'ASC' )->limit( self::PREVIEW_SERVICES )->get();
 
-		return array(
+		return [
 			'total_count'  => BookingType::query()->count(),
 			'active_count' => BookingType::offered()->count(),
 			'preview'      => array_map(
-				static fn ( BookingType $type ) => array(
+				static fn ( BookingType $type ) => [
 					'id'       => (int) $type->id,
 					'name'     => (string) $type->name,
 					'duration' => (int) $type->duration,
 					'price'    => (int) $type->price,
-				),
+				],
 				$preview
 			),
-		);
+		];
 	}
 
 	/** Days of the week that have at least one working range. */

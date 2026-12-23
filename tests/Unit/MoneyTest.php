@@ -18,17 +18,17 @@ final class MoneyTest extends TestCase {
 	}
 
 	public function centsProvider(): array {
-		return array(
-			'decimal string'     => array( '19.99', 1999 ),
-			'float'              => array( 19.99, 1999 ),
-			'integer string'     => array( '5', 500 ),
-			'integer'            => array( 5, 500 ),
-			'hundred'            => array( '100.00', 10000 ),
-			'one tenth'          => array( '0.1', 10 ),
-			'one cent'           => array( '0.01', 1 ),
-			'zero'               => array( '0', 0 ),
-			'float imprecision'  => array( 0.29, 29 ),
-		);
+		return [
+			'decimal string'     => [ '19.99', 1999 ],
+			'float'              => [ 19.99, 1999 ],
+			'integer string'     => [ '5', 500 ],
+			'integer'            => [ 5, 500 ],
+			'hundred'            => [ '100.00', 10000 ],
+			'one tenth'          => [ '0.1', 10 ],
+			'one cent'           => [ '0.01', 1 ],
+			'zero'               => [ '0', 0 ],
+			'float imprecision'  => [ 0.29, 29 ],
+		];
 	}
 
 	/**
@@ -39,14 +39,14 @@ final class MoneyTest extends TestCase {
 	}
 
 	public function decimalProvider(): array {
-		return array(
-			array( 1999, '19.99' ),
-			array( 0, '0.00' ),
-			array( 5, '0.05' ),
-			array( 10, '0.10' ),
-			array( 100, '1.00' ),
-			array( 10000, '100.00' ),
-			array( 1, '0.01' ),
-		);
+		return [
+			[ 1999, '19.99' ],
+			[ 0, '0.00' ],
+			[ 5, '0.05' ],
+			[ 10, '0.10' ],
+			[ 100, '1.00' ],
+			[ 10000, '100.00' ],
+			[ 1, '0.01' ],
+		];
 	}
 }

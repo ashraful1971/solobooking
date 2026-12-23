@@ -32,7 +32,7 @@ class SlotGenerator {
 		int $buffer,
 		int $month,
 		int $year,
-		array $bookedSlots = array(),
+		array $bookedSlots = [],
 		?TimezoneService $tz = null,
 		int $minNotice = 1,
 		int $maxAdvance = 30
@@ -58,7 +58,7 @@ class SlotGenerator {
 		$cutoff     = $now->modify( "+{$this->maxAdvance} days" );
 
 		$period = new DatePeriod( $startDate, new DateInterval( 'P1D' ), $endDate->modify( '+1 day' ) );
-		$dates  = array();
+		$dates  = [];
 
 		foreach ( $period as $date ) {
 			if ( $date > $cutoff ) {
@@ -67,7 +67,7 @@ class SlotGenerator {
 
 			$key     = $date->format( 'Y-m-d' );
 			$dayName = strtolower( $date->format( 'l' ) );
-			$ranges  = $this->availability[ $dayName ] ?? array();
+			$ranges  = $this->availability[ $dayName ] ?? [];
 
 			$override = null;
 			foreach ( $this->customAvailability as $item ) {
@@ -96,7 +96,7 @@ class SlotGenerator {
 	 * derived from the real start instant + duration so it survives DST shifts.
 	 */
 	private function generateDailySlots( DateTimeImmutable $date, array $timeRanges, DateTimeZone $businessTz ): array {
-		$daySlots = array();
+		$daySlots = [];
 		$now      = new DateTimeImmutable( 'now', $businessTz );
 		$earliest = $now->modify( "+{$this->minNotice} hour" );
 		$dateStr  = $date->format( 'Y-m-d' );
@@ -139,7 +139,7 @@ class SlotGenerator {
 			$endWall = '24:00:00';
 		}
 
-		foreach ( $this->bookedSlots[ $date ] ?? array() as [$start, $end] ) {
+		foreach ( $this->bookedSlots[ $date ] ?? [] as [$start, $end] ) {
 			if ( $startWall < $end && $endWall > $start ) {
 				return true;
 			}

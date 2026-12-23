@@ -31,28 +31,28 @@ use Techimium\SoloBooking\Core\Database\Relation;
 class Payment extends Model {
 
 	/** What the owner sees: the stored status, except pending on a booking that no longer holds its slot. */
-	public const STATES = array( 'pending', 'completed', 'rejected', 'refunded', 'closed' );
+	public const STATES = [ 'pending', 'completed', 'rejected', 'refunded', 'closed' ];
 
-	protected static $table_name = 'sb_payments';
+	protected static $tableName = 'sb_payments';
 
 	protected static $timestamps = true;
 
-	protected static $fillable = array( 'amount', 'method', 'transaction_id', 'status', 'data', 'paid_at', 'refunded_amount' );
+	protected static $fillable = [ 'amount', 'method', 'transaction_id', 'status', 'data', 'paid_at', 'refunded_amount' ];
 
-	protected static $sortable = array(
+	protected static $sortable = [
 		'date'   => 'occurred_at',
 		'client' => 'client_name',
 		'method' => 'method',
 		'status' => 'status',
 		'amount' => 'amount',
-	);
+	];
 
-	protected static $casts = array(
+	protected static $casts = [
 		'id'              => 'int',
 		'amount'          => 'int',
 		'refunded_amount' => 'int',
 		'data'            => 'json',
-	);
+	];
 
 	/** Cash the owner has not yet confirmed as collected. */
 	public static function scopeCashPending( QueryBuilder $query ): QueryBuilder {
@@ -66,17 +66,17 @@ class Payment extends Model {
 
 	/** Net receipts by receipt time only (no created_at fallback): the Payments summary and the dashboard share it. */
 	public static function scopeReceivedIn( QueryBuilder $query, Period $period ): QueryBuilder {
-		return $query->received()->where_range( 'paid_at', ...$period->bounds() );
+		return $query->received()->whereRange( 'paid_at', ...$period->bounds() );
 	}
 
 	/** Payments whose effective date falls inside the period's UTC bounds. */
 	public static function scopeInPeriod( QueryBuilder $query, Period $period ): QueryBuilder {
 		[ $start, $end ] = $period->bounds();
 
-		return $query->where_group(
+		return $query->whereGroup(
 			static function ( QueryBuilder $group ) use ( $start, $end ) {
-				$group->where_range( 'paid_at', $start, $end )->or_where_group(
-					static fn ( QueryBuilder $created ) => $created->where( 'paid_at', null )->where_range( 'created_at', $start, $end )
+				$group->whereRange( 'paid_at', $start, $end )->orWhereGroup(
+					static fn ( QueryBuilder $created ) => $created->where( 'paid_at', null )->whereRange( 'created_at', $start, $end )
 				);
 			}
 		);
@@ -87,10 +87,10 @@ class Payment extends Model {
 		switch ( $state ) {
 			case 'pending':
 				return $query->where( 'status', PaymentStatus::PENDING )
-					->where_has( 'booking', static fn ( QueryBuilder $booking ) => $booking->holdingSlot() );
+					->whereHas( 'booking', static fn ( QueryBuilder $booking ) => $booking->holdingSlot() );
 			case 'closed':
 				return $query->where( 'status', PaymentStatus::PENDING )
-					->where_doesnt_have( 'booking', static fn ( QueryBuilder $booking ) => $booking->holdingSlot() );
+					->whereDoesntHave( 'booking', static fn ( QueryBuilder $booking ) => $booking->holdingSlot() );
 			case PaymentStatus::COMPLETED:
 			case PaymentStatus::REJECTED:
 			case PaymentStatus::REFUNDED:
@@ -120,18 +120,18 @@ class Payment extends Model {
 		$paymentIds = array_map( 'intval', Booking::query()->matching( $term )->where( 'payment_id', '!=', null )->pluck( 'payment_id' ) );
 		$reference  = preg_match( '/^(?:P-)?(\d+)$/i', $term, $match ) ? (int) $match[1] : null;
 
-		return $query->where_group(
+		return $query->whereGroup(
 			static function ( QueryBuilder $group ) use ( $like, $paymentIds, $reference ) {
-				$group->or_where( 'transaction_id', 'LIKE', $like )
-					->or_where( 'id', 'IN', $paymentIds )
-					->when( null !== $reference, static fn ( $q ) => $q->or_where( 'id', $reference ) );
+				$group->orWhere( 'transaction_id', 'LIKE', $like )
+					->orWhere( 'id', 'IN', $paymentIds )
+					->when( null !== $reference, static fn ( $q ) => $q->orWhere( 'id', $reference ) );
 			}
 		);
 	}
 
 	/** Pending cash on a booking that still holds its slot and has not ended yet. */
 	public static function scopeCashToCollect( QueryBuilder $query, string $nowUtc ): QueryBuilder {
-		return $query->cashPending()->where_has(
+		return $query->cashPending()->whereHas(
 			'booking',
 			static fn ( QueryBuilder $booking ) => $booking->holdingSlot()->where( 'end_utc', '>', $nowUtc )
 		);
@@ -146,10 +146,10 @@ class Payment extends Model {
 		$bookings = Booking::tableName();
 		$first    = "FROM {$bookings} WHERE {$bookings}.payment_id = {$payments}.id ORDER BY {$bookings}.id LIMIT 1";
 
-		return $query->select( array( $payments . '.*' ) )
-			->select_raw( 'COALESCE(paid_at, created_at) AS occurred_at' )
-			->select_raw( "(SELECT name {$first}) AS client_name" )
-			->select_raw( "(SELECT start_utc {$first}) AS appointment_utc" )
+		return $query->select( [ $payments . '.*' ] )
+			->selectRaw( 'COALESCE(paid_at, created_at) AS occurred_at' )
+			->selectRaw( "(SELECT name {$first}) AS client_name" )
+			->selectRaw( "(SELECT start_utc {$first}) AS appointment_utc" )
 			->with( 'booking' );
 	}
 

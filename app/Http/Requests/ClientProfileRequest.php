@@ -11,10 +11,10 @@ use Techimium\SoloBooking\Core\Http\FormRequest;
 class ClientProfileRequest extends FormRequest {
 
 	public function labels(): array {
-		return array( 'email' => __( 'Email', 'solo-booking' ) );
+		return [ 'email' => __( 'Email', 'solo-booking' ) ];
 	}
 
 	public function rules(): array {
-		return array( 'email' => array( 'required', 'max:254' ) );
+		return [ 'email' => [ 'required', 'max:254' ] ];
 	}
 }

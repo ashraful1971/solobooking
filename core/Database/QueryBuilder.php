@@ -19,7 +19,7 @@ use wpdb;
  */
 class QueryBuilder {
 
-	private const OPERATORS = array( '=', '!=', '<>', '<', '<=', '>', '>=', 'LIKE', 'NOT LIKE', 'IN', 'NOT IN' );
+	private const OPERATORS = [ '=', '!=', '<>', '<', '<=', '>', '>=', 'LIKE', 'NOT LIKE', 'IN', 'NOT IN' ];
 
 	/** @var wpdb */
 	protected $db;
@@ -29,22 +29,22 @@ class QueryBuilder {
 	/** @var string|null Model class rows are hydrated into. */
 	protected $model = null;
 
-	protected array $columns    = array( '*' );
-	protected array $wheres     = array();
-	protected array $orWheres   = array();
-	protected array $betweens   = array();
-	protected array $havings    = array();
-	protected array $selectRaw  = array();
-	protected array $withCounts = array();
-	protected array $orderBys   = array();
-	protected array $groupBys   = array();
-	protected array $eagerLoad  = array();
+	protected array $columns    = [ '*' ];
+	protected array $wheres     = [];
+	protected array $orWheres   = [];
+	protected array $betweens   = [];
+	protected array $havings    = [];
+	protected array $selectRaw  = [];
+	protected array $withCounts = [];
+	protected array $orderBys   = [];
+	protected array $groupBys   = [];
+	protected array $eagerLoad  = [];
 
 	protected ?int $limit  = null;
 	protected ?int $offset = null;
 
-	/** @var array Values to bind, in placeholder order, filled by build_query(). */
-	protected array $bindings = array();
+	/** @var array Values to bind, in placeholder order, filled by buildQuery(). */
+	protected array $bindings = [];
 
 	public function __construct() {
 		global $wpdb;
@@ -75,7 +75,7 @@ class QueryBuilder {
 	 * @return mixed
 	 * @throws Exception
 	 */
-	public static function raw( string $sql, array $bindings = array() ) {
+	public static function raw( string $sql, array $bindings = [] ) {
 		if ( '' === trim( $sql ) ) {
 			throw new Exception( esc_html__( 'Raw SQL query cannot be empty', 'solo-booking' ) );
 		}
@@ -89,7 +89,7 @@ class QueryBuilder {
 		$isSelect = 'SELECT' === strtoupper( explode( ' ', ltrim( $sql ), 2 )[0] );
 		$result   = $isSelect ? $instance->db->get_results( $sql ) : $instance->db->query( $sql );
 
-		$instance->check_error();
+		$instance->checkError();
 
 		return $result;
 	}
@@ -101,13 +101,13 @@ class QueryBuilder {
 		return '%' . $wpdb->esc_like( $term ) . '%';
 	}
 
-	public function table( string $table, bool $is_prefixed = false ) {
-		$this->table = $is_prefixed ? $table : $this->db->prefix . $table;
+	public function table( string $table, bool $isPrefixed = false ) {
+		$this->table = $isPrefixed ? $table : $this->db->prefix . $table;
 
 		return $this;
 	}
 
-	public function get_table_name() {
+	public function getTableName() {
 		return $this->table;
 	}
 
@@ -129,7 +129,7 @@ class QueryBuilder {
 		return $this;
 	}
 
-	public function select( array $columns = array( '*' ) ) {
+	public function select( array $columns = [ '*' ] ) {
 		$this->columns = $columns;
 
 		return $this;
@@ -139,39 +139,39 @@ class QueryBuilder {
 		return $this->addCondition( $this->wheres, $column, $operator, $value, func_num_args() );
 	}
 
-	public function or_where( string $column, $operator, $value = null ) {
+	public function orWhere( string $column, $operator, $value = null ) {
 		return $this->addCondition( $this->orWheres, $column, $operator, $value, func_num_args() );
 	}
 
-	public function where_date( string $column, $operator, $value = null ) {
+	public function whereDate( string $column, $operator, $value = null ) {
 		$this->assertIdentifier( $column );
 
 		return $this->addCondition( $this->wheres, 'DATE(' . $column . ')', $operator, $value, func_num_args(), false );
 	}
 
 	/** `LOWER(column) = LOWER(%s)`: a case-insensitive match under any collation. */
-	public function where_lower( string $column, string $value ) {
+	public function whereLower( string $column, string $value ) {
 		$this->assertIdentifier( $column );
 
-		$this->wheres[] = array( $column, 'LOWER', $value );
+		$this->wheres[] = [ $column, 'LOWER', $value ];
 
 		return $this;
 	}
 
-	public function where_in( string $column, array $value ) {
+	public function whereIn( string $column, array $value ) {
 		return $this->where( $column, 'IN', $value );
 	}
 
-	public function where_between( string $column, $start, $end ) {
+	public function whereBetween( string $column, $start, $end ) {
 		$this->assertIdentifier( $column );
 
-		$this->betweens[] = array( $column, $start, $end );
+		$this->betweens[] = [ $column, $start, $end ];
 
 		return $this;
 	}
 
 	/** Half-open `column >= $from AND column < $to`, for UTC period bounds. */
-	public function where_range( string $column, $from, $to ) {
+	public function whereRange( string $column, $from, $to ) {
 		return $this->where( $column, '>=', $from )->where( $column, '<', $to );
 	}
 
@@ -187,12 +187,12 @@ class QueryBuilder {
 	}
 
 	/** `AND ( ... )`: $callback receives a builder whose conditions form one parenthesised group. */
-	public function where_group( callable $callback ) {
+	public function whereGroup( callable $callback ) {
 		return $this->addGroup( $this->wheres, $callback );
 	}
 
-	/** `OR ( ... )`: an alternative to the AND conditions, like or_where(). */
-	public function or_where_group( callable $callback ) {
+	/** `OR ( ... )`: an alternative to the AND conditions, like orWhere(). */
+	public function orWhereGroup( callable $callback ) {
 		return $this->addGroup( $this->orWheres, $callback );
 	}
 
@@ -206,10 +206,10 @@ class QueryBuilder {
 
 		$like = static::like( $term );
 
-		return $this->where_group(
+		return $this->whereGroup(
 			static function ( self $group ) use ( $columns, $like ) {
 				foreach ( $columns as $column ) {
-					$group->or_where( (string) $column, 'LIKE', $like );
+					$group->orWhere( (string) $column, 'LIKE', $like );
 				}
 			}
 		);
@@ -219,8 +219,8 @@ class QueryBuilder {
 	 * Order by the column $key maps to in $allowed (default: the model's $sortable).
 	 * Unknown keys change nothing. Model-mapped sorts add an `id` tie-break so pages are stable.
 	 */
-	public function sort_by( ?string $key, ?string $direction = 'asc', ?array $allowed = null ) {
-		$map    = $allowed ?? ( $this->model ? $this->model::sortable() : array() );
+	public function sortBy( ?string $key, ?string $direction = 'asc', ?array $allowed = null ) {
+		$map    = $allowed ?? ( $this->model ? $this->model::sortable() : [] );
 		$column = null !== $key ? ( $map[ $key ] ?? null ) : null;
 
 		if ( null === $column ) {
@@ -228,18 +228,18 @@ class QueryBuilder {
 		}
 
 		$direction = 'desc' === strtolower( (string) $direction ) ? 'DESC' : 'ASC';
-		$this->order_by( $column, $direction );
+		$this->orderBy( $column, $direction );
 
 		if ( null === $allowed && 'id' !== $column ) {
-			$this->order_by( 'id', $direction );
+			$this->orderBy( 'id', $direction );
 		}
 
 		return $this;
 	}
 
 	/** Add a raw aggregate expression to the select list; values go in $bindings (%s / %d). */
-	public function select_raw( string $expression, array $bindings = array() ) {
-		$this->selectRaw[] = array( $expression, $bindings );
+	public function selectRaw( string $expression, array $bindings = [] ) {
+		$this->selectRaw[] = [ $expression, $bindings ];
 
 		return $this;
 	}
@@ -250,45 +250,45 @@ class QueryBuilder {
 	}
 
 	/** Add an integer `<relation>_count` column counting a hasMany relation, optionally constrained. */
-	public function with_count( string $relation, ?callable $constraint = null ) {
+	public function withCount( string $relation, ?callable $constraint = null ) {
 		[ $link, $sub ] = $this->relationSubquery( $relation, $constraint );
 
 		$alias              = strtolower( (string) preg_replace( '/(?<!^)[A-Z]/', '_$0', $relation ) ) . '_count';
-		$this->withCounts[] = array( $alias, $link, $sub );
+		$this->withCounts[] = [ $alias, $link, $sub ];
 
 		return $this;
 	}
 
 	/** Rows that have at least one related row (hasMany / hasOne) or whose related row matches (belongsTo), optionally constrained. */
-	public function where_has( string $relation, ?callable $constraint = null ) {
+	public function whereHas( string $relation, ?callable $constraint = null ) {
 		[ $link, $sub ] = $this->relationSubquery( $relation, $constraint, true );
-		$this->wheres[] = array( $link, 'EXISTS', $sub );
+		$this->wheres[] = [ $link, 'EXISTS', $sub ];
 
 		return $this;
 	}
 
-	public function where_doesnt_have( string $relation, ?callable $constraint = null ) {
+	public function whereDoesntHave( string $relation, ?callable $constraint = null ) {
 		[ $link, $sub ] = $this->relationSubquery( $relation, $constraint, true );
-		$this->wheres[] = array( $link, 'NOT EXISTS', $sub );
+		$this->wheres[] = [ $link, 'NOT EXISTS', $sub ];
 
 		return $this;
 	}
 
 	/** @param string|string[] $columns */
-	public function group_by( $columns ) {
+	public function groupBy( $columns ) {
 		$columns = (array) $columns;
-		array_map( array( $this, 'assertIdentifier' ), $columns );
+		array_map( [ $this, 'assertIdentifier' ], $columns );
 		$this->groupBys = $columns;
 
 		return $this;
 	}
 
-	public function order_by( string $column, string $order = 'DESC' ) {
+	public function orderBy( string $column, string $order = 'DESC' ) {
 		if ( ! preg_match( '/^[A-Za-z0-9_.]+$/', $column ) ) {
 			throw new Exception( esc_html__( 'Invalid ORDER BY column.', 'solo-booking' ) );
 		}
 
-		$this->orderBys[] = array( $column, 'ASC' === strtoupper( $order ) ? 'ASC' : 'DESC' );
+		$this->orderBys[] = [ $column, 'ASC' === strtoupper( $order ) ? 'ASC' : 'DESC' ];
 
 		return $this;
 	}
@@ -297,8 +297,8 @@ class QueryBuilder {
 	 * Append a developer-written ORDER BY expression (never request text); values go in
 	 * $bindings (%s / %d). Dropped by count()/paginate() totals, kept by chunk().
 	 */
-	public function order_by_raw( string $expression, array $bindings = array() ) {
-		$this->orderBys[] = array( $expression, '', array_values( $bindings ) );
+	public function orderByRaw( string $expression, array $bindings = [] ) {
+		$this->orderBys[] = [ $expression, '', array_values( $bindings ) ];
 
 		return $this;
 	}
@@ -315,15 +315,15 @@ class QueryBuilder {
 		return $this;
 	}
 
-	public function to_sql() {
-		return $this->bind( $this->build_query() );
+	public function toSql() {
+		return $this->bind( $this->buildQuery() );
 	}
 
 	/** @return object|null Model instance when bound to a model, else a row object. */
 	public function first() {
-		$row = $this->fetch( 'get_row', $this->to_sql() );
+		$row = $this->fetch( 'get_row', $this->toSql() );
 
-		return $row ? $this->hydrate( array( $row ) )[0] : null;
+		return $row ? $this->hydrate( [ $row ] )[0] : null;
 	}
 
 	/** @return object|null */
@@ -347,7 +347,7 @@ class QueryBuilder {
 
 	/** @return array */
 	public function get() {
-		return $this->hydrate( (array) $this->fetch( 'get_results', $this->to_sql() ) );
+		return $this->hydrate( (array) $this->fetch( 'get_results', $this->toSql() ) );
 	}
 
 	public function all() {
@@ -358,7 +358,7 @@ class QueryBuilder {
 	public function pluck( string $column ) {
 		$this->assertIdentifier( $column );
 
-		return (array) $this->fetch( 'get_col', ( clone $this )->plain()->select( array( $column ) )->to_sql() );
+		return (array) $this->fetch( 'get_col', ( clone $this )->plain()->select( [ $column ] )->toSql() );
 	}
 
 	/** @return array<string,int> Row count per distinct value of $column. */
@@ -366,10 +366,10 @@ class QueryBuilder {
 		$this->assertIdentifier( $column );
 
 		$query  = ( clone $this )->plain()
-			->select( array( $column . ' AS value', 'COUNT(*) AS total' ) )
-			->group_by( $column );
-		$rows   = (array) $this->fetch( 'get_results', $query->to_sql() );
-		$counts = array();
+			->select( [ $column . ' AS value', 'COUNT(*) AS total' ] )
+			->groupBy( $column );
+		$rows   = (array) $this->fetch( 'get_results', $query->toSql() );
+		$counts = [];
 		foreach ( $rows as $row ) {
 			$counts[ $row->value ] = (int) $row->total;
 		}
@@ -395,14 +395,14 @@ class QueryBuilder {
 
 	/** The paginated response envelope, also for pages built from raw queries. */
 	public static function pageResult( array $results, int $total, int $limit, int $page ): array {
-		return array(
+		return [
 			'results'      => $results,
 			'count'        => count( $results ),
 			'total'        => $total,
 			'limit'        => $limit,
 			'current_page' => $page,
 			'has_more'     => (int) ceil( $total / $limit ) > $page,
-		);
+		];
 	}
 
 	/**
@@ -422,10 +422,10 @@ class QueryBuilder {
 
 		$query = clone $this;
 		if ( empty( $query->orderBys ) && empty( $query->groupBys ) ) {
-			$query->order_by( 'id', 'ASC' );
+			$query->orderBy( 'id', 'ASC' );
 		}
 
-		$keyset = array( array( 'id', 'ASC' ) ) === $query->orderBys
+		$keyset = [ [ 'id', 'ASC' ] ] === $query->orderBys
 			&& empty( $query->orWheres )
 			&& empty( $query->groupBys );
 		$last   = null;
@@ -461,7 +461,7 @@ class QueryBuilder {
 			return (int) $this->aggregate( 'COUNT', $column );
 		}
 
-		$inner = rtrim( $this->unpaged( true )->to_sql(), ';' );
+		$inner = rtrim( $this->unpaged( true )->toSql(), ';' );
 
 		return (int) $this->fetch( 'get_var', 'SELECT COUNT(*) FROM (' . $inner . ') AS sb_groups;' );
 	}
@@ -494,11 +494,11 @@ class QueryBuilder {
 	 */
 	public function create( array $data ) {
 		$data    = $this->writable( $data, true );
-		$formats = array_map( array( $this, 'placeholderFor' ), array_values( $data ) );
+		$formats = array_map( [ $this, 'placeholderFor' ], array_values( $data ) );
 
 		$id = $this->db->insert( $this->table, $data, $formats ) ? $this->db->insert_id : false;
 
-		$this->check_error();
+		$this->checkError();
 		$this->written();
 
 		return $id;
@@ -516,8 +516,8 @@ class QueryBuilder {
 			return 0;
 		}
 
-		$assignments = array();
-		$values      = array();
+		$assignments = [];
+		$values      = [];
 		foreach ( $data as $column => $value ) {
 			$this->assertIdentifier( (string) $column );
 			$assignments[] = '`' . $column . '` = ' . $this->placeholderFor( $value );
@@ -540,12 +540,12 @@ class QueryBuilder {
 	}
 
 	/** Build the SELECT statement, filling $this->bindings. */
-	public function build_query(): string {
+	public function buildQuery(): string {
 		if ( empty( $this->table ) ) {
 			throw new Exception( esc_html__( 'Table name is required', 'solo-booking' ) );
 		}
 
-		$this->bindings = array();
+		$this->bindings = [];
 		$select         = $this->compileSelect();
 
 		return $this->compile( 'SELECT ' . $select . ' FROM ' . $this->table, true, $this->bindings );
@@ -553,9 +553,9 @@ class QueryBuilder {
 
 	/** The select list; its bindings are left in $this->bindings, ahead of the WHERE ones. */
 	protected function compileSelect(): string {
-		$parts = array();
+		$parts = [];
 
-		if ( array( '*' ) !== $this->columns ) {
+		if ( [ '*' ] !== $this->columns ) {
 			$parts = $this->columns;
 		} elseif ( ! empty( $this->withCounts ) ) {
 			$parts[] = $this->table . '.*';
@@ -577,7 +577,7 @@ class QueryBuilder {
 
 	/** `(SELECT $select FROM related WHERE $link [AND (constraints)])`, registering the constraints' bindings. */
 	protected function subquery( string $select, string $link, self $sub ): string {
-		$sub->bindings  = array();
+		$sub->bindings  = [];
 		$inner          = $sub->compileConditions();
 		$this->bindings = array_merge( $this->bindings, $sub->bindings );
 
@@ -586,7 +586,7 @@ class QueryBuilder {
 		return '(SELECT ' . $select . ' FROM ' . $sub->table . ' WHERE ' . $link . $extra . ')';
 	}
 
-	protected function compile( string $head, bool $tail = false, array $headBindings = array() ): string {
+	protected function compile( string $head, bool $tail = false, array $headBindings = [] ): string {
 		if ( empty( $this->table ) ) {
 			throw new Exception( esc_html__( 'Table name is required', 'solo-booking' ) );
 		}
@@ -600,12 +600,12 @@ class QueryBuilder {
 			}
 
 			if ( ! empty( $this->havings ) ) {
-				$havings = array_map( array( $this, 'compile_condition' ), $this->havings );
+				$havings = array_map( [ $this, 'compileCondition' ], $this->havings );
 				$sql    .= ' HAVING ' . implode( ' AND ', $havings );
 			}
 
 			if ( ! empty( $this->orderBys ) ) {
-				$orders = array();
+				$orders = [];
 				foreach ( $this->orderBys as $order ) {
 					$orders[] = rtrim( $order[0] . ' ' . $order[1] );
 					if ( isset( $order[2] ) ) {
@@ -637,16 +637,16 @@ class QueryBuilder {
 
 	/** `(a AND b) OR (c) OR (d)`: OR conditions are alternatives to the AND group as a whole. */
 	protected function compileConditions(): string {
-		$and = array_map( array( $this, 'compile_condition' ), $this->wheres );
+		$and = array_map( [ $this, 'compileCondition' ], $this->wheres );
 
 		foreach ( $this->betweens as [ $column, $start, $end ] ) {
 			$and[] = '( ' . $column . ' BETWEEN ' . $this->placeholderFor( $start ) . ' AND ' . $this->placeholderFor( $end ) . ' )';
 			array_push( $this->bindings, $start, $end );
 		}
 
-		$or = array();
+		$or = [];
 		foreach ( $this->orWheres as $condition ) {
-			$or[] = '(' . $this->compile_condition( $condition ) . ')';
+			$or[] = '(' . $this->compileCondition( $condition ) . ')';
 		}
 
 		if ( ! empty( $and ) && ! empty( $or ) ) {
@@ -659,11 +659,11 @@ class QueryBuilder {
 	}
 
 	/** Compile one [column, operator, value] condition and register its bindings. */
-	protected function compile_condition( array $condition ): string {
+	protected function compileCondition( array $condition ): string {
 		[ $column, $operator, $value ] = $condition;
 
 		if ( 'GROUP' === $operator ) {
-			$value->bindings = array();
+			$value->bindings = [];
 			$sql             = '(' . $value->compileConditions() . ')';
 			$this->bindings  = array_merge( $this->bindings, $value->bindings );
 
@@ -704,7 +704,7 @@ class QueryBuilder {
 
 			$this->bindings = array_merge( $this->bindings, array_values( $value ) );
 
-			return $column . ' ' . $operator . ' (' . implode( ',', array_map( array( $this, 'placeholderFor' ), $value ) ) . ')';
+			return $column . ' ' . $operator . ' (' . implode( ',', array_map( [ $this, 'placeholderFor' ], $value ) ) . ')';
 		}
 
 		$this->bindings[] = $value;
@@ -737,7 +737,7 @@ class QueryBuilder {
 		}
 	}
 
-	protected function check_error() {
+	protected function checkError() {
 		$error = $this->db->last_error;
 
 		if ( ! empty( $error ) ) {
@@ -761,7 +761,7 @@ class QueryBuilder {
 			$this->assertIdentifier( $column );
 		}
 
-		$target[] = array( $column, $this->normalizeOperator( $operator ), $value );
+		$target[] = [ $column, $this->normalizeOperator( $operator ), $value ];
 
 		return $this;
 	}
@@ -774,7 +774,7 @@ class QueryBuilder {
 		$callback( $group );
 
 		if ( ! empty( $group->wheres ) || ! empty( $group->orWheres ) || ! empty( $group->betweens ) ) {
-			$target[] = array( null, 'GROUP', $group );
+			$target[] = [ null, 'GROUP', $group ];
 		}
 
 		return $this;
@@ -784,7 +784,7 @@ class QueryBuilder {
 	private function relationSubquery( string $name, ?callable $constraint, bool $allowBelongsTo = false ): array {
 		$relation = $this->model ? $this->model::describeRelation( $name ) : null;
 
-		if ( null === $relation || ( Relation::HAS_MANY !== $relation->type && ! ( $allowBelongsTo && in_array( $relation->type, array( Relation::BELONGS_TO, Relation::HAS_ONE ), true ) ) ) ) {
+		if ( null === $relation || ( Relation::HAS_MANY !== $relation->type && ! ( $allowBelongsTo && in_array( $relation->type, [ Relation::BELONGS_TO, Relation::HAS_ONE ], true ) ) ) ) {
 			throw new InvalidArgumentException( esc_html( sprintf( 'Unknown hasMany relation "%s".', $name ) ) );
 		}
 
@@ -797,13 +797,13 @@ class QueryBuilder {
 			? $sub->table . '.' . $relation->localKey . ' = ' . $this->table . '.' . $relation->foreignKey
 			: $sub->table . '.' . $relation->foreignKey . ' = ' . $this->table . '.' . $relation->localKey;
 
-		return array( $link, $sub );
+		return [ $link, $sub ];
 	}
 
 	/** A copy without the select extras (counts, raw aggregates), for scalar aggregates. */
 	private function plain(): self {
-		$this->selectRaw  = array();
-		$this->withCounts = array();
+		$this->selectRaw  = [];
+		$this->withCounts = [];
 
 		return $this;
 	}
@@ -813,7 +813,7 @@ class QueryBuilder {
 		$copy           = clone $this;
 		$copy->limit    = null;
 		$copy->offset   = null;
-		$copy->orderBys = $keepOrder ? $copy->orderBys : array();
+		$copy->orderBys = $keepOrder ? $copy->orderBys : [];
 
 		return $copy;
 	}
@@ -828,29 +828,29 @@ class QueryBuilder {
 			$this->assertIdentifier( $column );
 		}
 
-		$query           = ( clone $this )->plain()->select( array( $aggregate . '(' . $column . ')' ) );
-		$query->orderBys = array();
+		$query           = ( clone $this )->plain()->select( [ $aggregate . '(' . $column . ')' ] );
+		$query->orderBys = [];
 
-		return $this->fetch( 'get_var', $query->to_sql() );
+		return $this->fetch( 'get_var', $query->toSql() );
 	}
 
 	/** @return mixed */
 	private function fetch( string $method, string $sql ) {
 		$result = $this->db->$method( $sql );
 
-		$this->check_error();
+		$this->checkError();
 
 		return $result;
 	}
 
 	/** @return int|false */
-	private function write( string $head, array $values = array() ) {
+	private function write( string $head, array $values = [] ) {
 		$sql      = $this->compile( $head );
 		$bindings = array_merge( $values, $this->bindings );
 
 		$result = $this->db->query( empty( $bindings ) ? $sql : $this->db->prepare( $sql, $bindings ) );
 
-		$this->check_error();
+		$this->checkError();
 		$this->written();
 
 		return $result;
@@ -879,7 +879,7 @@ class QueryBuilder {
 			return $rows;
 		}
 
-		$models = array_map( array( $this->model, 'newFromRow' ), $rows );
+		$models = array_map( [ $this->model, 'newFromRow' ], $rows );
 
 		foreach ( $this->withCounts as [ $alias ] ) {
 			foreach ( $models as $model ) {

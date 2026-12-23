@@ -27,7 +27,7 @@ class ScheduleExceptionService {
 
 	/** @return array[] Business-local projections, soonest first. */
 	public function all(): array {
-		return array_map( array( $this, 'present' ), ScheduleException::query()->order_by( 'start_utc', 'ASC' )->get() );
+		return array_map( [ $this, 'present' ], ScheduleException::query()->orderBy( 'start_utc', 'ASC' )->get() );
 	}
 
 	/**
@@ -38,13 +38,13 @@ class ScheduleExceptionService {
 		[$startUtc, $endUtc] = $this->resolveInterval( $data );
 
 		$exception = ScheduleException::create(
-			array(
+			[
 				'type'      => $data['type'],
 				'start_utc' => $startUtc,
 				'end_utc'   => $endUtc,
 				'source'    => 'manual',
 				'title'     => $data['title'] ?? null,
-			)
+			]
 		);
 
 		$this->slotService->flushCache();
@@ -63,7 +63,7 @@ class ScheduleExceptionService {
 		$start = ( new DateTimeImmutable( $exception->start_utc, $utc ) )->setTimezone( $tz );
 		$end   = ( new DateTimeImmutable( $exception->end_utc, $utc ) )->setTimezone( $tz );
 
-		return array(
+		return [
 			'id'      => $exception->id,
 			'type'    => $exception->type,
 			'title'   => $exception->title,
@@ -71,7 +71,7 @@ class ScheduleExceptionService {
 			'start'   => $start->format( 'H:i' ),
 			'end'     => $end->format( 'H:i' ),
 			'all_day' => $start->format( 'H:i' ) === '00:00' && $end->format( 'H:i' ) === '00:00',
-		);
+		];
 	}
 
 	/**
@@ -95,14 +95,14 @@ class ScheduleExceptionService {
 				throw new ValidationException( esc_html__( 'Invalid time range.', 'solo-booking' ) );
 			}
 
-			return array( $start->format( 'Y-m-d H:i:s' ), $end->format( 'Y-m-d H:i:s' ) );
+			return [ $start->format( 'Y-m-d H:i:s' ), $end->format( 'Y-m-d H:i:s' ) ];
 		}
 
 		$startLocal = new DateTimeImmutable( $date . ' 00:00:00', $this->tz->getBusinessTimezone() );
 
-		return array(
+		return [
 			$startLocal->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
 			$startLocal->modify( '+1 day' )->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
-		);
+		];
 	}
 }

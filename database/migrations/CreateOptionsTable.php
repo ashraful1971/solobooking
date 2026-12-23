@@ -10,15 +10,15 @@ use Techimium\SoloBooking\Core\Database\Migration;
 
 class CreateOptionsTable extends Migration {
 
-	protected string $table_name = 'sb_options';
+	protected string $tableName = 'sb_options';
 
 	public function up(): void {
 		global $wpdb;
 
-		$charset_collate = $wpdb->get_charset_collate();
-		$table_name      = $this->get_table_name();
+		$charsetCollate = $wpdb->get_charset_collate();
+		$tableName      = $this->getTableName();
 
-		$sql = "CREATE TABLE $table_name (
+		$sql = "CREATE TABLE $tableName (
             `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
             `name` varchar(191) NOT NULL,
             `value` longtext,
@@ -26,12 +26,12 @@ class CreateOptionsTable extends Migration {
             `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY  (`id`),
             UNIQUE KEY `uq_name` (`name`)
-        ) ENGINE=InnoDB $charset_collate;";
+        ) ENGINE=InnoDB $charsetCollate;";
 
-		$this->add_table( $sql );
+		$this->addTable( $sql );
 	}
 
 	public function down(): void {
-		$this->drop_table( $this->get_table_name() );
+		$this->dropTable( $this->getTableName() );
 	}
 }

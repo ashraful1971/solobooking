@@ -13,20 +13,20 @@ use Techimium\SoloBooking\Core\WordPress\Hook;
 
 class RegisterBlocks extends Hook {
 
-	public function get_name() {
+	public function getName() {
 		return 'init';
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 
 	public function handle( ...$args ) {
 		$block = register_block_type(
 			SOLO_BOOKING_PLUGIN_PATH . 'build/blocks/booking-form',
-			array(
-				'render_callback' => array( $this, 'render' ),
-			)
+			[
+				'render_callback' => [ $this, 'render' ],
+			]
 		);
 
 		if ( $block && ! empty( $block->editor_script_handles ) ) {
@@ -47,17 +47,17 @@ class RegisterBlocks extends Hook {
 		wp_localize_script(
 			$handle,
 			'soloBookingBlock',
-			array(
+			[
 				'siteDesign'  => FormDesign::sanitize( Option::get( 'form_design' ) ) ?? FormDesign::FALLBACK,
 				'settingsUrl' => admin_url( 'admin.php?page=solo-booking#/settings/booking-form' ),
-			)
+			]
 		);
 	}
 
 	/** @param array $attributes */
-	public function render( $attributes = array() ): string {
+	public function render( $attributes = [] ): string {
 		$design = is_array( $attributes ) && isset( $attributes['design'] ) ? $attributes['design'] : '';
 
-		return ( new BookingForm() )->callback( array( 'design' => $design ) );
+		return ( new BookingForm() )->callback( [ 'design' => $design ] );
 	}
 }

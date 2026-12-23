@@ -11,7 +11,7 @@ use Techimium\SoloBooking\Core\Http\FormRequest;
 class StoreBookingRequest extends FormRequest {
 
 	public function labels(): array {
-		return array(
+		return [
 			'booking_type_id' => __( 'Service', 'solo-booking' ),
 			'name'            => __( 'Name', 'solo-booking' ),
 			'phone'           => __( 'Phone', 'solo-booking' ),
@@ -21,21 +21,21 @@ class StoreBookingRequest extends FormRequest {
 			'description'     => __( 'Notes', 'solo-booking' ),
 			'status'          => __( 'Status', 'solo-booking' ),
 			'payment_status'  => __( 'Payment status', 'solo-booking' ),
-		);
+		];
 	}
 
 	public function rules(): array {
-		return array(
-			'booking_type_id' => array( 'required', 'integer', 'exists:sb_booking_types,id' ),
-			'name'            => array( 'required', 'max:150' ),
-			'phone'           => array( 'required', 'max:30' ),
-			'email'           => array( 'required', 'email', 'max:254' ),
-			'description'     => array( 'nullable', 'max:2000' ),
-			'date'            => array( 'required', 'date' ),
-			'start_time'      => array( 'required', 'slot_start' ),
-			'status'          => array( 'nullable', 'in:pending,approved,rejected,cancelled,expired' ),
-			'payment_status'  => array( 'nullable', 'in:unpaid,paid' ),
-		);
+		return [
+			'booking_type_id' => [ 'required', 'integer', 'exists:sb_booking_types,id' ],
+			'name'            => [ 'required', 'max:150' ],
+			'phone'           => [ 'required', 'max:30' ],
+			'email'           => [ 'required', 'email', 'max:254' ],
+			'description'     => [ 'nullable', 'max:2000' ],
+			'date'            => [ 'required', 'date' ],
+			'start_time'      => [ 'required', 'slot_start' ],
+			'status'          => [ 'nullable', 'in:pending,approved,rejected,cancelled,expired' ],
+			'payment_status'  => [ 'nullable', 'in:unpaid,paid' ],
+		];
 	}
 
 	public function validate( array $data ): array {

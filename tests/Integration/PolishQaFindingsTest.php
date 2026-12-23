@@ -12,10 +12,10 @@ use Techimium\SoloBooking\App\Models\Payment;
 
 class PolishQaFindingsTest extends IntegrationTestCase {
 
-	private function booking( array $overrides = array(), ?string $paymentStatus = null ): Booking {
+	private function booking( array $overrides = [], ?string $paymentStatus = null ): Booking {
 		$type = $this->createBookingType();
 		$data = array_merge(
-			array(
+			[
 				'booking_type_id' => $type->id,
 				'name'            => 'Jane Doe',
 				'phone'           => '+1 555 0100',
@@ -25,17 +25,17 @@ class PolishQaFindingsTest extends IntegrationTestCase {
 				'end_utc'         => gmdate( 'Y-m-d 11:00:00', strtotime( '+3 days' ) ),
 				'start_local'     => gmdate( 'Y-m-d 10:00:00', strtotime( '+3 days' ) ),
 				'end_local'       => gmdate( 'Y-m-d 11:00:00', strtotime( '+3 days' ) ),
-			),
+			],
 			$overrides
 		);
 
 		if ( null !== $paymentStatus ) {
 			$payment            = Payment::create(
-				array(
+				[
 					'amount' => 2000,
 					'method' => PaymentMethod::CASH,
 					'status' => $paymentStatus,
-				)
+				]
 			);
 			$data['payment_id'] = $payment->id;
 		}
@@ -45,15 +45,15 @@ class PolishQaFindingsTest extends IntegrationTestCase {
 
 	public function test_search_matches_customer_email_and_phone(): void {
 		$match = $this->booking();
-		$this->booking( array( 'name' => 'Other', 'email' => 'zed@example.com', 'phone' => '999' ) );
+		$this->booking( [ 'name' => 'Other', 'email' => 'zed@example.com', 'phone' => '999' ] );
 
-		$this->assertSame( array( $match->id ), Booking::search( 'jane@example' ) );
-		$this->assertSame( array( $match->id ), Booking::search( '555 0100' ) );
+		$this->assertSame( [ $match->id ], Booking::search( 'jane@example' ) );
+		$this->assertSame( [ $match->id ], Booking::search( '555 0100' ) );
 	}
 
 	public function test_a_booking_with_a_completed_payment_cannot_be_deleted(): void {
 		$this->actAsAdmin();
-		$booking = $this->booking( array(), PaymentStatus::COMPLETED );
+		$booking = $this->booking( [], PaymentStatus::COMPLETED );
 
 		$response = $this->dispatch( 'DELETE', '/bookings/' . $booking->id );
 
@@ -65,7 +65,7 @@ class PolishQaFindingsTest extends IntegrationTestCase {
 
 	public function test_deleting_a_booking_also_deletes_its_unfinished_payment(): void {
 		$this->actAsAdmin();
-		$booking   = $this->booking( array(), PaymentStatus::PENDING );
+		$booking   = $this->booking( [], PaymentStatus::PENDING );
 		$paymentId = (int) $booking->payment_id;
 
 		$response = $this->dispatch( 'DELETE', '/bookings/' . $booking->id );

@@ -14,15 +14,15 @@ class Dashboard extends Menu {
 		return static::SUB_MENU;
 	}
 
-	public function parent_slug(): ?string {
+	public function parentSlug(): ?string {
 		return 'solo-booking';
 	}
 
-	public function page_title(): string {
+	public function pageTitle(): string {
 		return __( 'Dashboard', 'solo-booking' );
 	}
 
-	public function menu_title(): string {
+	public function menuTitle(): string {
 		return __( 'Dashboard', 'solo-booking' );
 	}
 
@@ -30,7 +30,7 @@ class Dashboard extends Menu {
 		return 'manage_options';
 	}
 
-	public function menu_slug(): string {
+	public function menuSlug(): string {
 		return 'solo-booking#/dashboard';
 	}
 }

@@ -14,17 +14,17 @@ class BookingTypeListRequest extends FormRequest {
 	public const MAX_PER_PAGE     = 100;
 
 	public function labels(): array {
-		return array(
+		return [
 			'status' => __( 'Status', 'solo-booking' ),
 			'search' => __( 'Search', 'solo-booking' ),
-		);
+		];
 	}
 
 	public function rules(): array {
-		return array(
-			'status' => array( 'nullable', 'in:all,active,hidden' ),
-			'search' => array( 'nullable', 'max:100' ),
-		);
+		return [
+			'status' => [ 'nullable', 'in:all,active,hidden' ],
+			'search' => [ 'nullable', 'max:100' ],
+		];
 	}
 
 	/**
@@ -36,13 +36,13 @@ class BookingTypeListRequest extends FormRequest {
 
 		$perPage = (int) ( $data['per_page'] ?? 0 );
 
-		return array(
+		return [
 			'status'    => (string) ( $valid['status'] ?? 'all' ) ?: 'all',
 			'search'    => trim( (string) ( $valid['search'] ?? '' ) ),
 			'sort'      => 'created',
 			'direction' => 'desc' === strtolower( (string) ( $data['direction'] ?? '' ) ) ? 'desc' : 'asc',
 			'page'      => max( 1, (int) ( $data['page'] ?? 1 ) ),
 			'per_page'  => $perPage < 1 ? self::DEFAULT_PER_PAGE : min( self::MAX_PER_PAGE, $perPage ),
-		);
+		];
 	}
 }

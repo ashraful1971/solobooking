@@ -15,15 +15,15 @@ class SetupEndpointTest extends DashboardTestCase {
 	}
 
 	private function pageCount(): int {
-		return count( get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'numberposts' => -1 ) ) );
+		return count( get_posts( [ 'post_type' => 'page', 'post_status' => 'any', 'numberposts' => -1 ] ) );
 	}
 
 	public function test_it_is_admin_only(): void {
 		wp_set_current_user( 0 );
-		$this->assertContains( rest_do_request( new WP_REST_Request( 'GET', '/solo-booking/v1/setup' ) )->get_status(), array( 401, 403 ) );
+		$this->assertContains( rest_do_request( new WP_REST_Request( 'GET', '/solo-booking/v1/setup' ) )->get_status(), [ 401, 403 ] );
 
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
-		$this->assertContains( rest_do_request( new WP_REST_Request( 'GET', '/solo-booking/v1/setup' ) )->get_status(), array( 401, 403 ) );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+		$this->assertContains( rest_do_request( new WP_REST_Request( 'GET', '/solo-booking/v1/setup' ) )->get_status(), [ 401, 403 ] );
 	}
 
 	public function test_a_fresh_site_has_the_full_shape(): void {
@@ -31,43 +31,43 @@ class SetupEndpointTest extends DashboardTestCase {
 		$data = $this->setup_();
 
 		$this->assertSame(
-			array( 'has_service', 'has_availability', 'has_booking_page', 'has_bookings', 'payments_ready', 'payments_blocked', 'accepts_cash', 'booking_page', 'profile', 'hours', 'services' ),
+			[ 'has_service', 'has_availability', 'has_booking_page', 'has_bookings', 'payments_ready', 'payments_blocked', 'accepts_cash', 'booking_page', 'profile', 'hours', 'services' ],
 			array_keys( $data )
 		);
 		$this->assertNull( $data['booking_page'] );
 		$this->assertSame( 0, $data['hours']['weekdays'] );
-		$this->assertSame( array( 'total_count' => 0, 'active_count' => 0, 'preview' => array() ), $data['services'] );
+		$this->assertSame( [ 'total_count' => 0, 'active_count' => 0, 'preview' => [] ], $data['services'] );
 		$this->assertArrayNotHasKey( 'setup', $this->dispatch( 'GET', '/dashboard' )->get_data()['data'] );
 	}
 
 	public function test_has_bookings_counts_history_but_not_abandoned_holds(): void {
 		$this->actAsAdmin();
 
-		$this->bookingAt( '2026-12-01 10:00:00', '2026-12-01 11:00:00', array( 'status' => BookingStatus::EXPIRED ) );
+		$this->bookingAt( '2026-12-01 10:00:00', '2026-12-01 11:00:00', [ 'status' => BookingStatus::EXPIRED ] );
 		$this->assertFalse( $this->setup_()['has_bookings'] );
 
-		$this->bookingAt( '2025-01-01 10:00:00', '2025-01-01 11:00:00', array( 'status' => BookingStatus::CANCELLED ) );
+		$this->bookingAt( '2025-01-01 10:00:00', '2025-01-01 11:00:00', [ 'status' => BookingStatus::CANCELLED ] );
 		$this->assertTrue( $this->setup_()['has_bookings'] );
 	}
 
 	public function test_services_summary_and_hours(): void {
 		$this->actAsAdmin();
 		$this->setOption( 'business_timezone', 'America/New_York' );
-		$ranges = array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) );
-		$this->setOption( 'availability', wp_json_encode( array( 'monday' => $ranges, 'tuesday' => $ranges, 'friday' => array() ) ) );
+		$ranges = [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ];
+		$this->setOption( 'availability', wp_json_encode( [ 'monday' => $ranges, 'tuesday' => $ranges, 'friday' => [] ] ) );
 
-		foreach ( array( 'A', 'B', 'C', 'D' ) as $name ) {
-			$this->createBookingType( array( 'name' => $name ) );
+		foreach ( [ 'A', 'B', 'C', 'D' ] as $name ) {
+			$this->createBookingType( [ 'name' => $name ] );
 		}
-		$this->createBookingType( array( 'name' => 'Hidden', 'active' => false ) );
+		$this->createBookingType( [ 'name' => 'Hidden', 'active' => false ] );
 
 		$data = $this->setup_();
 
-		$this->assertSame( array( 'weekdays' => 2, 'timezone' => 'America/New_York' ), $data['hours'] );
+		$this->assertSame( [ 'weekdays' => 2, 'timezone' => 'America/New_York' ], $data['hours'] );
 		$this->assertSame( 5, $data['services']['total_count'] );
 		$this->assertSame( 4, $data['services']['active_count'] );
-		$this->assertSame( array( 'A', 'B', 'C' ), array_column( $data['services']['preview'], 'name' ) );
-		$this->assertSame( array( 'id', 'name', 'duration', 'price' ), array_keys( $data['services']['preview'][0] ) );
+		$this->assertSame( [ 'A', 'B', 'C' ], array_column( $data['services']['preview'], 'name' ) );
+		$this->assertSame( [ 'id', 'name', 'duration', 'price' ], array_keys( $data['services']['preview'][0] ) );
 	}
 
 	public function test_reading_never_creates_a_page_and_the_edit_link_is_permission_checked(): void {
@@ -78,7 +78,7 @@ class SetupEndpointTest extends DashboardTestCase {
 		$this->assertNull( $this->setup_()['booking_page'] );
 		$this->assertSame( $before, $this->pageCount() );
 
-		$id = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Book', 'post_content' => '[solo-booking]' ) );
+		$id = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Book', 'post_content' => '[solo-booking]' ] );
 		$page = $this->setup_()['booking_page'];
 
 		$this->assertSame( $id, $page['id'] );
@@ -87,7 +87,7 @@ class SetupEndpointTest extends DashboardTestCase {
 		$this->assertStringContainsString( 'post=' . $id, $page['edit_url'] );
 
 		$user = wp_get_current_user();
-		foreach ( array( 'edit_pages', 'edit_others_pages', 'edit_published_pages' ) as $cap ) {
+		foreach ( [ 'edit_pages', 'edit_others_pages', 'edit_published_pages' ] as $cap ) {
 			$user->add_cap( $cap, false );
 		}
 		$this->assertNull( $this->setup_()['booking_page']['edit_url'] );
@@ -95,7 +95,7 @@ class SetupEndpointTest extends DashboardTestCase {
 
 	public function test_a_trashed_page_is_gone(): void {
 		$this->actAsAdmin();
-		$id = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[solo-booking]' ) );
+		$id = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[solo-booking]' ] );
 		$this->assertTrue( $this->setup_()['has_booking_page'] );
 
 		wp_trash_post( $id );
@@ -114,19 +114,19 @@ class SetupEndpointTest extends DashboardTestCase {
 		$this->assertTrue( $first['created'] );
 		$this->assertFalse( $second['created'] );
 		$this->assertSame( $first['id'], $second['id'] );
-		$this->assertSame( array( 'created', 'id', 'title', 'url', 'edit_url' ), array_keys( $first ) );
+		$this->assertSame( [ 'created', 'id', 'title', 'url', 'edit_url' ], array_keys( $first ) );
 		$this->assertSame( $first['id'], $this->setup_()['booking_page']['id'] );
 	}
 
 	public function test_the_page_title_is_returned_decoded(): void {
 		$this->actAsAdmin();
 		$id = wp_insert_post(
-			array(
+			[
 				'post_type'    => 'page',
 				'post_status'  => 'publish',
 				'post_title'   => "Tom's Book & Pay",
 				'post_content' => '[solo-booking]',
-			)
+			]
 		);
 		Option::set( 'booking_page_id', (string) $id );
 
@@ -135,7 +135,7 @@ class SetupEndpointTest extends DashboardTestCase {
 
 	public function test_an_existing_unrecorded_page_is_reused_not_duplicated(): void {
 		$this->actAsAdmin();
-		$id     = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[solo-booking]' ) );
+		$id     = self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '[solo-booking]' ] );
 		$before = $this->pageCount();
 
 		$data = $this->dispatch( 'POST', '/setup/booking_page' )->get_data()['data'];

@@ -13,15 +13,15 @@ use function Techimium\SoloBooking\app;
 /** Tell the customer a booking was cancelled, and the owner too when the customer did it. */
 class SendCancellationNotification extends Hook {
 
-	public function get_name() {
+	public function getName() {
 		return 'solo_booking/booking_cancelled';
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 
-	public function get_args_count() {
+	public function getArgsCount() {
 		return 2;
 	}
 

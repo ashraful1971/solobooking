@@ -18,7 +18,7 @@ use WP_UnitTestCase;
  */
 abstract class IntegrationTestCase extends WP_UnitTestCase {
 
-	private const TABLES = array( 'sb_bookings', 'sb_payments', 'sb_booking_types', 'sb_options', 'sb_schedule_exceptions' );
+	private const TABLES = [ 'sb_bookings', 'sb_payments', 'sb_booking_types', 'sb_options', 'sb_schedule_exceptions' ];
 
 	public function set_up() {
 		parent::set_up();
@@ -38,11 +38,11 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	}
 
 	/** @var array<int, array{to: string[], subject: string, message: string, headers: mixed, attachments: array}> */
-	protected array $sentMail = array();
+	protected array $sentMail = [];
 
 	/** Capture wp_mail() instead of sending it. */
 	protected function captureMail(): void {
-		$this->sentMail = array();
+		$this->sentMail = [];
 
 		add_filter(
 			'pre_wp_mail',
@@ -70,7 +70,7 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	}
 
 	/** Dispatch through the real REST server (routes, permission callbacks and middleware included). */
-	protected function dispatch( string $method, string $route, array $body = array(), array $headers = array() ): WP_REST_Response {
+	protected function dispatch( string $method, string $route, array $body = [], array $headers = [] ): WP_REST_Response {
 		$request = new WP_REST_Request( $method, '/solo-booking/v1' . $route );
 
 		if ( 'GET' === $method ) {
@@ -92,11 +92,11 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	}
 
 	protected function actAsAdmin(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
 	}
 
 	protected function publicNonce(): array {
-		return array( 'X-SB-Nonce' => wp_create_nonce( 'solo_booking_public' ) );
+		return [ 'X-SB-Nonce' => wp_create_nonce( 'solo_booking_public' ) ];
 	}
 
 	protected function setOption( string $name, string $value ): void {
@@ -107,20 +107,20 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	protected function setTimestamp( string $table, int $id, string $column, string $value ): void {
 		global $wpdb;
 
-		$wpdb->update( $wpdb->prefix . $table, array( $column => $value ), array( 'id' => $id ) );
+		$wpdb->update( $wpdb->prefix . $table, [ $column => $value ], [ 'id' => $id ] );
 	}
 
-	protected function createBookingType( array $overrides = array() ): BookingType {
+	protected function createBookingType( array $overrides = [] ): BookingType {
 		return BookingType::create(
 			array_merge(
-				array(
+				[
 					'name'           => 'Consultation',
 					'price'          => 5000,
 					'duration'       => 60,
 					'deposit_type'   => 'fixed',
 					'deposit_amount' => 2000,
 					'buffer_time'    => 0,
-				),
+				],
 				$overrides
 			)
 		);
@@ -130,21 +130,21 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		return gmdate( 'Y-m-d', strtotime( "+{$days} days" ) );
 	}
 
-	protected function publicPayload( object $type, string $startTime, array $overrides = array() ): array {
+	protected function publicPayload( object $type, string $startTime, array $overrides = [] ): array {
 		return array_merge(
-			array(
+			[
 				'booking_type_id' => (int) $type->id,
 				'name'            => 'Jane Doe',
 				'phone'           => '5551234',
 				'email'           => 'jane@example.com',
 				'date'            => $this->futureDate(),
 				'start_time'      => $startTime,
-			),
+			],
 			$overrides
 		);
 	}
 
-	protected function request( array $body = array(), array $attributes = array() ): Request {
+	protected function request( array $body = [], array $attributes = [] ): Request {
 		$request = new class( $body ) extends Request {
 			private array $payload;
 

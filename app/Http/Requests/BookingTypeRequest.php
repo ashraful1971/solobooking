@@ -19,7 +19,7 @@ class BookingTypeRequest extends FormRequest {
 	public const MAX_CENTS = 100000000;
 
 	public function labels(): array {
-		return array(
+		return [
 			'name'           => __( 'Name', 'solo-booking' ),
 			'description'    => __( 'Description', 'solo-booking' ),
 			'duration'       => __( 'Duration', 'solo-booking' ),
@@ -28,20 +28,20 @@ class BookingTypeRequest extends FormRequest {
 			'deposit_amount' => __( 'Deposit amount', 'solo-booking' ),
 			'buffer_time'    => __( 'Buffer time', 'solo-booking' ),
 			'active'         => __( 'Active', 'solo-booking' ),
-		);
+		];
 	}
 
 	public function rules(): array {
-		return array(
-			'name'           => array( 'required', 'max:255' ),
-			'description'    => array( 'nullable', 'max:2000' ),
-			'duration'       => array( 'required', 'integer', 'min:1' ),
-			'price'          => array( 'nullable', 'integer', 'min:0', 'max:' . self::MAX_CENTS ),
-			'deposit_type'   => array( 'nullable', 'in:fixed,percent' ),
-			'deposit_amount' => array( 'nullable', 'integer', 'min:0', 'max:' . self::MAX_CENTS ),
-			'buffer_time'    => array( 'nullable', 'integer' ),
-			'active'         => array( 'nullable', 'integer' ),
-		);
+		return [
+			'name'           => [ 'required', 'max:255' ],
+			'description'    => [ 'nullable', 'max:2000' ],
+			'duration'       => [ 'required', 'integer', 'min:1' ],
+			'price'          => [ 'nullable', 'integer', 'min:0', 'max:' . self::MAX_CENTS ],
+			'deposit_type'   => [ 'nullable', 'in:fixed,percent' ],
+			'deposit_amount' => [ 'nullable', 'integer', 'min:0', 'max:' . self::MAX_CENTS ],
+			'buffer_time'    => [ 'nullable', 'integer' ],
+			'active'         => [ 'nullable', 'integer' ],
+		];
 	}
 
 	/**

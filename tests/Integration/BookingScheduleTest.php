@@ -18,27 +18,27 @@ class BookingScheduleTest extends IntegrationTestCase {
 		$this->setOption(
 			'availability',
 			wp_json_encode(
-				array(
-					'monday'    => array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) ),
-					'tuesday'   => array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) ),
-					'wednesday' => array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) ),
-					'thursday'  => array(),
-				)
+				[
+					'monday'    => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ],
+					'tuesday'   => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ],
+					'wednesday' => [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ],
+					'thursday'  => [],
+				]
 			)
 		);
 	}
 
 	private function schedule( string $from, string $to, int $status = 200 ): array {
 		$this->actAsAdmin();
-		$response = $this->dispatch( 'GET', '/bookings/schedule', array( 'from' => $from, 'to' => $to ) );
+		$response = $this->dispatch( 'GET', '/bookings/schedule', [ 'from' => $from, 'to' => $to ] );
 		$this->assertSame( $status, $response->get_status(), wp_json_encode( $response->get_data() ) );
 
-		return $response->get_data()['data'] ?? array();
+		return $response->get_data()['data'] ?? [];
 	}
 
-	private function booking( object $type, string $startUtc, string $endUtc, string $status = BookingStatus::APPROVED, array $local = array() ): Booking {
+	private function booking( object $type, string $startUtc, string $endUtc, string $status = BookingStatus::APPROVED, array $local = [] ): Booking {
 		return Booking::create(
-			array(
+			[
 				'booking_type_id' => $type->id,
 				'name'            => 'Client ' . $startUtc,
 				'phone'           => '555',
@@ -50,13 +50,13 @@ class BookingScheduleTest extends IntegrationTestCase {
 				'end_utc'         => $endUtc,
 				'business_tz'     => 'UTC',
 				'status'          => $status,
-			)
+			]
 		);
 	}
 
 	public function test_only_slot_holding_bookings_in_the_range_are_listed_in_start_order(): void {
-		$type     = $this->createBookingType( array( 'buffer_time' => 15 ) );
-		$statuses = array( BookingStatus::APPROVED, BookingStatus::PENDING );
+		$type     = $this->createBookingType( [ 'buffer_time' => 15 ] );
+		$statuses = [ BookingStatus::APPROVED, BookingStatus::PENDING ];
 		for ( $i = 0; $i < 12; $i++ ) {
 			$day = gmdate( 'Y-m-d', strtotime( self::MONDAY . ' +' . ( $i % 6 ) . ' days' ) );
 			$this->booking( $type, sprintf( '%s %02d:00:00', $day, 9 + intdiv( $i, 6 ) * 2 ), sprintf( '%s %02d:00:00', $day, 10 + intdiv( $i, 6 ) * 2 ), $statuses[ $i % 2 ] );
@@ -83,7 +83,7 @@ class BookingScheduleTest extends IntegrationTestCase {
 		$this->setOption( 'business_timezone', 'America/New_York' );
 		$type = $this->createBookingType();
 		// 01:30 to 03:30 local on 2030-03-10 spans the spring-forward hour: one real hour.
-		$this->booking( $type, '2030-03-10 06:30:00', '2030-03-10 07:30:00', BookingStatus::APPROVED, array( '2030-03-10 01:30:00', '2030-03-10 03:30:00' ) );
+		$this->booking( $type, '2030-03-10 06:30:00', '2030-03-10 07:30:00', BookingStatus::APPROVED, [ '2030-03-10 01:30:00', '2030-03-10 03:30:00' ] );
 
 		$data = $this->schedule( self::MONDAY, '2030-03-10' );
 
@@ -92,26 +92,26 @@ class BookingScheduleTest extends IntegrationTestCase {
 
 	public function test_buffer_falls_back_to_the_global_default(): void {
 		$this->setOption( 'buffer_after', '20' );
-		$own  = $this->createBookingType( array( 'buffer_time' => 5 ) );
-		$none = $this->createBookingType( array( 'name' => 'No buffer' ) );
+		$own  = $this->createBookingType( [ 'buffer_time' => 5 ] );
+		$none = $this->createBookingType( [ 'name' => 'No buffer' ] );
 		$this->booking( $own, self::MONDAY . ' 09:00:00', self::MONDAY . ' 10:00:00' );
 		$this->booking( $none, self::MONDAY . ' 11:00:00', self::MONDAY . ' 12:00:00' );
 
 		$data = $this->schedule( self::MONDAY, self::MONDAY );
 
-		$this->assertSame( array( 5, 20 ), array_column( $data['bookings'], 'buffer_minutes' ) );
+		$this->assertSame( [ 5, 20 ], array_column( $data['bookings'], 'buffer_minutes' ) );
 	}
 
 	public function test_days_carry_weekly_custom_and_time_off_windows(): void {
-		ScheduleException::create( array( 'type' => 'block', 'start_utc' => self::MONDAY . ' 12:00:00', 'end_utc' => self::MONDAY . ' 13:00:00', 'source' => 'manual' ) );
-		ScheduleException::create( array( 'type' => 'open', 'start_utc' => '2030-03-07 10:00:00', 'end_utc' => '2030-03-07 12:00:00', 'source' => 'manual' ) );
+		ScheduleException::create( [ 'type' => 'block', 'start_utc' => self::MONDAY . ' 12:00:00', 'end_utc' => self::MONDAY . ' 13:00:00', 'source' => 'manual' ] );
+		ScheduleException::create( [ 'type' => 'open', 'start_utc' => '2030-03-07 10:00:00', 'end_utc' => '2030-03-07 12:00:00', 'source' => 'manual' ] );
 
 		$days = array_column( $this->schedule( self::MONDAY, '2030-03-08' )['days'], 'windows', 'date' );
 
-		$this->assertSame( array( array( '09:00', '12:00' ), array( '13:00', '17:00' ) ), $days[ self::MONDAY ] );
-		$this->assertSame( array( array( '09:00', '17:00' ) ), $days['2030-03-05'] );
-		$this->assertSame( array( array( '10:00', '12:00' ) ), $days['2030-03-07'] );
-		$this->assertSame( array(), $days['2030-03-08'] );
+		$this->assertSame( [ [ '09:00', '12:00' ], [ '13:00', '17:00' ] ], $days[ self::MONDAY ] );
+		$this->assertSame( [ [ '09:00', '17:00' ] ], $days['2030-03-05'] );
+		$this->assertSame( [ [ '10:00', '12:00' ] ], $days['2030-03-07'] );
+		$this->assertSame( [], $days['2030-03-08'] );
 	}
 
 	public function test_a_long_or_reversed_span_is_rejected(): void {
@@ -124,6 +124,6 @@ class BookingScheduleTest extends IntegrationTestCase {
 	public function test_visitors_are_refused(): void {
 		wp_set_current_user( 0 );
 
-		$this->assertContains( $this->dispatch( 'GET', '/bookings/schedule', array( 'from' => self::MONDAY, 'to' => self::MONDAY ) )->get_status(), array( 401, 403 ) );
+		$this->assertContains( $this->dispatch( 'GET', '/bookings/schedule', [ 'from' => self::MONDAY, 'to' => self::MONDAY ] )->get_status(), [ 401, 403 ] );
 	}
 }

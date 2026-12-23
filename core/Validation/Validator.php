@@ -17,14 +17,14 @@ class Validator {
 	private array $options;
 	private array $labels;
 
-	public function __construct( array $data, array $options, array $labels = array() ) {
+	public function __construct( array $data, array $options, array $labels = [] ) {
 		$this->data    = $data;
 		$this->options = $options;
 		$this->labels  = $labels;
 	}
 
 	/** @param array<string,string> $labels Human field names for messages, keyed by field. */
-	public static function make( array $data, array $options, array $labels = array() ): self {
+	public static function make( array $data, array $options, array $labels = [] ): self {
 		$instance = new self( $data, $options, $labels );
 		$instance->preprocessData();
 		$instance->validate();
@@ -309,7 +309,7 @@ class Validator {
 	 * @return float|int
 	 */
 	private function measure( string $key, $value ) {
-		$rules     = $this->options[ $key ] ?? array();
+		$rules     = $this->options[ $key ] ?? [];
 		$isNumeric = in_array( 'integer', $rules, true ) || in_array( 'numeric', $rules, true );
 
 		return $isNumeric ? (float) $value : mb_strlen( (string) $value );

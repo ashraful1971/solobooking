@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Admin\Menus\Bookings;
@@ -11,11 +13,11 @@ use Techimium\SoloBooking\App\Admin\Menus\Payments;
 use Techimium\SoloBooking\App\Admin\Menus\Root;
 
 return [
-    Root::class,
-    Dashboard::class,
-    BookingTypes::class,
-    Bookings::class,
-    Clients::class,
-    Payments::class,
-    Options::class
+	Root::class,
+	Dashboard::class,
+	BookingTypes::class,
+	Bookings::class,
+	Clients::class,
+	Payments::class,
+	Options::class,
 ];

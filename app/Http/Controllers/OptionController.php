@@ -23,10 +23,10 @@ class OptionController {
 
 	public function index( Request $request ) {
 		$response = Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $this->options->all(),
-			),
+			],
 			Response::OK
 		);
 
@@ -46,24 +46,24 @@ class OptionController {
 	public function store( Request $request ) {
 		$options = $request->get_body();
 
-		$this->options->save( is_array( $options ) ? $options : array() );
+		$this->options->save( is_array( $options ) ? $options : [] );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Options has been updated!', 'solo-booking' ),
-				'data'    => array(),
-			),
+				'data'    => [],
+			],
 			Response::OK
 		);
 	}
 
 	public function show( Request $request ) {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $this->options->find( (int) $request->id ),
-			),
+			],
 			Response::OK
 		);
 	}

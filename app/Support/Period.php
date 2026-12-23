@@ -25,7 +25,7 @@ final class Period {
 
 	public const MAX_DAYS = 366;
 
-	private const PRESETS = array( 'today', 'last_7_days', 'last_30_days', 'this_month', 'last_month' );
+	private const PRESETS = [ 'today', 'last_7_days', 'last_30_days', 'this_month', 'last_month' ];
 
 	private string $startDate;
 
@@ -115,7 +115,7 @@ final class Period {
 
 	/** @return string[] Local dates, oldest first. */
 	public function days(): array {
-		$days   = array();
+		$days   = [];
 		$cursor = self::parseDate( $this->startDate );
 
 		while ( $cursor->format( 'Y-m-d' ) <= $this->endDate ) {
@@ -140,9 +140,9 @@ final class Period {
 		return $this->dayStartUtc( self::parseDate( $this->endDate )->modify( '+1 day' )->format( 'Y-m-d' ) );
 	}
 
-	/** @return string[] [startUtc, endUtc) for `where_range( $column, ...$period->bounds() )`. */
+	/** @return string[] [startUtc, endUtc) for `whereRange( $column, ...$period->bounds() )`. */
 	public function bounds(): array {
-		return array( $this->startUtc(), $this->endUtc() );
+		return [ $this->startUtc(), $this->endUtc() ];
 	}
 
 	/** Local date of a UTC timestamp, or null when it falls outside the period or is unparseable. */

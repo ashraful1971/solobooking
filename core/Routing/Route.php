@@ -34,7 +34,7 @@ class Route {
 	 * @since 3.0.0
 	 * @var array
 	 */
-	protected static $routes = array();
+	protected static $routes = [];
 
 	/**
 	 * Group stack to hold the group options.
@@ -42,7 +42,7 @@ class Route {
 	 * @since 3.0.0
 	 * @var array
 	 */
-	protected static $group_stack = array();
+	protected static $groupStack = [];
 
 	/**
 	 * HTTP method for the route.
@@ -74,7 +74,7 @@ class Route {
 	 * @since 3.0.0
 	 * @var string[]
 	 */
-	protected $middleware = array();
+	protected $middleware = [];
 
 	/**
 	 * Regex patterns.
@@ -82,7 +82,7 @@ class Route {
 	 * @since 3.0.0
 	 * @var array
 	 */
-	protected $patterns = array();
+	protected $patterns = [];
 
 	/**
 	 * Set the API namespace for all registered routes.
@@ -92,7 +92,7 @@ class Route {
 	 * @param string $namespace The namespace for REST API routes.
 	 * @return void
 	 */
-	public static function set_namespace( string $namespace ) {
+	public static function setNamespace( string $namespace ) {
 		static::$namespace = $namespace;
 	}
 
@@ -130,7 +130,7 @@ class Route {
 	 *
 	 * @return void
 	 */
-	protected function get_formatted_endpoint() {
+	protected function getFormattedEndpoint() {
 		return preg_replace_callback(
 			'/\{(\w+)\}/',
 			function ( $matches ) {
@@ -157,7 +157,7 @@ class Route {
 		$instance->endpoint = $endpoint;
 		$instance->action   = $action;
 
-		$instance->apply_group_options();
+		$instance->applyGroupOptions();
 
 		static::$routes[] = $instance;
 
@@ -179,7 +179,7 @@ class Route {
 		$instance->endpoint = $endpoint;
 		$instance->action   = $action;
 
-		$instance->apply_group_options();
+		$instance->applyGroupOptions();
 
 		static::$routes[] = $instance;
 
@@ -201,7 +201,7 @@ class Route {
 		$instance->endpoint = $endpoint;
 		$instance->action   = $action;
 
-		$instance->apply_group_options();
+		$instance->applyGroupOptions();
 
 		static::$routes[] = $instance;
 
@@ -223,7 +223,7 @@ class Route {
 		$instance->endpoint = $endpoint;
 		$instance->action   = $action;
 
-		$instance->apply_group_options();
+		$instance->applyGroupOptions();
 
 		static::$routes[] = $instance;
 
@@ -245,7 +245,7 @@ class Route {
 		$instance->endpoint = $endpoint;
 		$instance->action   = $action;
 
-		$instance->apply_group_options();
+		$instance->applyGroupOptions();
 
 		static::$routes[] = $instance;
 
@@ -262,25 +262,25 @@ class Route {
 	 * @param string|string[] $middleware Optional middleware.
 	 * @return void
 	 */
-	public static function resource( string $name, string $controller, $middleware = array() ) {
+	public static function resource( string $name, string $controller, $middleware = [] ) {
 		// Index - GET /resource
-		static::get( "/{$name}", array( $controller, 'index' ) )->middleware( $middleware );
+		static::get( "/{$name}", [ $controller, 'index' ] )->middleware( $middleware );
 
 		// Store - POST /resource
-		static::post( "/{$name}", array( $controller, 'store' ) )->middleware( $middleware );
+		static::post( "/{$name}", [ $controller, 'store' ] )->middleware( $middleware );
 
 		// Show - GET /resource/{id}
-		static::get( "/{$name}/{id}", array( $controller, 'show' ) )
+		static::get( "/{$name}/{id}", [ $controller, 'show' ] )
 			->where( 'id', '\d+' )
 			->middleware( $middleware );
 
 		// Update - PUT /resource/{id}
-		static::put( "/{$name}/{id}", array( $controller, 'update' ) )
+		static::put( "/{$name}/{id}", [ $controller, 'update' ] )
 			->where( 'id', '\d+' )
 			->middleware( $middleware );
 
 		// Destroy - DELETE /resource/{id}
-		static::delete( "/{$name}/{id}", array( $controller, 'destroy' ) )
+		static::delete( "/{$name}/{id}", [ $controller, 'destroy' ] )
 			->where( 'id', '\d+' )
 			->middleware( $middleware );
 	}
@@ -301,11 +301,11 @@ class Route {
 	 * @return void
 	 */
 	public static function group( array $options, Closure $closure ) {
-		static::$group_stack[] = $options;
+		static::$groupStack[] = $options;
 
 		$closure();
 
-		array_pop( static::$group_stack );
+		array_pop( static::$groupStack );
 	}
 
 	/**
@@ -315,7 +315,7 @@ class Route {
 	 *
 	 * @return array
 	 */
-	public static function get_routes() {
+	public static function getRoutes() {
 		return static::$routes;
 	}
 
@@ -329,9 +329,9 @@ class Route {
 	 *
 	 * @return void
 	 */
-	public function apply_group_options() {
-		if ( ! empty( static::$group_stack ) ) {
-			$group = end( static::$group_stack );
+	public function applyGroupOptions() {
+		if ( ! empty( static::$groupStack ) ) {
+			$group = end( static::$groupStack );
 
 			if ( ! empty( $group['prefix'] ) ) {
 				$this->endpoint = rtrim( $group['prefix'], '/' ) . '/' . ltrim( $this->endpoint, '/' );
@@ -353,12 +353,12 @@ class Route {
 	public function register() {
 		register_rest_route(
 			static::$namespace,
-			$this->get_formatted_endpoint(),
-			array(
+			$this->getFormattedEndpoint(),
+			[
 				'methods'             => strtoupper( $this->method ),
-				'callback'            => $this->resolve_route(),
-				'permission_callback' => $this->resolve_middleware(),
-			)
+				'callback'            => $this->resolveRoute(),
+				'permission_callback' => $this->resolveMiddleware(),
+			]
 		);
 	}
 
@@ -370,9 +370,9 @@ class Route {
 	 * @return callable
 	 * @throws InvalidRouteActionException
 	 */
-	protected function resolve_route(): callable {
+	protected function resolveRoute(): callable {
 		return function ( $restRequest ) {
-			$request = Request::from_wp_rest_request( $restRequest );
+			$request = Request::fromWpRestRequest( $restRequest );
 
 			if ( ! is_array( $this->action ) || count( $this->action ) !== 2 ) {
 				throw new InvalidRouteActionException(
@@ -402,7 +402,7 @@ class Route {
 			try {
 				return $controllerInstance->$method( $request );
 			} catch ( \Throwable $exception ) {
-				return ApiExceptionHandler::get_response( $exception );
+				return ApiExceptionHandler::getResponse( $exception );
 			}
 		};
 	}
@@ -415,7 +415,7 @@ class Route {
 	 * @return callable
 	 * @throws InvalidMiddlewareException
 	 */
-	protected function resolve_middleware() {
+	protected function resolveMiddleware() {
 		if ( empty( $this->middleware ) ) {
 			// Public route. WP requires an explicit permission_callback since 5.5;
 			// null triggers a _doing_it_wrong notice on every REST bootstrap.
@@ -441,7 +441,7 @@ class Route {
 			}
 
 			$result  = true;
-			$request = Request::from_wp_rest_request( $restRequest );
+			$request = Request::fromWpRestRequest( $restRequest );
 
 			foreach ( $this->middleware as $middleware ) {
 				$result = ( new $middleware() )->handle( $request );

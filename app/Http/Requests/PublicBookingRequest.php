@@ -11,7 +11,7 @@ use Techimium\SoloBooking\Core\Http\FormRequest;
 class PublicBookingRequest extends FormRequest {
 
 	public function labels(): array {
-		return array(
+		return [
 			'booking_type_id' => __( 'Service', 'solo-booking' ),
 			'name'            => __( 'Name', 'solo-booking' ),
 			'phone'           => __( 'Phone', 'solo-booking' ),
@@ -20,24 +20,24 @@ class PublicBookingRequest extends FormRequest {
 			'start_time'      => __( 'Time', 'solo-booking' ),
 			'payment_method'  => __( 'Payment method', 'solo-booking' ),
 			'customer_tz'     => __( 'Time zone', 'solo-booking' ),
-		);
+		];
 	}
 
 	public function rules(): array {
-		return array(
-			'booking_type_id' => array(
+		return [
+			'booking_type_id' => [
 				'required',
 				'integer',
 				'exists:sb_booking_types,id',
 				'active:sb_booking_types',
-			),
-			'name'            => array( 'required', 'max:150' ),
-			'phone'           => array( 'required', 'max:30' ),
-			'email'           => array( 'required', 'email', 'max:254' ),
-			'date'            => array( 'required', 'date' ),
-			'start_time'      => array( 'required', 'time_range' ),
-			'payment_method'  => array( 'nullable', 'in:stripe,cash' ),
-			'customer_tz'     => array( 'nullable', 'timezone' ),
-		);
+			],
+			'name'            => [ 'required', 'max:150' ],
+			'phone'           => [ 'required', 'max:30' ],
+			'email'           => [ 'required', 'email', 'max:254' ],
+			'date'            => [ 'required', 'date' ],
+			'start_time'      => [ 'required', 'time_range' ],
+			'payment_method'  => [ 'nullable', 'in:stripe,cash' ],
+			'customer_tz'     => [ 'nullable', 'timezone' ],
+		];
 	}
 }

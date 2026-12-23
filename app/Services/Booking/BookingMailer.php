@@ -57,11 +57,11 @@ class BookingMailer {
 	private function notifyAdmin( object $booking, string $service, string $amount, ?string $ics ): void {
 		$body = View::render(
 			'emails.admin_booking_notification',
-			array(
+			[
 				'booking' => $booking,
 				'service' => $service,
 				'amount'  => $amount,
-			)
+			]
 		);
 
 		$this->sendMail(
@@ -78,7 +78,7 @@ class BookingMailer {
 		$vars = $this->placeholders( $booking, $service );
 		$body = View::render(
 			'emails.booking_confirmed',
-			array(
+			[
 				'booking'   => $booking,
 				'message'   => EmailTemplates::message( EmailTemplates::CONFIRMATION, $vars ),
 				'service'   => $service,
@@ -87,7 +87,7 @@ class BookingMailer {
 				'manageUrl' => $this->manageUrl( $booking ),
 				'business'  => BusinessProfile::name(),
 				'contact'   => BusinessProfile::email(),
-			)
+			]
 		);
 
 		$this->sendMail(
@@ -122,22 +122,22 @@ class BookingMailer {
 				$booking->email,
 				EmailTemplates::subject( EmailTemplates::CANCELLATION, $vars ),
 				__( 'Booking cancelled', 'solo-booking' ),
-				array( EmailTemplates::message( EmailTemplates::CANCELLATION, $vars ) ),
+				[ EmailTemplates::message( EmailTemplates::CANCELLATION, $vars ) ],
 				$booking,
 				$service,
 				null,
 				__( 'If this was a mistake or you would like to book again, just reply to this email.', 'solo-booking' ),
-				array(),
+				[],
 				BusinessProfile::email()
 			);
 		}
 
 		if ( $byCustomer ) {
-			$intro = array(
+			$intro = [
 				/* translators: %s: customer name */
 				sprintf( __( '%s cancelled their booking. The time is free again.', 'solo-booking' ), $booking->name ),
-			);
-			$rows  = array( __( 'Email', 'solo-booking' ) => (string) $booking->email );
+			];
+			$rows  = [ __( 'Email', 'solo-booking' ) => (string) $booking->email ];
 
 			if ( (int) $booking->paid_amount > 0 ) {
 				$paid = $this->money( (int) $booking->paid_amount );
@@ -176,21 +176,21 @@ class BookingMailer {
 			/* translators: %s: customer name */
 			sprintf( __( '[Solo Booking] Action needed: refund %s', 'solo-booking' ), $booking->name ),
 			__( 'A paid booking could not be confirmed', 'solo-booking' ),
-			array(
+			[
 				/* translators: 1: customer name, 2: formatted amount */
 				sprintf( __( '%1$s paid %2$s by card, but the booking could not be confirmed: its time was no longer available, or the booking had been cancelled or expired.', 'solo-booking' ), $booking->name, $amount ),
 				__( 'Please refund the payment in your Stripe dashboard and contact the customer.', 'solo-booking' ),
-			),
+			],
 			$booking,
 			$service,
 			null,
 			'',
-			array(
+			[
 				__( 'Customer', 'solo-booking' ) => (string) $booking->name,
 				__( 'Email', 'solo-booking' )    => (string) $booking->email,
 				__( 'Phone', 'solo-booking' )    => (string) $booking->phone,
 				__( 'Paid', 'solo-booking' )     => $amount,
-			),
+			],
 			(string) $booking->email
 		);
 
@@ -202,18 +202,18 @@ class BookingMailer {
 			$booking->email,
 			__( 'We could not confirm your booking', 'solo-booking' ),
 			__( 'Booking not confirmed', 'solo-booking' ),
-			array(
+			[
 				/* translators: %s: customer name */
 				sprintf( __( 'Hi %s,', 'solo-booking' ), $booking->name ),
 				/* translators: 1: business name, 2: formatted amount */
 				sprintf( __( 'We are very sorry: your payment of %2$s was received, but we could not confirm your booking with %1$s: the time was no longer available, or the booking had already been cancelled.', 'solo-booking' ), $business, $amount ),
 				__( 'Your payment will be refunded by the business. Please choose another time below.', 'solo-booking' ),
-			),
+			],
 			$booking,
 			$service,
 			$this->page->url(),
 			__( 'If you have any questions, just reply to this email.', 'solo-booking' ),
-			array(),
+			[],
 			BusinessProfile::email(),
 			null,
 			__( 'Book another time:', 'solo-booking' )
@@ -236,12 +236,12 @@ class BookingMailer {
 					$booking->email,
 					EmailTemplates::subject( EmailTemplates::RESCHEDULE, $vars ),
 					__( 'Booking time changed', 'solo-booking' ),
-					array( EmailTemplates::message( EmailTemplates::RESCHEDULE, $vars ) ),
+					[ EmailTemplates::message( EmailTemplates::RESCHEDULE, $vars ) ],
 					$booking,
 					$service,
 					$this->manageUrl( $booking ),
 					__( 'If this time does not work for you, just reply to this email.', 'solo-booking' ),
-					array(),
+					[],
 					BusinessProfile::email(),
 					$ics
 				);
@@ -261,12 +261,12 @@ class BookingMailer {
 			$booking->email,
 			EmailTemplates::subject( EmailTemplates::REMINDER, $vars ),
 			__( 'See you soon', 'solo-booking' ),
-			array( EmailTemplates::message( EmailTemplates::REMINDER, $vars ) ),
+			[ EmailTemplates::message( EmailTemplates::REMINDER, $vars ) ],
 			$booking,
 			$service,
 			$this->manageUrl( $booking ),
 			__( 'Need to change plans? Use the link above or reply to this email.', 'solo-booking' ),
-			array(),
+			[],
 			BusinessProfile::email()
 		);
 	}
@@ -276,7 +276,7 @@ class BookingMailer {
 	 * @param array<string, string> $extraRows
 	 */
 	private function sendUpdate( string $to, string $subject, string $heading, array $intro, object $booking, string $service, ?string $manageUrl, string $outro, array $extraRows, string $replyTo, ?string $ics = null, ?string $linkLabel = null ): void {
-		$rows = array();
+		$rows = [];
 		if ( '' !== $service ) {
 			$rows[ __( 'Service', 'solo-booking' ) ] = $service;
 		}
@@ -284,7 +284,7 @@ class BookingMailer {
 
 		$body = View::render(
 			'emails.booking_update',
-			array(
+			[
 				'heading'   => $heading,
 				'intro'     => $intro,
 				'rows'      => $rows,
@@ -293,7 +293,7 @@ class BookingMailer {
 				'outro'     => $outro,
 				'business'  => BusinessProfile::name(),
 				'contact'   => BusinessProfile::email(),
-			)
+			]
 		);
 
 		$this->sendMail( $to, $subject, $body, $this->headers( $replyTo ), $this->attachments( $ics ) );
@@ -301,12 +301,12 @@ class BookingMailer {
 
 	/** @return array<string, string> placeholder name => value */
 	private function placeholders( object $booking, string $service ): array {
-		return array(
+		return [
 			'customer_name' => (string) $booking->name,
 			'service'       => $service,
 			'business_name' => BusinessProfile::name(),
 			'date_time'     => (string) current( $this->whenRows( $booking ) ),
-		);
+		];
 	}
 
 	/** @return array<string, string> label => value, in the business timezone and (when different) the customer's. */
@@ -319,9 +319,9 @@ class BookingMailer {
 		$business = $this->zone( (string) $booking->business_tz );
 		$customer = '' !== (string) $booking->customer_tz ? $this->zone( (string) $booking->customer_tz ) : null;
 
-		$rows = array(
+		$rows = [
 			__( 'Date & Time', 'solo-booking' ) => sprintf( '%s - %s (%s)', wp_date( $format, $start, $business ), wp_date( $timeOnly, $end, $business ), $business->getName() ),
-		);
+		];
 
 		if ( $customer && $customer->getName() !== $business->getName() ) {
 			$rows[ __( 'Your local time', 'solo-booking' ) ] = sprintf( '%s - %s (%s)', wp_date( $format, $start, $customer ), wp_date( $timeOnly, $end, $customer ), $customer->getName() );
@@ -417,11 +417,11 @@ class BookingMailer {
 	}
 
 	private function attachments( ?string $ics ): array {
-		return null !== $ics ? array( $ics ) : array();
+		return null !== $ics ? [ $ics ] : [];
 	}
 
 	private function headers( string $replyTo = '' ): array {
-		$headers = array( 'Content-Type: text/html; charset=UTF-8' );
+		$headers = [ 'Content-Type: text/html; charset=UTF-8' ];
 		if ( '' !== $replyTo ) {
 			$headers[] = "Reply-To: {$replyTo}";
 		}

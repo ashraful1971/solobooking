@@ -19,16 +19,16 @@ class AdminBookingTest extends IntegrationTestCase {
 		$this->setOption( 'business_timezone', 'UTC' );
 	}
 
-	private function payload( BookingType $type, string $startTime, array $overrides = array() ): array {
+	private function payload( BookingType $type, string $startTime, array $overrides = [] ): array {
 		return array_merge(
-			array(
+			[
 				'booking_type_id' => $type->id,
 				'name'            => 'Walk-in',
 				'phone'           => '555',
 				'email'           => 'walkin@example.com',
 				'date'            => $this->futureDate(),
 				'start_time'      => $startTime,
-			),
+			],
 			$overrides
 		);
 	}
@@ -67,14 +67,14 @@ class AdminBookingTest extends IntegrationTestCase {
 	public function test_an_ordinary_edit_keeps_the_financial_record_but_a_service_change_reprices(): void {
 		$type    = $this->createBookingType();
 		$booking = $this->service()->createFromAdmin( $this->payload( $type, '10:00:00-11:00:00' ) );
-		BookingType::query()->where( 'id', $type->id )->update( array( 'price' => 9999 ) );
+		BookingType::query()->where( 'id', $type->id )->update( [ 'price' => 9999 ] );
 
-		$edited = $this->service()->updateFromAdmin( $booking->id, $this->payload( $type, '10:00', array( 'name' => 'Renamed' ) ) );
+		$edited = $this->service()->updateFromAdmin( $booking->id, $this->payload( $type, '10:00', [ 'name' => 'Renamed' ] ) );
 
 		$this->assertSame( 'Renamed', $edited->name );
 		$this->assertSame( 5000, $edited->amount );
 
-		$other    = $this->createBookingType( array( 'price' => 1000, 'deposit_amount' => 100 ) );
+		$other    = $this->createBookingType( [ 'price' => 1000, 'deposit_amount' => 100 ] );
 		$repriced = $this->service()->updateFromAdmin( $booking->id, $this->payload( $other, '10:00' ) );
 
 		$this->assertSame( 1000, $repriced->amount );
@@ -84,7 +84,7 @@ class AdminBookingTest extends IntegrationTestCase {
 	public function test_missing_bookings_are_404s(): void {
 		$type = $this->createBookingType();
 
-		foreach ( array( 'cancel', 'delete' ) as $method ) {
+		foreach ( [ 'cancel', 'delete' ] as $method ) {
 			try {
 				$this->service()->$method( 424242 );
 				$this->fail( "$method did not throw." );
@@ -107,7 +107,7 @@ class AdminBookingTest extends IntegrationTestCase {
 		$this->service()->cancel( $booking->id );
 	}
 
-	private function adminPayload( BookingType $type, string $startTime, array $overrides = array() ): array {
+	private function adminPayload( BookingType $type, string $startTime, array $overrides = [] ): array {
 		return $this->payload( $type, $startTime, $overrides );
 	}
 
@@ -131,7 +131,7 @@ class AdminBookingTest extends IntegrationTestCase {
 
 		global $wpdb;
 		$wpdb->query( 'SET FOREIGN_KEY_CHECKS = 0' );
-		$wpdb->delete( $wpdb->prefix . 'sb_booking_types', array( 'id' => $type->id ) );
+		$wpdb->delete( $wpdb->prefix . 'sb_booking_types', [ 'id' => $type->id ] );
 		$wpdb->query( 'SET FOREIGN_KEY_CHECKS = 1' );
 
 		$this->assertNull( $this->dispatch( 'GET', "/bookings/{$id}" )->get_data()['data']['booking_type'] );
@@ -152,13 +152,13 @@ class AdminBookingTest extends IntegrationTestCase {
 	public function test_a_time_no_longer_offered_is_422_with_the_code_for_admin_and_public(): void {
 		$this->actAsAdmin();
 		$type = $this->createBookingType();
-		$this->setOption( 'availability', wp_json_encode( array( 'monday' => array() ) ) );
+		$this->setOption( 'availability', wp_json_encode( [ 'monday' => [] ] ) );
 
 		$admin = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) );
 		$this->assertSame( 422, $admin->get_status() );
 		$this->assertSame( 'slot_unavailable', $admin->get_data()['code'] );
 
-		$public = $this->dispatch( 'POST', '/bookings/book', $this->publicPayload( $type, '10:00:00-11:00:00', array( 'payment_method' => 'cash' ) ), $this->publicNonce() );
+		$public = $this->dispatch( 'POST', '/bookings/book', $this->publicPayload( $type, '10:00:00-11:00:00', [ 'payment_method' => 'cash' ] ), $this->publicNonce() );
 		$this->assertSame( 422, $public->get_status() );
 		$this->assertSame( 'The selected time is no longer available.', $public->get_data()['message'] );
 	}
@@ -166,8 +166,8 @@ class AdminBookingTest extends IntegrationTestCase {
 	public function test_the_service_is_locked_after_a_completed_payment(): void {
 		$this->actAsAdmin();
 		$type  = $this->createBookingType();
-		$other = $this->createBookingType( array( 'name' => 'Other', 'price' => 9000 ) );
-		$id    = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00', array( 'payment_status' => 'paid' ) ) )->get_data()['data']['id'];
+		$other = $this->createBookingType( [ 'name' => 'Other', 'price' => 9000 ] );
+		$id    = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00', [ 'payment_status' => 'paid' ] ) )->get_data()['data']['id'];
 
 		$locked = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $other, '10:00:00-11:00:00' ) );
 		$this->assertSame( 422, $locked->get_status() );
@@ -175,7 +175,7 @@ class AdminBookingTest extends IntegrationTestCase {
 		$this->assertSame( 5000, Booking::find( $id )->amount );
 		$this->assertSame( 2000, Booking::find( $id )->paid_amount );
 
-		$same = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $type, '12:00:00-13:00:00', array( 'name' => 'Renamed' ) ) );
+		$same = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $type, '12:00:00-13:00:00', [ 'name' => 'Renamed' ] ) );
 		$this->assertSame( 200, $same->get_status() );
 
 		$unpaid = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '15:00:00-16:00:00' ) )->get_data()['data']['id'];
@@ -195,7 +195,7 @@ class AdminBookingTest extends IntegrationTestCase {
 		$this->assertSame( 'slot_unavailable', $late->get_data()['code'] );
 		$this->assertSame( $this->futureDate() . ' 10:00:00', Booking::find( $id )->start_local );
 
-		$same = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $type, '10:00:00-11:00:00', array( 'name' => 'Kept' ) ) );
+		$same = $this->dispatch( 'PUT', "/bookings/{$id}", $this->adminPayload( $type, '10:00:00-11:00:00', [ 'name' => 'Kept' ] ) );
 		$this->assertSame( 200, $same->get_status() );
 	}
 
@@ -215,7 +215,7 @@ class AdminBookingTest extends IntegrationTestCase {
 	public function test_a_service_change_reprices_a_pending_deposit(): void {
 		$this->actAsAdmin();
 		$type  = $this->createBookingType();
-		$other = $this->createBookingType( array( 'name' => 'Other', 'price' => 9000, 'deposit_type' => 'fixed', 'deposit_amount' => 3500 ) );
+		$other = $this->createBookingType( [ 'name' => 'Other', 'price' => 9000, 'deposit_type' => 'fixed', 'deposit_amount' => 3500 ] );
 		$id    = $this->dispatch( 'POST', '/bookings', $this->adminPayload( $type, '10:00:00-11:00:00' ) )->get_data()['data']['id'];
 		$this->assertSame( 2000, Booking::find( $id )->payment->amount );
 

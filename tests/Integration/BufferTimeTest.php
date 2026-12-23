@@ -17,15 +17,15 @@ class BufferTimeTest extends IntegrationTestCase {
 
 	private function book( object $type, string $slot ): int {
 		$result = app( BookingService::class )->createFromPublic(
-			$this->publicPayload( $type, $slot, array( 'payment_method' => PaymentMethod::CASH ) )
+			$this->publicPayload( $type, $slot, [ 'payment_method' => PaymentMethod::CASH ] )
 		);
 
 		return (int) $result['booking_id'];
 	}
 
 	public function test_a_booking_blocks_the_next_booking_inside_its_own_buffer(): void {
-		$buffered = $this->createBookingType( array( 'buffer_time' => 30 ) );
-		$plain    = $this->createBookingType( array( 'name' => 'Plain' ) );
+		$buffered = $this->createBookingType( [ 'buffer_time' => 30 ] );
+		$plain    = $this->createBookingType( [ 'name' => 'Plain' ] );
 
 		$this->book( $buffered, '12:00:00-13:00:00' );
 
@@ -35,8 +35,8 @@ class BufferTimeTest extends IntegrationTestCase {
 	}
 
 	public function test_a_slot_after_the_buffer_is_allowed(): void {
-		$buffered = $this->createBookingType( array( 'buffer_time' => 30 ) );
-		$plain    = $this->createBookingType( array( 'name' => 'Plain' ) );
+		$buffered = $this->createBookingType( [ 'buffer_time' => 30 ] );
+		$plain    = $this->createBookingType( [ 'name' => 'Plain' ] );
 
 		$this->book( $buffered, '12:00:00-13:00:00' );
 
@@ -72,8 +72,8 @@ class BufferTimeTest extends IntegrationTestCase {
 
 	public function test_offered_slots_hide_times_inside_the_buffer(): void {
 		$date     = $this->futureDate();
-		$buffered = $this->createBookingType( array( 'buffer_time' => 30 ) );
-		$plain    = $this->createBookingType( array( 'name' => 'Plain' ) );
+		$buffered = $this->createBookingType( [ 'buffer_time' => 30 ] );
+		$plain    = $this->createBookingType( [ 'name' => 'Plain' ] );
 
 		$this->book( $buffered, '12:00:00-13:00:00' );
 

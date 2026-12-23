@@ -110,14 +110,14 @@ class SlotService {
 	 * new slot's own buffer must not run into the next booking either.
 	 */
 	private function bookedRanges( int $leadBuffer, int $month, int $year, ?int $excludeBookingId ): array {
-		$ranges = array();
+		$ranges = [];
 
 		foreach ( Booking::getBookedSlotsForMonth( $month, $year, $excludeBookingId ) as $date => $bookings ) {
 			foreach ( $bookings as [$start, $end, $ownBuffer] ) {
-				$ranges[ $date ][] = array(
+				$ranges[ $date ][] = [
 					self::shiftTime( $start, -$leadBuffer ),
 					self::shiftTime( $end, $ownBuffer > 0 ? $ownBuffer : $this->defaultBufferMinutes() ),
-				);
+				];
 			}
 		}
 
@@ -150,14 +150,14 @@ class SlotService {
 		$month = (int) $parsed->format( 'n' );
 		$year  = (int) $parsed->format( 'Y' );
 		// A reschedule checks against the other bookings too, as the admin picker offers them.
-		$booked = null === $excludeBookingId ? array() : $this->bookedRanges( $this->bufferMinutes( $bookingType ), $month, $year, $excludeBookingId );
+		$booked = null === $excludeBookingId ? [] : $this->bookedRanges( $this->bufferMinutes( $bookingType ), $month, $year, $excludeBookingId );
 		$slots  = $this->buildGenerator( $bookingType, $month, $year, $booked )->generateMonthlySlots();
 
 		$offeredStarts = array_map(
 			static function ( string $slot ): string {
 				return explode( '-', $slot, 2 )[0];
 			},
-			$slots[ $date ] ?? array()
+			$slots[ $date ] ?? []
 		);
 
 		if ( ! in_array( $parsed->format( 'H:i:s' ), $offeredStarts, true ) ) {
@@ -170,19 +170,19 @@ class SlotService {
 		$period  = Period::between( $first, gmdate( 'Y-m-t', (int) strtotime( $first . ' UTC' ) ), $this->tz );
 		$sources = $this->hours->sources( $period );
 
-		$customAvailability = array();
+		$customAvailability = [];
 		foreach ( $sources['open'] as $date => $spans ) {
-			$customAvailability[] = array(
+			$customAvailability[] = [
 				'date'   => $date,
 				'status' => true,
 				'slots'  => array_map(
-					static fn ( array $span ) => array(
+					static fn ( array $span ) => [
 						'start' => $span[0],
 						'end'   => $span[1],
-					),
+					],
 					$spans
 				),
-			);
+			];
 		}
 
 		// Time off is busy time, like bookings: the slot grid stays anchored to the hours' start.

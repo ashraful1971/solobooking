@@ -23,20 +23,20 @@ class SetupController {
 
 	public function show( Request $request ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $this->setup->status(),
-			),
+			],
 			Response::OK
 		);
 	}
 
 	public function bookingPage( Request $request ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $this->page->ensure(),
-			),
+			],
 			Response::OK
 		);
 	}

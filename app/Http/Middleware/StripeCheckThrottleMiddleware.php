@@ -29,7 +29,7 @@ class StripeCheckThrottleMiddleware implements Middleware {
 			return new WP_Error(
 				'too_many_requests',
 				esc_html__( 'Too many checks. Wait a minute and try again.', 'solo-booking' ),
-				array( 'status' => 429 )
+				[ 'status' => 429 ]
 			);
 		}
 

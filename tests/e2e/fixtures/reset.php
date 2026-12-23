@@ -16,7 +16,7 @@ global $wpdb;
 
 $mode = isset( $args[0] ) ? $args[0] : 'fixture';
 
-foreach ( array( 'sb_payments', 'sb_bookings', 'sb_schedule_exceptions', 'sb_booking_types', 'sb_options' ) as $table ) {
+foreach ( [ 'sb_payments', 'sb_bookings', 'sb_schedule_exceptions', 'sb_booking_types', 'sb_options' ] as $table ) {
 	$wpdb->query( "DELETE FROM {$wpdb->prefix}{$table}" );
 }
 
@@ -28,7 +28,7 @@ $wpdb->query(
 	)
 );
 
-foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'numberposts' => -1, 's' => 'solo-booking' ) ) as $page ) {
+foreach ( get_posts( [ 'post_type' => 'page', 'post_status' => 'any', 'numberposts' => -1, 's' => 'solo-booking' ] ) as $page ) {
 	if ( has_shortcode( $page->post_content, 'solo-booking' ) || has_block( 'solo-booking/booking-form', $page ) ) {
 		wp_delete_post( $page->ID, true );
 	}
@@ -52,14 +52,14 @@ Option::set( 'allow_customer_cancel', '1' );
 Option::set( 'cancel_cutoff_hours', '0' );
 Option::set( 'business_name', 'E2E Studio' );
 
-$hours = array();
-foreach ( array( 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' ) as $day ) {
-	$hours[ $day ] = array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) );
+$hours = [];
+foreach ( [ 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' ] as $day ) {
+	$hours[ $day ] = [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ];
 }
 Option::set( 'availability', wp_json_encode( $hours ) );
 
 BookingType::create(
-	array(
+	[
 		'name'           => 'E2E Consultation',
 		'description'    => 'Fixture service for the browser suite',
 		'price'          => 5000,
@@ -68,17 +68,17 @@ BookingType::create(
 		'deposit_amount' => 1000,
 		'buffer_time'    => 0,
 		'active'         => 1,
-	)
+	]
 );
 
 $page = wp_insert_post(
-	array(
+	[
 		'post_type'    => 'page',
 		'post_status'  => 'publish',
 		'post_title'   => 'Book',
 		'post_name'    => 'book',
 		'post_content' => '[solo-booking]',
-	)
+	]
 );
 Option::set( BookingPage::OPTION, (string) $page );
 

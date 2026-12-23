@@ -14,7 +14,7 @@ use Techimium\SoloBooking\App\Support\Period;
  */
 final class BookingFilters {
 
-	public const VIEWS = array( 'upcoming', 'pending', 'past', 'all' );
+	public const VIEWS = [ 'upcoming', 'pending', 'past', 'all' ];
 
 	public string $view;
 

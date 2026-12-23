@@ -19,7 +19,7 @@ function solo_qa_pseudo( string $text ): string {
 	if ( '' === $text ) {
 		return $text;
 	}
-	$map   = array(
+	$map   = [
 		'a' => 'ä',
 		'e' => 'ë',
 		'i' => 'ï',
@@ -31,7 +31,7 @@ function solo_qa_pseudo( string $text ): string {
 		'E' => 'Ë',
 		'O' => 'Ö',
 		'U' => 'Ü',
-	);
+	];
 	$parts = preg_split( '/(%(?:\d+\$)?[sdf%]|<[^>]*>|\{[^}]*\}|&[a-z]+;)/', $text, -1, PREG_SPLIT_DELIM_CAPTURE );
 	$out   = '';
 	foreach ( $parts as $index => $part ) {
@@ -52,7 +52,7 @@ add_action(
 	}
 );
 
-foreach ( array( 'gettext', 'gettext_with_context' ) as $solo_qa_hook ) {
+foreach ( [ 'gettext', 'gettext_with_context' ] as $solo_qa_hook ) {
 	add_filter(
 		$solo_qa_hook,
 		static function ( $translation, $text, $context, $domain = null ) {
@@ -64,7 +64,7 @@ foreach ( array( 'gettext', 'gettext_with_context' ) as $solo_qa_hook ) {
 	);
 }
 
-foreach ( array( 'ngettext', 'ngettext_with_context' ) as $solo_qa_hook ) {
+foreach ( [ 'ngettext', 'ngettext_with_context' ] as $solo_qa_hook ) {
 	add_filter(
 		$solo_qa_hook,
 		static function ( $translation, $single, $plural, $number, $context, $domain = null ) {
@@ -84,13 +84,13 @@ add_filter(
 			return $translations;
 		}
 		$pot      = (string) file_get_contents( WP_PLUGIN_DIR . '/solo-booking/languages/solo-booking.pot' );
-		$messages = array(
-			'' => array(
+		$messages = [
+			'' => [
 				'domain'       => 'messages',
 				'lang'         => 'de',
 				'plural-forms' => 'nplurals=2; plural=(n != 1);',
-			),
-		);
+			],
+		];
 		$unquote  = static function ( string $block ): string {
 			preg_match_all( '/"((?:[^"\\\\]|\\\\.)*)"/', $block, $m );
 			return stripcslashes( implode( '', $m[1] ) );
@@ -105,17 +105,17 @@ add_filter(
 			}
 			$key = preg_match( '/^msgctxt ((?:"(?:[^"\\\\]|\\\\.)*"\s*)+)/m', $entry, $ctx ) ? $unquote( $ctx[1] ) . "\u{0004}" . $msgid : $msgid;
 			if ( preg_match( '/^msgid_plural ((?:"(?:[^"\\\\]|\\\\.)*"\s*)+)/m', $entry, $plural ) ) {
-				$messages[ $key ] = array( solo_qa_pseudo( $msgid ), solo_qa_pseudo( $unquote( $plural[1] ) ) );
+				$messages[ $key ] = [ solo_qa_pseudo( $msgid ), solo_qa_pseudo( $unquote( $plural[1] ) ) ];
 			} else {
-				$messages[ $key ] = array( solo_qa_pseudo( $msgid ) );
+				$messages[ $key ] = [ solo_qa_pseudo( $msgid ) ];
 			}
 		}
 
 		return wp_json_encode(
-			array(
+			[
 				'domain'      => 'messages',
-				'locale_data' => array( 'messages' => $messages ),
-			)
+				'locale_data' => [ 'messages' => $messages ],
+			]
 		);
 	},
 	10,

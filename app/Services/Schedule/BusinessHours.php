@@ -18,7 +18,7 @@ use Techimium\SoloBooking\Core\Support\WallClock;
  */
 class BusinessHours {
 
-	private const DAYS = array( 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' );
+	private const DAYS = [ 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ];
 
 	private TimezoneService $tz;
 
@@ -29,13 +29,13 @@ class BusinessHours {
 	/** @return array<string, array<int, array{start: string, end: string}>> Local date => windows (`H:i`), empty when closed. */
 	public function windowsFor( Period $range ): array {
 		$sources = $this->sources( $range );
-		$weekly  = array();
+		$weekly  = [];
 
 		foreach ( $sources['weekly'] as $day => $ranges ) {
-			$weekly[ $day ] = array_map( static fn ( array $hours ) => array( self::minutes( $hours['start'] ), self::minutes( $hours['end'] ) ), $ranges );
+			$weekly[ $day ] = array_map( static fn ( array $hours ) => [ self::minutes( $hours['start'] ), self::minutes( $hours['end'] ) ], $ranges );
 		}
 
-		return $this->project( $range, $weekly, $sources, array() );
+		return $this->project( $range, $weekly, $sources, [] );
 	}
 
 	/**
@@ -59,12 +59,12 @@ class BusinessHours {
 	 * @param int[] $skip Saved exception ids to leave out.
 	 * @return array{weekly: array<string, array<int, array{start: string, end: string}>>, open: array<string, array<int, array{0: string, 1: string}>>, blocked: array<string, array<int, array{0: string, 1: string}>>}
 	 */
-	public function sources( Period $range, array $skip = array() ): array {
-		$sources = array(
+	public function sources( Period $range, array $skip = [] ): array {
+		$sources = [
 			'weekly'  => $this->weekly(),
-			'open'    => array(),
-			'blocked' => array(),
-		);
+			'open'    => [],
+			'blocked' => [],
+		];
 
 		foreach ( ScheduleException::overlapping( ...$range->bounds() )->get() as $exception ) {
 			if ( in_array( (int) $exception->id, $skip, true ) ) {
@@ -86,26 +86,26 @@ class BusinessHours {
 	private function project( Period $range, array $weekly, array $sources, array $staged ): array {
 		$open    = self::toMinutes( $sources['open'] );
 		$blocked = self::toMinutes( $sources['blocked'] );
-		$result  = array();
+		$result  = [];
 
 		foreach ( $staged as $entry ) {
 			if ( ExceptionType::OPEN === $entry['type'] ) {
-				$open[ $entry['date'] ][] = array( $entry['start'], $entry['end'] );
+				$open[ $entry['date'] ][] = [ $entry['start'], $entry['end'] ];
 			} else {
-				$blocked[ $entry['date'] ][] = array( $entry['start'], $entry['end'] );
+				$blocked[ $entry['date'] ][] = [ $entry['start'], $entry['end'] ];
 			}
 		}
 
 		foreach ( $range->days() as $date ) {
 			$weekday = self::DAYS[ (int) gmdate( 'w', (int) strtotime( $date . ' UTC' ) ) ];
-			$ranges  = isset( $open[ $date ] ) ? $open[ $date ] : ( $weekly[ $weekday ] ?? array() );
-			$windows = $this->subtract( $this->merge( $ranges ), $blocked[ $date ] ?? array() );
+			$ranges  = isset( $open[ $date ] ) ? $open[ $date ] : ( $weekly[ $weekday ] ?? [] );
+			$windows = $this->subtract( $this->merge( $ranges ), $blocked[ $date ] ?? [] );
 
 			$result[ $date ] = array_map(
-				static fn ( array $window ) => array(
+				static fn ( array $window ) => [
 					'start' => self::clock( $window[0] ),
 					'end'   => self::clock( $window[1] ),
-				),
+				],
 				$windows
 			);
 		}
@@ -116,21 +116,21 @@ class BusinessHours {
 	/** @return array<string, array<int, array{start: string, end: string}>> */
 	private function weekly(): array {
 		$stored = json_decode( (string) Option::get( 'availability' ), true );
-		$hours  = array();
+		$hours  = [];
 
 		foreach ( self::DAYS as $day ) {
-			$ranges = is_array( $stored ) ? ( $stored[ $day ] ?? array() ) : array(
-				array(
+			$ranges = is_array( $stored ) ? ( $stored[ $day ] ?? [] ) : [
+				[
 					'start' => '09:00:00',
 					'end'   => '21:00:00',
-				),
-			);
+				],
+			];
 
 			foreach ( (array) $ranges as $range ) {
-				$hours[ $day ][] = array(
+				$hours[ $day ][] = [
 					'start' => (string) $range['start'],
 					'end'   => (string) $range['end'],
-				);
+				];
 			}
 		}
 
@@ -140,7 +140,7 @@ class BusinessHours {
 	/** Per-date `H:i:s` pairs as minute pairs. */
 	private static function toMinutes( array $byDate ): array {
 		foreach ( $byDate as $date => $spans ) {
-			$byDate[ $date ] = array_map( static fn ( array $span ) => array( self::minutes( $span[0] ), self::minutes( $span[1] ) ), $spans );
+			$byDate[ $date ] = array_map( static fn ( array $span ) => [ self::minutes( $span[0] ), self::minutes( $span[1] ) ], $spans );
 		}
 
 		return $byDate;
@@ -148,7 +148,7 @@ class BusinessHours {
 
 	private function merge( array $ranges ): array {
 		usort( $ranges, static fn ( array $a, array $b ) => $a[0] <=> $b[0] );
-		$merged = array();
+		$merged = [];
 
 		foreach ( $ranges as $range ) {
 			$last = count( $merged ) - 1;
@@ -165,14 +165,14 @@ class BusinessHours {
 
 	private function subtract( array $windows, array $blocks ): array {
 		foreach ( $blocks as $block ) {
-			$next = array();
+			$next = [];
 
 			foreach ( $windows as $window ) {
 				if ( $block[0] > $window[0] ) {
-					$next[] = array( $window[0], min( $window[1], $block[0] ) );
+					$next[] = [ $window[0], min( $window[1], $block[0] ) ];
 				}
 				if ( $block[1] < $window[1] ) {
-					$next[] = array( max( $window[0], $block[1] ), $window[1] );
+					$next[] = [ max( $window[0], $block[1] ), $window[1] ];
 				}
 			}
 

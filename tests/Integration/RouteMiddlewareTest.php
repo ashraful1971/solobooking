@@ -12,7 +12,7 @@ use WP_REST_Request;
 
 class AllowMiddleware implements Middleware {
 
-	public static $calls = array();
+	public static $calls = [];
 
 	public function handle( $request ) {
 		self::$calls[] = 'allow';
@@ -35,7 +35,7 @@ class DenyMiddleware implements Middleware {
 	public function handle( $request ) {
 		AllowMiddleware::$calls[] = 'deny';
 
-		return new WP_Error( 'denied', 'No.', array( 'status' => 403 ) );
+		return new WP_Error( 'denied', 'No.', [ 'status' => 403 ] );
 	}
 }
 
@@ -47,7 +47,7 @@ class RouteMiddlewareTest extends IntegrationTestCase {
 			$route->middleware( $middleware );
 		}
 
-		$resolver = new ReflectionMethod( $route, 'resolve_middleware' );
+		$resolver = new ReflectionMethod( $route, 'resolveMiddleware' );
 		$resolver->setAccessible( true );
 
 		return $resolver->invoke( $route );
@@ -55,7 +55,7 @@ class RouteMiddlewareTest extends IntegrationTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		AllowMiddleware::$calls = array();
+		AllowMiddleware::$calls = [];
 	}
 
 	public function test_a_route_without_middleware_is_public(): void {
@@ -69,27 +69,27 @@ class RouteMiddlewareTest extends IntegrationTestCase {
 	}
 
 	public function test_middleware_array_runs_in_order(): void {
-		$callback = $this->permission( array( AllowMiddleware::class, SecondAllowMiddleware::class ) );
+		$callback = $this->permission( [ AllowMiddleware::class, SecondAllowMiddleware::class ] );
 
 		$this->assertTrue( $callback( new WP_REST_Request( 'GET', '/x' ) ) );
-		$this->assertSame( array( 'allow', 'second' ), AllowMiddleware::$calls );
+		$this->assertSame( [ 'allow', 'second' ], AllowMiddleware::$calls );
 	}
 
 	public function test_the_first_failing_middleware_stops_the_chain_and_its_error_is_returned(): void {
-		$callback = $this->permission( array( AllowMiddleware::class, DenyMiddleware::class ) );
+		$callback = $this->permission( [ AllowMiddleware::class, DenyMiddleware::class ] );
 
 		$result = $callback( new WP_REST_Request( 'GET', '/x' ) );
 
 		$this->assertInstanceOf( WP_Error::class, $result );
-		$this->assertSame( array( 'allow', 'deny' ), AllowMiddleware::$calls );
+		$this->assertSame( [ 'allow', 'deny' ], AllowMiddleware::$calls );
 	}
 
 	public function test_a_failing_middleware_short_circuits_later_ones(): void {
-		$callback = $this->permission( array( DenyMiddleware::class, AllowMiddleware::class ) );
+		$callback = $this->permission( [ DenyMiddleware::class, AllowMiddleware::class ] );
 
 		$callback( new WP_REST_Request( 'GET', '/x' ) );
 
-		$this->assertSame( array( 'deny' ), AllowMiddleware::$calls );
+		$this->assertSame( [ 'deny' ], AllowMiddleware::$calls );
 	}
 
 	public function test_a_missing_middleware_class_is_reported_when_the_route_is_registered(): void {

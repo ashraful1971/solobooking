@@ -17,14 +17,14 @@ class SendBookingReminders extends Hook {
 
 	public function __construct() {
 		// Plugin updates do not re-activate, so the event is ensured on every request.
-		add_action( 'init', array( self::class, 'schedule' ) );
+		add_action( 'init', [ self::class, 'schedule' ] );
 	}
 
-	public function get_name() {
+	public function getName() {
 		return self::CRON_HOOK;
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 

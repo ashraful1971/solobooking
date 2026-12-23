@@ -33,7 +33,7 @@ switch ( $action ) {
 	case 'seed':
 		$type    = BookingType::offered()->first();
 		$booking = app( BookingService::class )->createFromAdmin(
-			array(
+			[
 				'booking_type_id' => $type->id,
 				'name'            => 'E2E Seeded',
 				'phone'           => '5550100',
@@ -41,9 +41,9 @@ switch ( $action ) {
 				'date'            => $args[2],
 				'start_time'      => $args[3],
 				'payment_status'  => isset( $args[4] ) && 'paid' === $args[4] ? 'paid' : 'unpaid',
-			)
+			]
 		);
-		$out     = array( 'id' => $booking->id, 'manage_url' => app( ManageLinks::class )->url( $booking ) );
+		$out     = [ 'id' => $booking->id, 'manage_url' => app( ManageLinks::class )->url( $booking ) ];
 		break;
 
 	case 'seed-at':
@@ -51,18 +51,18 @@ switch ( $action ) {
 		$start   = new DateTimeImmutable( '@' . ( time() + (int) $args[2] * 60 ), new DateTimeZone( 'UTC' ) );
 		$end     = $start->modify( '+' . (int) $type->duration . ' minutes' );
 		$payment = null;
-		if ( in_array( $args[3] ?? '-', array( 'cash', 'paid' ), true ) ) {
+		if ( in_array( $args[3] ?? '-', [ 'cash', 'paid' ], true ) ) {
 			$payment = Payment::create(
-				array(
+				[
 					'amount' => 1000,
 					'method' => 'cash' === $args[3] ? PaymentMethod::CASH : PaymentMethod::STRIPE,
 					'status' => 'cash' === $args[3] ? PaymentStatus::PENDING : PaymentStatus::COMPLETED,
 					'paid_at' => 'cash' === $args[3] ? null : gmdate( 'Y-m-d H:i:s' ),
-				)
+				]
 			);
 		}
 		$booking = Booking::create(
-			array(
+			[
 				'booking_type_id' => $type->id,
 				'payment_id'      => $payment ? $payment->id : null,
 				'name'            => isset( $args[5] ) ? $args[5] : 'E2E Seeded',
@@ -76,14 +76,14 @@ switch ( $action ) {
 				'end_utc'         => $end->format( 'Y-m-d H:i:s' ),
 				'business_tz'     => 'UTC',
 				'status'          => isset( $args[4] ) && '-' !== $args[4] ? $args[4] : BookingStatus::APPROVED,
-			)
+			]
 		);
 		app( SlotService::class )->flushCache();
-		$out = array( 'id' => $booking->id );
+		$out = [ 'id' => $booking->id ];
 		break;
 
 	case 'seed-client':
-		$options = json_decode( $args[3] ?? '{}', true ) ?: array();
+		$options = json_decode( $args[3] ?? '{}', true ) ?: [];
 		$type    = isset( $options['service'] )
 			? BookingType::query()->where( 'name', $options['service'] )->first()
 			: BookingType::offered()->first();
@@ -91,14 +91,14 @@ switch ( $action ) {
 		$end     = $start->modify( '+' . (int) $type->duration . ' minutes' );
 		$paid    = (int) ( $options['paid'] ?? 0 );
 		$payment = $paid > 0 ? Payment::create(
-			array(
+			[
 				'amount' => $paid,
 				'method' => PaymentMethod::STRIPE,
 				'status' => PaymentStatus::COMPLETED,
-			)
+			]
 		) : null;
 		$booking = Booking::create(
-			array(
+			[
 				'booking_type_id' => $type->id,
 				'payment_id'      => $payment ? $payment->id : null,
 				'name'            => $options['name'] ?? 'E2E Seeded',
@@ -113,19 +113,19 @@ switch ( $action ) {
 				'end_utc'         => $end->format( 'Y-m-d H:i:s' ),
 				'business_tz'     => 'UTC',
 				'status'          => $options['status'] ?? BookingStatus::APPROVED,
-			)
+			]
 		);
 		app( SlotService::class )->flushCache();
-		$out = array( 'id' => $booking->id, 'booking_type_id' => $type->id );
+		$out = [ 'id' => $booking->id, 'booking_type_id' => $type->id ];
 		break;
 
 	case 'find':
 		$booking = $byEmail( $args[1] );
-		$out     = $booking ? array( 'id' => $booking->id, 'status' => $booking->status, 'payment_id' => $booking->payment_id, 'start_local' => $booking->start_local ) : null;
+		$out     = $booking ? [ 'id' => $booking->id, 'status' => $booking->status, 'payment_id' => $booking->payment_id, 'start_local' => $booking->start_local ] : null;
 		break;
 
 	case 'manage-url':
-		$out = array( 'manage_url' => app( ManageLinks::class )->url( $byEmail( $args[1] ) ) );
+		$out = [ 'manage_url' => app( ManageLinks::class )->url( $byEmail( $args[1] ) ) ];
 		break;
 
 	case 'purge':
@@ -138,7 +138,7 @@ switch ( $action ) {
 			}
 		}
 		app( SlotService::class )->flushCache();
-		$out = array( 'purged' => count( $ids ) );
+		$out = [ 'purged' => count( $ids ) ];
 		break;
 
 	case 'clear-limits':
@@ -149,7 +149,7 @@ switch ( $action ) {
 				$wpdb->esc_like( '_transient_timeout_sb_rate_' ) . '%'
 			)
 		);
-		$out = array( 'cleared' => true );
+		$out = [ 'cleared' => true ];
 		break;
 
 	default:

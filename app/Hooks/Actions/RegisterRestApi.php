@@ -11,16 +11,16 @@ use Techimium\SoloBooking\Core\WordPress\Hook;
 
 class RegisterRestApi extends Hook {
 
-	public function get_name() {
+	public function getName() {
 		return 'rest_api_init';
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 
 	public function handle( ...$args ) {
-		$routes = Route::get_routes();
+		$routes = Route::getRoutes();
 
 		foreach ( $routes as $route ) {
 			$route->register();

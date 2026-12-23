@@ -14,15 +14,15 @@ class Clients extends Menu {
 		return static::SUB_MENU;
 	}
 
-	public function parent_slug(): ?string {
+	public function parentSlug(): ?string {
 		return 'solo-booking';
 	}
 
-	public function page_title(): string {
+	public function pageTitle(): string {
 		return __( 'Clients', 'solo-booking' );
 	}
 
-	public function menu_title(): string {
+	public function menuTitle(): string {
 		return __( 'Clients', 'solo-booking' );
 	}
 
@@ -30,7 +30,7 @@ class Clients extends Menu {
 		return 'manage_options';
 	}
 
-	public function menu_slug(): string {
+	public function menuSlug(): string {
 		return 'solo-booking#/clients';
 	}
 }

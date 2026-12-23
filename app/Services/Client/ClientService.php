@@ -35,11 +35,11 @@ class ClientService {
 		$page = $this->directory( $params, $now )->paginate( $params['page'], $params['per_page'] );
 
 		$page['results'] = $this->rows( $page['results'] );
-		$page['meta']    = array(
+		$page['meta']    = [
 			'clients'   => Booking::query()->clients( $now )->count(),
 			'returning' => Booking::query()->clients( $now )->returning()->count(),
 			'today'     => $this->today(),
-		);
+		];
 
 		return $page;
 	}
@@ -51,15 +51,15 @@ class ClientService {
 	 */
 	public function rows( array $groups ): array {
 		$ids    = array_map( static fn ( $group ) => (int) $group->latest_id, $groups );
-		$latest = array();
+		$latest = [];
 
 		if ( ! empty( $ids ) ) {
-			foreach ( Booking::query()->where_in( 'id', $ids )->get() as $booking ) {
+			foreach ( Booking::query()->whereIn( 'id', $ids )->get() as $booking ) {
 				$latest[ $booking->id ] = $booking;
 			}
 		}
 
-		$rows = array();
+		$rows = [];
 		foreach ( $groups as $group ) {
 			$booking = $latest[ (int) $group->latest_id ] ?? null;
 
@@ -74,18 +74,18 @@ class ClientService {
 	/** @throws ModelNotFoundException When the email has no non-expired booking. */
 	public function profile( string $email ): array {
 		$now   = gmdate( 'Y-m-d H:i:s' );
-		$group = Booking::query()->clients( $now )->where_lower( 'email', $email )->first();
+		$group = Booking::query()->clients( $now )->whereLower( 'email', $email )->first();
 
 		if ( null === $group ) {
 			throw new ModelNotFoundException( esc_html__( 'Client not found.', 'solo-booking' ) );
 		}
 
 		$bookings = Booking::query()
-			->where_lower( 'email', $email )
+			->whereLower( 'email', $email )
 			->notExpired()
-			->with( array( 'payment', 'bookingType' ) )
-			->order_by( 'start_utc', 'DESC' )
-			->order_by( 'id', 'DESC' )
+			->with( [ 'payment', 'bookingType' ] )
+			->orderBy( 'start_utc', 'DESC' )
+			->orderBy( 'id', 'DESC' )
 			->limit( self::HISTORY_LIMIT + 1 )
 			->get();
 
@@ -93,30 +93,30 @@ class ClientService {
 		$bookings  = array_slice( $bookings, 0, self::HISTORY_LIMIT );
 		$newest    = Booking::query()->find( (int) $group->latest_id );
 
-		return array(
+		return [
 			'client'    => array_merge(
 				$this->row( $group, $newest ?? $bookings[0] ),
-				array(
+				[
 					'first_booking'          => $group->first_booking,
 					'rebook_booking_type_id' => $this->rebookTypeId( $bookings, $now ),
-				)
+				]
 			),
 			'bookings'  => array_map(
 				static fn ( Booking $booking ) => array_merge(
 					$booking->toArray(),
-					array(
+					[
 						'service_name' => $booking->bookingType
 							? $booking->bookingType->name
 							/* translators: %d: service id, shown when the service no longer exists */
 							: sprintf( __( 'Service #%d', 'solo-booking' ), $booking->booking_type_id ),
 						'upcoming'     => BookingStatus::holdsSlot( $booking->status ) && $booking->start_utc >= $now,
-					)
+					]
 				),
 				$bookings
 			),
 			'truncated' => $truncated,
 			'today'     => $this->today(),
-		);
+		];
 	}
 
 	/**
@@ -150,7 +150,7 @@ class ClientService {
 	}
 
 	private function row( Booking $group, Booking $newest ): array {
-		return array(
+		return [
 			'name'           => $newest->name,
 			'email'          => $newest->email,
 			'phone'          => '' === (string) $newest->phone ? null : $newest->phone,
@@ -159,7 +159,7 @@ class ClientService {
 			'returning'      => (int) $group->confirmed_count >= 2,
 			'last_booking'   => $group->last_booking,
 			'next_booking'   => $group->next_booking,
-		);
+		];
 	}
 
 	private function today(): string {

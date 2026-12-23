@@ -11,7 +11,7 @@ use Techimium\SoloBooking\Core\Contracts\Action;
 
 class SeedDefaultOptions implements Action {
 
-	private const DEFAULTS = array(
+	private const DEFAULTS = [
 		'business_timezone'     => '',
 		'timezone_mode'         => 'business',
 		'currency'              => 'USD',
@@ -22,17 +22,17 @@ class SeedDefaultOptions implements Action {
 		'reminder_hours'        => '24',
 		'allow_customer_cancel' => '1',
 		'cancel_cutoff_hours'   => '24',
-	);
+	];
 
 	public function handle() {
 		foreach ( self::DEFAULTS as $name => $value ) {
 			if ( Option::get( $name ) === null ) {
 				$actual = $name === 'business_timezone' ? wp_timezone_string() : $value;
 				Option::query()->create(
-					array(
+					[
 						'name'  => $name,
 						'value' => $actual,
-					)
+					]
 				);
 			}
 		}

@@ -21,12 +21,12 @@ class BookingTypeController {
 		$this->bookingTypes = $bookingTypes;
 	}
 
-	public function all_booking_types( Request $request ): Response {
+	public function allBookingTypes( Request $request ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => BookingType::offered()->all(),
-			),
+			],
 			Response::OK
 		);
 	}
@@ -37,15 +37,15 @@ class BookingTypeController {
 		$page = BookingType::query()
 			->status( $list['status'] )
 			->matching( $list['search'] )
-			->with_count( 'bookings' )
-			->sort_by( $list['sort'], $list['direction'] )
+			->withCount( 'bookings' )
+			->sortBy( $list['sort'], $list['direction'] )
 			->paginate( $list['page'], $list['per_page'] );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => array_merge( $page, $this->bookingTypes->listContext() ),
-			),
+			],
 			Response::OK
 		);
 	}
@@ -54,21 +54,21 @@ class BookingTypeController {
 		$data = ( new BookingTypeRequest() )->validate( $request->get_body() );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Service has been created', 'solo-booking' ),
 				'data'    => $this->bookingTypes->create( $data ),
-			),
+			],
 			Response::CREATED
 		);
 	}
 
 	public function show( Request $request ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => BookingType::findOrFail( (int) $request->id ),
-			),
+			],
 			Response::OK
 		);
 	}
@@ -77,11 +77,11 @@ class BookingTypeController {
 		$data = ( new BookingTypeRequest() )->validate( $request->get_body() );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Service has been updated', 'solo-booking' ),
 				'data'    => $this->bookingTypes->update( (int) $request->id, $data ),
-			),
+			],
 			Response::OK
 		);
 	}
@@ -90,13 +90,13 @@ class BookingTypeController {
 		$archived = $this->bookingTypes->delete( (int) $request->id );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => $archived
 					? __( 'Service archived — it has existing bookings.', 'solo-booking' )
 					: __( 'Service has been deleted', 'solo-booking' ),
-				'data'    => array( 'archived' => $archived ),
-			),
+				'data'    => [ 'archived' => $archived ],
+			],
 			Response::OK
 		);
 	}

@@ -27,35 +27,35 @@ class Application extends Container {
 	 *
 	 * @var array<string>
 	 */
-	protected array $hooks = array();
+	protected array $hooks = [];
 
 	/**
 	 * Shortcodes
 	 *
 	 * @var array<string>
 	 */
-	protected array $shortcodes = array();
+	protected array $shortcodes = [];
 
 	/**
 	 * Migrations
 	 *
 	 * @var array<string>
 	 */
-	protected array $migrations = array();
+	protected array $migrations = [];
 
 	/**
 	 * Activation actions
 	 *
 	 * @var array<string>
 	 */
-	protected array $activation_actions = array();
+	protected array $activationActions = [];
 
 	/**
 	 * Deactivation actions
 	 *
 	 * @var array<string>
 	 */
-	protected array $deactivation_actions = array();
+	protected array $deactivationActions = [];
 
 	/**
 	 * Constructor.
@@ -89,15 +89,15 @@ class Application extends Container {
 	 */
 	public function boot() {
 		// Uninstall is handled by uninstall.php, which runs without booting the plugin.
-		register_activation_hook( SOLO_BOOKING_PLUGIN_FILE, array( $this, 'activate' ) );
-		register_deactivation_hook( SOLO_BOOKING_PLUGIN_FILE, array( $this, 'deactivate' ) );
+		register_activation_hook( SOLO_BOOKING_PLUGIN_FILE, [ $this, 'activate' ] );
+		register_deactivation_hook( SOLO_BOOKING_PLUGIN_FILE, [ $this, 'deactivate' ] );
 
 		// Migrations otherwise only run on activation, so a code update that adds a
 		// table (e.g. schedule exceptions) would never create it on existing sites.
-		add_action( 'plugins_loaded', array( $this, 'maybe_upgrade' ) );
+		add_action( 'plugins_loaded', [ $this, 'maybeUpgrade' ] );
 
-		$this->register_hooks();
-		$this->register_shortcodes();
+		$this->registerHooks();
+		$this->registerShortcodes();
 	}
 
 	/**
@@ -106,8 +106,8 @@ class Application extends Container {
 	 * @return void
 	 */
 	public function activate() {
-		$this->run_migrations();
-		$this->run_activation_actions();
+		$this->runMigrations();
+		$this->runActivationActions();
 		update_option( 'sb_db_version', SOLO_BOOKING_VERSION );
 	}
 
@@ -119,13 +119,13 @@ class Application extends Container {
 	 *
 	 * @return void
 	 */
-	public function maybe_upgrade() {
+	public function maybeUpgrade() {
 		if ( get_option( 'sb_db_version' ) === SOLO_BOOKING_VERSION ) {
 			return;
 		}
 
 		try {
-			$this->run_migrations();
+			$this->runMigrations();
 			update_option( 'sb_db_version', SOLO_BOOKING_VERSION );
 		} catch ( \Throwable $e ) {
 			Log::error( 'Solo Booking upgrade failed: ' . $e->getMessage() );
@@ -138,7 +138,7 @@ class Application extends Container {
 	 * @return void
 	 */
 	public function deactivate() {
-		$this->run_deactivation_actions();
+		$this->runDeactivationActions();
 	}
 
 	/**
@@ -147,7 +147,7 @@ class Application extends Container {
 	 * @param string[] $migrations
 	 * @return self
 	 */
-	public function with_migrations( $migrations ) {
+	public function withMigrations( $migrations ) {
 		$this->migrations = $migrations;
 
 		return $this;
@@ -156,11 +156,11 @@ class Application extends Container {
 	/**
 	 * Set the activation actions
 	 *
-	 * @param string[] $activation_actions
+	 * @param string[] $activationActions
 	 * @return self
 	 */
-	public function with_activation_actions( array $activation_actions ) {
-		$this->activation_actions = $activation_actions;
+	public function withActivationActions( array $activationActions ) {
+		$this->activationActions = $activationActions;
 
 		return $this;
 	}
@@ -168,11 +168,11 @@ class Application extends Container {
 	/**
 	 * Set the deactivation actions
 	 *
-	 * @param string[] $deactivation_actions
+	 * @param string[] $deactivationActions
 	 * @return self
 	 */
-	public function with_deactivation_actions( array $deactivation_actions ) {
-		$this->deactivation_actions = $deactivation_actions;
+	public function withDeactivationActions( array $deactivationActions ) {
+		$this->deactivationActions = $deactivationActions;
 
 		return $this;
 	}
@@ -180,12 +180,12 @@ class Application extends Container {
 	/**
 	 * Set hooks
 	 *
-	 * @param array $hook_subscribers
+	 * @param array $hookSubscribers
 	 * @return self
 	 * @since 3.0.0
 	 */
-	public function with_hooks( array $hook_subscribers ) {
-		$this->hooks = $hook_subscribers;
+	public function withHooks( array $hookSubscribers ) {
+		$this->hooks = $hookSubscribers;
 
 		return $this;
 	}
@@ -197,7 +197,7 @@ class Application extends Container {
 	 * @return self
 	 * @since 3.0.0
 	 */
-	public function with_shortcodes( array $shortcodes ) {
+	public function withShortcodes( array $shortcodes ) {
 		$this->shortcodes = $shortcodes;
 
 		return $this;
@@ -213,7 +213,7 @@ class Application extends Container {
 	 * @return void
 	 * @throws Exception
 	 */
-	protected function run_migrations() {
+	protected function runMigrations() {
 		foreach ( $this->migrations as $migration ) {
 			if ( ! class_exists( $migration ) ) {
 				/* translators: %s = migration class name */
@@ -242,7 +242,7 @@ class Application extends Container {
 	 * @return void
 	 * @throws Exception
 	 */
-	protected function run_actions( array $actions ) {
+	protected function runActions( array $actions ) {
 		if ( empty( $actions ) ) {
 			return;
 		}
@@ -269,8 +269,8 @@ class Application extends Container {
 	 * @return void
 	 * @throws Exception
 	 */
-	protected function run_activation_actions() {
-		$this->run_actions( $this->activation_actions );
+	protected function runActivationActions() {
+		$this->runActions( $this->activationActions );
 	}
 
 	/**
@@ -279,8 +279,8 @@ class Application extends Container {
 	 * @return void
 	 * @throws Exception
 	 */
-	protected function run_deactivation_actions() {
-		$this->run_actions( $this->deactivation_actions );
+	protected function runDeactivationActions() {
+		$this->runActions( $this->deactivationActions );
 	}
 
 	/**
@@ -289,7 +289,7 @@ class Application extends Container {
 	 * @return $this
 	 * @throws Exception
 	 */
-	public function register_shortcodes() {
+	public function registerShortcodes() {
 		foreach ( $this->shortcodes as $shortcode ) {
 			if ( ! class_exists( $shortcode ) ) {
 				/* translators: %s = shortcode class name */
@@ -302,41 +302,41 @@ class Application extends Container {
 				throw new Exception( esc_html__( 'Class must extend Shortcode.', 'solo-booking' ) );
 			}
 
-			add_shortcode( $instance->get_name(), array( $instance, 'callback' ) );
+			add_shortcode( $instance->getName(), [ $instance, 'callback' ] );
 		}
 
 		return $this;
 	}
 
-	public function register_hooks() {
+	public function registerHooks() {
 		foreach ( $this->hooks as $hook ) {
 			if ( ! class_exists( $hook ) ) {
 				/* translators: %s = hook class name */
 				throw new Exception( esc_html( sprintf( __( 'Hook class %s not found', 'solo-booking' ), $hook ) ) );
 			}
 
-			$hook_instance = new $hook();
+			$hookInstance = new $hook();
 
-			if ( ! $hook_instance instanceof Hook ) {
+			if ( ! $hookInstance instanceof Hook ) {
 				/* translators: 1: hook class name, 2: base hook class name */
 				throw new Exception( esc_html( sprintf( __( 'Hook class %1$s must extend %2$s', 'solo-booking' ), $hook, Hook::class ) ) );
 			}
 
-			switch ( $hook_instance->get_type() ) {
+			switch ( $hookInstance->getType() ) {
 				case Hook::ACTION:
 					add_action(
-						$hook_instance->get_name(),
-						array( $hook_instance, 'handle' ),
-						$hook_instance->get_priority(),
-						$hook_instance->get_args_count(),
+						$hookInstance->getName(),
+						[ $hookInstance, 'handle' ],
+						$hookInstance->getPriority(),
+						$hookInstance->getArgsCount(),
 					);
 					break;
 				case Hook::FILTER:
 					add_filter(
-						$hook_instance->get_name(),
-						array( $hook_instance, 'handle' ),
-						$hook_instance->get_priority(),
-						$hook_instance->get_args_count(),
+						$hookInstance->getName(),
+						[ $hookInstance, 'handle' ],
+						$hookInstance->getPriority(),
+						$hookInstance->getArgsCount(),
 					);
 					break;
 				default:

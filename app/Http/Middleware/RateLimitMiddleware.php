@@ -36,7 +36,7 @@ class RateLimitMiddleware implements Middleware {
 			return new WP_Error(
 				'too_many_requests',
 				esc_html__( 'Too many requests. Please try again later.', 'solo-booking' ),
-				array( 'status' => 429 ),
+				[ 'status' => 429 ],
 			);
 		}
 

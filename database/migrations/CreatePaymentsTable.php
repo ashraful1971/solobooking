@@ -10,16 +10,16 @@ use Techimium\SoloBooking\Core\Database\Migration;
 
 class CreatePaymentsTable extends Migration {
 
-	protected string $table_name = 'sb_payments';
+	protected string $tableName = 'sb_payments';
 
 	public function up(): void {
 		global $wpdb;
 
-		$charset_collate = $wpdb->get_charset_collate();
-		$table_name      = $this->get_table_name();
+		$charsetCollate = $wpdb->get_charset_collate();
+		$tableName      = $this->getTableName();
 
 		// transaction_id is nullable — cash payments have no gateway transaction.
-		$sql = "CREATE TABLE $table_name (
+		$sql = "CREATE TABLE $tableName (
             `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
             `amount` bigint NOT NULL DEFAULT 0,
             `method` varchar(50) NOT NULL,
@@ -34,12 +34,12 @@ class CreatePaymentsTable extends Migration {
             KEY `idx_status` (`status`),
             KEY `idx_paid_at` (`paid_at`),
             UNIQUE KEY `uq_transaction_id` (`transaction_id`)
-        ) ENGINE=InnoDB $charset_collate;";
+        ) ENGINE=InnoDB $charsetCollate;";
 
-		$this->add_table( $sql );
+		$this->addTable( $sql );
 	}
 
 	public function down(): void {
-		$this->drop_table( $this->get_table_name() );
+		$this->dropTable( $this->getTableName() );
 	}
 }

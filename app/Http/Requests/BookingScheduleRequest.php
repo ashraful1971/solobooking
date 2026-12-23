@@ -13,17 +13,17 @@ use Techimium\SoloBooking\Core\Http\FormRequest;
 class BookingScheduleRequest extends FormRequest {
 
 	public function labels(): array {
-		return array(
+		return [
 			'from' => __( 'From', 'solo-booking' ),
 			'to'   => __( 'To', 'solo-booking' ),
-		);
+		];
 	}
 
 	public function rules(): array {
-		return array(
-			'from' => array( 'required', 'date' ),
-			'to'   => array( 'required', 'date' ),
-		);
+		return [
+			'from' => [ 'required', 'date' ],
+			'to'   => [ 'required', 'date' ],
+		];
 	}
 
 	/** @return array{from: string, to: string} */
@@ -40,9 +40,9 @@ class BookingScheduleRequest extends FormRequest {
 			throw new ValidationException( esc_html( sprintf( __( 'The schedule can cover at most %d days.', 'solo-booking' ), BookingScheduleService::MAX_DAYS ) ) );
 		}
 
-		return array(
+		return [
 			'from' => $valid['from'],
 			'to'   => $valid['to'],
-		);
+		];
 	}
 }

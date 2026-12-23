@@ -13,7 +13,7 @@ class AuthMiddleware implements Middleware {
 
 	public function handle( $request ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			return new WP_Error( 'rest_forbidden', esc_html__( 'You are not authorized for this action.', 'solo-booking' ), array( 'status' => 403 ) );
+			return new WP_Error( 'rest_forbidden', esc_html__( 'You are not authorized for this action.', 'solo-booking' ), [ 'status' => 403 ] );
 		}
 
 		return true;

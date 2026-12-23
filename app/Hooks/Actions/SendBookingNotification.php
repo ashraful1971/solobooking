@@ -18,22 +18,22 @@ use function Techimium\SoloBooking\app;
  */
 class SendBookingNotification extends Hook {
 
-	public function get_name() {
+	public function getName() {
 		return 'solo_booking/booking_created';
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 
-	public function get_args_count() {
+	public function getArgsCount() {
 		return 3;
 	}
 
 	public function handle( ...$args ): void {
 		$booking             = $args[0] ?? null;
 		$awaitingCardPayment = $args[1] ?? false;
-		$context             = $args[2] ?? array();
+		$context             = $args[2] ?? [];
 
 		if ( ! $booking || $awaitingCardPayment ) {
 			return;

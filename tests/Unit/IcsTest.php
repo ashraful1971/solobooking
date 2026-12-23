@@ -10,12 +10,12 @@ use Techimium\SoloBooking\App\Support\Ics;
 class IcsTest extends TestCase {
 
 	private function booking(): object {
-		return (object) array(
+		return (object) [
 			'id'        => 42,
 			'name'      => 'Jane Doe',
 			'start_utc' => '2026-06-20 14:30:00',
 			'end_utc'   => '2026-06-20 15:00:00',
-		);
+		];
 	}
 
 	public function test_it_builds_a_valid_vevent(): void {

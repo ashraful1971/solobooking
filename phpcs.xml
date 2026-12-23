@@ -8,6 +8,7 @@
     <file>routes/</file>
     <file>config/</file>
     <file>solo-booking.php</file>
+    <file>uninstall.php</file>
 
     <exclude-pattern>*/vendor/*</exclude-pattern>
     <exclude-pattern>*/node_modules/*</exclude-pattern>
@@ -43,6 +44,9 @@
         <exclude name="Squiz.Commenting.InlineComment"/>
         <exclude name="Generic.Commenting.DocComment"/>
 
+        <!-- [] is the only array syntax (enforced below) -->
+        <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+
         <!-- Yoda conditions are optional and impede readability -->
         <exclude name="WordPress.PHP.YodaConditions"/>
 
@@ -58,6 +62,8 @@
         <!-- Framework patterns (hooks, interfaces) legitimately have unused params -->
         <exclude name="Generic.CodeAnalysis.UnusedFunctionParameter"/>
     </rule>
+
+    <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
 
     <!-- Every file must declare strict types -->
     <rule ref="Generic.PHP.RequireStrictTypes"/>

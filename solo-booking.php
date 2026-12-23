@@ -81,36 +81,36 @@ define( 'SOLO_BOOKING_WORKING_DIRECTORY', dirname( SOLO_BOOKING_PLUGIN_FILE ) );
 define( 'SOLO_BOOKING_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SOLO_BOOKING_PLUGIN_URL', plugins_url( '', __FILE__ ) );
 
-View::set_plugin_path( __DIR__ . '/resources/views' );
-View::set_theme_path( get_stylesheet_directory() . '/solo-booking' );
+View::setPluginPath( __DIR__ . '/resources/views' );
+View::setThemePath( get_stylesheet_directory() . '/solo-booking' );
 
 
 // App Class
 Application::getInstance()
-	->with_activation_actions(
-		array(
+	->withActivationActions(
+		[
 			SeedDefaultOptions::class,
 			ScheduleCronJobs::class,
-		)
+		]
 	)
-	->with_deactivation_actions(
-		array(
+	->withDeactivationActions(
+		[
 			FlushRewriteRules::class,
 			UnscheduleCronJobs::class,
-		)
+		]
 	)
-	->with_migrations(
-		array(
+	->withMigrations(
+		[
 			// Bookings come last: their foreign keys point at booking types and payments.
 			CreateBookingTypesTable::class,
 			CreatePaymentsTable::class,
 			CreateOptionsTable::class,
 			CreateScheduleExceptionsTable::class,
 			CreateBookingsTable::class,
-		)
+		]
 	)
-	->with_hooks(
-		array(
+	->withHooks(
+		[
 			RegisterAdminMenu::class,
 			RegisterRestApi::class,
 			EnqueueScriptsAdmin::class,
@@ -124,11 +124,11 @@ Application::getInstance()
 			SendPaymentConflictNotification::class,
 			RegisterPrivacyHooks::class,
 			RegisterBlocks::class,
-		)
+		]
 	)
-	->with_shortcodes(
-		array(
+	->withShortcodes(
+		[
 			BookingForm::class,
-		)
+		]
 	)
 	->boot();

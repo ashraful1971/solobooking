@@ -14,11 +14,11 @@ class Root extends Menu {
 		return static::MAIN_MENU;
 	}
 
-	public function page_title(): string {
+	public function pageTitle(): string {
 		return __( 'Solo Booking', 'solo-booking' );
 	}
 
-	public function menu_title(): string {
+	public function menuTitle(): string {
 		return __( 'Solo Booking', 'solo-booking' );
 	}
 
@@ -26,7 +26,7 @@ class Root extends Menu {
 		return 'manage_options';
 	}
 
-	public function menu_slug(): string {
+	public function menuSlug(): string {
 		return 'solo-booking';
 	}
 

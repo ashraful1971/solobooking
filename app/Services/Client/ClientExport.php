@@ -27,7 +27,7 @@ class ClientExport {
 	 * @return array{filename: string, csv: string, count: int}
 	 */
 	public function csv( array $params ): array {
-		$rows = array();
+		$rows = [];
 
 		// One pass over the grouped query (OFFSET paging re-groups the table per chunk), then
 		// the newest records' contact details in batches.
@@ -35,7 +35,7 @@ class ClientExport {
 
 		foreach ( array_chunk( $groups, self::CHUNK ) as $batch ) {
 			foreach ( $this->clients->rows( $batch ) as $client ) {
-				$rows[] = array(
+				$rows[] = [
 					$client['name'],
 					$client['email'],
 					$client['phone'],
@@ -43,15 +43,15 @@ class ClientExport {
 					$this->date( $client['last_booking'] ),
 					$this->date( $client['next_booking'] ),
 					Money::toDecimal( $client['total_paid'] ),
-				);
+				];
 			}
 		}
 
-		return array(
+		return [
 			'filename' => 'solo-booking-clients-' . gmdate( 'Y-m-d' ) . '.csv',
 			'csv'      => Csv::build( $this->header(), $rows ),
 			'count'    => count( $rows ),
-		);
+		];
 	}
 
 	private function date( ?string $local ): string {
@@ -60,7 +60,7 @@ class ClientExport {
 
 	/** @return string[] */
 	private function header(): array {
-		return array(
+		return [
 			__( 'Client', 'solo-booking' ),
 			__( 'Email', 'solo-booking' ),
 			__( 'Phone', 'solo-booking' ),
@@ -69,6 +69,6 @@ class ClientExport {
 			__( 'Next booking', 'solo-booking' ),
 			/* translators: %s: currency code, e.g. USD */
 			sprintf( __( 'Total paid (%s)', 'solo-booking' ), BusinessProfile::currency() ),
-		);
+		];
 	}
 }

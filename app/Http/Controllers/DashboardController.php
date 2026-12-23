@@ -42,10 +42,10 @@ class DashboardController {
 
 	private function respond( array $data ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $data,
-			),
+			],
 			Response::OK
 		);
 	}

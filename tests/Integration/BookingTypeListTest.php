@@ -13,14 +13,14 @@ use Techimium\SoloBooking\App\Support\TileColor;
 class BookingTypeListTest extends IntegrationTestCase {
 
 	private function type( string $name, bool $active = true ): BookingType {
-		return $this->createBookingType( array( 'name' => $name, 'active' => $active ? 1 : 0 ) );
+		return $this->createBookingType( [ 'name' => $name, 'active' => $active ? 1 : 0 ] );
 	}
 
 	private function booking( BookingType $type, string $status ): void {
 		$date = gmdate( 'Y-m-d', strtotime( '+3 days' ) );
 
 		Booking::create(
-			array(
+			[
 				'booking_type_id' => $type->id,
 				'name'            => 'Ana',
 				'phone'           => '555-0100',
@@ -33,21 +33,21 @@ class BookingTypeListTest extends IntegrationTestCase {
 				'amount'          => 5000,
 				'paid_amount'     => 0,
 				'status'          => $status,
-			)
+			]
 		);
 	}
 
-	private function list( array $query = array() ): array {
+	private function list( array $query = [] ): array {
 		$this->actAsAdmin();
 
 		return $this->dispatch( 'GET', '/booking_types', $query )->get_data()['data'];
 	}
 
 	public function test_the_list_needs_an_admin(): void {
-		$this->assertContains( $this->dispatch( 'GET', '/booking_types' )->get_status(), array( 401, 403 ) );
+		$this->assertContains( $this->dispatch( 'GET', '/booking_types' )->get_status(), [ 401, 403 ] );
 
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
-		$this->assertContains( $this->dispatch( 'GET', '/booking_types' )->get_status(), array( 401, 403 ) );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
+		$this->assertContains( $this->dispatch( 'GET', '/booking_types' )->get_status(), [ 401, 403 ] );
 	}
 
 	public function test_status_filters_before_pagination(): void {
@@ -58,13 +58,13 @@ class BookingTypeListTest extends IntegrationTestCase {
 			$this->type( "Hidden $n", false );
 		}
 
-		$data = $this->list( array( 'status' => 'hidden', 'per_page' => 2 ) );
+		$data = $this->list( [ 'status' => 'hidden', 'per_page' => 2 ] );
 
 		$this->assertCount( 2, $data['results'] );
 		$this->assertSame( 3, $data['total'] );
 		$this->assertTrue( $data['has_more'] );
-		$this->assertSame( array( false, false ), array_column( $data['results'], 'active' ) );
-		$last = $this->list( array( 'status' => 'active', 'per_page' => 4, 'page' => 3 ) );
+		$this->assertSame( [ false, false ], array_column( $data['results'], 'active' ) );
+		$last = $this->list( [ 'status' => 'active', 'per_page' => 4, 'page' => 3 ] );
 		$this->assertSame( 9, $last['total'] );
 		$this->assertCount( 1, $last['results'] );
 		$this->assertFalse( $last['has_more'] );
@@ -75,7 +75,7 @@ class BookingTypeListTest extends IntegrationTestCase {
 		$this->type( '100% focus' );
 		$this->type( '1000 focus' );
 
-		$data = $this->list( array( 'search' => '100%' ) );
+		$data = $this->list( [ 'search' => '100%' ] );
 
 		$this->assertSame( 1, $data['total'] );
 		$this->assertSame( '100% focus', $data['results'][0]['name'] );
@@ -86,27 +86,27 @@ class BookingTypeListTest extends IntegrationTestCase {
 		$second = $this->type( 'B' );
 		$third  = $this->type( 'C' );
 
-		$this->assertSame( array( $first->id, $second->id, $third->id ), array_column( $this->list()['results'], 'id' ) );
+		$this->assertSame( [ $first->id, $second->id, $third->id ], array_column( $this->list()['results'], 'id' ) );
 
-		$desc = $this->list( array( 'sort' => 'created', 'direction' => 'desc', 'per_page' => 2 ) );
-		$this->assertSame( array( $third->id, $second->id ), array_column( $desc['results'], 'id' ) );
-		$page2 = $this->list( array( 'sort' => 'created', 'direction' => 'desc', 'per_page' => 2, 'page' => 2 ) );
-		$this->assertSame( array( $first->id ), array_column( $page2['results'], 'id' ) );
+		$desc = $this->list( [ 'sort' => 'created', 'direction' => 'desc', 'per_page' => 2 ] );
+		$this->assertSame( [ $third->id, $second->id ], array_column( $desc['results'], 'id' ) );
+		$page2 = $this->list( [ 'sort' => 'created', 'direction' => 'desc', 'per_page' => 2, 'page' => 2 ] );
+		$this->assertSame( [ $first->id ], array_column( $page2['results'], 'id' ) );
 	}
 
 	public function test_defaults_and_caps(): void {
 		$this->type( 'A' );
 
 		$this->assertSame( 10, $this->list()['limit'] );
-		$this->assertSame( 100, $this->list( array( 'per_page' => 500 ) )['limit'] );
-		$this->assertSame( 10, $this->list( array( 'per_page' => 'abc' ) )['limit'] );
+		$this->assertSame( 100, $this->list( [ 'per_page' => 500 ] )['limit'] );
+		$this->assertSame( 10, $this->list( [ 'per_page' => 'abc' ] )['limit'] );
 	}
 
 	public function test_invalid_input_is_rejected(): void {
 		$this->actAsAdmin();
 
-		$this->assertSame( 422, $this->dispatch( 'GET', '/booking_types', array( 'status' => 'archived' ) )->get_status() );
-		$this->assertSame( 422, $this->dispatch( 'GET', '/booking_types', array( 'search' => str_repeat( 'x', 101 ) ) )->get_status() );
+		$this->assertSame( 422, $this->dispatch( 'GET', '/booking_types', [ 'status' => 'archived' ] )->get_status() );
+		$this->assertSame( 422, $this->dispatch( 'GET', '/booking_types', [ 'search' => str_repeat( 'x', 101 ) ] )->get_status() );
 	}
 
 	public function test_counts_ignore_filters_and_booking_count_includes_every_status(): void {
@@ -117,12 +117,12 @@ class BookingTypeListTest extends IntegrationTestCase {
 		$this->booking( $busy, BookingStatus::CANCELLED );
 		$this->booking( $busy, BookingStatus::EXPIRED );
 
-		$data = $this->list( array( 'status' => 'hidden', 'search' => 'zzz' ) );
+		$data = $this->list( [ 'status' => 'hidden', 'search' => 'zzz' ] );
 		$this->assertSame( 0, $data['total'] );
-		$this->assertSame( array( 'all' => 3, 'active' => 2, 'hidden' => 1 ), $data['counts'] );
+		$this->assertSame( [ 'all' => 3, 'active' => 2, 'hidden' => 1 ], $data['counts'] );
 
 		$rows = array_column( $this->list()['results'], 'bookings_count', 'name' );
-		$this->assertSame( array( 'Busy' => 3, 'Idle' => 0, 'Gone' => 0 ), $rows );
+		$this->assertSame( [ 'Busy' => 3, 'Idle' => 0, 'Gone' => 0 ], $rows );
 	}
 
 	public function test_context_reports_the_default_buffer_and_owner(): void {
@@ -130,7 +130,7 @@ class BookingTypeListTest extends IntegrationTestCase {
 		$this->setOption( 'name', 'Maya Bennett' );
 
 		$this->assertSame(
-			array( 'default_buffer' => 10, 'owner_name' => 'Maya Bennett' ),
+			[ 'default_buffer' => 10, 'owner_name' => 'Maya Bennett' ],
 			$this->list()['context']
 		);
 	}
@@ -154,9 +154,9 @@ class BookingTypeListTest extends IntegrationTestCase {
 
 	public function test_create_assigns_the_v8_colour_sequence_and_avoids_a_clash(): void {
 		$this->actAsAdmin();
-		$ids = array();
-		foreach ( array( 'Strategy', 'Discovery', 'Web', 'Portfolio', 'Brand' ) as $name ) {
-			$response = $this->dispatch( 'POST', '/booking_types', array( 'name' => $name, 'duration' => 30, 'price' => 0 ) );
+		$ids = [];
+		foreach ( [ 'Strategy', 'Discovery', 'Web', 'Portfolio', 'Brand' ] as $name ) {
+			$response = $this->dispatch( 'POST', '/booking_types', [ 'name' => $name, 'duration' => 30, 'price' => 0 ] );
 			$this->assertSame( 201, $response->get_status() );
 			$ids[ $name ] = $response->get_data()['data'];
 		}
@@ -165,23 +165,23 @@ class BookingTypeListTest extends IntegrationTestCase {
 		foreach ( array_values( $ids ) as $index => $row ) {
 			$this->assertContains( $row['tile_color'], TileColor::PALETTE );
 		}
-		$this->assertSame( TileColor::pick( $ids['Strategy']['id'], 'Strategy', array() ), $ids['Strategy']['tile_color'] );
+		$this->assertSame( TileColor::pick( $ids['Strategy']['id'], 'Strategy', [] ), $ids['Strategy']['tile_color'] );
 		$this->assertSame( TileColor::PALETTE[ $offset % 8 ], $ids['Strategy']['tile_color'] );
 
-		foreach ( array( 'Alpha', 'Bravo', 'Charlie' ) as $filler ) {
-			$this->dispatch( 'POST', '/booking_types', array( 'name' => $filler, 'duration' => 30, 'price' => 0 ) );
+		foreach ( [ 'Alpha', 'Bravo', 'Charlie' ] as $filler ) {
+			$this->dispatch( 'POST', '/booking_types', [ 'name' => $filler, 'duration' => 30, 'price' => 0 ] );
 		}
-		$copy = $this->dispatch( 'POST', '/booking_types', array( 'name' => 'Strategy (copy)', 'duration' => 30, 'price' => 0 ) )->get_data()['data'];
+		$copy = $this->dispatch( 'POST', '/booking_types', [ 'name' => 'Strategy (copy)', 'duration' => 30, 'price' => 0 ] )->get_data()['data'];
 		$this->assertSame( 0, ( $copy['id'] - $ids['Strategy']['id'] ) % 8, 'the copy starts on the colour Strategy already holds' );
 		$this->assertNotSame( $ids['Strategy']['tile_color'], $copy['tile_color'] );
 	}
 
 	public function test_update_keeps_the_colour_and_the_client_cannot_set_it(): void {
 		$this->actAsAdmin();
-		$created = $this->dispatch( 'POST', '/booking_types', array( 'name' => 'Strategy', 'duration' => 30, 'price' => 0, 'tile_color' => 'rose' ) )->get_data()['data'];
+		$created = $this->dispatch( 'POST', '/booking_types', [ 'name' => 'Strategy', 'duration' => 30, 'price' => 0, 'tile_color' => 'rose' ] )->get_data()['data'];
 		$color   = $created['tile_color'];
 
-		$updated = $this->dispatch( 'PUT', "/booking_types/{$created['id']}", array( 'name' => 'Zen', 'duration' => 45, 'price' => 0, 'tile_color' => 'rose' ) )->get_data()['data'];
+		$updated = $this->dispatch( 'PUT', "/booking_types/{$created['id']}", [ 'name' => 'Zen', 'duration' => 45, 'price' => 0, 'tile_color' => 'rose' ] )->get_data()['data'];
 
 		$this->assertSame( $color, $updated['tile_color'] );
 		$this->assertSame( 'Zen', $updated['name'] );
@@ -190,7 +190,7 @@ class BookingTypeListTest extends IntegrationTestCase {
 	public function test_a_name_over_255_characters_is_rejected(): void {
 		$this->actAsAdmin();
 
-		$response = $this->dispatch( 'POST', '/booking_types', array( 'name' => str_repeat( 'a', 256 ), 'duration' => 30, 'price' => 0 ) );
+		$response = $this->dispatch( 'POST', '/booking_types', [ 'name' => str_repeat( 'a', 256 ), 'duration' => 30, 'price' => 0 ] );
 
 		$this->assertSame( 422, $response->get_status() );
 	}

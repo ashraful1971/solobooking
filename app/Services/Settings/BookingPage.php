@@ -27,12 +27,12 @@ class BookingPage {
 		}
 
 		$found = get_posts(
-			array(
-				'post_type'        => 'page',
-				'post_status'      => 'publish',
-				's'                => 'solo-booking',
-				'numberposts'      => 5,
-			)
+			[
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+				's'           => 'solo-booking',
+				'numberposts' => 5,
+			]
 		);
 
 		foreach ( $found as $post ) {
@@ -67,12 +67,12 @@ class BookingPage {
 
 		$edit = current_user_can( 'edit_post', $page->ID ) ? get_edit_post_link( $page->ID, 'raw' ) : null;
 
-		return array(
+		return [
 			'id'       => (int) $page->ID,
 			'title'    => html_entity_decode( get_the_title( $page ), ENT_QUOTES, 'UTF-8' ),
 			'url'      => (string) get_permalink( $page ),
 			'edit_url' => $edit ? (string) $edit : null,
-		);
+		];
 	}
 
 	/**
@@ -90,12 +90,12 @@ class BookingPage {
 
 				if ( $created ) {
 					$id = wp_insert_post(
-						array(
+						[
 							'post_type'    => 'page',
 							'post_status'  => 'publish',
 							'post_title'   => __( 'Book an appointment', 'solo-booking' ),
 							'post_content' => '<!-- wp:' . self::BLOCK . ' /-->',
-						),
+						],
 						true
 					);
 
@@ -107,7 +107,7 @@ class BookingPage {
 					$page = get_post( (int) $id );
 				}
 
-				return array( 'created' => $created ) + $this->summary( $page );
+				return [ 'created' => $created ] + $this->summary( $page );
 			}
 		);
 	}

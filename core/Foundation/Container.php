@@ -22,13 +22,13 @@ use RuntimeException;
 class Container {
 
 	/** @var array<string, array{concrete: Closure|string, shared: bool}> */
-	protected array $bindings = array();
+	protected array $bindings = [];
 
 	/** @var array<string, mixed> */
-	protected array $instances = array();
+	protected array $instances = [];
 
 	/** @var list<string> — tracks in-progress resolutions for cycle detection */
-	protected array $building = array();
+	protected array $building = [];
 
 	/**
 	 * Register a binding. $concrete may be a class name or a factory closure.
@@ -37,10 +37,10 @@ class Container {
 	 * @param Closure|string|null $concrete
 	 */
 	public function bind( string $abstract, $concrete = null, bool $shared = false ): void {
-		$this->bindings[ $abstract ] = array(
+		$this->bindings[ $abstract ] = [
 			'concrete' => $concrete ?? $abstract,
 			'shared'   => $shared,
-		);
+		];
 	}
 
 	/**
@@ -79,7 +79,7 @@ class Container {
 	 *
 	 * @return mixed
 	 */
-	public function make( string $abstract, array $parameters = array() ) {
+	public function make( string $abstract, array $parameters = [] ) {
 		if ( isset( $this->instances[ $abstract ] ) ) {
 			return $this->instances[ $abstract ];
 		}
@@ -137,15 +137,15 @@ class Container {
 		}
 
 		return $reflector->newInstanceArgs(
-			$this->resolve_dependencies( $constructor->getParameters(), $parameters )
+			$this->resolveDependencies( $constructor->getParameters(), $parameters )
 		);
 	}
 
 	/**
 	 * @param \ReflectionParameter[] $params
 	 */
-	protected function resolve_dependencies( array $params, array $overrides ): array {
-		$resolved = array();
+	protected function resolveDependencies( array $params, array $overrides ): array {
+		$resolved = [];
 
 		foreach ( $params as $param ) {
 			// Caller-supplied primitive wins over everything

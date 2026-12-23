@@ -15,7 +15,7 @@ final class FormDesign {
 
 	/** @return string[] */
 	public static function all(): array {
-		return array( self::COAST, self::BLOOM, self::TEMPO );
+		return [ self::COAST, self::BLOOM, self::TEMPO ];
 	}
 
 	/**

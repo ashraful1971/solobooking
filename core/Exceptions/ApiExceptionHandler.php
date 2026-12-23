@@ -13,20 +13,20 @@ use Throwable;
 
 class ApiExceptionHandler {
 
-	public static function get_response( Throwable $exception ): Response {
+	public static function getResponse( Throwable $exception ): Response {
 		if ( $exception instanceof ValidationException ) {
 			return Response::create()->json(
-				array(
+				[
 					'message' => self::clientMessage( $exception ),
-					'errors'  => array_map( array( self::class, 'decode' ), $exception->errors() ),
-				),
+					'errors'  => array_map( [ self::class, 'decode' ], $exception->errors() ),
+				],
 				Response::UNPROCESSABLE_ENTITY,
 			);
 		}
 
 		if ( $exception instanceof ModelNotFoundException ) {
 			return Response::create()->json(
-				array( 'message' => self::clientMessage( $exception ) ),
+				[ 'message' => self::clientMessage( $exception ) ],
 				Response::NOT_FOUND,
 			);
 		}
@@ -34,7 +34,7 @@ class ApiExceptionHandler {
 		$status = (int) $exception->getCode();
 
 		if ( self::isDeliberate( $exception, $status ) ) {
-			$body = array( 'message' => self::clientMessage( $exception ) );
+			$body = [ 'message' => self::clientMessage( $exception ) ];
 
 			if ( $status < 500 && method_exists( $exception, 'errorCode' ) ) {
 				$body['code'] = $exception->errorCode();
@@ -46,7 +46,7 @@ class ApiExceptionHandler {
 		Log::error( sprintf( '%s: %s', get_class( $exception ), $exception->getMessage() ) );
 
 		return Response::create()->json(
-			array( 'message' => __( 'Something went wrong. Please try again.', 'solo-booking' ) ),
+			[ 'message' => __( 'Something went wrong. Please try again.', 'solo-booking' ) ],
 			Response::INTERNAL_SERVER_ERROR,
 		);
 	}

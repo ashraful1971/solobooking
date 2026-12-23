@@ -28,14 +28,14 @@ final class PricingTest extends TestCase {
 	}
 
 	public function percentProvider(): array {
-		return array(
-			'clean half'        => array( 10000, 50, 5000 ),
-			'full'              => array( 10000, 100, 10000 ),
-			'zero percent'      => array( 10000, 0, 0 ),
-			'exact third-ish'   => array( 1000, 33, 330 ),
-			'rounds up'         => array( 999, 33, 330 ),   // 329.67 -> 330
-			'rounds from .89'   => array( 333, 33, 110 ),   // 109.89 -> 110
-		);
+		return [
+			'clean half'        => [ 10000, 50, 5000 ],
+			'full'              => [ 10000, 100, 10000 ],
+			'zero percent'      => [ 10000, 0, 0 ],
+			'exact third-ish'   => [ 1000, 33, 330 ],
+			'rounds up'         => [ 999, 33, 330 ],   // 329.67 -> 330
+			'rounds from .89'   => [ 333, 33, 110 ],   // 109.89 -> 110
+		];
 	}
 
 	public function test_percent_is_clamped_to_valid_range(): void {

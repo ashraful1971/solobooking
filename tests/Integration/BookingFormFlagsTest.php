@@ -9,7 +9,7 @@ use Techimium\SoloBooking\App\Shortcodes\BookingForm;
 class BookingFormFlagsTest extends IntegrationTestCase {
 
 	private function localizedData(): string {
-		( new BookingForm() )->callback( array() );
+		( new BookingForm() )->callback( [] );
 
 		return (string) wp_scripts()->get_inline_script_data( 'solo-booking-frontend-script', 'before' );
 	}
@@ -23,7 +23,7 @@ class BookingFormFlagsTest extends IntegrationTestCase {
 	}
 
 	private function design(): string {
-		( new BookingForm() )->callback( array() );
+		( new BookingForm() )->callback( [] );
 		preg_match( '/"design":"([a-z]+)"/', (string) wp_scripts()->get_data( 'solo-booking-frontend-script', 'data' ), $match );
 
 		return $match[1] ?? '';
@@ -52,7 +52,7 @@ class BookingFormFlagsTest extends IntegrationTestCase {
 		wp_set_current_user( 0 );
 		$this->assertSame( 'bloom', ( new BookingForm() )->design() );
 
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
 		$this->assertSame( 'bloom', ( new BookingForm() )->design() );
 
 		$this->actAsAdmin();
@@ -77,7 +77,7 @@ class BookingFormFlagsTest extends IntegrationTestCase {
 		$this->setOption( 'bio', 'Brand designer.' );
 		$this->setOption( 'max_advance', '45' );
 
-		$html = ( new BookingForm() )->callback( array() );
+		$html = ( new BookingForm() )->callback( [] );
 		$data = (string) wp_scripts()->get_data( 'solo-booking-frontend-script', 'data' );
 
 		$this->assertSame( '<div id="solo-booking" data-design="tempo"></div>', $html );
@@ -93,7 +93,7 @@ class BookingFormFlagsTest extends IntegrationTestCase {
 	public function test_a_corrupt_design_option_renders_coast(): void {
 		$this->setOption( 'form_design', '"><script>' );
 
-		$this->assertSame( '<div id="solo-booking" data-design="coast"></div>', ( new BookingForm() )->callback( array() ) );
+		$this->assertSame( '<div id="solo-booking" data-design="coast"></div>', ( new BookingForm() )->callback( [] ) );
 	}
 
 	public function test_flags_default_to_cash_only(): void {

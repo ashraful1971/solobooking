@@ -11,11 +11,11 @@ use Techimium\SoloBooking\Core\WordPress\Hook;
 /** Marks the plugin's admin screens so the page canvas can take the design-system colour. */
 class AddAdminBodyClass extends Hook {
 
-	public function get_name() {
+	public function getName() {
 		return 'admin_body_class';
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::FILTER;
 	}
 

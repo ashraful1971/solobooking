@@ -23,14 +23,14 @@ abstract class Menu {
 	 *
 	 * @return string
 	 */
-	abstract public function page_title(): string;
+	abstract public function pageTitle(): string;
 
 	/**
 	 * Menu title shown in the sidebar.
 	 *
 	 * @return string
 	 */
-	abstract public function menu_title(): string;
+	abstract public function menuTitle(): string;
 
 	/**
 	 * Capability required to access this menu.
@@ -44,7 +44,7 @@ abstract class Menu {
 	 *
 	 * @return string
 	 */
-	abstract public function menu_slug(): string;
+	abstract public function menuSlug(): string;
 
 	/**
 	 * Callback function to render the page.
@@ -78,7 +78,7 @@ abstract class Menu {
 	 *
 	 * @return string|null
 	 */
-	public function parent_slug(): ?string {
+	public function parentSlug(): ?string {
 		return null;
 	}
 
@@ -90,21 +90,21 @@ abstract class Menu {
 	public function add(): void {
 		if ( $this->type() === static::MAIN_MENU ) {
 			add_menu_page(
-				$this->page_title(),
-				$this->menu_title(),
+				$this->pageTitle(),
+				$this->menuTitle(),
 				$this->capability(),
-				$this->menu_slug(),
+				$this->menuSlug(),
 				$this->callback(),
 				$this->icon(),
 				$this->position()
 			);
 		} else {
 			add_submenu_page(
-				$this->parent_slug(),
-				$this->page_title(),
-				$this->menu_title(),
+				$this->parentSlug(),
+				$this->pageTitle(),
+				$this->menuTitle(),
 				$this->capability(),
-				$this->menu_slug(),
+				$this->menuSlug(),
 				$this->callback(),
 				$this->position()
 			);

@@ -18,27 +18,27 @@ use Techimium\SoloBooking\Core\Exceptions\ModelNotFoundException;
  */
 abstract class Model implements JsonSerializable {
 
-	protected static $table_name;
+	protected static $tableName;
 
 	/** @var string[] Columns that may be written through create()/update(). */
-	protected static $fillable = array();
+	protected static $fillable = [];
 
 	/** @var array<string,string> Column => int | bool | json. */
-	protected static $casts = array();
+	protected static $casts = [];
 
 	/** Whether created_at / updated_at are written by the model, in UTC, instead of the database's session timezone. */
 	protected static $timestamps = false;
 
 	/** @var array<string,string> Sort key a client may request => column. */
-	protected static $sortable = array();
+	protected static $sortable = [];
 
 	/** @var string[] Columns that never leave the server in JSON. */
-	protected static $hidden = array();
+	protected static $hidden = [];
 
-	protected $attributes = array();
-	protected $relations  = array();
+	protected $attributes = [];
+	protected $relations  = [];
 
-	public function __construct( array $attributes = array() ) {
+	public function __construct( array $attributes = [] ) {
 		foreach ( $attributes as $name => $value ) {
 			$this->__set( (string) $name, $value );
 		}
@@ -46,7 +46,7 @@ abstract class Model implements JsonSerializable {
 
 	public static function query(): QueryBuilder {
 		return QueryBuilder::query()
-			->table( static::$table_name )
+			->table( static::$tableName )
 			->model( static::class );
 	}
 
@@ -67,7 +67,7 @@ abstract class Model implements JsonSerializable {
 	public static function tableName(): string {
 		global $wpdb;
 
-		return $wpdb->prefix . static::$table_name;
+		return $wpdb->prefix . static::$tableName;
 	}
 
 	/** @return static|null */
@@ -163,8 +163,8 @@ abstract class Model implements JsonSerializable {
 			$ids       = array_values( array_unique( array_filter( array_map( static fn ( $model ) => $model->$parentKey, $models ), static fn ( $id ) => null !== $id ) ) );
 
 			$single  = Relation::HAS_MANY !== $relation->type;
-			$related = array();
-			foreach ( $relation->related::query()->where_in( $ownerKey, $ids )->order_by( 'id', 'ASC' )->get() as $record ) {
+			$related = [];
+			foreach ( $relation->related::query()->whereIn( $ownerKey, $ids )->orderBy( 'id', 'ASC' )->get() as $record ) {
 				if ( ! $single ) {
 					$related[ $record->$ownerKey ][] = $record;
 				} elseif ( ! isset( $related[ $record->$ownerKey ] ) ) {
@@ -173,7 +173,7 @@ abstract class Model implements JsonSerializable {
 			}
 
 			foreach ( $models as $model ) {
-				$model->setRelation( $name, $related[ $model->$parentKey ] ?? ( $single ? null : array() ) );
+				$model->setRelation( $name, $related[ $model->$parentKey ] ?? ( $single ? null : [] ) );
 			}
 		}
 	}
@@ -226,7 +226,7 @@ abstract class Model implements JsonSerializable {
 		}
 
 		if ( null !== $this->relation( $name ) ) {
-			static::loadRelations( array( $this ), array( $name ) );
+			static::loadRelations( [ $this ], [ $name ] );
 
 			return $this->relations[ $name ];
 		}

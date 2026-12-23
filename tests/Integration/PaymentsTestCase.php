@@ -18,7 +18,7 @@ abstract class PaymentsTestCase extends IntegrationTestCase {
 	public function set_up() {
 		parent::set_up();
 		$this->setOption( 'business_timezone', 'UTC' );
-		$this->type = $this->createBookingType( array( 'name' => 'Strategy session', 'price' => 12000 ) );
+		$this->type = $this->createBookingType( [ 'name' => 'Strategy session', 'price' => 12000 ] );
 	}
 
 	protected function ago( float $days ): string {
@@ -29,17 +29,17 @@ abstract class PaymentsTestCase extends IntegrationTestCase {
 	 * A payment created at $created (UTC) and, when completed or refunded, received at $paid.
 	 * $booking: overrides for a linked booking, or null for none.
 	 */
-	protected function pay( array $attributes = array(), ?array $booking = array(), ?string $created = null ): Payment {
+	protected function pay( array $attributes = [], ?array $booking = [], ?string $created = null ): Payment {
 		$status  = $attributes['status'] ?? PaymentStatus::COMPLETED;
 		$created = $created ?? $this->ago( 0.01 );
 		$payment = Payment::create(
 			array_merge(
-				array(
+				[
 					'amount'  => 3000,
 					'method'  => PaymentMethod::STRIPE,
 					'status'  => $status,
-					'paid_at' => in_array( $status, array( PaymentStatus::COMPLETED, PaymentStatus::REFUNDED ), true ) ? $created : null,
-				),
+					'paid_at' => in_array( $status, [ PaymentStatus::COMPLETED, PaymentStatus::REFUNDED ], true ) ? $created : null,
+				],
 				$attributes
 			)
 		);
@@ -51,7 +51,7 @@ abstract class PaymentsTestCase extends IntegrationTestCase {
 			unset( $booking['start_utc'] );
 			Booking::create(
 				array_merge(
-					array(
+					[
 						'booking_type_id' => $this->type->id,
 						'payment_id'      => $payment->id,
 						'name'            => 'Ana Lima',
@@ -65,7 +65,7 @@ abstract class PaymentsTestCase extends IntegrationTestCase {
 						'amount'          => 12000,
 						'paid_amount'     => 0,
 						'status'          => BookingStatus::APPROVED,
-					),
+					],
 					$booking
 				)
 			);
@@ -74,7 +74,7 @@ abstract class PaymentsTestCase extends IntegrationTestCase {
 		return Payment::find( $payment->id );
 	}
 
-	protected function get( string $route, array $query = array(), int $status = 200 ): array {
+	protected function get( string $route, array $query = [], int $status = 200 ): array {
 		$this->actAsAdmin();
 		$response = $this->dispatch( 'GET', $route, $query );
 		$this->assertSame( $status, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );

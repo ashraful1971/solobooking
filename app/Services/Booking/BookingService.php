@@ -73,12 +73,12 @@ class BookingService {
 			function () use ( $data, $payable, $paid, &$payment ) {
 				if ( $payable > 0 ) {
 					$payment            = Payment::create(
-						array(
-							'amount' => $payable,
-							'method' => PaymentMethod::CASH,
+						[
+							'amount'  => $payable,
+							'method'  => PaymentMethod::CASH,
 							'status'  => $paid ? PaymentStatus::COMPLETED : PaymentStatus::PENDING,
 							'paid_at' => $paid ? gmdate( 'Y-m-d H:i:s' ) : null,
-						)
+						]
 					);
 					$data['payment_id'] = $payment->id;
 				}
@@ -91,10 +91,10 @@ class BookingService {
 			'solo_booking/booking_created',
 			$booking,
 			false,
-			array(
+			[
 				'source'          => 'admin',
 				'notify_customer' => $notifyCustomer,
-			)
+			]
 		);
 
 		if ( $paid && $payment ) {
@@ -138,16 +138,16 @@ class BookingService {
 				}
 
 				$payment->update(
-					array(
+					[
 						'status'  => PaymentStatus::COMPLETED,
 						'paid_at' => gmdate( 'Y-m-d H:i:s' ),
-					)
+					]
 				);
 				$booking->update(
-					array(
+					[
 						'status'      => BookingStatus::APPROVED,
 						'paid_amount' => $payment->amount,
-					)
+					]
 				);
 
 				return $payment;
@@ -212,11 +212,11 @@ class BookingService {
 					// once the money is actually received (Stripe webhook, or the owner
 					// collecting cash).
 					$paymentId          = Payment::create(
-						array(
+						[
 							'amount' => $payable,
 							'method' => $paymentMethod,
 							'status' => PaymentStatus::PENDING,
-						)
+						]
 					)->id;
 					$data['payment_id'] = $paymentId;
 				}
@@ -234,12 +234,12 @@ class BookingService {
 			try {
 				$intent       = ( new PaymentProcessor( $paymentMethod ) )->create( $payable, (string) $bookingId );
 				$clientSecret = $intent['client_secret'];
-				Payment::findOrFail( $paymentId )->update( array( 'transaction_id' => $intent['id'] ) );
+				Payment::findOrFail( $paymentId )->update( [ 'transaction_id' => $intent['id'] ] );
 			} catch ( Throwable $e ) {
 				// Payment setup failed: release the held slot now instead of leaving
 				// an orphan pending booking for the expiry cron to clean up later.
-				$booking->update( array( 'status' => BookingStatus::EXPIRED ) );
-				Payment::findOrFail( $paymentId )->update( array( 'status' => PaymentStatus::REJECTED ) );
+				$booking->update( [ 'status' => BookingStatus::EXPIRED ] );
+				Payment::findOrFail( $paymentId )->update( [ 'status' => PaymentStatus::REJECTED ] );
 				$this->slotService->flushCache();
 				throw $e;
 			}
@@ -249,13 +249,13 @@ class BookingService {
 			return str_replace( ' ', 'T', (string) $utc ) . 'Z';
 		};
 
-		return array(
+		return [
 			'booking_id'    => $bookingId,
 			'client_secret' => $clientSecret,
 			'status'        => $booking->status,
 			'start_utc'     => $iso( $booking->start_utc ),
 			'end_utc'       => $iso( $booking->end_utc ),
-		);
+		];
 	}
 
 	/**
@@ -311,7 +311,7 @@ class BookingService {
 						throw new ValidationException( esc_html__( "The service can't be changed after a payment was received.", 'solo-booking' ) );
 					}
 					if ( $payment && PaymentStatus::PENDING === $payment->status ) {
-						$payment->update( array( 'amount' => $deposit ) );
+						$payment->update( [ 'amount' => $deposit ] );
 					}
 				}
 				return $existing->update( $data );
@@ -339,7 +339,7 @@ class BookingService {
 			throw new Exception( esc_html( sprintf( __( 'Cannot cancel a booking with status: %s', 'solo-booking' ), $booking->status ) ), 409 );
 		}
 
-		$booking->update( array( 'status' => BookingStatus::CANCELLED ) );
+		$booking->update( [ 'status' => BookingStatus::CANCELLED ] );
 		$this->slotService->flushCache();
 
 		do_action( 'solo_booking/booking_cancelled', $booking, $byCustomer );
@@ -405,7 +405,7 @@ class BookingService {
 			throw new ValidationException( esc_html__( 'Invalid or unavailable time slot.', 'solo-booking' ) );
 		}
 
-		return array( $start, $start->modify( "+{$durationMinutes} minute" ) );
+		return [ $start, $start->modify( "+{$durationMinutes} minute" ) ];
 	}
 
 	/**
@@ -418,13 +418,13 @@ class BookingService {
 	private function scheduleFields( DateTimeImmutable $start, DateTimeImmutable $end ): array {
 		$utc = new DateTimeZone( 'UTC' );
 
-		return array(
+		return [
 			'start_local' => $start->format( 'Y-m-d H:i:s' ),
 			'end_local'   => $end->format( 'Y-m-d H:i:s' ),
 			'start_utc'   => $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
 			'end_utc'     => $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
 			'business_tz' => $this->tzService->getBusinessTimezone()->getName(),
-		);
+		];
 	}
 
 	/**

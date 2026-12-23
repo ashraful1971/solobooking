@@ -14,11 +14,11 @@ use Techimium\SoloBooking\Core\Database\QueryBuilder;
 
 class ScheduleException extends Model {
 
-	protected static $table_name = 'sb_schedule_exceptions';
+	protected static $tableName = 'sb_schedule_exceptions';
 
-	protected static $fillable = array( 'type', 'start_utc', 'end_utc', 'source', 'external_id', 'title' );
+	protected static $fillable = [ 'type', 'start_utc', 'end_utc', 'source', 'external_id', 'title' ];
 
-	protected static $casts = array( 'id' => 'int' );
+	protected static $casts = [ 'id' => 'int' ];
 
 	public static function notFoundMessage(): string {
 		return __( 'Schedule exception not found.', 'solo-booking' );

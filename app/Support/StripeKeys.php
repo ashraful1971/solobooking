@@ -16,13 +16,13 @@ final class StripeKeys {
 	public const SECRET      = 'stripe_secret_key';
 	public const WEBHOOK     = 'stripe_webhook_secret';
 
-	public const FIELDS = array( self::PUBLISHABLE, self::SECRET, self::WEBHOOK );
+	public const FIELDS = [ self::PUBLISHABLE, self::SECRET, self::WEBHOOK ];
 
-	private const SHAPES = array(
+	private const SHAPES = [
 		self::PUBLISHABLE => '/^pk_(test|live)_[A-Za-z0-9]+$/',
 		self::SECRET      => '/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/',
 		self::WEBHOOK     => '/^whsec_[A-Za-z0-9+\/=]+$/',
-	);
+	];
 
 	/** 'test' or 'live' for a publishable, secret or restricted key; null otherwise. */
 	public static function mode( string $key ): ?string {

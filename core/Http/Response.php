@@ -142,7 +142,7 @@ class Response extends WP_REST_Response {
 	 * @since 3.0.0
 	 * @return static
 	 */
-	protected static function get_instance() {
+	protected static function getInstance() {
 		if ( is_null( static::$instance ) ) {
 			static::$instance = new static();
 		}
@@ -152,13 +152,13 @@ class Response extends WP_REST_Response {
 
 	/**
 	 * Create a new response instance.
-	 * This is an alias for `get_instance()` but publicly available.
+	 * This is an alias for `getInstance()` but publicly available.
 	 *
 	 * @since 3.0.0
 	 * @return static
 	 */
 	public static function create() {
-		return static::get_instance();
+		return static::getInstance();
 	}
 
 	/**
@@ -169,7 +169,7 @@ class Response extends WP_REST_Response {
 	 * @param array $headers The headers to set.
 	 * @return static
 	 */
-	public function with_headers( array $headers ) {
+	public function withHeaders( array $headers ) {
 		$this->set_headers( $headers );
 
 		return $this;
@@ -185,17 +185,17 @@ class Response extends WP_REST_Response {
 	 * @return array
 	 */
 	protected function format( array $response, int $code ) {
-		$is_success = $code >= 200 && $code < 300;
-		$message    = $response['message'] ?? '';
+		$isSuccess = $code >= 200 && $code < 300;
+		$message   = $response['message'] ?? '';
 
-		if ( ! $is_success ) {
+		if ( ! $isSuccess ) {
 			$errors = ! empty( $response['errors'] ) ? $response['errors'] : new stdClass();
 
-			$error = array(
+			$error = [
 				'success' => false,
 				'errors'  => $errors,
 				'message' => $message,
-			);
+			];
 
 			if ( isset( $response['code'] ) ) {
 				$error['code'] = $response['code'];
@@ -204,13 +204,13 @@ class Response extends WP_REST_Response {
 			return $error;
 		}
 
-		$data = $response['data'] ?? array();
+		$data = $response['data'] ?? [];
 
-		return array(
+		return [
 			'success' => true,
 			'data'    => $data,
 			'message' => $message,
-		);
+		];
 	}
 
 	/**

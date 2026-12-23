@@ -15,7 +15,7 @@ abstract class FormRequest {
 
 	/** @return array<string,string> Translated field names used in validation messages. */
 	public function labels(): array {
-		return array();
+		return [];
 	}
 
 	/**

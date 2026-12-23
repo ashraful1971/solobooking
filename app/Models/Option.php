@@ -10,11 +10,11 @@ use Techimium\SoloBooking\Core\Database\Model;
 
 class Option extends Model {
 
-	protected static $table_name = 'sb_options';
+	protected static $tableName = 'sb_options';
 
-	protected static $fillable = array( 'name', 'value' );
+	protected static $fillable = [ 'name', 'value' ];
 
-	protected static $casts = array( 'id' => 'int' );
+	protected static $casts = [ 'id' => 'int' ];
 
 	/** @var array<string,string|null>|null name => value, loaded once per request. */
 	private static $loaded = null;
@@ -28,15 +28,15 @@ class Option extends Model {
 		$record = static::query()->where( 'name', $name )->first();
 
 		if ( $record ) {
-			static::query()->where( 'id', $record->id )->update( array( 'value' => $value ) );
+			static::query()->where( 'id', $record->id )->update( [ 'value' => $value ] );
 			return;
 		}
 
 		static::query()->create(
-			array(
+			[
 				'name'  => $name,
 				'value' => $value,
-			)
+			]
 		);
 	}
 
@@ -52,7 +52,7 @@ class Option extends Model {
 	/** @return array<string,string|null> */
 	private static function values(): array {
 		if ( null === static::$loaded ) {
-			static::$loaded = array();
+			static::$loaded = [];
 			foreach ( static::query()->get() as $option ) {
 				static::$loaded[ $option->name ] = $option->value;
 			}

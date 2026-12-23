@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 
 abstract class Migration {
 
-	protected string $table_name;
+	protected string $tableName;
 
 	/** Create or change the table. Migrations re-run after an update, so this must be idempotent. */
 	abstract public function up(): void;
@@ -18,20 +18,20 @@ abstract class Migration {
 	/** Undo up(). */
 	abstract public function down(): void;
 
-	protected function add_table( string $sql ): void {
+	protected function addTable( string $sql ): void {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta( $sql );
 	}
 
-	protected function drop_table( string $table_name ): void {
+	protected function dropTable( string $tableName ): void {
 		global $wpdb;
 
-		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table_name ) );
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $tableName ) );
 	}
 
-	protected function get_table_name(): string {
+	protected function getTableName(): string {
 		global $wpdb;
 
-		return $wpdb->prefix . $this->table_name;
+		return $wpdb->prefix . $this->tableName;
 	}
 }

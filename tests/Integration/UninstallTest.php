@@ -16,8 +16,8 @@ class UninstallTest extends IntegrationTestCase {
 
 		// The suite turns CREATE/DROP TABLE into temporary-table statements, which cannot
 		// carry the foreign keys; this test needs the real tables.
-		remove_filter( 'query', array( $this, '_create_temporary_tables' ) );
-		remove_filter( 'query', array( $this, '_drop_temporary_tables' ) );
+		remove_filter( 'query', [ $this, '_create_temporary_tables' ] );
+		remove_filter( 'query', [ $this, '_drop_temporary_tables' ] );
 	}
 
 	public function tear_down() {
@@ -51,10 +51,10 @@ class UninstallTest extends IntegrationTestCase {
 		app()->activate();
 		wp_schedule_event( time(), 'hourly', self::CRON_HOOK );
 		wp_schedule_event( time(), 'hourly', 'solo_booking_send_reminders' );
-		set_transient( 'sb_slots_test', array( 1 ), HOUR_IN_SECONDS );
+		set_transient( 'sb_slots_test', [ 1 ], HOUR_IN_SECONDS );
 		set_transient( 'sb_rate_test', 1, HOUR_IN_SECONDS );
 		set_transient( 'sb_stripe_check_1', 1, MINUTE_IN_SECONDS );
-		foreach ( array( 'sb_rate_types_', 'sb_rate_cancel_', 'sb_rate_manage_', 'sb_rate_nonce_' ) as $prefix ) {
+		foreach ( [ 'sb_rate_types_', 'sb_rate_cancel_', 'sb_rate_manage_', 'sb_rate_nonce_' ] as $prefix ) {
 			set_transient( $prefix . md5( '127.0.0.1' ), 1, HOUR_IN_SECONDS );
 		}
 		Option::set( 'form_design', 'bloom' );
@@ -68,7 +68,7 @@ class UninstallTest extends IntegrationTestCase {
 
 		$this->runUninstall();
 
-		$this->assertSame( array(), $this->pluginTables() );
+		$this->assertSame( [], $this->pluginTables() );
 		$this->assertFalse( get_option( 'sb_db_version' ) );
 		$this->assertFalse( get_option( 'sb_slots_version' ) );
 		$this->assertFalse( get_option( 'solo_booking_log_suffix' ) );
@@ -79,14 +79,14 @@ class UninstallTest extends IntegrationTestCase {
 		$this->assertFalse( wp_next_scheduled( self::CRON_HOOK ) );
 		$this->assertFalse( wp_next_scheduled( 'solo_booking_send_reminders' ) );
 		$this->assertSame( 0, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_%sb\\_%'" ) );
-		$this->assertSame( array(), $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'sb\\_%' OR option_name LIKE '%solo\\_booking%' OR option_name LIKE '\\_transient%sb\\_%'" ) );
+		$this->assertSame( [], $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'sb\\_%' OR option_name LIKE '%solo\\_booking%' OR option_name LIKE '\\_transient%sb\\_%'" ) );
 	}
 
 	public function test_uninstall_removes_every_users_layout_preferences(): void {
-		$first  = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$second = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		update_user_meta( $first, 'sb_layout_preferences', array( 'coastal' => false ) );
-		update_user_meta( $second, 'sb_layout_preferences', array( 'reduce_motion' => true ) );
+		$first  = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		$second = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		update_user_meta( $first, 'sb_layout_preferences', [ 'coastal' => false ] );
+		update_user_meta( $second, 'sb_layout_preferences', [ 'reduce_motion' => true ] );
 		update_user_meta( $first, 'unrelated_meta', 'keep' );
 
 		$this->runUninstall();
@@ -100,7 +100,7 @@ class UninstallTest extends IntegrationTestCase {
 		$this->runUninstall();
 		$this->runUninstall();
 
-		$this->assertSame( array(), $this->pluginTables() );
+		$this->assertSame( [], $this->pluginTables() );
 	}
 
 	public function test_uninstall_removes_only_the_plugin_log_directory(): void {

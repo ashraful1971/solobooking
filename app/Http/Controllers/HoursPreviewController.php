@@ -26,15 +26,15 @@ class HoursPreviewController {
 
 	public function store( Request $request ): Response {
 		$body  = $request->get_body();
-		$input = ( new HoursPreviewRequest() )->validate( is_array( $body ) ? $body : array() );
+		$input = ( new HoursPreviewRequest() )->validate( is_array( $body ) ? $body : [] );
 		$range = Period::between( $input['dates'][0], end( $input['dates'] ), $this->tz );
 		$all   = $this->hours->preview( $range, $input['weekly'], $input['staged'], $input['skip'] );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => array_intersect_key( $all, array_flip( $input['dates'] ) ),
-			),
+			],
 			Response::OK
 		);
 	}

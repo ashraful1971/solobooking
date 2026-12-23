@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Http\Controllers\BookingController;
@@ -24,58 +26,58 @@ use Techimium\SoloBooking\App\Http\Middleware\SlotsRateLimitMiddleware;
 use Techimium\SoloBooking\App\Http\Middleware\StripeCheckThrottleMiddleware;
 use Techimium\SoloBooking\Core\Routing\Route;
 
-Route::set_namespace('solo-booking/v1');
+Route::setNamespace( 'solo-booking/v1' );
 
 // Admin routes
 Route::group(
-	array( 'middleware' => AuthMiddleware::class ),
+	[ 'middleware' => AuthMiddleware::class ],
 	function () {
-		Route::get('/dashboard', [DashboardController::class, 'index']);
-		Route::get('/dashboard/calendar', [DashboardController::class, 'calendar']);
-		Route::get('/dashboard/day', [DashboardController::class, 'day']);
-		Route::get('/dashboard/statistics', [DashboardController::class, 'statistics']);
+		Route::get( '/dashboard', [ DashboardController::class, 'index' ] );
+		Route::get( '/dashboard/calendar', [ DashboardController::class, 'calendar' ] );
+		Route::get( '/dashboard/day', [ DashboardController::class, 'day' ] );
+		Route::get( '/dashboard/statistics', [ DashboardController::class, 'statistics' ] );
 
-		Route::resource('booking_types', BookingTypeController::class);
-		Route::get('/bookings/export', [BookingController::class, 'export']);
-		Route::get('/bookings/schedule', [BookingController::class, 'schedule']);
-		Route::resource('bookings', BookingController::class);
-		Route::post('/bookings/{id}/mark_paid', [BookingController::class, 'mark_paid'])->where('id', '\d+');
-		Route::get('/admin/slots/next', [BookingController::class, 'next_slot']);
-		Route::get('/admin/slots', [BookingController::class, 'admin_slots']);
-		Route::get('/setup', [SetupController::class, 'show']);
-		Route::post('/setup/booking_page', [SetupController::class, 'bookingPage']);
-		Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel'])->where('id', '\d+');
+		Route::resource( 'booking_types', BookingTypeController::class );
+		Route::get( '/bookings/export', [ BookingController::class, 'export' ] );
+		Route::get( '/bookings/schedule', [ BookingController::class, 'schedule' ] );
+		Route::resource( 'bookings', BookingController::class );
+		Route::post( '/bookings/{id}/mark_paid', [ BookingController::class, 'markPaid' ] )->where( 'id', '\d+' );
+		Route::get( '/admin/slots/next', [ BookingController::class, 'nextSlot' ] );
+		Route::get( '/admin/slots', [ BookingController::class, 'adminSlots' ] );
+		Route::get( '/setup', [ SetupController::class, 'show' ] );
+		Route::post( '/setup/booking_page', [ SetupController::class, 'bookingPage' ] );
+		Route::patch( '/bookings/{id}/cancel', [ BookingController::class, 'cancel' ] )->where( 'id', '\d+' );
 
-		Route::get('/clients', [ClientController::class, 'index']);
-		Route::get('/clients/export', [ClientController::class, 'export']);
-		Route::get('/clients/profile', [ClientController::class, 'profile']);
+		Route::get( '/clients', [ ClientController::class, 'index' ] );
+		Route::get( '/clients/export', [ ClientController::class, 'export' ] );
+		Route::get( '/clients/profile', [ ClientController::class, 'profile' ] );
 
-		Route::get('/options', [OptionController::class, 'index']);
-		Route::post('/options', [OptionController::class, 'store']);
-		Route::get('/options/{id}', [OptionController::class, 'show'])->where('id', '\d+');
+		Route::get( '/options', [ OptionController::class, 'index' ] );
+		Route::post( '/options', [ OptionController::class, 'store' ] );
+		Route::get( '/options/{id}', [ OptionController::class, 'show' ] )->where( 'id', '\d+' );
 
-		Route::post('/stripe/check', [StripeController::class, 'check'])->middleware(StripeCheckThrottleMiddleware::class);
-		Route::delete('/stripe/connection', [StripeController::class, 'disconnect']);
+		Route::post( '/stripe/check', [ StripeController::class, 'check' ] )->middleware( StripeCheckThrottleMiddleware::class );
+		Route::delete( '/stripe/connection', [ StripeController::class, 'disconnect' ] );
 
 		// Payments are an audit trail: read-only.
-		Route::get('/payments/summary', [PaymentController::class, 'summary']);
-		Route::get('/payments/export', [PaymentController::class, 'export']);
-		Route::get('/payments', [PaymentController::class, 'index']);
+		Route::get( '/payments/summary', [ PaymentController::class, 'summary' ] );
+		Route::get( '/payments/export', [ PaymentController::class, 'export' ] );
+		Route::get( '/payments', [ PaymentController::class, 'index' ] );
 
-		Route::get('/schedule_exceptions', [ScheduleExceptionController::class, 'index']);
-		Route::post('/schedule_exceptions', [ScheduleExceptionController::class, 'store']);
-		Route::delete('/schedule_exceptions/{id}', [ScheduleExceptionController::class, 'destroy'])->where('id', '\d+');
-		Route::post('/hours_preview', [HoursPreviewController::class, 'store']);
+		Route::get( '/schedule_exceptions', [ ScheduleExceptionController::class, 'index' ] );
+		Route::post( '/schedule_exceptions', [ ScheduleExceptionController::class, 'store' ] );
+		Route::delete( '/schedule_exceptions/{id}', [ ScheduleExceptionController::class, 'destroy' ] )->where( 'id', '\d+' );
+		Route::post( '/hours_preview', [ HoursPreviewController::class, 'store' ] );
 
-		Route::post('/preferences', [PreferenceController::class, 'update']);
+		Route::post( '/preferences', [ PreferenceController::class, 'update' ] );
 	}
 );
 
 // Public routes
-Route::get('/nonce', [BookingController::class, 'nonce'])->middleware(NonceRateLimitMiddleware::class);
-Route::get('/all_booking_types', [BookingTypeController::class, 'all_booking_types'])->middleware(BookingTypesRateLimitMiddleware::class);
-Route::get('/bookings/slots', [BookingController::class, 'availability_slots'])->middleware(SlotsRateLimitMiddleware::class);
-Route::post('/bookings/book', [BookingController::class, 'book'])->middleware(PublicBookingMiddleware::class);
-Route::post('/stripe/webhook', [BookingController::class, 'webhook']);
-Route::get('/manage/{token}', [ManageController::class, 'show'])->where('token', '[A-Za-z0-9_-]+')->middleware(ManageRateLimitMiddleware::class);
-Route::post('/manage/{token}/cancel', [ManageController::class, 'cancel'])->where('token', '[A-Za-z0-9_-]+')->middleware(ManageCancelMiddleware::class);
+Route::get( '/nonce', [ BookingController::class, 'nonce' ] )->middleware( NonceRateLimitMiddleware::class );
+Route::get( '/all_booking_types', [ BookingTypeController::class, 'allBookingTypes' ] )->middleware( BookingTypesRateLimitMiddleware::class );
+Route::get( '/bookings/slots', [ BookingController::class, 'availabilitySlots' ] )->middleware( SlotsRateLimitMiddleware::class );
+Route::post( '/bookings/book', [ BookingController::class, 'book' ] )->middleware( PublicBookingMiddleware::class );
+Route::post( '/stripe/webhook', [ BookingController::class, 'webhook' ] );
+Route::get( '/manage/{token}', [ ManageController::class, 'show' ] )->where( 'token', '[A-Za-z0-9_-]+' )->middleware( ManageRateLimitMiddleware::class );
+Route::post( '/manage/{token}/cancel', [ ManageController::class, 'cancel' ] )->where( 'token', '[A-Za-z0-9_-]+' )->middleware( ManageCancelMiddleware::class );

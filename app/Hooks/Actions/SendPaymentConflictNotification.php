@@ -14,15 +14,15 @@ use function Techimium\SoloBooking\app;
 /** A card payment arrived for a booking that could not be approved: the owner must refund it. */
 class SendPaymentConflictNotification extends Hook {
 
-	public function get_name() {
+	public function getName() {
 		return 'solo_booking/payment_conflict';
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 
-	public function get_args_count() {
+	public function getArgsCount() {
 		return 2;
 	}
 

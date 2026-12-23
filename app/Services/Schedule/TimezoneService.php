@@ -94,10 +94,10 @@ class TimezoneService {
 		$end   = ( new DateTimeImmutable( $endUtc, $utc ) )->setTimezone( $tz );
 
 		if ( $end <= $start ) {
-			return array();
+			return [];
 		}
 
-		$result = array();
+		$result = [];
 		$cursor = $start;
 
 		while ( $cursor < $end ) {
@@ -107,7 +107,7 @@ class TimezoneService {
 				? '24:00:00'
 				: $segmentEnd->format( 'H:i:s' );
 
-			$result[ $cursor->format( 'Y-m-d' ) ][] = array( $cursor->format( 'H:i:s' ), $endWall );
+			$result[ $cursor->format( 'Y-m-d' ) ][] = [ $cursor->format( 'H:i:s' ), $endWall ];
 
 			$cursor = $nextMidnight;
 		}

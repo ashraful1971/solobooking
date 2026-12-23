@@ -15,25 +15,25 @@ class ClientListRequest extends FormRequest {
 	public const MAX_PER_PAGE     = 100;
 
 	public function labels(): array {
-		return array(
+		return [
 			'page'      => __( 'Page', 'solo-booking' ),
 			'per_page'  => __( 'Per page', 'solo-booking' ),
 			'search'    => __( 'Search', 'solo-booking' ),
 			'filter'    => __( 'Filter', 'solo-booking' ),
 			'sort'      => __( 'Sort', 'solo-booking' ),
 			'direction' => __( 'Direction', 'solo-booking' ),
-		);
+		];
 	}
 
 	public function rules(): array {
-		return array(
-			'page'      => array( 'nullable', 'integer', 'min:1' ),
-			'per_page'  => array( 'nullable', 'integer', 'min:1', 'max:' . self::MAX_PER_PAGE ),
-			'search'    => array( 'nullable', 'max:100' ),
-			'filter'    => array( 'nullable', 'in:all,returning,unbooked' ),
-			'sort'      => array( 'nullable', 'in:' . implode( ',', array_keys( Booking::CLIENT_SORTABLE ) ) ),
-			'direction' => array( 'nullable', 'in:asc,desc' ),
-		);
+		return [
+			'page'      => [ 'nullable', 'integer', 'min:1' ],
+			'per_page'  => [ 'nullable', 'integer', 'min:1', 'max:' . self::MAX_PER_PAGE ],
+			'search'    => [ 'nullable', 'max:100' ],
+			'filter'    => [ 'nullable', 'in:all,returning,unbooked' ],
+			'sort'      => [ 'nullable', 'in:' . implode( ',', array_keys( Booking::CLIENT_SORTABLE ) ) ],
+			'direction' => [ 'nullable', 'in:asc,desc' ],
+		];
 	}
 
 	/**
@@ -43,13 +43,13 @@ class ClientListRequest extends FormRequest {
 	public function validate( array $data ): array {
 		$valid = parent::validate( $data );
 
-		return array(
+		return [
 			'page'      => max( 1, (int) ( $valid['page'] ?? 1 ) ),
 			'per_page'  => (int) ( $valid['per_page'] ?? 0 ) ?: self::DEFAULT_PER_PAGE,
 			'search'    => trim( (string) ( $valid['search'] ?? '' ) ),
 			'filter'    => (string) ( $valid['filter'] ?? '' ) ?: 'all',
 			'sort'      => (string) ( $valid['sort'] ?? '' ) ?: 'next',
 			'direction' => (string) ( $valid['direction'] ?? '' ) ?: 'asc',
-		);
+		];
 	}
 }

@@ -15,17 +15,17 @@ class LayoutPreferences {
 
 	const META_KEY = 'sb_layout_preferences';
 
-	const DEFAULTS = array(
+	const DEFAULTS = [
 		'statistics'    => true,
 		'coastal'       => true,
 		'section_icons' => true,
 		'reduce_motion' => false,
-	);
+	];
 
-	public function forUser( int $user_id ): array {
-		$stored = get_user_meta( $user_id, self::META_KEY, true );
+	public function forUser( int $userId ): array {
+		$stored = get_user_meta( $userId, self::META_KEY, true );
 
-		return $this->merge( self::DEFAULTS, is_array( $stored ) ? $stored : array() );
+		return $this->merge( self::DEFAULTS, is_array( $stored ) ? $stored : [] );
 	}
 
 	/**
@@ -34,14 +34,14 @@ class LayoutPreferences {
 	 *
 	 * @param array<string,bool> $changes Unknown keys are ignored.
 	 */
-	public function update( int $user_id, array $changes ): array {
+	public function update( int $userId, array $changes ): array {
 		return DB::withLock(
-			'layout_prefs_' . $user_id,
+			'layout_prefs_' . $userId,
 			5,
-			function () use ( $user_id, $changes ) {
-				wp_cache_delete( $user_id, 'user_meta' );
-				$preferences = $this->merge( $this->forUser( $user_id ), $changes );
-				update_user_meta( $user_id, self::META_KEY, $preferences );
+			function () use ( $userId, $changes ) {
+				wp_cache_delete( $userId, 'user_meta' );
+				$preferences = $this->merge( $this->forUser( $userId ), $changes );
+				update_user_meta( $userId, self::META_KEY, $preferences );
 
 				return $preferences;
 			}

@@ -24,7 +24,7 @@ $state = isset( $args[0] ) ? $args[0] : 'start';
 
 $mode = 'fresh';
 ob_start();
-$args = array( 'fresh' );
+$args = [ 'fresh' ];
 include __DIR__ . '/reset.php';
 ob_end_clean();
 
@@ -32,15 +32,15 @@ Option::set( 'business_timezone', 'UTC' );
 Option::set( 'currency', 'USD' );
 Option::set( 'business_name', 'E2E Studio' );
 
-$hours = array();
-foreach ( array( 'monday', 'tuesday', 'wednesday', 'thursday', 'friday' ) as $day ) {
-	$hours[ $day ] = array( array( 'start' => '09:00:00', 'end' => '17:00:00' ) );
+$hours = [];
+foreach ( [ 'monday', 'tuesday', 'wednesday', 'thursday', 'friday' ] as $day ) {
+	$hours[ $day ] = [ [ 'start' => '09:00:00', 'end' => '17:00:00' ] ];
 }
 
-$service = static function ( array $overrides = array() ) {
+$service = static function ( array $overrides = [] ) {
 	return BookingType::create(
 		array_merge(
-			array(
+			[
 				'name'           => 'Strategy session',
 				'price'          => 5000,
 				'duration'       => 60,
@@ -48,7 +48,7 @@ $service = static function ( array $overrides = array() ) {
 				'deposit_amount' => 1000,
 				'buffer_time'    => 0,
 				'active'         => 1,
-			),
+			],
 			$overrides
 		)
 	);
@@ -56,20 +56,20 @@ $service = static function ( array $overrides = array() ) {
 
 $page = static function () {
 	$id = wp_insert_post(
-		array(
+		[
 			'post_type'    => 'page',
 			'post_status'  => 'publish',
 			'post_title'   => 'Book',
 			'post_name'    => 'book',
 			'post_content' => '[solo-booking]',
-		)
+		]
 	);
 	return (int) $id;
 };
 
 $pastBooking = static function ( BookingType $type ) {
 	Booking::create(
-		array(
+		[
 			'booking_type_id' => $type->id,
 			'name'            => 'Past Client',
 			'phone'           => '5550100',
@@ -81,7 +81,7 @@ $pastBooking = static function ( BookingType $type ) {
 			'end_utc'         => '2020-01-06 11:00:00',
 			'business_tz'     => 'UTC',
 			'status'          => BookingStatus::APPROVED,
-		)
+		]
 	);
 };
 

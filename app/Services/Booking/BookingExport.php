@@ -20,11 +20,11 @@ class BookingExport {
 	/** @return array{filename: string, csv: string, count: int} Rows in the agenda list's order. */
 	public function csv( BookingFilters $filters ): array {
 		$currency = BusinessProfile::currency();
-		$rows     = array();
+		$rows     = [];
 
 		Booking::query()
 			->filtered( $filters )
-			->with( array( 'payment', 'bookingType' ) )
+			->with( [ 'payment', 'bookingType' ] )
 			->chunk(
 				self::CHUNK,
 				function ( array $bookings ) use ( &$rows, $currency ) {
@@ -34,18 +34,18 @@ class BookingExport {
 				}
 			);
 
-		return array(
+		return [
 			'filename' => 'solo-booking-bookings-' . gmdate( 'Y-m-d' ) . '.csv',
 			'csv'      => Csv::build( $this->header(), $rows ),
 			'count'    => count( $rows ),
-		);
+		];
 	}
 
 	/** @return array<int,int|string|null> */
 	private function row( Booking $booking, string $currency ): array {
 		$payment = $booking->payment;
 
-		return array(
+		return [
 			$booking->id,
 			$booking->bookingType ? $booking->bookingType->name : '',
 			$booking->name,
@@ -63,12 +63,12 @@ class BookingExport {
 			$payment ? $payment->status : '',
 			$booking->description,
 			$booking->created_at,
-		);
+		];
 	}
 
 	/** @return string[] */
 	private function header(): array {
-		return array(
+		return [
 			__( 'Booking ID', 'solo-booking' ),
 			__( 'Service', 'solo-booking' ),
 			__( 'Customer', 'solo-booking' ),
@@ -86,6 +86,6 @@ class BookingExport {
 			__( 'Payment status', 'solo-booking' ),
 			__( 'Notes', 'solo-booking' ),
 			__( 'Booked at (UTC)', 'solo-booking' ),
-		);
+		];
 	}
 }

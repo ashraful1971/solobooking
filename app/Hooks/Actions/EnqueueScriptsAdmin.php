@@ -19,39 +19,39 @@ use function Techimium\SoloBooking\app;
  */
 class EnqueueScriptsAdmin extends Hook {
 
-	public function get_name() {
+	public function getName() {
 		return 'admin_enqueue_scripts';
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 
-	public function get_priority() {
+	public function getPriority() {
 		return 1;
 	}
 
 	public function handle( ...$args ) {
-		$hook_suffix = (string) ( $args[0] ?? '' );
+		$hookSuffix = (string) ( $args[0] ?? '' );
 
-		if ( strpos( $hook_suffix, 'solo-booking' ) === false ) {
+		if ( strpos( $hookSuffix, 'solo-booking' ) === false ) {
 			return;
 		}
 
-		$this->register_scripts();
-		$this->register_styles();
+		$this->registerScripts();
+		$this->registerStyles();
 	}
 
-	protected function register_scripts() {
+	protected function registerScripts() {
 		$asset = include SOLO_BOOKING_PLUGIN_PATH . 'build/index.asset.php';
 		wp_register_script(
 			'solo-booking-bundle',
 			SOLO_BOOKING_PLUGIN_URL . '/build/index.js',
 			$asset['dependencies'],
 			$asset['version'],
-			array(
+			[
 				'in_footer' => true,
-			)
+			]
 		);
 		wp_enqueue_script( 'solo-booking-bundle' );
 		wp_set_script_translations( 'solo-booking-bundle', 'solo-booking', SOLO_BOOKING_PLUGIN_PATH . 'languages' );
@@ -59,7 +59,7 @@ class EnqueueScriptsAdmin extends Hook {
 		wp_localize_script(
 			'solo-booking-bundle',
 			'soloBooking',
-			array(
+			[
 				'rest_url'      => rest_url(),
 				'nonce'         => wp_create_nonce( 'wp_rest' ),
 				'site_url'      => get_site_url(),
@@ -67,16 +67,16 @@ class EnqueueScriptsAdmin extends Hook {
 				'start_of_week' => (int) get_option( 'start_of_week', 0 ),
 				'business_tz'   => app( TimezoneService::class )->getBusinessTimezone()->getName(),
 				'preferences'   => app( LayoutPreferences::class )->forUser( get_current_user_id() ),
-			)
+			]
 		);
 	}
 
-	protected function register_styles() {
+	protected function registerStyles() {
 		$asset = include SOLO_BOOKING_PLUGIN_PATH . 'build/index.asset.php';
 		wp_register_style(
 			'solo-booking-style',
 			SOLO_BOOKING_PLUGIN_URL . '/build/index.css',
-			array(),
+			[],
 			$asset['version'],
 			'all'
 		);

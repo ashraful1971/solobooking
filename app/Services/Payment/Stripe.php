@@ -23,21 +23,21 @@ class Stripe implements PaymentGateway {
 		$site = substr( hash( 'sha256', home_url() ), 0, 12 );
 
 		$response = $this->client->paymentIntents->create(
-			array(
+			[
 				'amount'               => $amount,
 				'currency'             => ( new PaymentSettings() )->currency(),
-				'payment_method_types' => array( 'card' ),
-				'metadata'             => array(
+				'payment_method_types' => [ 'card' ],
+				'metadata'             => [
 					'sb_booking_id' => $orderId,
 					'sb_site'       => $site,
-				),
-			),
-			array( 'idempotency_key' => 'sb_pi_' . $site . '_' . $orderId )
+				],
+			],
+			[ 'idempotency_key' => 'sb_pi_' . $site . '_' . $orderId ]
 		);
 
-		return array(
+		return [
 			'id'            => $response['id'],
 			'client_secret' => $response['client_secret'],
-		);
+		];
 	}
 }

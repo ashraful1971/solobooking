@@ -22,12 +22,12 @@ class EmailContentTest extends IntegrationTestCase {
 	}
 
 	private function booking( string $name = 'Ana' ): Booking {
-		$type  = $this->createBookingType( array( 'name' => 'Haircut', 'price' => 0 ) );
+		$type  = $this->createBookingType( [ 'name' => 'Haircut', 'price' => 0 ] );
 		$start = gmdate( 'Y-m-d H:i:s', time() + 2 * DAY_IN_SECONDS );
 		$end   = gmdate( 'Y-m-d H:i:s', time() + 2 * DAY_IN_SECONDS + HOUR_IN_SECONDS );
 
 		return Booking::create(
-			array(
+			[
 				'booking_type_id' => $type->id,
 				'name'            => $name,
 				'phone'           => '1',
@@ -38,7 +38,7 @@ class EmailContentTest extends IntegrationTestCase {
 				'end_utc'         => $end,
 				'business_tz'     => 'UTC',
 				'status'          => BookingStatus::APPROVED,
-			)
+			]
 		);
 	}
 
@@ -66,15 +66,15 @@ class EmailContentTest extends IntegrationTestCase {
 	public function test_empty_values_use_the_default_text_for_every_email(): void {
 		$booking = $this->booking();
 		$mailer  = $this->mailer();
-		$cases   = array(
-			array( fn() => $mailer->notifyCustomerOnly( $booking ), 'Your booking is confirmed', 'Your booking has been received' ),
-			array( fn() => $mailer->sendReminder( $booking ), 'Reminder: your upcoming booking', 'friendly reminder' ),
-			array( fn() => $mailer->sendRescheduled( $booking ), 'Your booking has a new time', 'moved to a new time' ),
-			array( fn() => $mailer->sendCancelled( $booking, false ), 'Your booking has been cancelled', 'Here is what was booked' ),
-		);
+		$cases   = [
+			[ fn() => $mailer->notifyCustomerOnly( $booking ), 'Your booking is confirmed', 'Your booking has been received' ],
+			[ fn() => $mailer->sendReminder( $booking ), 'Reminder: your upcoming booking', 'friendly reminder' ],
+			[ fn() => $mailer->sendRescheduled( $booking ), 'Your booking has a new time', 'moved to a new time' ],
+			[ fn() => $mailer->sendCancelled( $booking, false ), 'Your booking has been cancelled', 'Here is what was booked' ],
+		];
 
 		foreach ( $cases as $i => $case ) {
-			$this->sentMail = array();
+			$this->sentMail = [];
 			$case[0]();
 			$mail = $this->sent();
 			$this->assertSame( $case[1], $mail['subject'] );
@@ -86,7 +86,7 @@ class EmailContentTest extends IntegrationTestCase {
 	public function test_custom_content_applies_to_reminder_reschedule_and_cancellation(): void {
 		$booking = $this->booking();
 
-		foreach ( array( 'reminder', 'reschedule', 'cancellation' ) as $kind ) {
+		foreach ( [ 'reminder', 'reschedule', 'cancellation' ] as $kind ) {
 			$this->setOption( "email_{$kind}_subject", "{$kind} for {service}" );
 			$this->setOption( "email_{$kind}_message", "Custom {$kind} at {date_time}" );
 		}
@@ -96,7 +96,7 @@ class EmailContentTest extends IntegrationTestCase {
 		$this->mailer()->sendCancelled( $booking, false );
 
 		$subjects = array_column( $this->mailTo( 'ana@example.com' ), 'subject' );
-		$this->assertSame( array( 'reminder for Haircut', 'reschedule for Haircut', 'cancellation for Haircut' ), $subjects );
+		$this->assertSame( [ 'reminder for Haircut', 'reschedule for Haircut', 'cancellation for Haircut' ], $subjects );
 		$this->assertStringContainsString( 'Custom reminder at ' . wp_date( get_option( 'date_format' ), strtotime( $booking->start_utc . ' UTC' ), new \DateTimeZone( 'UTC' ) ), $this->mailTo( 'ana@example.com' )[0]['message'] );
 	}
 
@@ -113,11 +113,11 @@ class EmailContentTest extends IntegrationTestCase {
 	public function test_saving_sanitizes_and_limits_email_content(): void {
 		app( OptionController::class )->store(
 			$this->request(
-				array(
+				[
 					'email_reminder_subject' => "<b>Hello</b>\nthere " . str_repeat( 'a', 300 ),
 					'email_reminder_message' => "<b>Line one</b>\nLine two " . str_repeat( 'b', 2100 ),
 					'email_unknown_subject'  => 'nope',
-				)
+				]
 			)
 		);
 
@@ -131,14 +131,14 @@ class EmailContentTest extends IntegrationTestCase {
 	}
 
 	public function test_options_response_exposes_the_defaults(): void {
-		$data = app( OptionController::class )->index( $this->request( array() ) )->get_data();
+		$data = app( OptionController::class )->index( $this->request( [] ) )->get_data();
 
 		$this->assertSame( 'Your booking is confirmed', $data['email_defaults']['confirmation']['subject'] );
 		$this->assertArrayHasKey( 'message', $data['email_defaults']['cancellation'] );
 	}
 
 	public function test_options_response_lists_the_placeholders_the_mailer_fills(): void {
-		$data = app( OptionController::class )->index( $this->request( array() ) )->get_data();
+		$data = app( OptionController::class )->index( $this->request( [] ) )->get_data();
 		$this->assertSame( EmailTemplates::PLACEHOLDERS, $data['email_placeholders'] );
 
 		$method = new \ReflectionMethod( BookingMailer::class, 'placeholders' );

@@ -25,10 +25,10 @@ class ScheduleExceptionTest extends IntegrationTestCase {
 		$date = $this->futureDate();
 
 		$this->store(
-			array(
+			[
 				'type' => 'block',
 				'date' => $date,
-			)
+			]
 		);
 
 		$row = ScheduleException::query()->first();
@@ -40,19 +40,19 @@ class ScheduleExceptionTest extends IntegrationTestCase {
 	public function test_times_resolve_to_a_utc_interval_and_are_listed_back_in_local_time(): void {
 		$date = $this->futureDate();
 		$this->store(
-			array(
+			[
 				'type'       => 'open',
 				'date'       => $date,
 				'start_time' => '10:00:00',
 				'end_time'   => '12:30:00',
 				'title'      => 'Saturday clinic',
-			)
+			]
 		);
 
 		$listed = app( ScheduleExceptionController::class )->index( $this->request() )->get_data()['data'][0];
 
 		$this->assertSame( 'open', $listed['type'] );
-		$this->assertSame( array( '10:00', '12:30', false ), array( $listed['start'], $listed['end'], $listed['all_day'] ) );
+		$this->assertSame( [ '10:00', '12:30', false ], [ $listed['start'], $listed['end'], $listed['all_day'] ] );
 		$this->assertSame( 'Saturday clinic', $listed['title'] );
 		$this->assertIsInt( $listed['id'] );
 	}
@@ -60,28 +60,28 @@ class ScheduleExceptionTest extends IntegrationTestCase {
 	public function test_an_end_before_the_start_is_rejected(): void {
 		$this->expectException( ValidationException::class );
 		$this->store(
-			array(
+			[
 				'type'       => 'block',
 				'date'       => $this->futureDate(),
 				'start_time' => '12:00:00',
 				'end_time'   => '10:00:00',
-			)
+			]
 		);
 	}
 
 	public function test_delete_removes_the_exception_and_a_missing_one_is_a_404(): void {
 		$this->store(
-			array(
+			[
 				'type' => 'block',
 				'date' => $this->futureDate(),
-			)
+			]
 		);
 		$id = ScheduleException::query()->first()->id;
 
-		app( ScheduleExceptionController::class )->destroy( $this->request( array(), array( 'id' => $id ) ) );
+		app( ScheduleExceptionController::class )->destroy( $this->request( [], [ 'id' => $id ] ) );
 		$this->assertSame( 0, ScheduleException::query()->count() );
 
 		$this->expectException( ModelNotFoundException::class );
-		app( ScheduleExceptionController::class )->destroy( $this->request( array(), array( 'id' => $id ) ) );
+		app( ScheduleExceptionController::class )->destroy( $this->request( [], [ 'id' => $id ] ) );
 	}
 }

@@ -20,10 +20,10 @@ class StripeController {
 
 	public function check( Request $request ) {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $this->stripe->check(),
-			),
+			],
 			Response::OK
 		);
 	}
@@ -32,11 +32,11 @@ class StripeController {
 		$this->stripe->disconnect();
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Stripe is disconnected.', 'solo-booking' ),
-				'data'    => array(),
-			),
+				'data'    => [],
+			],
 			Response::OK
 		);
 	}

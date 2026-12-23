@@ -16,15 +16,15 @@ use Techimium\SoloBooking\Core\Database\Migration;
  */
 class CreateScheduleExceptionsTable extends Migration {
 
-	protected string $table_name = 'sb_schedule_exceptions';
+	protected string $tableName = 'sb_schedule_exceptions';
 
 	public function up(): void {
 		global $wpdb;
 
-		$charset_collate = $wpdb->get_charset_collate();
-		$table_name      = $this->get_table_name();
+		$charsetCollate = $wpdb->get_charset_collate();
+		$tableName      = $this->getTableName();
 
-		$sql = "CREATE TABLE $table_name (
+		$sql = "CREATE TABLE $tableName (
             `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
             `type` enum('block','open') NOT NULL DEFAULT 'block',
             `start_utc` datetime NOT NULL,
@@ -37,12 +37,12 @@ class CreateScheduleExceptionsTable extends Migration {
             PRIMARY KEY  (`id`),
             KEY `idx_range` (`start_utc`, `end_utc`),
             KEY `idx_source_external` (`source`, `external_id`)
-        ) ENGINE=InnoDB $charset_collate;";
+        ) ENGINE=InnoDB $charsetCollate;";
 
-		$this->add_table( $sql );
+		$this->addTable( $sql );
 	}
 
 	public function down(): void {
-		$this->drop_table( $this->get_table_name() );
+		$this->dropTable( $this->getTableName() );
 	}
 }

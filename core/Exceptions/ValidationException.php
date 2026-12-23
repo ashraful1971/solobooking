@@ -15,7 +15,7 @@ class ValidationException extends RuntimeException {
 	private array $errors;
 
 	/** @param array<string, string> $errors field key => message */
-	public function __construct( string $message, array $errors = array() ) {
+	public function __construct( string $message, array $errors = [] ) {
 		parent::__construct( $message, Response::UNPROCESSABLE_ENTITY );
 		$this->errors = $errors;
 	}

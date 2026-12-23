@@ -24,7 +24,7 @@ final class PeriodTest extends TestCase {
 	public function test_plain_day(): void {
 		$period = Period::between( '2026-12-19', '2026-12-19', $this->tz( 'America/New_York' ) );
 
-		$this->assertSame( array( '2026-12-19 05:00:00', '2026-12-20 05:00:00' ), $period->bounds() );
+		$this->assertSame( [ '2026-12-19 05:00:00', '2026-12-20 05:00:00' ], $period->bounds() );
 	}
 
 	public function test_spring_forward_day_is_23_hours(): void {
@@ -46,7 +46,7 @@ final class PeriodTest extends TestCase {
 		$kiritimati = Period::between( '2026-12-19', '2026-12-19', $this->tz( 'Pacific/Kiritimati' ) );
 		$kathmandu  = Period::between( '2026-12-19', '2026-12-19', $this->tz( 'Asia/Kathmandu' ) );
 
-		$this->assertSame( array( '2026-12-18 10:00:00', '2026-12-19 10:00:00' ), $kiritimati->bounds() );
+		$this->assertSame( [ '2026-12-18 10:00:00', '2026-12-19 10:00:00' ], $kiritimati->bounds() );
 		$this->assertSame( '2026-12-18 18:15:00', $kathmandu->startUtc() );
 	}
 
@@ -59,7 +59,7 @@ final class PeriodTest extends TestCase {
 	public function test_days_span_dst_and_local_day_maps_utc_timestamps(): void {
 		$period = Period::between( '2026-03-07', '2026-03-10', $this->tz( 'America/New_York' ) );
 
-		$this->assertSame( array( '2026-03-07', '2026-03-08', '2026-03-09', '2026-03-10' ), $period->days() );
+		$this->assertSame( [ '2026-03-07', '2026-03-08', '2026-03-09', '2026-03-10' ], $period->days() );
 		$this->assertSame( '2026-03-08', $period->localDay( '2026-03-09 03:30:00' ) );
 		$this->assertSame( '2026-03-09', $period->localDay( '2026-03-09 04:00:00' ) );
 		$this->assertNull( $period->localDay( '2026-03-07 04:59:59' ) );
@@ -77,7 +77,7 @@ final class PeriodTest extends TestCase {
 		$tz  = $this->tz( 'America/New_York' );
 		$now = $this->utc( '2026-12-19 15:00:00' );
 
-		$this->assertSame( array( '2026-12-19', '2026-12-19' ), array( Period::preset( 'today', $tz, $now )->startDate(), Period::preset( 'today', $tz, $now )->endDate() ) );
+		$this->assertSame( [ '2026-12-19', '2026-12-19' ], [ Period::preset( 'today', $tz, $now )->startDate(), Period::preset( 'today', $tz, $now )->endDate() ] );
 		$this->assertSame( '2026-12-13', Period::preset( 'last_7_days', $tz, $now )->startDate() );
 		$this->assertSame( 7, Period::preset( 'last_7_days', $tz, $now )->dayCount() );
 
@@ -92,16 +92,16 @@ final class PeriodTest extends TestCase {
 	public function test_last_month_is_the_whole_previous_calendar_month(): void {
 		$tz = $this->tz( 'America/New_York' );
 
-		$this->assertSame( array( '2026-11-01', '2026-11-30', 30 ), $this->month( 'last_month', $tz, '2026-12-19 15:00:00' ) );
-		$this->assertSame( array( '2026-12-01', '2026-12-31', 31 ), $this->month( 'last_month', $tz, '2027-01-02 15:00:00' ) );
-		$this->assertSame( array( '2028-02-01', '2028-02-29', 29 ), $this->month( 'last_month', $tz, '2028-03-10 15:00:00' ) );
-		$this->assertSame( array( '2026-02-01', '2026-02-28', 28 ), $this->month( 'last_month', $tz, '2026-03-01 06:00:00' ) );
+		$this->assertSame( [ '2026-11-01', '2026-11-30', 30 ], $this->month( 'last_month', $tz, '2026-12-19 15:00:00' ) );
+		$this->assertSame( [ '2026-12-01', '2026-12-31', 31 ], $this->month( 'last_month', $tz, '2027-01-02 15:00:00' ) );
+		$this->assertSame( [ '2028-02-01', '2028-02-29', 29 ], $this->month( 'last_month', $tz, '2028-03-10 15:00:00' ) );
+		$this->assertSame( [ '2026-02-01', '2026-02-28', 28 ], $this->month( 'last_month', $tz, '2026-03-01 06:00:00' ) );
 	}
 
 	private function month( string $name, TimezoneService $tz, string $now ): array {
 		$period = Period::preset( $name, $tz, $this->utc( $now ) );
 
-		return array( $period->startDate(), $period->endDate(), $period->dayCount() );
+		return [ $period->startDate(), $period->endDate(), $period->dayCount() ];
 	}
 
 	public function test_today_is_business_local(): void {
@@ -118,12 +118,12 @@ final class PeriodTest extends TestCase {
 	}
 
 	public function invalidInput(): array {
-		return array(
-			'impossible date' => array( '2026-02-30', '2026-03-01' ),
-			'end before start' => array( '2026-03-02', '2026-03-01' ),
-			'too long'        => array( '2025-01-01', '2026-02-05' ),
-			'malformed'       => array( '19/12/2026', '2026-12-19' ),
-		);
+		return [
+			'impossible date' => [ '2026-02-30', '2026-03-01' ],
+			'end before start' => [ '2026-03-02', '2026-03-01' ],
+			'too long'        => [ '2025-01-01', '2026-02-05' ],
+			'malformed'       => [ '19/12/2026', '2026-12-19' ],
+		];
 	}
 
 	public function test_a_full_year_is_allowed(): void {

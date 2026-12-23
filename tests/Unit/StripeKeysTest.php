@@ -43,23 +43,23 @@ class StripeKeysTest extends TestCase {
 	}
 
 	public function shapes(): array {
-		return array(
-			'publishable ok'            => array( StripeKeys::PUBLISHABLE, 'pk_test_51Abc', null ),
-			'publishable trimmed'       => array( StripeKeys::PUBLISHABLE, "  pk_live_51Abc\n", null ),
-			'empty is not checked'      => array( StripeKeys::SECRET, '', null ),
-			'secret ok'                 => array( StripeKeys::SECRET, 'sk_test_51Abc', null ),
-			'restricted ok'             => array( StripeKeys::SECRET, 'rk_live_51Abc', null ),
-			'webhook ok'                => array( StripeKeys::WEBHOOK, 'whsec_AbC+/=9', null ),
-			'secret in publishable'     => array( StripeKeys::PUBLISHABLE, 'sk_live_51Secret', 'This is a secret' ),
-			'webhook in publishable'    => array( StripeKeys::PUBLISHABLE, 'whsec_1Secret', 'This is a secret' ),
-			'junk in publishable'       => array( StripeKeys::PUBLISHABLE, 'hello world', 'pk_test_' ),
-			'publishable in secret'     => array( StripeKeys::SECRET, 'pk_test_51Abc', 'This is a publishable key' ),
-			'webhook in secret'         => array( StripeKeys::SECRET, 'whsec_51Abc', 'webhook signing secret' ),
-			'junk in secret'            => array( StripeKeys::SECRET, 'sk_51Abc', 'sk_test_' ),
-			'secret in webhook'         => array( StripeKeys::WEBHOOK, 'sk_test_51Abc', 'This is an API key' ),
-			'junk in webhook'           => array( StripeKeys::WEBHOOK, 'wh-12345', 'whsec_' ),
-			'unknown field is not mine' => array( 'currency', 'sk_test_1', null ),
-		);
+		return [
+			'publishable ok'            => [ StripeKeys::PUBLISHABLE, 'pk_test_51Abc', null ],
+			'publishable trimmed'       => [ StripeKeys::PUBLISHABLE, "  pk_live_51Abc\n", null ],
+			'empty is not checked'      => [ StripeKeys::SECRET, '', null ],
+			'secret ok'                 => [ StripeKeys::SECRET, 'sk_test_51Abc', null ],
+			'restricted ok'             => [ StripeKeys::SECRET, 'rk_live_51Abc', null ],
+			'webhook ok'                => [ StripeKeys::WEBHOOK, 'whsec_AbC+/=9', null ],
+			'secret in publishable'     => [ StripeKeys::PUBLISHABLE, 'sk_live_51Secret', 'This is a secret' ],
+			'webhook in publishable'    => [ StripeKeys::PUBLISHABLE, 'whsec_1Secret', 'This is a secret' ],
+			'junk in publishable'       => [ StripeKeys::PUBLISHABLE, 'hello world', 'pk_test_' ],
+			'publishable in secret'     => [ StripeKeys::SECRET, 'pk_test_51Abc', 'This is a publishable key' ],
+			'webhook in secret'         => [ StripeKeys::SECRET, 'whsec_51Abc', 'webhook signing secret' ],
+			'junk in secret'            => [ StripeKeys::SECRET, 'sk_51Abc', 'sk_test_' ],
+			'secret in webhook'         => [ StripeKeys::WEBHOOK, 'sk_test_51Abc', 'This is an API key' ],
+			'junk in webhook'           => [ StripeKeys::WEBHOOK, 'wh-12345', 'whsec_' ],
+			'unknown field is not mine' => [ 'currency', 'sk_test_1', null ],
+		];
 	}
 
 	public function test_form_design_sanitize_whitelists_strings_only(): void {
@@ -67,9 +67,9 @@ class StripeKeysTest extends TestCase {
 		$this->assertSame( 'tempo', FormDesign::sanitize( 'TEMPO' ) );
 		$this->assertNull( FormDesign::sanitize( 'neon' ) );
 		$this->assertNull( FormDesign::sanitize( '' ) );
-		$this->assertNull( FormDesign::sanitize( array( 'coast' ) ) );
+		$this->assertNull( FormDesign::sanitize( [ 'coast' ] ) );
 		$this->assertNull( FormDesign::sanitize( 1 ) );
 		$this->assertNull( FormDesign::sanitize( null ) );
-		$this->assertSame( array( 'coast', 'bloom', 'tempo' ), FormDesign::all() );
+		$this->assertSame( [ 'coast', 'bloom', 'tempo' ], FormDesign::all() );
 	}
 }

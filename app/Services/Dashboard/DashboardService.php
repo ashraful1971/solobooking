@@ -33,7 +33,7 @@ class DashboardService {
 
 	public const CALENDAR_MAX_DAYS = 42;
 
-	private const RANGES = array( 'last_7_days', 'last_30_days', 'this_month', 'last_month' );
+	private const RANGES = [ 'last_7_days', 'last_30_days', 'this_month', 'last_month' ];
 
 	private TimezoneService $tz;
 
@@ -53,18 +53,18 @@ class DashboardService {
 		$today     = Period::preset( 'today', $this->tz, $now );
 		$attention = Booking::query()->needsAttention( $utcNow );
 
-		return array(
+		return [
 			'now'               => $now->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d\TH:i:s\Z' ),
 			'business_tz'       => $this->tz->getBusinessTimezone()->getName(),
 			'today'             => $today->startDate(),
 			'owner'             => $this->owner(),
-			'today_bookings'    => $this->present( Booking::holdingSlot()->startingIn( $today )->order_by( 'start_utc', 'ASC' )->get() ),
-			'upcoming_bookings' => $this->present( Booking::holdingSlot()->startingFrom( $today->endUtc() )->order_by( 'start_utc', 'ASC' )->limit( self::UPCOMING_LIMIT )->get() ),
-			'attention'         => array(
+			'today_bookings'    => $this->present( Booking::holdingSlot()->startingIn( $today )->orderBy( 'start_utc', 'ASC' )->get() ),
+			'upcoming_bookings' => $this->present( Booking::holdingSlot()->startingFrom( $today->endUtc() )->orderBy( 'start_utc', 'ASC' )->limit( self::UPCOMING_LIMIT )->get() ),
+			'attention'         => [
 				'total' => ( clone $attention )->count(),
-				'items' => $this->presentAttention( $attention->order_by( 'start_utc', 'ASC' )->limit( self::ATTENTION_LIMIT )->get() ),
-			),
-		);
+				'items' => $this->presentAttention( $attention->orderBy( 'start_utc', 'ASC' )->limit( self::ATTENTION_LIMIT )->get() ),
+			],
+		];
 	}
 
 	/** @throws ValidationException */
@@ -75,33 +75,33 @@ class DashboardService {
 			throw new ValidationException( esc_html__( 'The calendar range is too long.', 'solo-booking' ) );
 		}
 
-		$rows   = Booking::holdingSlot()->startingIn( $period )->select( array( 'start_utc' ) )->get();
+		$rows   = Booking::holdingSlot()->startingIn( $period )->select( [ 'start_utc' ] )->get();
 		$counts = Series::byDay( $period, $rows, static fn ( Booking $booking ) => $booking->start_utc );
 		$hours  = $this->hours->windowsFor( $period );
-		$days   = array();
+		$days   = [];
 
 		foreach ( $period->days() as $date ) {
-			$days[ $date ] = array(
+			$days[ $date ] = [
 				'bookings' => $counts[ $date ],
 				'hours'    => $hours[ $date ],
-			);
+			];
 		}
 
-		return array(
+		return [
 			'from' => $from,
 			'to'   => $to,
 			'days' => $days,
-		);
+		];
 	}
 
 	/** @throws ValidationException */
 	public function day( string $date ): array {
 		$period = $this->period( $date, $date );
 
-		return array(
+		return [
 			'date'     => $date,
-			'bookings' => $this->present( Booking::holdingSlot()->startingIn( $period )->order_by( 'start_utc', 'ASC' )->limit( self::DAY_LIMIT )->get() ),
-		);
+			'bookings' => $this->present( Booking::holdingSlot()->startingIn( $period )->orderBy( 'start_utc', 'ASC' )->limit( self::DAY_LIMIT )->get() ),
+		];
 	}
 
 	/**
@@ -113,34 +113,34 @@ class DashboardService {
 	public function statistics( ?string $range, ?string $from, ?string $to, ?DateTimeImmutable $now = null ): array {
 		$period = $this->statisticsPeriod( $range, $from, $to, $now );
 
-		$bookings = Booking::query()->notExpired()->createdIn( $period )->select( array( 'created_at' ) )->get();
-		$payments = Payment::query()->receivedIn( $period )->select( array( 'status', 'amount', 'refunded_amount', 'paid_at' ) )->get();
+		$bookings = Booking::query()->notExpired()->createdIn( $period )->select( [ 'created_at' ] )->get();
+		$payments = Payment::query()->receivedIn( $period )->select( [ 'status', 'amount', 'refunded_amount', 'paid_at' ] )->get();
 
 		$created  = Series::byDay( $period, $bookings, static fn ( Booking $booking ) => $booking->created_at );
 		$received = Series::byDay( $period, $payments, static fn ( Payment $payment ) => $payment->paid_at, static fn ( Payment $payment ) => $payment->netAmount() );
 
-		$days = array();
+		$days = [];
 		foreach ( $period->days() as $date ) {
-			$days[] = array(
+			$days[] = [
 				'date'     => $date,
 				'bookings' => $created[ $date ],
 				'received' => $received[ $date ],
-			);
+			];
 		}
 
-		return array(
-			'period' => array(
+		return [
+			'period' => [
 				'range' => $this->rangeName( $range, $from, $to ),
 				'start' => $period->startDate(),
 				'end'   => $period->endDate(),
 				'days'  => $period->dayCount(),
-			),
+			],
 			'days'   => $days,
-			'totals' => array(
+			'totals' => [
 				'bookings' => array_sum( $created ),
 				'received' => array_sum( $received ),
-			),
-		);
+			],
+		];
 	}
 
 	private function rangeName( ?string $range, ?string $from, ?string $to ): string {
@@ -194,10 +194,10 @@ class DashboardService {
 	}
 
 	private function owner(): array {
-		return array(
+		return [
 			'name'          => BusinessProfile::ownerName(),
 			'business_name' => BusinessProfile::name(),
-		);
+		];
 	}
 
 	/**
@@ -205,9 +205,9 @@ class DashboardService {
 	 * @return array[]
 	 */
 	private function present( array $bookings ): array {
-		Booking::loadRelations( $bookings, array( 'bookingType', 'payment' ) );
+		Booking::loadRelations( $bookings, [ 'bookingType', 'payment' ] );
 
-		return array_map( array( $this, 'presentOne' ), $bookings );
+		return array_map( [ $this, 'presentOne' ], $bookings );
 	}
 
 	/**
@@ -230,7 +230,7 @@ class DashboardService {
 		$type    = $booking->bookingType;
 		$payment = $booking->payment;
 
-		return array(
+		return [
 			'id'              => $booking->id,
 			'booking_type_id' => $booking->booking_type_id,
 			'name'            => $booking->name,
@@ -247,12 +247,12 @@ class DashboardService {
 			'service'         => $type ? $type->name : null,
 			'duration'        => $type ? $type->duration : null,
 			'buffer_minutes'  => $type ? $this->slots->bufferMinutes( $type ) : $this->slots->defaultBufferMinutes(),
-			'payment'         => $payment ? array(
+			'payment'         => $payment ? [
 				'id'     => $payment->id,
 				'method' => $payment->method,
 				'status' => $payment->status,
 				'amount' => $payment->amount,
-			) : null,
-		);
+			] : null,
+		];
 	}
 }

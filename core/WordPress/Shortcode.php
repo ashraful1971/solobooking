@@ -23,7 +23,7 @@ abstract class Shortcode {
 	 * @return void
 	 * @throws Exception
 	 */
-	public function get_name() {
+	public function getName() {
 		if ( empty( $this->name ) ) {
 			throw new Exception( 'Shortcode name is required' );
 		}
@@ -36,8 +36,8 @@ abstract class Shortcode {
 	 *
 	 * @param array  $attributes
 	 * @param string $content
-	 * @param string $shortcode_tag
+	 * @param string $shortcodeTag
 	 * @return string
 	 */
-	abstract public function callback( $attributes, string $content = '', string $shortcode_tag = '' );
+	abstract public function callback( $attributes, string $content = '', string $shortcodeTag = '' );
 }

@@ -11,11 +11,11 @@ use Techimium\SoloBooking\Core\WordPress\Menu;
 
 class RegisterAdminMenu extends Hook {
 
-	public function get_name() {
+	public function getName() {
 		return 'admin_menu';
 	}
 
-	public function get_type() {
+	public function getType() {
 		return static::ACTION;
 	}
 

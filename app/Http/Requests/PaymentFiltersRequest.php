@@ -18,28 +18,28 @@ class PaymentFiltersRequest extends FormRequest {
 	public const DEFAULT_PER_PAGE = 10;
 	public const MAX_PER_PAGE     = 100;
 
-	public const PERIODS = array( 'today', 'last_7_days', 'last_30_days', 'this_month', 'last_month', 'all' );
+	public const PERIODS = [ 'today', 'last_7_days', 'last_30_days', 'this_month', 'last_month', 'all' ];
 
 	public function labels(): array {
-		return array(
+		return [
 			'period' => __( 'Period', 'solo-booking' ),
 			'from'   => __( 'Start date', 'solo-booking' ),
 			'to'     => __( 'End date', 'solo-booking' ),
 			'status' => __( 'Status', 'solo-booking' ),
 			'method' => __( 'Method', 'solo-booking' ),
 			'search' => __( 'Search', 'solo-booking' ),
-		);
+		];
 	}
 
 	public function rules(): array {
-		return array(
-			'period' => array( 'nullable', 'in:' . implode( ',', self::PERIODS ) ),
-			'from'   => array( 'nullable', 'date' ),
-			'to'     => array( 'nullable', 'date' ),
-			'status' => array( 'nullable', 'in:all,' . implode( ',', Payment::STATES ) ),
-			'method' => array( 'nullable', 'in:stripe,cash' ),
-			'search' => array( 'nullable', 'max:100' ),
-		);
+		return [
+			'period' => [ 'nullable', 'in:' . implode( ',', self::PERIODS ) ],
+			'from'   => [ 'nullable', 'date' ],
+			'to'     => [ 'nullable', 'date' ],
+			'status' => [ 'nullable', 'in:all,' . implode( ',', Payment::STATES ) ],
+			'method' => [ 'nullable', 'in:stripe,cash' ],
+			'search' => [ 'nullable', 'max:100' ],
+		];
 	}
 
 	/**
@@ -57,14 +57,14 @@ class PaymentFiltersRequest extends FormRequest {
 			$this->assertRange( $from, $to );
 		}
 
-		return array(
+		return [
 			'period' => '' === $period ? null : $period,
 			'from'   => '' === $period && '' !== $from ? $from : null,
 			'to'     => '' === $period && '' !== $to ? $to : null,
 			'status' => 'all' === $status ? '' : $status,
 			'method' => (string) ( $valid['method'] ?? '' ),
 			'search' => trim( (string) ( $valid['search'] ?? '' ) ),
-		);
+		];
 	}
 
 	/**
@@ -73,15 +73,15 @@ class PaymentFiltersRequest extends FormRequest {
 	 * @return array{page:int, per_page:int, sort:string, direction:string}
 	 */
 	public function listing( array $data ): array {
-		$perPage   = is_numeric( $data['per_page'] ?? null ) ? (int) $data['per_page'] : self::DEFAULT_PER_PAGE;
-		$sort      = (string) ( $data['sort'] ?? '' );
+		$perPage = is_numeric( $data['per_page'] ?? null ) ? (int) $data['per_page'] : self::DEFAULT_PER_PAGE;
+		$sort    = (string) ( $data['sort'] ?? '' );
 
-		return array(
+		return [
 			'page'      => is_numeric( $data['page'] ?? null ) ? max( 1, (int) $data['page'] ) : 1,
 			'per_page'  => max( 1, min( self::MAX_PER_PAGE, $perPage ) ),
 			'sort'      => array_key_exists( $sort, Payment::sortable() ) ? $sort : 'date',
 			'direction' => 'asc' === strtolower( (string) ( $data['direction'] ?? '' ) ) ? 'asc' : 'desc',
-		);
+		];
 	}
 
 	/** @throws ValidationException */

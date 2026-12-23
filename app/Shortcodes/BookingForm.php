@@ -18,8 +18,8 @@ class BookingForm extends Shortcode {
 
 	protected $name = 'solo-booking';
 
-	public function callback( $attributes, string $content = '', string $shortcode_tag = '' ) {
-		$attributes = shortcode_atts( array( 'design' => '' ), is_array( $attributes ) ? $attributes : array(), $this->name );
+	public function callback( $attributes, string $content = '', string $shortcodeTag = '' ) {
+		$attributes = shortcode_atts( [ 'design' => '' ], is_array( $attributes ) ? $attributes : [], $this->name );
 		$design     = $this->design( $attributes['design'] );
 
 		if ( is_singular() ) {
@@ -32,9 +32,9 @@ class BookingForm extends Shortcode {
 			SOLO_BOOKING_PLUGIN_URL . '/build/frontend.js',
 			$asset['dependencies'],
 			$asset['version'],
-			array(
+			[
 				'in_footer' => true,
-			)
+			]
 		);
 		wp_enqueue_script( 'solo-booking-frontend-script' );
 		Fonts::enqueue();
@@ -44,12 +44,12 @@ class BookingForm extends Shortcode {
 			SOLO_BOOKING_PLUGIN_PATH . 'languages'
 		);
 
-		$redirect_url = Option::get( 'redirect_url' ) ?? '';
-		if ( $redirect_url ) {
-			$site_host  = wp_parse_url( get_site_url(), PHP_URL_HOST );
-			$redir_host = wp_parse_url( $redirect_url, PHP_URL_HOST );
-			if ( ! filter_var( $redirect_url, FILTER_VALIDATE_URL ) || $redir_host !== $site_host ) {
-				$redirect_url = '';
+		$redirectUrl = Option::get( 'redirect_url' ) ?? '';
+		if ( $redirectUrl ) {
+			$siteHost  = wp_parse_url( get_site_url(), PHP_URL_HOST );
+			$redirHost = wp_parse_url( $redirectUrl, PHP_URL_HOST );
+			if ( ! filter_var( $redirectUrl, FILTER_VALIDATE_URL ) || $redirHost !== $siteHost ) {
+				$redirectUrl = '';
 			}
 		}
 
@@ -58,11 +58,11 @@ class BookingForm extends Shortcode {
 		wp_localize_script(
 			'solo-booking-frontend-script',
 			'soloBooking',
-			array(
+			[
 				'plugin_url'      => plugin_dir_url( SOLO_BOOKING_PLUGIN_FILE ),
 				'rest_url'        => rest_url(),
 				'stripe_key'      => Option::get( 'stripe_publishable_key' ),
-				'redirect_url'    => $redirect_url,
+				'redirect_url'    => $redirectUrl,
 				'nonce'           => wp_create_nonce( 'solo_booking_public' ),
 				'business_tz'     => Option::get( 'business_timezone' ) ?? wp_timezone_string(),
 				'timezone_mode'   => Option::get( 'timezone_mode' ) ?? 'business',
@@ -76,7 +76,7 @@ class BookingForm extends Shortcode {
 				'bio'             => trim( (string) Option::get( 'bio' ) ),
 				'max_advance'     => max( 0, (int) ( Option::get( 'max_advance' ) ?? 30 ) ),
 				'style_url'       => add_query_arg( 'ver', $asset['version'], SOLO_BOOKING_PLUGIN_URL . '/build/frontend.css' ),
-			)
+			]
 		);
 
 		// wp_localize_script() stringifies scalars; the form expects real booleans.

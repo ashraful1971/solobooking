@@ -20,7 +20,7 @@ use Techimium\SoloBooking\Core\Foundation\Application;
  *
  * @return mixed
  */
-function app( ?string $abstract = null, array $parameters = array() ) {
+function app( ?string $abstract = null, array $parameters = [] ) {
 	$application = Application::getInstance();
 
 	if ( null === $abstract ) {

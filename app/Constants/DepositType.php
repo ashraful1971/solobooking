@@ -12,6 +12,6 @@ final class DepositType {
 	const PERCENT = 'percent';
 
 	public static function isValid( string $type ): bool {
-		return in_array( $type, array( self::FIXED, self::PERCENT ), true );
+		return in_array( $type, [ self::FIXED, self::PERCENT ], true );
 	}
 }

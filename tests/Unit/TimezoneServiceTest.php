@@ -25,13 +25,13 @@ final class TimezoneServiceTest extends TestCase {
 	}
 
 	public function utcProvider(): array {
-		return array(
-			'NY winter (EST -5)'  => array( 'America/New_York', '2024-01-15', '09:00:00', '2024-01-15 14:00:00' ),
-			'NY summer (EDT -4)'  => array( 'America/New_York', '2024-07-15', '09:00:00', '2024-07-15 13:00:00' ),
-			'Sydney summer (+11)' => array( 'Australia/Sydney', '2024-01-15', '09:00:00', '2024-01-14 22:00:00' ),
-			'Kolkata (+5:30)'     => array( 'Asia/Kolkata', '2024-06-15', '09:00:00', '2024-06-15 03:30:00' ),
-			'UTC'                 => array( 'UTC', '2024-06-15', '09:00:00', '2024-06-15 09:00:00' ),
-		);
+		return [
+			'NY winter (EST -5)'  => [ 'America/New_York', '2024-01-15', '09:00:00', '2024-01-15 14:00:00' ],
+			'NY summer (EDT -4)'  => [ 'America/New_York', '2024-07-15', '09:00:00', '2024-07-15 13:00:00' ],
+			'Sydney summer (+11)' => [ 'Australia/Sydney', '2024-01-15', '09:00:00', '2024-01-14 22:00:00' ],
+			'Kolkata (+5:30)'     => [ 'Asia/Kolkata', '2024-06-15', '09:00:00', '2024-06-15 03:30:00' ],
+			'UTC'                 => [ 'UTC', '2024-06-15', '09:00:00', '2024-06-15 09:00:00' ],
+		];
 	}
 
 	/**
@@ -43,10 +43,10 @@ final class TimezoneServiceTest extends TestCase {
 	}
 
 	public function gapProvider(): array {
-		return array(
-			'NY spring-forward 02:30'     => array( 'America/New_York', '2024-03-10', '02:30:00' ),
-			'Sydney spring-forward 02:30' => array( 'Australia/Sydney', '2024-10-06', '02:30:00' ),
-		);
+		return [
+			'NY spring-forward 02:30'     => [ 'America/New_York', '2024-03-10', '02:30:00' ],
+			'Sydney spring-forward 02:30' => [ 'Australia/Sydney', '2024-10-06', '02:30:00' ],
+		];
 	}
 
 	public function test_ambiguous_fall_back_time_is_accepted(): void {
@@ -72,41 +72,41 @@ final class TimezoneServiceTest extends TestCase {
 	}
 
 	public function splitProvider(): array {
-		return array(
-			'same day'                => array(
+		return [
+			'same day'                => [
 				'UTC',
 				'2024-06-15 14:00:00',
 				'2024-06-15 18:00:00',
-				array( '2024-06-15' => array( array( '14:00:00', '18:00:00' ) ) ),
-			),
-			'full day to 24:00'       => array(
+				[ '2024-06-15' => [ [ '14:00:00', '18:00:00' ] ] ],
+			],
+			'full day to 24:00'       => [
 				'UTC',
 				'2024-06-10 00:00:00',
 				'2024-06-11 00:00:00',
-				array( '2024-06-10' => array( array( '00:00:00', '24:00:00' ) ) ),
-			),
-			'spans three days'        => array(
+				[ '2024-06-10' => [ [ '00:00:00', '24:00:00' ] ] ],
+			],
+			'spans three days'        => [
 				'UTC',
 				'2024-06-10 12:00:00',
 				'2024-06-12 06:00:00',
-				array(
-					'2024-06-10' => array( array( '12:00:00', '24:00:00' ) ),
-					'2024-06-11' => array( array( '00:00:00', '24:00:00' ) ),
-					'2024-06-12' => array( array( '00:00:00', '06:00:00' ) ),
-				),
-			),
-			'projected into business tz' => array(
+				[
+					'2024-06-10' => [ [ '12:00:00', '24:00:00' ] ],
+					'2024-06-11' => [ [ '00:00:00', '24:00:00' ] ],
+					'2024-06-12' => [ [ '00:00:00', '06:00:00' ] ],
+				],
+			],
+			'projected into business tz' => [
 				'America/New_York',
 				'2024-06-10 04:00:00',
 				'2024-06-10 08:00:00',
-				array( '2024-06-10' => array( array( '00:00:00', '04:00:00' ) ) ),
-			),
-		);
+				[ '2024-06-10' => [ [ '00:00:00', '04:00:00' ] ] ],
+			],
+		];
 	}
 
 	public function test_split_is_empty_for_inverted_interval(): void {
 		$this->assertSame(
-			array(),
+			[],
 			$this->service( 'UTC' )->splitToLocalDays( '2024-06-10 10:00:00', '2024-06-10 09:00:00' )
 		);
 	}

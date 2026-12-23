@@ -29,32 +29,32 @@ class BookingScheduleService {
 
 	/** @return array{days: array<int, array{date: string, windows: string[][]}>, bookings: array<int, array<string, mixed>>} */
 	public function forPeriod( Period $period ): array {
-		$days = array();
+		$days = [];
 		foreach ( $this->hours->windowsFor( $period ) as $date => $windows ) {
-			$days[] = array(
+			$days[] = [
 				'date'    => $date,
-				'windows' => array_map( static fn ( array $w ) => array( $w['start'], $w['end'] ), $windows ),
-			);
+				'windows' => array_map( static fn ( array $w ) => [ $w['start'], $w['end'] ], $windows ),
+			];
 		}
 
 		$bookings = Booking::holdingSlot()
 			->startingIn( $period )
 			->with( 'bookingType' )
-			->order_by( 'start_utc', 'ASC' )
-			->order_by( 'id', 'ASC' )
+			->orderBy( 'start_utc', 'ASC' )
+			->orderBy( 'id', 'ASC' )
 			->get();
 
-		return array(
+		return [
 			'days'     => $days,
-			'bookings' => array_map( array( $this, 'entry' ), $bookings ),
-		);
+			'bookings' => array_map( [ $this, 'entry' ], $bookings ),
+		];
 	}
 
 	private function entry( Booking $booking ): array {
 		$utc  = new DateTimeZone( 'UTC' );
 		$type = $booking->bookingType;
 
-		return array(
+		return [
 			'id'               => $booking->id,
 			'name'             => $booking->name,
 			'status'           => $booking->status,
@@ -66,6 +66,6 @@ class BookingScheduleService {
 				60
 			),
 			'buffer_minutes'   => $type ? $this->slots->bufferMinutes( $type ) : $this->slots->defaultBufferMinutes(),
-		);
+		];
 	}
 }

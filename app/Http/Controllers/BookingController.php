@@ -40,12 +40,12 @@ class BookingController {
 
 	public function __construct( BookingService $bookingService, StripeWebhookHandler $webhookHandler, TimezoneService $tzService, SlotService $slotService, BookingExport $bookingExport, BookingScheduleService $scheduleService, ManageLinks $manageLinks ) {
 		$this->scheduleService = $scheduleService;
-		$this->bookingService = $bookingService;
-		$this->webhookHandler = $webhookHandler;
-		$this->tzService      = $tzService;
-		$this->slotService    = $slotService;
-		$this->bookingExport  = $bookingExport;
-		$this->manageLinks    = $manageLinks;
+		$this->bookingService  = $bookingService;
+		$this->webhookHandler  = $webhookHandler;
+		$this->tzService       = $tzService;
+		$this->slotService     = $slotService;
+		$this->bookingExport   = $bookingExport;
+		$this->manageLinks     = $manageLinks;
 	}
 
 	public function index( Request $request ): Response {
@@ -56,29 +56,29 @@ class BookingController {
 		$today   = Period::preset( 'today', $this->tzService );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => array_merge(
 					Booking::query()
 						->filtered( $filters )
-						->with( array( 'payment', 'bookingType' ) )
+						->with( [ 'payment', 'bookingType' ] )
 						->paginate( $located ?? $paging['page'], $paging['per_page'] ),
-					array(
+					[
 						'today'   => $today->startDate(),
 						'summary' => Booking::agendaSummary( $filters->nowUtc, $today ),
-					)
+					]
 				),
-			),
+			],
 			Response::OK
 		);
 	}
 
 	public function export( Request $request ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $this->bookingExport->csv( ( new BookingFiltersRequest() )->filters( $request->all() ) ),
-			),
+			],
 			Response::OK
 		);
 	}
@@ -87,33 +87,33 @@ class BookingController {
 		$data = ( new BookingScheduleRequest() )->validate( $request->all() );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => array_merge(
-					array(
+					[
 						'from'  => $data['from'],
 						'to'    => $data['to'],
 						'today' => Period::preset( 'today', $this->tzService )->startDate(),
-					),
+					],
 					$this->scheduleService->forPeriod( Period::between( $data['from'], $data['to'], $this->tzService ) )
 				),
-			),
+			],
 			Response::OK
 		);
 	}
 
 	public function show( Request $request ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $this->detail( (int) $request->id ),
-			),
+			],
 			Response::OK
 		);
 	}
 
 	private function detail( int $id ): Booking {
-		return Booking::query()->with( array( 'payment', 'bookingType' ) )->findOrFail( $id );
+		return Booking::query()->with( [ 'payment', 'bookingType' ] )->findOrFail( $id );
 	}
 
 	public function store( Request $request ): Response {
@@ -121,24 +121,24 @@ class BookingController {
 		$booking = $this->bookingService->createFromAdmin( $data );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Booking has been created', 'solo-booking' ),
 				'data'    => $this->detail( $booking->id ),
-			),
+			],
 			Response::CREATED
 		);
 	}
 
-	public function mark_paid( Request $request ): Response {
+	public function markPaid( Request $request ): Response {
 		$booking = $this->bookingService->markPaid( (int) $request->id );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Payment has been marked as received', 'solo-booking' ),
 				'data'    => $this->detail( $booking->id ),
-			),
+			],
 			Response::OK
 		);
 	}
@@ -149,11 +149,11 @@ class BookingController {
 		$updated = $this->bookingService->updateFromAdmin( $id, $data );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Booking has been updated', 'solo-booking' ),
 				'data'    => $this->detail( $updated->id ),
-			),
+			],
 			Response::OK
 		);
 	}
@@ -162,11 +162,11 @@ class BookingController {
 		$this->bookingService->delete( (int) $request->id );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Booking has been deleted', 'solo-booking' ),
-				'data'    => array(),
-			),
+				'data'    => [],
+			],
 			Response::OK
 		);
 	}
@@ -175,11 +175,11 @@ class BookingController {
 		$this->bookingService->cancel( (int) $request->id );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Booking has been cancelled', 'solo-booking' ),
-				'data'    => array(),
-			),
+				'data'    => [],
+			],
 			Response::OK
 		);
 	}
@@ -189,10 +189,10 @@ class BookingController {
 		$result = $this->bookingService->createFromPublic( $data );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Booking has been created', 'solo-booking' ),
-				'data'    => array(
+				'data'    => [
 					'booking_id'    => $result['booking_id'],
 					'client_secret' => $result['client_secret'],
 					'status'        => $result['status'],
@@ -200,23 +200,23 @@ class BookingController {
 					'manage_token'  => $this->manageLinks->token( Booking::findOrFail( (int) $result['booking_id'] ) ),
 					'start_utc'     => $result['start_utc'],
 					'end_utc'       => $result['end_utc'],
-				),
-			),
+				],
+			],
 			Response::CREATED
 		);
 	}
 
 	public function nonce( Request $request ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
-				'data'    => array( 'nonce' => wp_create_nonce( 'solo_booking_public' ) ),
-			),
+				'data'    => [ 'nonce' => wp_create_nonce( 'solo_booking_public' ) ],
+			],
 			Response::OK
 		);
 	}
 
-	public function availability_slots( Request $request ): Response {
+	public function availabilitySlots( Request $request ): Response {
 		$now   = new DateTimeImmutable( 'now', $this->tzService->getBusinessTimezone() );
 		$month = (int) ( $request->month ?? $now->format( 'n' ) );
 		$year  = (int) ( $request->year ?? $now->format( 'Y' ) );
@@ -224,7 +224,7 @@ class BookingController {
 		return $this->slotsResponse( BookingType::find( (int) $request->type ), $month, $year );
 	}
 
-	public function admin_slots( Request $request ): Response {
+	public function adminSlots( Request $request ): Response {
 		$now = new DateTimeImmutable( 'now', $this->tzService->getBusinessTimezone() );
 
 		if ( null === $request->month ) {
@@ -242,7 +242,7 @@ class BookingController {
 		return $this->slotsResponse( BookingType::find( (int) $request->booking_type_id ), $month, $year, $exclude > 0 ? $exclude : null );
 	}
 
-	public function next_slot( Request $request ): Response {
+	public function nextSlot( Request $request ): Response {
 		$data        = ( new NextSlotRequest() )->validate( $request->all() );
 		$bookingType = BookingType::find( (int) $data['booking_type_id'] );
 
@@ -253,20 +253,20 @@ class BookingController {
 		$exclude = (int) ( $data['exclude_booking_id'] ?? 0 );
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
-				'data'    => array( 'date' => $this->slotService->nextAvailableDate( $bookingType, $data['after'], $exclude > 0 ? $exclude : null ) ),
-			),
+				'data'    => [ 'date' => $this->slotService->nextAvailableDate( $bookingType, $data['after'], $exclude > 0 ? $exclude : null ) ],
+			],
 			Response::OK
 		);
 	}
 
 	private function unknownService(): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => false,
 				'message' => __( 'Unknown service.', 'solo-booking' ),
-			),
+			],
 			Response::NOT_FOUND
 		);
 	}
@@ -280,12 +280,12 @@ class BookingController {
 		$year  = max( 2020, min( 2100, $year ) );
 
 		return Response::create()->json(
-			array(
+			[
 				'success'       => true,
 				'data'          => $this->slotService->getMonthlySlots( $bookingType, $month, $year, $excludeBookingId ),
 				'business_tz'   => $this->tzService->getBusinessTimezone()->getName(),
 				'timezone_mode' => $this->tzService->getMode(),
-			),
+			],
 			Response::OK
 		);
 	}
@@ -298,19 +298,19 @@ class BookingController {
 		try {
 			$this->webhookHandler->handle( $payload, $sig );
 		} catch ( \Stripe\Exception\SignatureVerificationException $e ) {
-			return Response::create()->json( array( 'message' => __( 'Invalid signature.', 'solo-booking' ) ), 400 );
+			return Response::create()->json( [ 'message' => __( 'Invalid signature.', 'solo-booking' ) ], 400 );
 		} catch ( \UnexpectedValueException $e ) {
-			return Response::create()->json( array( 'message' => __( 'Invalid payload.', 'solo-booking' ) ), 400 );
+			return Response::create()->json( [ 'message' => __( 'Invalid payload.', 'solo-booking' ) ], 400 );
 		} catch ( Exception $e ) {
 			Log::error( 'Webhook error: ' . $e->getMessage() );
-			return Response::create()->json( array( 'message' => __( 'Internal error.', 'solo-booking' ) ), 500 );
+			return Response::create()->json( [ 'message' => __( 'Internal error.', 'solo-booking' ) ], 500 );
 		}
 
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Webhook processed', 'solo-booking' ),
-			),
+			],
 			Response::OK
 		);
 	}

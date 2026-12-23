@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 /** The pastel tile colour of a service: assigned once, starting at its id, avoiding same-initial peers. */
 final class TileColor {
 
-	public const PALETTE = array( 'peach', 'lilac', 'aqua', 'honey', 'blue', 'rose', 'mint', 'orchid' );
+	public const PALETTE = [ 'peach', 'lilac', 'aqua', 'honey', 'blue', 'rose', 'mint', 'orchid' ];
 
 	public static function initial( string $name ): string {
 		$name = trim( $name );
@@ -29,7 +29,7 @@ final class TileColor {
 	public static function pick( int $id, string $name, array $others ): string {
 		$size  = count( self::PALETTE );
 		$start = ( max( 1, $id ) - 1 ) % $size;
-		$taken = array();
+		$taken = [];
 
 		foreach ( $others as $other ) {
 			if ( self::initial( (string) $other['name'] ) === self::initial( $name ) && ! empty( $other['tile_color'] ) ) {

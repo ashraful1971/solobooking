@@ -34,7 +34,7 @@ final class Money {
 	}
 
 	/** Symbols mirror the UI's currency list (ui/src/lib/money.ts). */
-	const SYMBOLS = array(
+	const SYMBOLS = [
 		'USD' => '$',
 		'EUR' => '€',
 		'GBP' => '£',
@@ -42,7 +42,7 @@ final class Money {
 		'CAD' => 'C$',
 		'CHF' => 'CHF ',
 		'INR' => '₹',
-	);
+	];
 
 	public static function symbol( string $currency ): string {
 		$code = strtoupper( $currency );

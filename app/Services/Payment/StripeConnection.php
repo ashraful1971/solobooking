@@ -23,14 +23,14 @@ use Throwable;
  */
 class StripeConnection {
 
-	public const WEBHOOK_EVENTS = array( 'payment_intent.succeeded', 'charge.refunded' );
+	public const WEBHOOK_EVENTS = [ 'payment_intent.succeeded', 'charge.refunded' ];
 
 	public function status(): array {
 		$publishable = (string) Option::get( StripeKeys::PUBLISHABLE );
 		$secret      = (string) Option::get( StripeKeys::SECRET );
 		$webhookUrl  = rest_url( 'solo-booking/v1/stripe/webhook' );
 
-		return array(
+		return [
 			'publishable_key_set' => '' !== $publishable,
 			'secret_key_set'      => '' !== $secret,
 			'webhook_secret_set'  => '' !== (string) Option::get( StripeKeys::WEBHOOK ),
@@ -40,7 +40,7 @@ class StripeConnection {
 			'webhook_url'         => $webhookUrl,
 			'webhook_events'      => self::WEBHOOK_EVENTS,
 			'webhook_url_secure'  => 'https' === wp_parse_url( $webhookUrl, PHP_URL_SCHEME ),
-		);
+		];
 	}
 
 	/** Proves the saved secret key authenticates. An unsuccessful check is a result, not an error. */
@@ -53,7 +53,7 @@ class StripeConnection {
 		CurlClient::instance()->setTimeout( 10 )->setConnectTimeout( 5 );
 
 		try {
-			$balance = ( new StripeClient( array( 'api_key' => $secret ) ) )->balance->retrieve();
+			$balance = ( new StripeClient( [ 'api_key' => $secret ] ) )->balance->retrieve();
 		} catch ( AuthenticationException $e ) {
 			return $this->failed( 'invalid_key', $e );
 		} catch ( PermissionException $e ) {
@@ -66,18 +66,18 @@ class StripeConnection {
 
 		$mode = $balance->livemode ? 'live' : 'test';
 
-		return array(
+		return [
 			'ok'      => true,
 			'mode'    => $mode,
 			'error'   => null,
 			'message' => 'live' === $mode
 				? __( 'Connected to Stripe in live mode. Your secret key works.', 'solo-booking' )
 				: __( 'Connected to Stripe in test mode. Your secret key works.', 'solo-booking' ),
-		);
+		];
 	}
 
 	public function disconnect(): void {
-		Option::query()->where_in( 'name', StripeKeys::FIELDS )->delete();
+		Option::query()->whereIn( 'name', StripeKeys::FIELDS )->delete();
 	}
 
 	private function failed( string $error, ?Throwable $e = null ): array {
@@ -91,12 +91,12 @@ class StripeConnection {
 			);
 		}
 
-		return array(
+		return [
 			'ok'      => false,
 			'mode'    => null,
 			'error'   => $error,
 			'message' => $this->message( $error ),
-		);
+		];
 	}
 
 	private function message( string $error ): string {

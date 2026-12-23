@@ -21,14 +21,14 @@ class ReminderTest extends IntegrationTestCase {
 	}
 
 	/** A booking starting $hoursAhead from now, created long enough ago for a reminder to make sense. */
-	private function bookingStartingIn( int $hoursAhead, array $overrides = array() ): Booking {
-		$type  = $this->createBookingType( array( 'price' => 0 ) );
+	private function bookingStartingIn( int $hoursAhead, array $overrides = [] ): Booking {
+		$type  = $this->createBookingType( [ 'price' => 0 ] );
 		$start = gmdate( 'Y-m-d H:i:s', time() + $hoursAhead * HOUR_IN_SECONDS );
 		$end   = gmdate( 'Y-m-d H:i:s', time() + ( $hoursAhead + 1 ) * HOUR_IN_SECONDS );
 
 		$booking = Booking::create(
 			array_merge(
-				array(
+				[
 					'booking_type_id' => $type->id,
 					'name'            => 'Jane Doe',
 					'phone'           => '1',
@@ -39,7 +39,7 @@ class ReminderTest extends IntegrationTestCase {
 					'end_utc'         => $end,
 					'business_tz'     => 'UTC',
 					'status'          => BookingStatus::APPROVED,
-				),
+				],
 				$overrides
 			)
 		);
@@ -77,16 +77,16 @@ class ReminderTest extends IntegrationTestCase {
 		$this->bookingStartingIn( 30 );
 
 		$this->assertSame( 0, $this->sweep() );
-		$this->assertSame( array(), $this->sentMail );
+		$this->assertSame( [], $this->sentMail );
 	}
 
 	public function test_cancelled_pending_and_past_bookings_get_no_reminder(): void {
-		$this->bookingStartingIn( 20, array( 'status' => BookingStatus::CANCELLED ) );
-		$this->bookingStartingIn( 21, array( 'status' => BookingStatus::PENDING ) );
+		$this->bookingStartingIn( 20, [ 'status' => BookingStatus::CANCELLED ] );
+		$this->bookingStartingIn( 21, [ 'status' => BookingStatus::PENDING ] );
 		$this->bookingStartingIn( -2 );
 
 		$this->assertSame( 0, $this->sweep() );
-		$this->assertSame( array(), $this->sentMail );
+		$this->assertSame( [], $this->sentMail );
 	}
 
 	public function test_a_booking_made_inside_the_window_is_not_reminded(): void {
@@ -101,13 +101,13 @@ class ReminderTest extends IntegrationTestCase {
 		$this->bookingStartingIn( 2 );
 
 		$this->assertSame( 0, $this->sweep() );
-		$this->assertSame( array(), $this->sentMail );
+		$this->assertSame( [], $this->sentMail );
 	}
 
 	public function test_a_cancelled_booking_is_not_reminded_after_the_fact(): void {
 		$booking = $this->bookingStartingIn( 20 );
 		app( BookingService::class )->cancel( $booking->id );
-		$this->sentMail = array();
+		$this->sentMail = [];
 
 		$this->assertSame( 0, $this->sweep() );
 	}
@@ -127,19 +127,19 @@ class ReminderTest extends IntegrationTestCase {
 	public function test_an_admin_reschedule_resets_the_reminder_and_tells_the_customer(): void {
 		$booking = $this->bookingStartingIn( 20 );
 		$this->sweep();
-		$this->sentMail = array();
+		$this->sentMail = [];
 
 		$date = $this->futureDate();
 		app( BookingService::class )->updateFromAdmin(
 			$booking->id,
-			array(
+			[
 				'booking_type_id' => $booking->booking_type_id,
 				'name'            => 'Jane Doe',
 				'phone'           => '1',
 				'email'           => 'jane@example.com',
 				'date'            => $date,
 				'start_time'      => '14:00',
-			)
+			]
 		);
 
 		$fresh = Booking::find( $booking->id );
@@ -157,16 +157,16 @@ class ReminderTest extends IntegrationTestCase {
 
 		app( BookingService::class )->updateFromAdmin(
 			$booking->id,
-			array(
+			[
 				'booking_type_id' => $booking->booking_type_id,
 				'name'            => 'Renamed',
 				'phone'           => '1',
 				'email'           => 'jane@example.com',
 				'date'            => substr( $booking->start_local, 0, 10 ),
 				'start_time'      => substr( $booking->start_local, 11, 8 ),
-			)
+			]
 		);
 
-		$this->assertSame( array(), $this->sentMail );
+		$this->assertSame( [], $this->sentMail );
 	}
 }

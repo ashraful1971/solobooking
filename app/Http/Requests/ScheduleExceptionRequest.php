@@ -11,22 +11,22 @@ use Techimium\SoloBooking\Core\Http\FormRequest;
 class ScheduleExceptionRequest extends FormRequest {
 
 	public function labels(): array {
-		return array(
+		return [
 			'type'       => __( 'Type', 'solo-booking' ),
 			'date'       => __( 'Date', 'solo-booking' ),
 			'start_time' => __( 'Start time', 'solo-booking' ),
 			'end_time'   => __( 'End time', 'solo-booking' ),
 			'title'      => __( 'Title', 'solo-booking' ),
-		);
+		];
 	}
 
 	public function rules(): array {
-		return array(
-			'type'       => array( 'required', 'in:block,open' ),
-			'date'       => array( 'required', 'date' ),
-			'start_time' => array( 'nullable' ),
-			'end_time'   => array( 'nullable' ),
-			'title'      => array( 'nullable' ),
-		);
+		return [
+			'type'       => [ 'required', 'in:block,open' ],
+			'date'       => [ 'required', 'date' ],
+			'start_time' => [ 'nullable' ],
+			'end_time'   => [ 'nullable' ],
+			'title'      => [ 'nullable' ],
+		];
 	}
 }

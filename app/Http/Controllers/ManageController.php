@@ -20,21 +20,21 @@ class ManageController {
 
 	public function show( Request $request ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'data'    => $this->customers->view( (string) $request->token ),
-			),
+			],
 			Response::OK
 		);
 	}
 
 	public function cancel( Request $request ): Response {
 		return Response::create()->json(
-			array(
+			[
 				'success' => true,
 				'message' => __( 'Your booking has been cancelled.', 'solo-booking' ),
 				'data'    => $this->customers->cancel( (string) $request->token ),
-			),
+			],
 			Response::OK
 		);
 	}
