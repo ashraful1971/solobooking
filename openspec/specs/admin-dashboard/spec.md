@@ -24,11 +24,15 @@ requested business-local period (default `last_7_days`), in integer minor units,
 - **THEN** the response is 403
 
 ### Requirement: Timestamps are UTC
-`created_at` and `updated_at` of bookings and payments SHALL be written in UTC regardless of the database session timezone, so expiry, reminders and trends are correct.
+`created_at` and `updated_at` of every plugin table SHALL be written in UTC regardless of the database session timezone, so expiry, reminders and trends are correct.
 
 #### Scenario: Non-UTC database session
 - **WHEN** the database session timezone is -06:00
 - **THEN** a new booking's `created_at` equals UTC now
+
+#### Scenario: Services in a non-UTC session
+- **WHEN** a service is created and changed while the database session timezone is -06:00
+- **THEN** its `created_at` and `updated_at` are in UTC
 
 ### Requirement: Revenue nets out partial refunds
 Received money SHALL subtract the refunded amount (`refunded_amount`) recorded on completed payments, in `days[].received`
@@ -318,3 +322,10 @@ the V8 compact variants at 1350, 1200, 1100 and 1150–1001, and SHALL NOT scrol
 #### Scenario: Localised strings
 - **WHEN** the site locale is `de-DE` and the business zone is Europe/Berlin
 - **THEN** dates, times, the weekday header and money use that locale and the countdown uses translated plural strings
+
+### Requirement: Dashboard money is in the business currency
+`days[].received` and `totals.received` SHALL include only payments in the current business currency.
+
+#### Scenario: Old payments in another currency
+- **WHEN** a 2000 USD and a 1000 EUR payment were received today and the business currency is EUR
+- **THEN** `totals.received` is 1000

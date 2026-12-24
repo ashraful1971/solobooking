@@ -190,14 +190,23 @@ Booking search SHALL match customer name, email, phone and service name.
 - **THEN** that customer's bookings are listed
 
 ### Requirement: Bookings with a recorded payment are not deletable
-Deleting a booking whose payment is completed SHALL fail with 422 and the message "This booking has
-a recorded payment. Cancel it instead to keep your payment records accurate." Other deletions SHALL
-remove the booking's payment row in the same transaction. The UI SHALL not offer Delete for such a
-booking.
+Deleting a booking for which money was received, refunded or not, SHALL fail with 422 and the message "This booking has
+a recorded payment. Cancel it instead to keep your payment records accurate." Card payments made
+in Stripe's test mode do not count as money. Other deletions SHALL remove the booking and all its
+payments in one transaction. Booking responses SHALL carry `can_delete`, and the UI SHALL not offer
+Delete when it is false.
 
 #### Scenario: Paid booking
 - **WHEN** the owner opens a booking with a completed payment
 - **THEN** no Delete action is shown
+
+#### Scenario: Refunded booking
+- **WHEN** the owner deletes a booking whose only payment was received and then refunded in full
+- **THEN** the response is 422 and the booking and its payment remain
+
+#### Scenario: Paid with a test card
+- **WHEN** the owner deletes a booking whose only payment was completed in Stripe's test mode
+- **THEN** the booking and the payment are removed and no longer count in any total
 
 ### Requirement: Export bookings as CSV
 The owner SHALL be able to download every booking that matches the current view, status, service,
@@ -446,7 +455,7 @@ counts, today highlighted, closed days hatched, and a Booked / Pending / Buffer 
 ### Requirement: Booking dialog
 Opening a booking SHALL show a centred "Booking details" dialog with client, status, a ticket
 (service, date, time range), price, payment, method, remaining balance and notes. Cancel booking and
-Edit booking SHALL be offered while it holds its slot, Delete unless its payment is completed, Mark
+Edit booking SHALL be offered while it holds its slot, Delete only when `can_delete` is true, Mark
 as paid only for a pending cash payment while it holds its slot. Cancel, Delete and Mark as paid
 confirm in the same dialog with Back. There is no Confirm booking action.
 
@@ -496,3 +505,36 @@ and focus its row.
 #### Scenario: Save fails
 - **WHEN** saving is refused with a non-conflict error
 - **THEN** the message is shown above the actions as an alert and every field keeps its value
+
+### Requirement: Balance is recorded from the booking dialog
+The booking dialog SHALL offer Record balance only when `balance_due` is above 0, confirm it in the same dialog with Back as the other actions, and label the payment from the amount paid and the balance due.
+
+#### Scenario: Record balance
+- **WHEN** the owner opens a $120 booking whose $30 deposit is paid, chooses Record balance, sees the amount "$90" in the confirmation and confirms
+- **THEN** `POST bookings/{id}/balance` is called once, the toast reads "Balance recorded", Payment reads "$120 · Paid" and Remaining balance and Record balance are gone
+
+#### Scenario: Balance recorded elsewhere
+- **WHEN** Record balance is confirmed and the server answers 422
+- **THEN** the dialog stays open on the confirmation with the server message as an alert
+
+### Requirement: Bookings record how they were made and cancelled
+A booking SHALL store whether it came from the booking form or from the owner. When it becomes cancelled it SHALL store the UTC time and whether the owner or the client cancelled it, and SHALL clear both if it is confirmed again. The booking dialog SHALL show them.
+
+#### Scenario: Client cancels online
+- **WHEN** a client cancels a booking through the manage link
+- **THEN** the dialog shows when it was cancelled and that the client did it
+
+#### Scenario: Owner cancels by editing
+- **WHEN** the owner sets a booking's status to cancelled while editing it
+- **THEN** it is stored as cancelled by the owner
+
+#### Scenario: Booked by the owner
+- **WHEN** the owner adds a booking in the admin
+- **THEN** the dialog shows that the owner added it, and on which date
+
+### Requirement: Slot checks stay fast as history grows
+Checking whether a time is free SHALL read only bookings that end after the checked start, less the longest buffer, however many past bookings exist.
+
+#### Scenario: Large history
+- **WHEN** 10,000 past bookings exist and a time next week is checked
+- **THEN** the query plan uses an index on status and end time and does not scan the table

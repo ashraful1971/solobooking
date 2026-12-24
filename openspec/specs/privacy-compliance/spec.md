@@ -36,6 +36,10 @@ information on their Solo Booking records.
   business's own scheduling/financial history, consistent with erasure requirements that allow
   retaining data needed for legitimate business records
 
+#### Scenario: Client who paid by card
+- **WHEN** the tool is run for a client who paid by card
+- **THEN** no plugin table contains their name, phone or email any more, and the payment's amount, date and gateway id are kept
+
 ### Requirement: Suggested privacy policy content is available to site owners
 The system SHALL register suggested privacy-policy content via WordPress's privacy-policy
 content hook, describing what personal data the plugin collects and why.

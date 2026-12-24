@@ -7,7 +7,7 @@ TBD - created by archiving change v8-payments. Update Purpose after archive.
 ## Requirements
 
 ### Requirement: Payments list API filters before paginating
-`GET /payments` SHALL apply `period` or `from`/`to`, `status`, `method`, `search`, `sort`/`direction` and `page`/`per_page` (1–100, default 10) before pagination, return `total` for the whole match, and carry on each row its booking, client, service, `state`, `reference`, `is_deposit`, `can_mark_paid`, `received_amount` and UTC plus business-local effective date. Invalid filters respond 422; non-admins are refused.
+`GET /payments` SHALL apply `period` or `from`/`to`, `status`, `method`, `search`, `sort`/`direction` and `page`/`per_page` (1–100, default 10) before pagination, return `total` for the whole match, and carry on each row its booking with what is still owed for it, client, service, `state`, `reference`, `purpose`, `currency`, `can_mark_paid`, `received_amount` and UTC plus business-local effective date. Invalid filters respond 422; non-admins are refused.
 
 #### Scenario: Filters apply to the whole dataset
 - **WHEN** 25 payments exist, 9 are completed cash in the period, and `status=completed&method=cash&per_page=5&page=2` is requested
@@ -38,11 +38,15 @@ TBD - created by archiving change v8-payments. Update Purpose after archive.
 - **THEN** the response is 422 with a message; an unauthenticated request is refused and no payment data is returned
 
 #### Scenario: Payment without booking
-- **WHEN** a payment has no linked booking
-- **THEN** its row has `booking: null` and `is_deposit: false` and the list still loads
+- **WHEN** a payment without a booking is written
+- **THEN** the database refuses it, so every row in the list has its booking
+
+#### Scenario: Two payments of one booking
+- **WHEN** a booking has a completed deposit and a completed balance payment
+- **THEN** both are listed as their own rows with the same booking, with the purposes `deposit` and `balance`
 
 ### Requirement: Payments summary covers the whole period
-`GET /payments/summary` SHALL return, for the selected period only: the net received total and count, method totals, a zero-filled chart of at most 16 consecutive business-local-day buckets, counts per `state`, `has_any`, and cash to collect (amount, count, first two items).
+`GET /payments/summary` SHALL return, for the selected period only: the net received total and count, method totals, a zero-filled chart of at most 16 consecutive business-local-day buckets, counts per `state`, `has_any`, and cash to collect (amount, count, first two items). Received money, method totals, the chart and cash to collect SHALL include only payments in the current business currency; counts include all.
 
 #### Scenario: Net totals
 - **WHEN** completed payments of 5000 (500 refunded) and 3000 exist plus a fully refunded 4000, a failed 2000 and a pending 1000 in the period
@@ -72,6 +76,10 @@ TBD - created by archiving change v8-payments. Update Purpose after archive.
 #### Scenario: Nothing recorded
 - **WHEN** no payment exists
 - **THEN** `has_any` is false, totals are 0, `chart.buckets` are zero-filled and `cash_to_collect.items` is empty
+
+#### Scenario: Payments in another currency
+- **WHEN** a completed 5000 payment in USD and a completed 3000 payment in EUR exist in the period and the business currency is EUR
+- **THEN** `received` is `{ amount: 3000, count: 1 }`, `counts.completed` is 2, and the list shows both payments, each in its own currency
 
 ### Requirement: Payments export matches the list
 `GET /payments/export` SHALL return `{ filename, csv }` for every payment matching the same filters
@@ -274,3 +282,10 @@ Reduce motion preference.
 #### Scenario: Reduced motion
 - **WHEN** reduced motion is requested
 - **THEN** bars have their final height immediately and no animation runs on the chart, rows or dialog
+
+### Requirement: Payment type names the purpose
+The payments list, the payment dialog and the export SHALL name a payment Deposit, Full payment or Balance from its stored purpose, and the export SHALL give each row its own currency.
+
+#### Scenario: Export of two currencies
+- **WHEN** a USD deposit and a EUR balance payment are exported
+- **THEN** their rows read Deposit with USD and Balance with EUR
