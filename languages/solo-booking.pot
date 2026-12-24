@@ -1,0 +1,5184 @@
+# Copyright (C) 2026 Ashraful
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-23T17:29:43+00:00\n"
+"Project-Id-Version: Solo Booking 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/solo-booking\n"
+"X-Domain: solo-booking\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: solo-booking.php:4
+#: app/Admin/Menus/Root.php:37
+#: app/Admin/Menus/Root.php:48
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:70
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:85
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:102
+msgid "Solo Booking"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: solo-booking.php:6
+msgid "https://techimum.com"
+msgstr ""
+
+#. Description of the plugin
+#: solo-booking.php:5
+msgid "A friendly booking plugin for solo business owners — services, availability, deposits, and Stripe or cash payments."
+msgstr ""
+
+#. Author of the plugin
+#: solo-booking.php:7
+msgid "Ashraful"
+msgstr ""
+
+#. Author URI of the plugin
+#: solo-booking.php:8
+msgid "https://mohammadashraful.com"
+msgstr ""
+
+#: app/Admin/Menus/Bookings.php:48
+#: app/Admin/Menus/Bookings.php:59
+#: app/Services/Client/ClientExport.php:107
+#: resources/js/config/routes.tsx:10
+#: resources/js/features/bookings/index.tsx:91
+#: resources/js/features/clients/components/ClientDirectory.tsx:16
+#: resources/js/features/settings/registry.ts:17
+msgid "Bookings"
+msgstr ""
+
+#: app/Admin/Menus/BookingTypes.php:48
+#: app/Admin/Menus/BookingTypes.php:59
+#: resources/js/config/routes.tsx:12
+#: resources/js/features/booking-types/index.tsx:16
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:78
+#: resources/js/frontend/views/TimeView.tsx:67
+msgid "Services"
+msgstr ""
+
+#: app/Admin/Menus/Clients.php:48
+#: app/Admin/Menus/Clients.php:59
+#: resources/js/config/routes.tsx:11
+#: resources/js/features/clients/index.tsx:31
+msgid "Clients"
+msgstr ""
+
+#: app/Admin/Menus/Dashboard.php:48
+#: app/Admin/Menus/Dashboard.php:59
+#: resources/js/config/routes.tsx:9
+#: resources/js/features/dashboard/index.tsx:28
+#: resources/js/shared/setup/components/SetupGate.tsx:50
+msgid "Dashboard"
+msgstr ""
+
+#: app/Admin/Menus/Options.php:48
+#: app/Admin/Menus/Options.php:59
+#: resources/js/config/routes.tsx:15
+#: resources/js/features/settings/index.tsx:22
+#: resources/js/features/settings/SettingsScreen.tsx:37
+msgid "Settings"
+msgstr ""
+
+#: app/Admin/Menus/Payments.php:48
+#: app/Admin/Menus/Payments.php:59
+#: resources/js/config/routes.tsx:13
+#: resources/js/features/payments/components/PaymentsList.tsx:67
+#: resources/js/features/payments/index.tsx:42
+#: resources/js/features/settings/registry.ts:62
+msgid "Payments"
+msgstr ""
+
+#: app/Constants/BookingStatus.php:75
+#: app/Services/Payment/PaymentExport.php:156
+#: resources/js/components/molecules/StatusBadge.tsx:6
+#: resources/js/features/bookings/components/AgendaToolbar.tsx:14
+#: resources/js/features/bookings/components/FilterBox.tsx:7
+#: resources/js/features/bookings/components/WeekLegend.tsx:4
+#: resources/js/features/dashboard/components/NeedsAttention/NeedsAttention.tsx:67
+#: resources/js/features/payments/components/PaymentsList.tsx:38
+#: resources/js/features/payments/lib/state.ts:4
+msgid "Pending"
+msgstr ""
+
+#: app/Constants/BookingStatus.php:76
+#: resources/js/components/molecules/StatusBadge.tsx:4
+#: resources/js/components/molecules/StatusBadge.tsx:5
+#: resources/js/features/bookings/components/FilterBox.tsx:6
+msgid "Confirmed"
+msgstr ""
+
+#: app/Constants/BookingStatus.php:77
+#: resources/js/components/molecules/StatusBadge.tsx:8
+#: resources/js/features/bookings/components/FilterBox.tsx:9
+msgid "Rejected"
+msgstr ""
+
+#: app/Constants/BookingStatus.php:78
+#: resources/js/components/molecules/StatusBadge.tsx:7
+#: resources/js/features/bookings/components/FilterBox.tsx:8
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:41
+msgid "Cancelled"
+msgstr ""
+
+#: app/Constants/BookingStatus.php:79
+#: resources/js/components/molecules/StatusBadge.tsx:9
+#: resources/js/features/bookings/components/FilterBox.tsx:10
+msgid "Expired"
+msgstr ""
+
+#: app/Constants/PaymentPurpose.php:60
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:48
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:89
+#: resources/js/features/payments/lib/state.ts:27
+msgid "Deposit"
+msgstr ""
+
+#: app/Constants/PaymentPurpose.php:61
+#: resources/js/features/payments/lib/state.ts:28
+msgid "Full payment"
+msgstr ""
+
+#: app/Constants/PaymentPurpose.php:62
+#: resources/js/features/payments/lib/state.ts:29
+msgid "Balance"
+msgstr ""
+
+#: app/Hooks/Actions/ExpirePendingBookings.php:57
+msgid "Every five minutes"
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:125
+msgid "Solo Booking Bookings"
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:129
+#: app/Http/Requests/AdminSlotsRequest.php:28
+#: app/Http/Requests/BookingFiltersRequest.php:36
+#: app/Http/Requests/NextSlotRequest.php:27
+#: app/Http/Requests/PublicBookingRequest.php:29
+#: app/Http/Requests/StoreBookingRequest.php:29
+#: app/Services/Booking/BookingExport.php:101
+#: app/Services/Booking/BookingMailer.php:530
+#: app/Services/Payment/PaymentExport.php:131
+#: resources/views/emails/admin_booking_notification.php:45
+#: resources/views/emails/booking_confirmed.php:31
+#: resources/js/features/booking-types/components/ServiceList.tsx:47
+#: resources/js/features/bookings/components/FilterBox.tsx:14
+#: resources/js/features/bookings/useBookingsScreen.ts:162
+#: resources/js/features/payments/components/PaymentDialog.tsx:57
+#: resources/js/features/settings/lib/templates.ts:15
+#: resources/js/frontend/components/molecules/StepProgress.tsx:6
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:123
+msgid "Service"
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:133
+#: app/Http/Requests/BookingFiltersRequest.php:37
+#: app/Http/Requests/NextSlotRequest.php:28
+#: app/Http/Requests/PublicBookingRequest.php:33
+#: app/Http/Requests/ScheduleExceptionRequest.php:30
+#: app/Http/Requests/StoreBookingRequest.php:34
+#: app/Services/Booking/BookingExport.php:105
+#: resources/js/features/bookings/components/FilterBox.tsx:30
+#: resources/js/features/bookings/components/JumpToDateDialog.tsx:22
+#: resources/js/features/payments/components/PaymentsList.tsx:19
+#: resources/js/features/settings/components/AddDateDialog.tsx:59
+#: resources/js/shared/booking-editor/components/SlotPicker.tsx:85
+msgid "Date"
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:137
+#: app/Http/Requests/PublicBookingRequest.php:34
+#: app/Http/Requests/StoreBookingRequest.php:35
+msgid "Time"
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:141
+#: app/Http/Requests/BookingFiltersRequest.php:34
+#: app/Http/Requests/BookingTypeListRequest.php:29
+#: app/Http/Requests/PaymentFiltersRequest.php:44
+#: app/Http/Requests/StoreBookingRequest.php:36
+#: app/Services/Booking/BookingExport.php:109
+#: app/Services/Payment/PaymentExport.php:135
+#: resources/views/emails/admin_booking_notification.php:54
+#: resources/views/emails/booking_confirmed.php:42
+#: resources/js/features/bookings/components/FilterBox.tsx:22
+#: resources/js/features/payments/components/PaymentsList.tsx:21
+msgid "Status"
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:145
+#: app/Http/Requests/BookingTypeRequest.php:41
+#: app/Http/Requests/PublicBookingRequest.php:30
+#: app/Http/Requests/StoreBookingRequest.php:30
+#: resources/views/emails/admin_booking_notification.php:30
+msgid "Name"
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:149
+#: app/Http/Requests/PublicBookingRequest.php:31
+#: app/Http/Requests/StoreBookingRequest.php:31
+#: app/Services/Booking/BookingExport.php:104
+#: app/Services/Booking/BookingMailer.php:285
+#: app/Services/Booking/BookingMailer.php:344
+#: app/Services/Client/ClientExport.php:106
+#: resources/views/emails/admin_booking_notification.php:39
+#: resources/js/frontend/views/DetailsView.tsx:45
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:149
+msgid "Phone"
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:153
+#: app/Http/Requests/ClientProfileRequest.php:27
+#: app/Http/Requests/PublicBookingRequest.php:32
+#: app/Http/Requests/StoreBookingRequest.php:32
+#: app/Services/Booking/BookingExport.php:103
+#: app/Services/Booking/BookingMailer.php:230
+#: app/Services/Booking/BookingMailer.php:284
+#: app/Services/Booking/BookingMailer.php:343
+#: app/Services/Client/ClientExport.php:105
+#: app/Services/Payment/PaymentExport.php:130
+#: resources/views/emails/admin_booking_notification.php:34
+#: resources/js/frontend/views/DetailsView.tsx:44
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:146
+msgid "Email"
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:157
+#: resources/js/features/settings/sections/TemplatesSection.tsx:63
+#: resources/js/frontend/views/DetailsView.tsx:47
+msgid "Message"
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:187
+msgid "Erased customer"
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:211
+msgid "When you book an appointment, we collect your name, phone number, email address, and any message you submit with your booking. This data is used to manage your appointment and to contact you about it."
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:216
+msgid "If you pay by card, your payment details are sent directly to Stripe, our payment processor, to process the transaction. We also send Stripe your email address and the name of the service you book, for your receipt. We do not store your card details. See Stripe's Privacy Policy at https://stripe.com/privacy for details on how Stripe handles your data."
+msgstr ""
+
+#: app/Hooks/Actions/RegisterPrivacyHooks.php:221
+msgid "Your booking record is retained as part of our scheduling and financial history. You may request a copy of your data or ask us to erase your personal details using this site's Export/Erase Personal Data tools."
+msgstr ""
+
+#: app/Http/Controllers/BookingController.php:90
+#: app/Http/Controllers/PublicBookingController.php:52
+msgid "Booking has been created"
+msgstr ""
+
+#: app/Http/Controllers/BookingController.php:105
+msgid "Booking has been updated"
+msgstr ""
+
+#: app/Http/Controllers/BookingController.php:119
+msgid "Payment has been marked as received"
+msgstr ""
+
+#: app/Http/Controllers/BookingController.php:131
+#: resources/js/shared/booking-editor/api.ts:145
+msgid "Balance recorded"
+msgstr ""
+
+#: app/Http/Controllers/BookingController.php:145
+msgid "Booking has been cancelled"
+msgstr ""
+
+#: app/Http/Controllers/BookingController.php:159
+msgid "Booking has been deleted"
+msgstr ""
+
+#: app/Http/Controllers/BookingTypeController.php:89
+msgid "Service has been created"
+msgstr ""
+
+#: app/Http/Controllers/BookingTypeController.php:104
+msgid "Service has been updated"
+msgstr ""
+
+#: app/Http/Controllers/BookingTypeController.php:118
+msgid "Service archived — it has existing bookings."
+msgstr ""
+
+#: app/Http/Controllers/BookingTypeController.php:119
+msgid "Service has been deleted"
+msgstr ""
+
+#: app/Http/Controllers/ManageController.php:60
+msgid "Your booking has been cancelled."
+msgstr ""
+
+#: app/Http/Controllers/OptionController.php:94
+msgid "Options has been updated!"
+msgstr ""
+
+#: app/Http/Controllers/ScheduleExceptionController.php:62
+msgid "Schedule exception saved"
+msgstr ""
+
+#: app/Http/Controllers/ScheduleExceptionController.php:76
+msgid "Schedule exception removed"
+msgstr ""
+
+#: app/Http/Controllers/StripeController.php:59
+msgid "Stripe is disconnected."
+msgstr ""
+
+#: app/Http/Controllers/StripeWebhookController.php:58
+msgid "Internal error."
+msgstr ""
+
+#: app/Http/Controllers/StripeWebhookController.php:61
+msgid "Webhook processed"
+msgstr ""
+
+#: app/Http/Middleware/AuthMiddleware.php:37
+msgid "You are not authorized for this action."
+msgstr ""
+
+#: app/Http/Middleware/PublicNonceMiddleware.php:44
+msgid "Invalid or missing nonce."
+msgstr ""
+
+#: app/Http/Middleware/RateLimitMiddleware.php:46
+msgid "Too many requests. Please try again later."
+msgstr ""
+
+#: app/Http/Middleware/StripeCheckThrottleMiddleware.php:46
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:76
+msgid "Too many checks. Wait a minute and try again."
+msgstr ""
+
+#: app/Http/Requests/AdminSlotsRequest.php:29
+msgid "Month"
+msgstr ""
+
+#: app/Http/Requests/AdminSlotsRequest.php:30
+#: app/Http/Requests/BookingFiltersRequest.php:40
+#: app/Http/Requests/NextSlotRequest.php:29
+msgid "Booking"
+msgstr ""
+
+#: app/Http/Requests/AdminSlotsRequest.php:83
+msgid "Month must be in YYYY-MM format."
+msgstr ""
+
+#: app/Http/Requests/BookingFiltersRequest.php:33
+msgid "View"
+msgstr ""
+
+#: app/Http/Requests/BookingFiltersRequest.php:35
+#: app/Http/Requests/BookingTypeListRequest.php:30
+#: app/Http/Requests/ClientListRequest.php:32
+#: app/Http/Requests/PaymentFiltersRequest.php:46
+msgid "Search"
+msgstr ""
+
+#: app/Http/Requests/BookingFiltersRequest.php:38
+#: app/Http/Requests/BookingTypeListRequest.php:32
+#: app/Http/Requests/ClientListRequest.php:30
+#: app/Http/Requests/PaymentFiltersRequest.php:49
+msgid "Page"
+msgstr ""
+
+#: app/Http/Requests/BookingFiltersRequest.php:39
+#: app/Http/Requests/BookingTypeListRequest.php:33
+#: app/Http/Requests/ClientListRequest.php:31
+#: app/Http/Requests/PaymentFiltersRequest.php:50
+msgid "Per page"
+msgstr ""
+
+#: app/Http/Requests/BookingScheduleRequest.php:32
+#: resources/js/features/dashboard/components/Statistics/CustomDatesDialog.tsx:20
+#: resources/js/features/payments/components/CustomRangeDialog.tsx:31
+msgid "From"
+msgstr ""
+
+#: app/Http/Requests/BookingScheduleRequest.php:33
+msgid "To"
+msgstr ""
+
+#: app/Http/Requests/BookingScheduleRequest.php:74
+msgid "The end date must be on or after the start date."
+msgstr ""
+
+#. translators: %d: maximum number of days.
+#: app/Http/Requests/BookingScheduleRequest.php:79
+#, php-format
+msgid "The schedule can cover at most %d days."
+msgstr ""
+
+#: app/Http/Requests/BookingTypeListRequest.php:31
+#: app/Http/Requests/ClientListRequest.php:35
+#: app/Http/Requests/PaymentFiltersRequest.php:48
+msgid "Direction"
+msgstr ""
+
+#: app/Http/Requests/BookingTypeRequest.php:42
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:64
+msgid "Description"
+msgstr ""
+
+#: app/Http/Requests/BookingTypeRequest.php:43
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:70
+#: resources/js/features/booking-types/components/ServiceList.tsx:48
+msgid "Duration"
+msgstr ""
+
+#: app/Http/Requests/BookingTypeRequest.php:44
+#: app/Services/Booking/BookingExport.php:111
+#: resources/js/features/booking-types/components/ServiceList.tsx:49
+msgid "Price"
+msgstr ""
+
+#: app/Http/Requests/BookingTypeRequest.php:45
+msgid "Deposit type"
+msgstr ""
+
+#: app/Http/Requests/BookingTypeRequest.php:46
+msgid "Deposit amount"
+msgstr ""
+
+#: app/Http/Requests/BookingTypeRequest.php:47
+msgid "Buffer time"
+msgstr ""
+
+#: app/Http/Requests/BookingTypeRequest.php:48
+#: resources/js/components/molecules/StatusBadge.tsx:13
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:33
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:119
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:125
+#: resources/js/features/booking-types/components/ServiceList.tsx:50
+#: resources/js/features/booking-types/components/ServiceList.tsx:61
+msgid "Active"
+msgstr ""
+
+#: app/Http/Requests/BookingTypeRequest.php:87
+msgid "A percentage deposit must be between 0 and 100."
+msgstr ""
+
+#: app/Http/Requests/BookingTypeRequest.php:91
+#: resources/js/features/booking-types/lib/draft.ts:74
+msgid "The deposit cannot be more than the price."
+msgstr ""
+
+#. translators: %s: formatted minimum charge
+#: app/Http/Requests/BookingTypeRequest.php:98
+#, php-format
+msgid "Card payments need a deposit of at least %s. Raise the deposit, or set it to zero."
+msgstr ""
+
+#: app/Http/Requests/ClientListRequest.php:33
+msgid "Filter"
+msgstr ""
+
+#: app/Http/Requests/ClientListRequest.php:34
+#: app/Http/Requests/PaymentFiltersRequest.php:47
+msgid "Sort"
+msgstr ""
+
+#: app/Http/Requests/HoursPreviewRequest.php:187
+msgid "The hours to preview are not valid."
+msgstr ""
+
+#: app/Http/Requests/PaymentFiltersRequest.php:41
+msgid "Period"
+msgstr ""
+
+#: app/Http/Requests/PaymentFiltersRequest.php:42
+msgid "Start date"
+msgstr ""
+
+#: app/Http/Requests/PaymentFiltersRequest.php:43
+msgid "End date"
+msgstr ""
+
+#: app/Http/Requests/PaymentFiltersRequest.php:45
+#: app/Services/Payment/PaymentExport.php:133
+#: resources/js/features/payments/components/PaymentDialog.tsx:67
+#: resources/js/features/payments/components/PaymentsList.tsx:20
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:36
+msgid "Method"
+msgstr ""
+
+#: app/Http/Requests/PaymentFiltersRequest.php:128
+#: app/Services/Dashboard/DashboardService.php:256
+#: resources/js/features/payments/lib/period.ts:26
+msgid "Choose a start and an end date."
+msgstr ""
+
+#: app/Http/Requests/PaymentFiltersRequest.php:132
+#: resources/js/features/dashboard/components/Statistics/CustomDatesDialog.tsx:24
+#: resources/js/features/payments/lib/period.ts:29
+msgid "Choose an end date on or after the start date."
+msgstr ""
+
+#: app/Http/Requests/PaymentFiltersRequest.php:136
+#: resources/js/features/payments/lib/period.ts:32
+msgid "Choose a range of up to 366 days."
+msgstr ""
+
+#: app/Http/Requests/PreferenceRequest.php:42
+msgid "Layout preferences must be true or false."
+msgstr ""
+
+#: app/Http/Requests/PublicBookingRequest.php:35
+#: app/Services/Booking/BookingExport.php:113
+msgid "Payment method"
+msgstr ""
+
+#: app/Http/Requests/PublicBookingRequest.php:36
+#: resources/js/features/settings/registry.ts:53
+#: resources/js/features/settings/sections/BookingFormSection.tsx:53
+#: resources/js/features/settings/sections/ProfileSection.tsx:21
+msgid "Time zone"
+msgstr ""
+
+#: app/Http/Requests/ScheduleExceptionRequest.php:29
+#: app/Services/Payment/PaymentExport.php:134
+msgid "Type"
+msgstr ""
+
+#: app/Http/Requests/ScheduleExceptionRequest.php:31
+msgid "Start time"
+msgstr ""
+
+#: app/Http/Requests/ScheduleExceptionRequest.php:32
+msgid "End time"
+msgstr ""
+
+#: app/Http/Requests/ScheduleExceptionRequest.php:33
+msgid "Title"
+msgstr ""
+
+#: app/Http/Requests/StoreBookingRequest.php:33
+#: app/Services/Booking/BookingExport.php:115
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:44
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:154
+msgid "Notes"
+msgstr ""
+
+#: app/Http/Requests/StoreBookingRequest.php:37
+#: app/Services/Booking/BookingExport.php:114
+#: resources/js/features/payments/components/PaymentsList.tsx:82
+msgid "Payment status"
+msgstr ""
+
+#: app/Http/Requests/StoreBookingRequest.php:38
+msgid "Notify customer"
+msgstr ""
+
+#: app/Http/Requests/StoreOptionsRequest.php:109
+msgid "Choose one of the available form designs."
+msgstr ""
+
+#: app/Http/Requests/StoreOptionsRequest.php:113
+msgid "Choose one of the supported currencies."
+msgstr ""
+
+#: app/Http/Requests/StoreOptionsRequest.php:117
+msgid "Choose a valid timezone."
+msgstr ""
+
+#: app/Http/Requests/StoreOptionsRequest.php:122
+msgid "Choose how times are shown to clients."
+msgstr ""
+
+#: app/Http/Requests/StoreOptionsRequest.php:127
+#: resources/js/features/settings/lib/validation.ts:46
+#: resources/js/features/settings/lib/validation.ts:50
+#: resources/js/shared/booking-editor/lib/validation.ts:9
+msgid "Enter a valid email address."
+msgstr ""
+
+#. translators: %s: example page address on the owner's own site
+#: app/Http/Requests/StoreOptionsRequest.php:134
+#, php-format
+msgid "Redirect URL must be a full link to a page on this site, like %s"
+msgstr ""
+
+#. translators: 1: smallest allowed number, 2: largest allowed number
+#: app/Http/Requests/StoreOptionsRequest.php:143
+#, php-format
+msgid "Enter a whole number from %1$d to %2$d."
+msgstr ""
+
+#: app/Http/Requests/StoreOptionsRequest.php:151
+msgid "Each day needs valid hours that end after they start and do not overlap."
+msgstr ""
+
+#: app/Models/Booking.php:142
+msgid "Booking not found."
+msgstr ""
+
+#: app/Models/BookingType.php:73
+msgid "Service not found."
+msgstr ""
+
+#: app/Models/Option.php:95
+msgid "Option not found."
+msgstr ""
+
+#: app/Models/ScheduleException.php:54
+msgid "Schedule exception not found."
+msgstr ""
+
+#: app/Services/Booking/BookingExport.php:100
+msgid "Booking ID"
+msgstr ""
+
+#: app/Services/Booking/BookingExport.php:102
+#: app/Services/Booking/BookingMailer.php:283
+#: app/Services/Booking/BookingMailer.php:342
+msgid "Customer"
+msgstr ""
+
+#: app/Services/Booking/BookingExport.php:106
+#: resources/js/features/settings/components/AddDateDialog.tsx:74
+msgid "Start"
+msgstr ""
+
+#: app/Services/Booking/BookingExport.php:107
+#: resources/js/features/settings/components/AddDateDialog.tsx:81
+msgid "End"
+msgstr ""
+
+#: app/Services/Booking/BookingExport.php:108
+msgid "Timezone"
+msgstr ""
+
+#: app/Services/Booking/BookingExport.php:110
+#: app/Services/Payment/PaymentExport.php:136
+#: resources/js/features/settings/registry.ts:68
+#: resources/js/features/settings/sections/PaymentsSection.tsx:28
+msgid "Currency"
+msgstr ""
+
+#: app/Services/Booking/BookingExport.php:112
+#: app/Services/Booking/BookingMailer.php:234
+#: app/Services/Booking/BookingMailer.php:286
+#: app/Services/Payment/PaymentExport.php:154
+#: resources/js/components/molecules/StatusBadge.tsx:11
+#: resources/js/features/payments/components/PaymentsList.tsx:35
+#: resources/js/features/payments/lib/state.ts:3
+#: resources/js/shared/booking-editor/lib/payment.ts:15
+msgid "Paid"
+msgstr ""
+
+#: app/Services/Booking/BookingExport.php:116
+msgid "Booked at (UTC)"
+msgstr ""
+
+#. translators: %s: customer name
+#: app/Services/Booking/BookingMailer.php:134
+#, php-format
+msgid "[Solo Booking] New booking from %s"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:215
+#: resources/js/frontend/views/ManageBooking.tsx:78
+#: resources/js/shared/booking-editor/api.ts:109
+msgid "Booking cancelled"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:220
+msgid "If this was a mistake or you would like to book again, just reply to this email."
+msgstr ""
+
+#. translators: %s: customer name
+#: app/Services/Booking/BookingMailer.php:228
+#, php-format
+msgid "%s cancelled their booking. The time is free again."
+msgstr ""
+
+#. translators: %s: formatted amount
+#: app/Services/Booking/BookingMailer.php:236
+#, php-format
+msgid "They had paid %s, which needs to be refunded if you are refunding it."
+msgstr ""
+
+#. translators: %s: customer name
+#: app/Services/Booking/BookingMailer.php:242
+#, php-format
+msgid "[Solo Booking] %s cancelled their booking"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:243
+msgid "Booking cancelled by customer"
+msgstr ""
+
+#. translators: %s: customer name
+#: app/Services/Booking/BookingMailer.php:272
+#, php-format
+msgid "[Solo Booking] Action needed: refund %s"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:273
+msgid "A paid booking could not be confirmed"
+msgstr ""
+
+#. translators: 1: customer name, 2: formatted amount
+#: app/Services/Booking/BookingMailer.php:276
+#, php-format
+msgid "%1$s paid %2$s by card, but the booking could not be confirmed: its time was no longer available, or the booking had been cancelled or expired."
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:277
+msgid "Please refund the payment in your Stripe dashboard and contact the customer."
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:297
+msgid "We could not confirm your booking"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:298
+msgid "Booking not confirmed"
+msgstr ""
+
+#. translators: %s: customer name
+#: app/Services/Booking/BookingMailer.php:301
+#, php-format
+msgid "Hi %s,"
+msgstr ""
+
+#. translators: 1: business name, 2: formatted amount
+#: app/Services/Booking/BookingMailer.php:303
+#, php-format
+msgid "We are very sorry: your payment of %2$s was received, but we could not confirm your booking with %1$s: the time was no longer available, or the booking had already been cancelled."
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:304
+msgid "Your payment will be refunded by the business. Please choose another time below."
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:309
+msgid "If you have any questions, just reply to this email."
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:311
+msgid "Book another time:"
+msgstr ""
+
+#. translators: %s: customer name
+#: app/Services/Booking/BookingMailer.php:331
+#, php-format
+msgid "[Solo Booking] Action needed: %s disputed a payment"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:332
+msgid "A card payment was disputed"
+msgstr ""
+
+#. translators: 1: customer name, 2: formatted amount
+#: app/Services/Booking/BookingMailer.php:335
+#, php-format
+msgid "%1$s asked their bank to reverse a card payment of %2$s. Stripe holds the amount until the dispute is decided."
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:336
+msgid "Answer the dispute in your Stripe dashboard before its deadline: without an answer the money goes back to the customer."
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:345
+msgid "Disputed"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:374
+msgid "Booking time changed"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:379
+msgid "If this time does not work for you, just reply to this email."
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:407
+msgid "See you soon"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:412
+msgid "Need to change plans? Use the link above or reply to this email."
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:454
+#: resources/views/emails/admin_booking_notification.php:50
+msgid "Date & Time"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:458
+msgid "Your local time"
+msgstr ""
+
+#: app/Services/Booking/BookingMailer.php:540
+msgid "Manage or cancel your booking:"
+msgstr ""
+
+#: app/Services/Booking/BookingService.php:165
+msgid "The service of a booking can’t be changed. Cancel this booking and add a new one instead."
+msgstr ""
+
+#: app/Services/Booking/BookingService.php:262
+msgid "There is no balance to record for this booking."
+msgstr ""
+
+#. translators: %s: booking status
+#: app/Services/Booking/BookingService.php:307
+#, php-format
+msgid "Cannot cancel a booking with status: %s"
+msgstr ""
+
+#: app/Services/Booking/BookingService.php:341
+msgid "The card payment of this booking could not be cancelled because Stripe did not answer. Try again in a moment."
+msgstr ""
+
+#: app/Services/Booking/BookingService.php:349
+msgid "This booking has a recorded payment. Cancel it instead to keep your payment records accurate."
+msgstr ""
+
+#: app/Services/Booking/BookingService.php:413
+msgid "A cancelled or expired booking cannot be marked as paid."
+msgstr ""
+
+#: app/Services/Booking/BookingService.php:417
+msgid "There is no pending payment for this booking."
+msgstr ""
+
+#: app/Services/Booking/BookingService.php:421
+msgid "Card payments are confirmed automatically once the customer has paid."
+msgstr ""
+
+#. translators: 1: customer name, 2: business name
+#: app/Services/Booking/CalendarInvite.php:59
+#, php-format
+msgid "Booking for %1$s with %2$s."
+msgstr ""
+
+#: app/Services/Booking/CustomerBookingService.php:146
+msgid "Online cancellation is not available. Please contact us to cancel."
+msgstr ""
+
+#: app/Services/Booking/CustomerBookingService.php:150
+msgid "This booking can no longer be cancelled."
+msgstr ""
+
+#: app/Services/Booking/CustomerBookingService.php:158
+msgid "This booking has already started, so it can no longer be cancelled online."
+msgstr ""
+
+#: app/Services/Booking/CustomerBookingService.php:160
+#, php-format
+msgid "Bookings can only be cancelled online more than %d hour before they start. Please contact us."
+msgid_plural "Bookings can only be cancelled online more than %d hours before they start. Please contact us."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: service name, 2: business name, 3: booking number
+#: app/Services/Booking/PublicBookingService.php:182
+#, php-format
+msgid "%1$s, %2$s (booking %3$d)"
+msgstr ""
+
+#: app/Services/Booking/PublicBookingService.php:210
+msgid "Payment method is required."
+msgstr ""
+
+#: app/Services/Booking/PublicBookingService.php:214
+msgid "Cash payments are not accepted."
+msgstr ""
+
+#: app/Services/Booking/PublicBookingService.php:218
+msgid "Card payments are not available."
+msgstr ""
+
+#: app/Services/Booking/PublicBookingService.php:222
+msgid "Card payment is not available for this amount. Please choose to pay at the appointment."
+msgstr ""
+
+#: app/Services/Booking/SlotGuard.php:105
+msgid "This time slot is already booked."
+msgstr ""
+
+#: app/Services/Booking/SlotGuard.php:109
+msgid "This time slot is unavailable."
+msgstr ""
+
+#: app/Services/Client/ClientExport.php:104
+#: app/Services/Payment/PaymentExport.php:129
+#: resources/js/features/clients/components/ClientDirectory.tsx:15
+#: resources/js/features/payments/components/PaymentsList.tsx:18
+msgid "Client"
+msgstr ""
+
+#: app/Services/Client/ClientExport.php:108
+#: resources/js/features/clients/components/ClientDirectory.tsx:17
+msgid "Last booking"
+msgstr ""
+
+#: app/Services/Client/ClientExport.php:109
+#: resources/js/features/clients/components/ClientDirectory.tsx:18
+msgid "Next booking"
+msgstr ""
+
+#. translators: %s: currency code, e.g. USD
+#: app/Services/Client/ClientExport.php:111
+#, php-format
+msgid "Total paid (%s)"
+msgstr ""
+
+#: app/Services/Client/ClientService.php:132
+msgid "Client not found."
+msgstr ""
+
+#: app/Services/Dashboard/DashboardService.php:135
+msgid "The calendar range is too long."
+msgstr ""
+
+#: app/Services/Dashboard/DashboardService.php:248
+msgid "Unknown statistics range."
+msgstr ""
+
+#: app/Services/Dashboard/DashboardService.php:263
+msgid "The period cannot end in the future."
+msgstr ""
+
+#: app/Services/Dashboard/DashboardService.php:298
+msgid "The end date is before the start date."
+msgstr ""
+
+#: app/Services/Dashboard/DashboardService.php:300
+msgid "The period is too long."
+msgstr ""
+
+#: app/Services/Dashboard/DashboardService.php:302
+msgid "Enter valid dates."
+msgstr ""
+
+#: app/Services/Payment/PaymentExport.php:108
+#: resources/js/features/payments/lib/state.ts:23
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:58
+#: resources/js/shared/booking-editor/lib/payment.ts:42
+msgid "Card"
+msgstr ""
+
+#: app/Services/Payment/PaymentExport.php:108
+#: resources/js/features/payments/lib/state.ts:23
+#: resources/js/features/payments/lib/state.ts:24
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:59
+#: resources/js/shared/booking-editor/lib/payment.ts:42
+msgid "Cash"
+msgstr ""
+
+#: app/Services/Payment/PaymentExport.php:127
+msgid "Reference"
+msgstr ""
+
+#: app/Services/Payment/PaymentExport.php:128
+#: resources/js/features/payments/components/PaymentDialog.tsx:78
+msgid "Transaction ID"
+msgstr ""
+
+#: app/Services/Payment/PaymentExport.php:132
+msgid "Payment date"
+msgstr ""
+
+#: app/Services/Payment/PaymentExport.php:137
+#: resources/views/emails/admin_booking_notification.php:59
+#: resources/views/emails/booking_confirmed.php:47
+#: resources/js/features/payments/components/PaymentsList.tsx:22
+msgid "Amount"
+msgstr ""
+
+#: app/Services/Payment/PaymentExport.php:138
+#: app/Services/Payment/PaymentExport.php:158
+#: resources/js/components/molecules/StatusBadge.tsx:12
+#: resources/js/features/payments/components/PaymentDialog.tsx:71
+#: resources/js/features/payments/components/PaymentsList.tsx:41
+#: resources/js/features/payments/lib/state.ts:5
+#: resources/js/shared/booking-editor/lib/payment.ts:21
+msgid "Refunded"
+msgstr ""
+
+#: app/Services/Payment/PaymentExport.php:139
+#: resources/js/features/dashboard/components/Statistics/BreakdownDialog.tsx:29
+msgid "Received"
+msgstr ""
+
+#: app/Services/Payment/PaymentExport.php:160
+#: resources/js/features/payments/components/PaymentsList.tsx:42
+#: resources/js/features/payments/lib/state.ts:6
+#: resources/js/shared/booking-editor/lib/payment.ts:19
+msgid "Failed"
+msgstr ""
+
+#: app/Services/Payment/PaymentExport.php:162
+#: resources/js/features/bookings/components/DayTrack.tsx:9
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:28
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:32
+#: resources/js/features/payments/lib/state.ts:7
+#: resources/js/features/settings/lib/hours.ts:40
+msgid "Closed"
+msgstr ""
+
+#: app/Services/Payment/PaymentReport.php:78
+msgid "Choose a valid date range."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:116
+msgid "Connected to Stripe in live mode. Your secret key works."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:117
+msgid "Connected to Stripe in test mode. Your secret key works."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:138
+msgid "Stripe has no webhook endpoint with this site’s webhook address in this mode. Add it in Stripe, or refunds and disputes will not show up here."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:143
+msgid "This site’s webhook endpoint is disabled in Stripe. Enable it there."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:151
+#, php-format
+msgid "This site’s webhook endpoint in Stripe does not send these events: %s. Add them there."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:211
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:62
+msgid "Save your secret key first."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:213
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:64
+msgid "Stripe rejected the saved secret key. Check it in your Stripe dashboard and save it again."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:215
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:66
+msgid "Stripe accepted the key but it can’t read your account. Card payments may still work if the key can create payments."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:217
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:68
+msgid "Couldn’t reach Stripe. Try again in a moment."
+msgstr ""
+
+#: app/Services/Payment/StripeConnection.php:219
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:72
+msgid "Something went wrong while checking Stripe."
+msgstr ""
+
+#: app/Services/Payment/StripeWebhookHandler.php:74
+msgid "Invalid signature."
+msgstr ""
+
+#: app/Services/Payment/StripeWebhookHandler.php:81
+msgid "Invalid payload."
+msgstr ""
+
+#: app/Services/Schedule/ScheduleExceptionService.php:125
+msgid "Invalid time range."
+msgstr ""
+
+#: app/Services/Schedule/SlotService.php:124
+msgid "Unknown service."
+msgstr ""
+
+#: app/Services/Schedule/SlotService.php:304
+msgid "Invalid or unavailable time slot."
+msgstr ""
+
+#: app/Services/Schedule/SlotService.php:335
+msgid "The selected time is no longer available."
+msgstr ""
+
+#: app/Services/Settings/BookingPage.php:132
+#: resources/js/frontend/flow/owner.ts:15
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:37
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:15
+#: resources/js/shared/setup/components/dialogs/PreviewView.tsx:17
+#: resources/js/shared/setup/components/dialogs/PublishView.tsx:35
+msgid "Book an appointment"
+msgstr ""
+
+#: app/Shortcodes/BookingForm.php:96
+#: resources/js/features/settings/components/Outcome.tsx:3
+#: resources/js/frontend/views/ConfirmationScreen.tsx:68
+msgid "Thank you! Your booking is confirmed."
+msgstr ""
+
+#: app/Support/EmailTemplates.php:89
+msgid "Your booking is confirmed"
+msgstr ""
+
+#. translators: keep {customer_name} as is: it is replaced with the client's name.
+#: app/Support/EmailTemplates.php:91
+msgid ""
+"Hi {customer_name},\n"
+"\n"
+"Your booking has been received. Here are your details:"
+msgstr ""
+
+#: app/Support/EmailTemplates.php:94
+msgid "Reminder: your upcoming booking"
+msgstr ""
+
+#. translators: keep {customer_name} as is: it is replaced with the client's name.
+#: app/Support/EmailTemplates.php:96
+msgid ""
+"Hi {customer_name},\n"
+"\n"
+"This is a friendly reminder about your upcoming booking:"
+msgstr ""
+
+#: app/Support/EmailTemplates.php:99
+msgid "Your booking has a new time"
+msgstr ""
+
+#. translators: keep {customer_name} as is: it is replaced with the client's name.
+#: app/Support/EmailTemplates.php:101
+msgid ""
+"Hi {customer_name},\n"
+"\n"
+"Your booking has moved to a new time:"
+msgstr ""
+
+#: app/Support/EmailTemplates.php:104
+msgid "Your booking has been cancelled"
+msgstr ""
+
+#. translators: keep {customer_name} as is: it is replaced with the client's name.
+#: app/Support/EmailTemplates.php:106
+msgid ""
+"Hi {customer_name},\n"
+"\n"
+"Your booking has been cancelled. Here is what was booked:"
+msgstr ""
+
+#: app/Support/StripeKeys.php:85
+msgid "This is a secret, not a publishable key. Paste the publishable key, which starts with pk_test_ or pk_live_."
+msgstr ""
+
+#: app/Support/StripeKeys.php:86
+msgid "Enter a publishable key that starts with pk_test_ or pk_live_."
+msgstr ""
+
+#: app/Support/StripeKeys.php:91
+msgid "This is a publishable key. Paste the secret key, which starts with sk_test_ or sk_live_."
+msgstr ""
+
+#: app/Support/StripeKeys.php:95
+msgid "This is a webhook signing secret. Paste the secret key, which starts with sk_test_ or sk_live_."
+msgstr ""
+
+#: app/Support/StripeKeys.php:96
+msgid "Enter a secret key that starts with sk_test_, sk_live_, rk_test_ or rk_live_."
+msgstr ""
+
+#: app/Support/StripeKeys.php:100
+msgid "This is an API key. Paste the webhook signing secret, which starts with whsec_."
+msgstr ""
+
+#: app/Support/StripeKeys.php:101
+msgid "Enter a webhook signing secret that starts with whsec_."
+msgstr ""
+
+#: core/Database/Concerns/BuildsConditions.php:184
+msgid "Invalid comparison operator."
+msgstr ""
+
+#: core/Database/Concerns/CompilesSql.php:38
+#: core/Database/Concerns/CompilesSql.php:109
+msgid "Table name is required"
+msgstr ""
+
+#: core/Database/Concerns/CompilesSql.php:230
+msgid "NULL can only be compared with =, != or <>."
+msgstr ""
+
+#: core/Database/Concerns/CompilesSql.php:235
+msgid "IN requires an array of values."
+msgstr ""
+
+#: core/Database/Concerns/CompilesSql.php:263
+msgid "Invalid column name."
+msgstr ""
+
+#: core/Database/Concerns/PaginatesRows.php:30
+msgid "Limit cannot be less than 1"
+msgstr ""
+
+#: core/Database/Concerns/PaginatesRows.php:76
+msgid "Chunk size cannot be less than 1"
+msgstr ""
+
+#: core/Database/Concerns/PaginatesRows.php:80
+msgid "chunk() cannot be combined with limit() or offset()."
+msgstr ""
+
+#. translators: %s = "update" or "delete"
+#: core/Database/Concerns/WritesRows.php:94
+#, php-format
+msgid "Refusing to %s without a WHERE condition."
+msgstr ""
+
+#: core/Database/Model.php:236
+#: core/Database/QueryBuilder.php:494
+msgid "Record not found."
+msgstr ""
+
+#: core/Database/QueryBuilder.php:226
+msgid "Raw SQL query cannot be empty"
+msgstr ""
+
+#: core/Database/QueryBuilder.php:402
+msgid "Invalid ORDER BY column."
+msgstr ""
+
+#. translators: %s = database error message
+#: core/Database/QueryBuilder.php:535
+#, php-format
+msgid "Database error: %s"
+msgstr ""
+
+#: core/Exceptions/ApiExceptionHandler.php:51
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#. translators: %s = controller class and method name
+#: core/Routing/ControllerDispatcher.php:62
+#, php-format
+msgid "Route action %s not found"
+msgstr ""
+
+#. translators: %s = middleware class name
+#: core/Routing/Route.php:340
+#, php-format
+msgid "Middleware %s not found"
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:128
+#, php-format
+msgid "%s is not valid."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:158
+#, php-format
+msgid "%s is required."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:171
+#, php-format
+msgid "%s must be true or false."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:177
+#, php-format
+msgid "%s must be a valid email address."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:183
+#, php-format
+msgid "%s must be an integer."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:189
+#, php-format
+msgid "%s must be a number."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:206
+#, php-format
+msgid "%s must be a valid IANA timezone."
+msgstr ""
+
+#. translators: 1: field name, 2: minimum value.
+#: core/Validation/Validator.php:212
+#, php-format
+msgid "%1$s must be at least %2$s."
+msgstr ""
+
+#. translators: 1: field name, 2: maximum value.
+#: core/Validation/Validator.php:218
+#, php-format
+msgid "%1$s must not exceed %2$s."
+msgstr ""
+
+#. translators: 1: field name, 2: allowed values.
+#: core/Validation/Validator.php:224
+#, php-format
+msgid "%1$s must be one of: %2$s."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:231
+#, php-format
+msgid "%s does not exist."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:237
+#, php-format
+msgid "%s is not currently available."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:255
+#, php-format
+msgid "%s must be a valid date in YYYY-MM-DD format."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:261
+#, php-format
+msgid "%s is not a valid calendar date."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:277
+#, php-format
+msgid "%s must be in HH:MM:SS-HH:MM:SS format."
+msgstr ""
+
+#. translators: %s: field name.
+#: core/Validation/Validator.php:287
+#, php-format
+msgid "%s start time must be before end time."
+msgstr ""
+
+#. translators: %s = view file path
+#: core/View/View.php:72
+#, php-format
+msgid "View not found: %s"
+msgstr ""
+
+#: resources/views/emails/admin_booking_notification.php:24
+msgid "New Booking"
+msgstr ""
+
+#: resources/views/emails/admin_booking_notification.php:27
+msgid "A new booking has been submitted:"
+msgstr ""
+
+#: resources/views/emails/admin_booking_notification.php:64
+msgid "Log in to your dashboard to review and approve this booking."
+msgstr ""
+
+#: resources/views/emails/booking_confirmed.php:24
+msgid "Booking Confirmed"
+msgstr ""
+
+#: resources/views/emails/booking_confirmed.php:52
+msgid "A calendar invite is attached so you can add this to your calendar. If you have any questions, just reply to this email."
+msgstr ""
+
+#: resources/views/emails/booking_confirmed.php:54
+msgid "Need to cancel? You can manage your booking here:"
+msgstr ""
+
+#: solo-booking.php:32
+msgid "Solo Booking is missing its vendor directory. Run \"composer install\" or use a release build."
+msgstr ""
+
+#: resources/js/blocks/booking-form/components/DesignControl.tsx:7
+msgid "Design"
+msgstr ""
+
+#: resources/js/blocks/booking-form/components/DesignControl.tsx:8
+#: resources/js/features/settings/components/DesignPicker.tsx:6
+#: resources/js/features/settings/registry.ts:155
+#: resources/js/features/settings/sections/BookingFormSection.tsx:30
+msgid "Form design"
+msgstr ""
+
+#: resources/js/blocks/booking-form/components/DesignControl.tsx:8
+msgid "Pick a design for this page, or follow the design chosen in Solo Booking settings."
+msgstr ""
+
+#. translators: %s: name of the form design chosen in settings, e.g. Coast
+#: resources/js/blocks/booking-form/components/DesignControl.tsx:11
+#, js-format
+msgid "Use site setting (%s)"
+msgstr ""
+
+#: resources/js/blocks/booking-form/components/DesignPreview.tsx:19
+msgid "Clients will see your booking form on the published page. Change services and availability in Solo Booking."
+msgstr ""
+
+#. translators: %s: form design name, e.g. Bloom
+#: resources/js/blocks/booking-form/components/DesignPreview.tsx:24
+#, js-format
+msgid "%s design"
+msgstr ""
+
+#: resources/js/blocks/booking-form/components/DesignPreview.tsx:27
+msgid "Set on this block"
+msgstr ""
+
+#: resources/js/blocks/booking-form/components/DesignPreview.tsx:28
+msgid "Site setting"
+msgstr ""
+
+#: resources/js/blocks/booking-form/components/DesignPreview.tsx:34
+msgid "Open settings"
+msgstr ""
+
+#: resources/js/components/atoms/Spinner.tsx:10
+msgid "Loading"
+msgstr ""
+
+#. translators: %s: a filter value, e.g. a service name or a date range
+#: resources/js/components/molecules/FilterChips.tsx:7
+#, js-format
+msgid "Remove %s filter"
+msgstr ""
+
+#. translators: 1: first item number, 2: last item number, 3: total items.
+#: resources/js/components/molecules/Pagination.tsx:14
+#, js-format
+msgid "%1$d–%2$d of %3$d"
+msgstr ""
+
+#. translators: 1: current page, 2: number of pages.
+#: resources/js/components/molecules/Pagination.tsx:22
+#, js-format
+msgid "%1$d / %2$d"
+msgstr ""
+
+#: resources/js/components/molecules/Pagination.tsx:23
+msgid "Pagination"
+msgstr ""
+
+#: resources/js/components/molecules/Pagination.tsx:28
+msgid "Previous page"
+msgstr ""
+
+#: resources/js/components/molecules/Pagination.tsx:30
+msgid "Next page"
+msgstr ""
+
+#. translators: 1: column, e.g. "Total paid"; 2: "ascending" or "descending"
+#: resources/js/components/molecules/SortHeader.tsx:5
+#, js-format
+msgid "Sort by %1$s, currently %2$s"
+msgstr ""
+
+#: resources/js/components/molecules/SortHeader.tsx:6
+msgid "ascending"
+msgstr ""
+
+#: resources/js/components/molecules/SortHeader.tsx:7
+msgid "descending"
+msgstr ""
+
+#. translators: %s: column, e.g. "Total paid"
+#: resources/js/components/molecules/SortHeader.tsx:10
+#, js-format
+msgid "Sort by %s"
+msgstr ""
+
+#: resources/js/components/molecules/StateViews.tsx:24
+msgid "Nothing matches"
+msgstr ""
+
+#: resources/js/components/molecules/StateViews.tsx:25
+msgid "Try another search or clear the filters."
+msgstr ""
+
+#: resources/js/components/molecules/StateViews.tsx:26
+#: resources/js/features/booking-types/components/ServiceList.tsx:43
+#: resources/js/features/bookings/components/AgendaEmpty.tsx:10
+#: resources/js/features/clients/components/ClientDirectory.tsx:66
+#: resources/js/features/payments/components/PaymentsList.tsx:60
+msgid "Clear filters"
+msgstr ""
+
+#: resources/js/components/molecules/StateViews.tsx:30
+msgid "We couldn't load this"
+msgstr ""
+
+#: resources/js/components/molecules/StateViews.tsx:32
+#: resources/js/features/clients/components/ClientProfile.tsx:47
+#: resources/js/frontend/views/StateViews.tsx:11
+#: resources/js/frontend/views/TimeView.tsx:48
+msgid "Check your connection and try again."
+msgstr ""
+
+#: resources/js/components/molecules/StateViews.tsx:35
+#: resources/js/features/dashboard/components/Statistics/StatisticsStrip.tsx:59
+#: resources/js/features/settings/components/SaveBar.tsx:32
+#: resources/js/frontend/views/ManageBooking.tsx:60
+#: resources/js/frontend/views/StateViews.tsx:13
+#: resources/js/frontend/views/TimeView.tsx:50
+#: resources/js/shared/booking-editor/components/SlotPicker.tsx:63
+#: resources/js/shared/setup/components/dialogs/PublishView.tsx:25
+msgid "Try again"
+msgstr ""
+
+#: resources/js/components/molecules/StatusBadge.tsx:10
+#: resources/js/shared/setup/components/StepRow.tsx:14
+msgid "Completed"
+msgstr ""
+
+#: resources/js/components/molecules/StatusBadge.tsx:14
+msgid "Inactive"
+msgstr ""
+
+#: resources/js/components/organisms/ConfirmDialog.tsx:9
+#: resources/js/shared/setup/components/SetupWarning.tsx:19
+msgid "Continue"
+msgstr ""
+
+#: resources/js/components/organisms/ConfirmDialog.tsx:9
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:132
+#: resources/js/features/payments/components/CustomRangeDialog.tsx:39
+#: resources/js/features/settings/components/AddDateDialog.tsx:102
+#: resources/js/features/settings/components/CopyHoursDialog.tsx:39
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:179
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:184
+#: resources/js/shared/setup/components/dialogs/PublishView.tsx:47
+msgid "Cancel"
+msgstr ""
+
+#: resources/js/components/organisms/CopyField.tsx:35
+msgid "Select and copy"
+msgstr ""
+
+#: resources/js/components/organisms/CopyField.tsx:43
+#: resources/js/features/payments/components/ReferenceCopy.tsx:22
+msgid "Copy"
+msgstr ""
+
+#: resources/js/components/organisms/CopyField.tsx:67
+#: resources/js/features/payments/components/ReferenceCopy.tsx:21
+msgid "Copied"
+msgstr ""
+
+#: resources/js/components/organisms/CopyField.tsx:71
+msgid "Text selected. Use your device’s Copy command."
+msgstr ""
+
+#: resources/js/components/organisms/Dialog.tsx:29
+msgid "Close"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ClientPreviewDialog.tsx:24
+#: resources/js/features/booking-types/components/ServiceList.tsx:35
+msgid "Couldn't load services"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ClientPreviewDialog.tsx:27
+msgid "No services are available to book."
+msgstr ""
+
+#: resources/js/features/booking-types/components/ClientPreviewDialog.tsx:27
+msgid "Turn a service on to show it here."
+msgstr ""
+
+#. translators: %s: deposit amount or percentage
+#: resources/js/features/booking-types/components/ClientPreviewDialog.tsx:47
+#, js-format
+msgid "%s deposit at booking"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ClientPreviewDialog.tsx:54
+#: resources/js/features/booking-types/index.tsx:18
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:117
+#: resources/js/features/settings/SettingsScreen.tsx:40
+msgid "Client preview"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ClientPreviewDialog.tsx:58
+#: resources/js/frontend/designs/index.ts:5
+msgid "Choose a service"
+msgstr ""
+
+#. translators: %s: the owner's first name
+#. translators: %s: the owner's name
+#: resources/js/features/booking-types/components/ClientPreviewDialog.tsx:63
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:36
+#, js-format
+msgid "with %s"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ClientPreviewDialog.tsx:68
+msgid "Preview only. Bookings are disabled."
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:19
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:30
+msgid "Service details"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:33
+#: resources/js/features/booking-types/components/ServiceList.tsx:62
+msgid "Hidden"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:46
+#: resources/js/features/payments/components/PaymentDialog.tsx:61
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:32
+msgid "Service price"
+msgstr ""
+
+#. translators: %d: deposit percentage
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:51
+#, js-format
+msgid "Deposit (%d%%)"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:51
+#: resources/js/features/booking-types/lib/draft.ts:129
+#: resources/js/features/clients/components/BookingDateCell.tsx:10
+#: resources/js/features/settings/lib/options.ts:21
+msgid "None"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:52
+#: resources/js/features/payments/components/PaymentDialog.tsx:68
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:37
+msgid "Remaining balance"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:55
+msgid "Clients can’t book this service while it’s hidden."
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:60
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:17
+#: resources/js/features/booking-types/components/ServiceRow.tsx:15
+msgid "Edit service"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceDetails.tsx:63
+#: resources/js/features/booking-types/components/ServiceRow.tsx:16
+msgid "Duplicate"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:16
+#: resources/js/features/booking-types/components/ServiceList.tsx:39
+#: resources/js/features/booking-types/index.tsx:21
+msgid "New service"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:18
+msgid "Duplicate service"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:60
+msgid "Service name"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:60
+msgid "Enter a service name."
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:61
+msgid "e.g. Strategy session"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:65
+#: resources/js/features/settings/components/AddDateDialog.tsx:94
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:155
+msgid "Optional"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:67
+msgid "What can clients expect?"
+msgstr ""
+
+#. translators: %s: currency code
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:79
+#, js-format
+msgid "Price (%s)"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:82
+msgid "Buffer after session"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:91
+msgid "No deposit"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:92
+msgid "Percentage"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:93
+msgid "Fixed amount"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:98
+msgid "Deposit (%)"
+msgstr ""
+
+#. translators: %s: currency code
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:101
+#, js-format
+msgid "Deposit (%s)"
+msgstr ""
+
+#. translators: %s: total time such as 1h 15m
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:109
+#, js-format
+msgid "%s on your calendar"
+msgstr ""
+
+#. translators: %s: deposit amount
+#. translators: %s: deposit amount or percentage
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:113
+#: resources/js/features/booking-types/lib/pricing.ts:41
+#, js-format
+msgid "%s deposit"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:122
+msgid "Show this service on your booking page"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:136
+#: resources/js/features/settings/components/SaveBar.tsx:26
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:187
+msgid "Save changes"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceEditorDialog.tsx:137
+msgid "Create service"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceList.tsx:30
+#: resources/js/shared/booking-editor/components/NewBookingDialog.tsx:19
+msgid "Loading services"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceList.tsx:38
+msgid "No services yet"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceList.tsx:38
+msgid "Add your first service so clients can book a time with you."
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceList.tsx:43
+msgid "No matching services"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceList.tsx:43
+msgid "Try a different name or clear the filters."
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceList.tsx:57
+msgid "Service list"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceList.tsx:59
+#: resources/js/features/booking-types/useServicesScreen.ts:129
+msgid "Filter services"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceList.tsx:60
+#: resources/js/features/bookings/components/FilterBox.tsx:16
+msgid "All services"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceList.tsx:64
+msgid "Search services"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceRow.tsx:18
+msgid "Hide service"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceRow.tsx:18
+msgid "Show service"
+msgstr ""
+
+#: resources/js/features/booking-types/components/ServiceRow.tsx:24
+#: resources/js/features/booking-types/index.tsx:35
+msgid "Delete service"
+msgstr ""
+
+#. translators: %s: service name
+#: resources/js/features/booking-types/components/ServiceRow.tsx:51
+#, js-format
+msgid "Active: %s"
+msgstr ""
+
+#. translators: %s: service name
+#: resources/js/features/booking-types/components/ServiceRow.tsx:54
+#, js-format
+msgid "Actions for %s"
+msgstr ""
+
+#. translators: %s: service name
+#: resources/js/features/booking-types/components/ServiceRow.tsx:56
+#, js-format
+msgid "More actions for %s"
+msgstr ""
+
+#: resources/js/features/booking-types/components/TimeOnCalendar.tsx:10
+msgid "Time on calendar"
+msgstr ""
+
+#. translators: %d: session length in minutes
+#: resources/js/features/booking-types/components/TimeOnCalendar.tsx:25
+#, js-format
+msgid "%d min session"
+msgstr ""
+
+#: resources/js/features/booking-types/index.tsx:33
+msgid "Delete service?"
+msgstr ""
+
+#. translators: %s: service name
+#: resources/js/features/booking-types/index.tsx:35
+#, js-format
+msgid "“%s” will be removed from your service list. This can’t be undone."
+msgstr ""
+
+#: resources/js/features/booking-types/lib/draft.ts:9
+msgid "(copy)"
+msgstr ""
+
+#: resources/js/features/booking-types/lib/draft.ts:62
+msgid "Enter a whole percentage from 1 to 100."
+msgstr ""
+
+#: resources/js/features/booking-types/lib/draft.ts:71
+msgid "Enter a deposit above zero."
+msgstr ""
+
+#. translators: %d: the default buffer in minutes
+#: resources/js/features/booking-types/lib/draft.ts:128
+#, js-format
+msgid "Default (%d min)"
+msgstr ""
+
+#. translators: %d: minutes
+#. translators: %d: duration in minutes
+#. translators: %d: minutes, e.g. "30 min"
+#: resources/js/features/booking-types/lib/draft.ts:133
+#: resources/js/features/booking-types/lib/pricing.ts:30
+#: resources/js/features/bookings/components/AgendaRow.tsx:9
+#: resources/js/features/dashboard/components/Agenda/AgendaRow.tsx:20
+#: resources/js/features/settings/lib/options.ts:20
+#: resources/js/frontend/flow/format.ts:12
+#, js-format
+msgid "%d min"
+msgstr ""
+
+#. translators: 1: number of active services, 2: number of hidden services
+#: resources/js/features/booking-types/lib/filters.ts:12
+#, js-format
+msgid "%1$d active · %2$d hidden"
+msgstr ""
+
+#. translators: %d: minutes of buffer after a session
+#: resources/js/features/booking-types/lib/pricing.ts:26
+#, js-format
+msgid "%d min buffer"
+msgstr ""
+
+#: resources/js/features/booking-types/lib/pricing.ts:27
+msgid "No buffer"
+msgstr ""
+
+#: resources/js/features/booking-types/useServicesScreen.ts:101
+#: resources/js/shared/booking-editor/api.ts:95
+msgid "Changes saved"
+msgstr ""
+
+#: resources/js/features/booking-types/useServicesScreen.ts:102
+msgid "Service created"
+msgstr ""
+
+#: resources/js/features/booking-types/useServicesScreen.ts:121
+msgid "Service visible to clients"
+msgstr ""
+
+#: resources/js/features/booking-types/useServicesScreen.ts:122
+msgid "Service hidden"
+msgstr ""
+
+#: resources/js/features/booking-types/useServicesScreen.ts:125
+msgid "Existing bookings are unchanged"
+msgstr ""
+
+#: resources/js/features/booking-types/useServicesScreen.ts:137
+msgid "Couldn't update the service"
+msgstr ""
+
+#: resources/js/features/booking-types/useServicesScreen.ts:157
+msgid "Service archived"
+msgstr ""
+
+#: resources/js/features/booking-types/useServicesScreen.ts:158
+msgid "Service deleted"
+msgstr ""
+
+#. translators: %d: number of exported bookings
+#: resources/js/features/bookings/api.ts:55
+#, js-format
+msgid "Exported %d booking"
+msgid_plural "Exported %d bookings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/bookings/api.ts:60
+msgid "Couldn't export bookings"
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaEmpty.tsx:11
+msgid "Back to upcoming"
+msgstr ""
+
+#. translators: %s: a date, e.g. Thu, Dec 17
+#: resources/js/features/bookings/components/AgendaEmpty.tsx:18
+#, js-format
+msgid "No bookings on %s"
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaEmpty.tsx:18
+#: resources/js/features/bookings/components/AgendaEmpty.tsx:27
+msgid "Choose another day or return to your agenda."
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaEmpty.tsx:21
+#: resources/js/features/bookings/components/CalendarClear.tsx:12
+#: resources/js/features/bookings/index.tsx:96
+#: resources/js/features/clients/index.tsx:36
+#: resources/js/features/clients/index.tsx:41
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:132
+#: resources/js/features/dashboard/index.tsx:32
+#: resources/js/shared/booking-editor/components/NewBookingDialog.tsx:46
+msgid "New booking"
+msgstr ""
+
+#. translators: %s: a date, e.g. Sat, Dec 19
+#: resources/js/features/bookings/components/AgendaEmpty.tsx:27
+#, js-format
+msgid "Closed on %s"
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaEmpty.tsx:29
+#: resources/js/features/dashboard/components/NeedsAttention/NeedsAttention.tsx:46
+#: resources/js/features/dashboard/components/UpNextHero/UpNextHero.tsx:38
+msgid "All caught up"
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaEmpty.tsx:29
+msgid "There are no pending bookings."
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaEmpty.tsx:31
+msgid "No matching bookings"
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaEmpty.tsx:31
+msgid "Try another name or clear the filters."
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaToolbar.tsx:10
+msgid "Booking views"
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaToolbar.tsx:11
+msgid "Upcoming"
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaToolbar.tsx:17
+msgid "Past"
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaToolbar.tsx:18
+#: resources/js/features/payments/components/PaymentsList.tsx:34
+msgid "All"
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaToolbar.tsx:21
+msgid "Search bookings"
+msgstr ""
+
+#: resources/js/features/bookings/components/AgendaToolbar.tsx:22
+msgid "Filter bookings"
+msgstr ""
+
+#: resources/js/features/bookings/components/CalendarClear.tsx:6
+#: resources/js/features/bookings/index.tsx:75
+#: resources/js/features/bookings/index.tsx:77
+msgid "Bookings list"
+msgstr ""
+
+#: resources/js/features/bookings/components/CalendarClear.tsx:7
+msgid "Your calendar is clear"
+msgstr ""
+
+#: resources/js/features/bookings/components/CalendarClear.tsx:7
+msgid "Add an appointment yourself or share your page so clients can choose a time."
+msgstr ""
+
+#: resources/js/features/bookings/components/CalendarClear.tsx:9
+#: resources/js/features/settings/sections/BookingFormSection.tsx:27
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:17
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:19
+#: resources/js/shared/setup/components/dialogs/BookingPageDialog.tsx:11
+#: resources/js/shared/setup/components/dialogs/EmbedView.tsx:26
+msgid "Booking page"
+msgstr ""
+
+#: resources/js/features/bookings/components/DayTrack.tsx:14
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:28
+msgid "No bookings"
+msgstr ""
+
+#: resources/js/features/bookings/components/FilterBox.tsx:24
+msgid "All statuses"
+msgstr ""
+
+#: resources/js/features/bookings/components/FilterBox.tsx:34
+msgid "Reset"
+msgstr ""
+
+#: resources/js/features/bookings/components/JumpToDateDialog.tsx:15
+#: resources/js/features/bookings/components/WeekNav.tsx:7
+msgid "Jump to date"
+msgstr ""
+
+#: resources/js/features/bookings/components/JumpToDateDialog.tsx:26
+msgid "Show bookings"
+msgstr ""
+
+#: resources/js/features/bookings/components/WeekLegend.tsx:3
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:40
+msgid "Booked"
+msgstr ""
+
+#: resources/js/features/bookings/components/WeekLegend.tsx:5
+msgid "Buffer"
+msgstr ""
+
+#: resources/js/features/bookings/components/WeekNav.tsx:11
+msgid "Previous week"
+msgstr ""
+
+#: resources/js/features/bookings/components/WeekNav.tsx:13
+#: resources/js/features/bookings/lib/agenda.ts:25
+#: resources/js/features/clients/lib/bookingDate.ts:26
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:52
+#: resources/js/features/payments/lib/dates.ts:11
+msgid "Today"
+msgstr ""
+
+#: resources/js/features/bookings/components/WeekNav.tsx:15
+#: resources/js/features/bookings/lib/timeline.ts:79
+msgid "Next week"
+msgstr ""
+
+#: resources/js/features/bookings/components/WeekPanel.tsx:25
+msgid "We couldn't load this week"
+msgstr ""
+
+#: resources/js/features/bookings/components/WeekPanel.tsx:29
+msgid "Loading week"
+msgstr ""
+
+#: resources/js/features/bookings/components/WeekPanel.tsx:45
+msgid "Weekly schedule"
+msgstr ""
+
+#: resources/js/features/bookings/index.tsx:61
+msgid "We couldn't load bookings"
+msgstr ""
+
+#: resources/js/features/bookings/index.tsx:61
+#: resources/js/features/clients/components/ClientDirectory.tsx:59
+#: resources/js/features/dashboard/index.tsx:40
+#: resources/js/shared/setup/components/SetupGate.tsx:56
+msgid "Check your connection and try again. Your saved data is unchanged."
+msgstr ""
+
+#: resources/js/features/bookings/index.tsx:64
+msgid "Loading bookings…"
+msgstr ""
+
+#: resources/js/features/bookings/index.tsx:93
+#: resources/js/features/clients/index.tsx:33
+#: resources/js/features/payments/index.tsx:45
+msgid "Export CSV"
+msgstr ""
+
+#: resources/js/features/bookings/lib/agenda.ts:28
+#: resources/js/features/clients/lib/bookingDate.ts:29
+#: resources/js/features/payments/lib/dates.ts:17
+msgid "Tomorrow"
+msgstr ""
+
+#: resources/js/features/bookings/lib/agenda.ts:31
+#: resources/js/features/payments/lib/dates.ts:14
+msgid "Yesterday"
+msgstr ""
+
+#. translators: %d: number of upcoming bookings
+#: resources/js/features/bookings/lib/pageSummary.ts:10
+#, js-format
+msgid "%d upcoming"
+msgid_plural "%d upcoming"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of bookings today
+#: resources/js/features/bookings/lib/pageSummary.ts:13
+#, js-format
+msgid "%d today"
+msgid_plural "%d today"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: first row number, 2: last row number, 3: total bookings
+#: resources/js/features/bookings/lib/pageSummary.ts:29
+#, js-format
+msgid "%1$d–%2$d of %3$d booking"
+msgid_plural "%1$d–%2$d of %3$d bookings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/bookings/lib/timeline.ts:76
+msgid "This week"
+msgstr ""
+
+#: resources/js/features/bookings/lib/timeline.ts:82
+msgid "Last week"
+msgstr ""
+
+#: resources/js/features/bookings/lib/timeline.ts:84
+msgid "Your week"
+msgstr ""
+
+#. translators: %d: number of bookings
+#. translators: %d: number of bookings on a day
+#: resources/js/features/bookings/lib/timeline.ts:88
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:26
+#: resources/js/features/dashboard/components/Statistics/StatisticsStrip.tsx:80
+#, js-format
+msgid "%d booking"
+msgid_plural "%d bookings"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: buffer minutes, 2: client name
+#: resources/js/features/bookings/lib/timeline.ts:121
+#, js-format
+msgid "%1$d min buffer after %2$s"
+msgstr ""
+
+#: resources/js/features/bookings/useBookingsScreen.ts:152
+msgid "Bookings loaded"
+msgstr ""
+
+#. translators: %d: number of exported clients
+#: resources/js/features/clients/api.ts:39
+#, js-format
+msgid "Exported %d client"
+msgid_plural "Exported %d clients"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/clients/api.ts:44
+msgid "Couldn't export clients"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:19
+#: resources/js/features/clients/components/ClientHistoryDialog.tsx:21
+msgid "Total paid"
+msgstr ""
+
+#. translators: %d: number of clients
+#: resources/js/features/clients/components/ClientDirectory.tsx:44
+#: resources/js/features/clients/index.tsx:22
+#, js-format
+msgid "%d client"
+msgid_plural "%d clients"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: first row number, 2: last row number, 3: total clients
+#: resources/js/features/clients/components/ClientDirectory.tsx:49
+#, js-format
+msgid "%1$d–%2$d of %3$d client"
+msgid_plural "%1$d–%2$d of %3$d clients"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:59
+msgid "Couldn't load clients"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:61
+msgid "Loading clients…"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:66
+msgid "No matching clients"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:66
+msgid "Try another name, email address or phone number."
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:72
+#: resources/js/features/clients/index.tsx:39
+msgid "Client directory"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:74
+msgid "Filter clients"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:75
+msgid "All clients"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:78
+msgid "Returning"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:79
+msgid "At least two confirmed bookings"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:81
+msgid "No next booking"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:83
+msgid "Search by name, email or phone"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:83
+msgid "Search clients"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientDirectory.tsx:85
+msgid "Sort clients"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientHistoryDialog.tsx:11
+msgid "Booking history"
+msgstr ""
+
+#. translators: %d: number of bookings shown
+#: resources/js/features/clients/components/ClientHistoryDialog.tsx:28
+#, js-format
+msgid "Showing the latest %d bookings."
+msgstr ""
+
+#: resources/js/features/clients/components/ClientProfile.tsx:26
+msgid "Book again"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientProfile.tsx:34
+msgid "Copy email"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientProfile.tsx:35
+msgid "Copy phone number"
+msgstr ""
+
+#. translators: %d: number of bookings
+#: resources/js/features/clients/components/ClientProfile.tsx:41
+#, js-format
+msgid "Bookings (%d)"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientProfile.tsx:44
+#: resources/js/frontend/components/organisms/SchedulePicker.tsx:31
+msgid "View all"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientProfile.tsx:47
+msgid "Couldn't load this client"
+msgstr ""
+
+#: resources/js/features/clients/components/ClientProfile.tsx:56
+msgid "Selected client"
+msgstr ""
+
+#. translators: %s: amount received, e.g. "$30"
+#. translators: %s: amount paid
+#: resources/js/features/clients/components/ProfileVisit.tsx:19
+#: resources/js/frontend/flow/billing.ts:65
+#, js-format
+msgid "%s paid"
+msgstr ""
+
+#. translators: %d: number of returning clients
+#: resources/js/features/clients/index.tsx:25
+#, js-format
+msgid "%d returning"
+msgstr ""
+
+#: resources/js/features/clients/index.tsx:40
+msgid "Your first client starts here"
+msgstr ""
+
+#: resources/js/features/clients/index.tsx:40
+msgid "Each booking adds the client’s contact details and appointment history automatically."
+msgstr ""
+
+#: resources/js/features/clients/index.tsx:47
+msgid "Email copied"
+msgstr ""
+
+#: resources/js/features/clients/index.tsx:48
+msgid "Phone number copied"
+msgstr ""
+
+#. translators: %s: date of the client's first booking, e.g. "Dec 18"
+#: resources/js/features/clients/lib/clientSince.ts:14
+#, js-format
+msgid "First booking on %s"
+msgstr ""
+
+#. translators: %s: month and year, e.g. "November 2026"
+#: resources/js/features/clients/lib/clientSince.ts:18
+#, js-format
+msgid "Client since %s"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Agenda/Agenda.tsx:17
+msgid "Loading…"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Agenda/Agenda.tsx:20
+msgid "No more bookings today"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Agenda/Agenda.tsx:21
+msgid "No bookings for this day"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Agenda/Agenda.tsx:29
+msgid "Later today"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Agenda/Agenda.tsx:41
+msgid "All bookings"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Agenda/AgendaRow.tsx:34
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:53
+#: resources/js/frontend/flow/format.ts:6
+#: resources/js/shared/booking-editor/lib/payment.ts:6
+#: resources/js/shared/booking-editor/lib/payment.ts:37
+#: resources/js/shared/setup/components/dialogs/PreviewView.tsx:27
+msgid "Free"
+msgstr ""
+
+#. translators: %s: length of free time, e.g. "1h 15m"
+#. translators: %s: length of free time, e.g. "1h 30m"
+#: resources/js/features/dashboard/components/Agenda/OpenGapRow.tsx:9
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:32
+#, js-format
+msgid "%s open"
+msgstr ""
+
+#. translators: 1: length of free time, 2: time window
+#: resources/js/features/dashboard/components/Agenda/OpenGapRow.tsx:12
+#, js-format
+msgid "New booking, %1$s open, %2$s"
+msgstr ""
+
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:20
+msgid "Pause"
+msgstr ""
+
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:22
+msgid "Replay"
+msgstr ""
+
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:22
+msgid "Play"
+msgstr ""
+
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:101
+msgid "Close day preview"
+msgstr ""
+
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:118
+msgid "Time available for a booking"
+msgstr ""
+
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:131
+#: resources/js/features/dashboard/components/UpNextHero/UpNextHero.tsx:58
+#: resources/js/features/payments/components/PaymentDialog.tsx:85
+msgid "View booking"
+msgstr ""
+
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:137
+msgid "Jump to a time"
+msgstr ""
+
+#. translators: 1: current stop, 2: number of stops
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:175
+#, js-format
+msgid "%1$d of %2$d"
+msgstr ""
+
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:178
+msgid "Previous stop"
+msgstr ""
+
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:179
+msgid "day preview"
+msgstr ""
+
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:182
+msgid "Next stop"
+msgstr ""
+
+#: resources/js/features/dashboard/components/DayTour/DayTourDialog.tsx:187
+msgid "Navigate"
+msgstr ""
+
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:34
+#: resources/js/features/settings/lib/hours.ts:35
+msgid "Midnight"
+msgstr ""
+
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:50
+msgid "Previous month"
+msgstr ""
+
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:54
+msgid "Next month"
+msgstr ""
+
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:57
+msgid "Retry"
+msgstr ""
+
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:59
+msgid "Booking counts could not be loaded."
+msgstr ""
+
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:88
+msgid "Booking hours"
+msgstr ""
+
+#: resources/js/features/dashboard/components/MonthCalendar/MonthCalendar.tsx:94
+#: resources/js/shared/setup/components/StepRow.tsx:9
+msgid "Edit"
+msgstr ""
+
+#: resources/js/features/dashboard/components/NeedsAttention/NeedsAttention.tsx:46
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:42
+msgid "Needs attention"
+msgstr ""
+
+#: resources/js/features/dashboard/components/NeedsAttention/NeedsAttention.tsx:53
+msgid "No bookings need your attention."
+msgstr ""
+
+#: resources/js/features/dashboard/components/NeedsAttention/NeedsAttention.tsx:66
+msgid "Payment due"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/BreakdownDialog.tsx:15
+msgid "Open payments"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/BreakdownDialog.tsx:23
+msgid "Day"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/BreakdownDialog.tsx:26
+#: resources/js/features/dashboard/components/Statistics/StatisticsStrip.tsx:49
+msgid "New bookings"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/BreakdownDialog.tsx:51
+msgid "Total"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/BreakdownDialog.tsx:62
+msgid "Bookings count when created. Payments count when received, after refunds."
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/CustomDatesDialog.tsx:13
+#: resources/js/features/dashboard/lib/period.ts:18
+#: resources/js/features/payments/components/CustomRangeDialog.tsx:21
+#: resources/js/features/payments/lib/period.ts:13
+msgid "Custom dates"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/CustomDatesDialog.tsx:23
+#: resources/js/features/payments/components/CustomRangeDialog.tsx:34
+msgid "Through"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/CustomDatesDialog.tsx:29
+msgid "Periods can cover up to a year."
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/CustomDatesDialog.tsx:32
+#: resources/js/features/payments/components/CustomRangeDialog.tsx:41
+msgid "Apply dates"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/StatisticsStrip.tsx:32
+#: resources/js/layout/PageLayout.tsx:10
+msgid "Booking statistics"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/StatisticsStrip.tsx:34
+msgid "Choose a reporting period"
+msgstr ""
+
+#. translators: 1: period name, 2: dates
+#: resources/js/features/dashboard/components/Statistics/StatisticsStrip.tsx:40
+#, js-format
+msgid "Statistics range, %1$s, %2$s"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/StatisticsStrip.tsx:50
+#: resources/js/features/payments/components/PaymentsSide.tsx:19
+#: resources/js/features/payments/components/ReceivedPanel.tsx:12
+#: resources/js/features/payments/components/ReceivedPanel.tsx:14
+msgid "Payments received"
+msgstr ""
+
+#. translators: %s: dates of the period
+#: resources/js/features/dashboard/components/Statistics/StatisticsStrip.tsx:53
+#, js-format
+msgid "View breakdown, %s"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/StatisticsStrip.tsx:54
+msgid "View breakdown"
+msgstr ""
+
+#: resources/js/features/dashboard/components/Statistics/StatisticsStrip.tsx:57
+msgid "Statistics couldn't be loaded."
+msgstr ""
+
+#: resources/js/features/dashboard/components/UpNextHero/UpNextHero.tsx:33
+msgid "Next appointment"
+msgstr ""
+
+#: resources/js/features/dashboard/components/UpNextHero/UpNextHero.tsx:45
+msgid "No upcoming sessions"
+msgstr ""
+
+#: resources/js/features/dashboard/components/UpNextHero/UpNextHero.tsx:62
+msgid "Preview my day"
+msgstr ""
+
+#: resources/js/features/dashboard/components/UpNextHero/UpNextHero.tsx:63
+msgid "Play my day"
+msgstr ""
+
+#: resources/js/features/dashboard/index.tsx:36
+#: resources/js/shared/setup/components/SetupGate.tsx:52
+msgid "Loading dashboard…"
+msgstr ""
+
+#: resources/js/features/dashboard/index.tsx:40
+#: resources/js/shared/setup/components/SetupGate.tsx:56
+msgid "We couldn't load your dashboard"
+msgstr ""
+
+#: resources/js/features/dashboard/lib/hero.ts:46
+msgid "In progress"
+msgstr ""
+
+#: resources/js/features/dashboard/lib/hero.ts:46
+msgid "Up next"
+msgstr ""
+
+#. translators: %d: minutes left in the running appointment
+#: resources/js/features/dashboard/lib/hero.ts:51
+#, js-format
+msgid "%d min left"
+msgid_plural "%d min left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/dashboard/lib/hero.ts:54
+msgid "tomorrow"
+msgstr ""
+
+#. translators: %s: a date such as "Thu, Dec 17"
+#: resources/js/features/dashboard/lib/hero.ts:59
+#, js-format
+msgid "on %s"
+msgstr ""
+
+#. translators: %s: time until the appointment, e.g. "25m" or "2h 15m"
+#: resources/js/features/dashboard/lib/hero.ts:67
+#, js-format
+msgid "in %s"
+msgstr ""
+
+#: resources/js/features/dashboard/lib/period.ts:14
+#: resources/js/features/payments/lib/period.ts:8
+msgid "Last 7 days"
+msgstr ""
+
+#: resources/js/features/dashboard/lib/period.ts:15
+#: resources/js/features/payments/lib/period.ts:9
+msgid "Last 30 days"
+msgstr ""
+
+#: resources/js/features/dashboard/lib/period.ts:16
+#: resources/js/features/payments/lib/period.ts:10
+msgid "This month"
+msgstr ""
+
+#: resources/js/features/dashboard/lib/period.ts:17
+#: resources/js/features/payments/lib/period.ts:11
+msgid "Last month"
+msgstr ""
+
+#. translators: 1: day such as "Tomorrow", 2: time such as "10:00 AM"
+#: resources/js/features/dashboard/lib/relativeDay.ts:23
+#, js-format
+msgid "%1$s at %2$s"
+msgstr ""
+
+#: resources/js/features/dashboard/lib/summary.ts:6
+msgid "Good morning"
+msgstr ""
+
+#: resources/js/features/dashboard/lib/summary.ts:9
+msgid "Good afternoon"
+msgstr ""
+
+#: resources/js/features/dashboard/lib/summary.ts:10
+msgid "Good evening"
+msgstr ""
+
+#: resources/js/features/dashboard/lib/summary.ts:17
+msgid "No bookings scheduled for today"
+msgstr ""
+
+#. translators: 1: number of bookings today, 2: total time, e.g. "2h 30m"
+#: resources/js/features/dashboard/lib/summary.ts:21
+#, js-format
+msgid "%1$d booking today · %2$s with clients"
+msgid_plural "%1$d bookings today · %2$s with clients"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/dashboard/useDashboardScreen.ts:58
+msgid "Dashboard loaded"
+msgstr ""
+
+#. translators: %d: number of exported payments
+#: resources/js/features/payments/api.ts:32
+#, js-format
+msgid "Exported %d payment"
+msgid_plural "Exported %d payments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/payments/api.ts:37
+msgid "Couldn't export payments. Try again."
+msgstr ""
+
+#: resources/js/features/payments/components/ActivityChart.tsx:8
+msgid "Filter by payment date"
+msgstr ""
+
+#. translators: 1: date or date range, 2: amount
+#: resources/js/features/payments/components/ActivityChart.tsx:15
+#, js-format
+msgid "%1$s, %2$s received"
+msgstr ""
+
+#: resources/js/features/payments/components/CashToCollect.tsx:10
+msgid "Pending cash payments"
+msgstr ""
+
+#: resources/js/features/payments/components/CashToCollect.tsx:11
+msgid "Cash to collect"
+msgstr ""
+
+#: resources/js/features/payments/components/CashToCollect.tsx:16
+msgid "No cash to collect for this period"
+msgstr ""
+
+#. translators: %d: number of cash payments to collect
+#: resources/js/features/payments/components/CashToCollect.tsx:37
+#, js-format
+msgid "View all %d cash payments"
+msgstr ""
+
+#. translators: %s: amount received in cash
+#: resources/js/features/payments/components/MarkPaidConfirm.tsx:20
+#, js-format
+msgid "Record %s received in cash and confirm this booking?"
+msgstr ""
+
+#. translators: %s: amount received in cash
+#: resources/js/features/payments/components/MarkPaidConfirm.tsx:23
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:113
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:122
+#, js-format
+msgid "Record %s received in cash?"
+msgstr ""
+
+#: resources/js/features/payments/components/MarkPaidConfirm.tsx:33
+#: resources/js/shared/booking-editor/components/ConfirmView.tsx:26
+msgid "Back"
+msgstr ""
+
+#: resources/js/features/payments/components/MarkPaidConfirm.tsx:36
+#: resources/js/features/payments/components/PaymentDialog.tsx:88
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:60
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:107
+msgid "Mark as paid"
+msgstr ""
+
+#: resources/js/features/payments/components/MethodList.tsx:7
+msgid "Filter received payments by method"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentDialog.tsx:58
+msgid "Appointment"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentDialog.tsx:64
+msgid "Payment type"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentDialog.tsx:79
+msgid "Payment reference"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentDialog.tsx:103
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:18
+msgid "Record cash payment?"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentDialog.tsx:104
+msgid "Payment details"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:49
+msgid "We couldn't load payments"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:49
+msgid "Loading payments…"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:57
+msgid "No payments in this period"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:57
+msgid "Choose a different date range."
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:58
+msgid "Show all dates"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:59
+msgid "No matching payments"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:59
+msgid "Try a different search or clear the filters."
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:66
+msgid "Sort payments"
+msgstr ""
+
+#. translators: %s: item range, e.g. "1–7 of 18"
+#: resources/js/features/payments/components/PaymentsList.tsx:73
+#, js-format
+msgid "%s payments"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:77
+#: resources/js/features/payments/components/PaymentsList.tsx:79
+msgid "Payments list"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:83
+msgid "Search by client, service, method or reference"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsList.tsx:83
+msgid "Search payments"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsSide.tsx:20
+msgid "We couldn't load the totals"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsSide.tsx:23
+msgid "Loading totals…"
+msgstr ""
+
+#: resources/js/features/payments/components/PaymentsSide.tsx:27
+msgid "Loading cash to collect…"
+msgstr ""
+
+#: resources/js/features/payments/components/PeriodMenu.tsx:7
+msgid "Choose date range"
+msgstr ""
+
+#: resources/js/features/payments/components/ReceivedPanel.tsx:20
+msgid "Activity"
+msgstr ""
+
+#: resources/js/features/payments/components/ReferenceCopy.tsx:9
+msgid "Copy payment reference"
+msgstr ""
+
+#: resources/js/features/payments/components/ReferenceCopy.tsx:28
+msgid "Payment reference copied"
+msgstr ""
+
+#: resources/js/features/payments/index.tsx:26
+msgid "No payments yet"
+msgstr ""
+
+#: resources/js/features/payments/index.tsx:26
+msgid "Payments appear here when clients pay online or you record a cash payment."
+msgstr ""
+
+#: resources/js/features/payments/index.tsx:28
+msgid "Payment settings"
+msgstr ""
+
+#: resources/js/features/payments/index.tsx:31
+msgid "View bookings"
+msgstr ""
+
+#: resources/js/features/payments/lib/chart.ts:24
+msgid "Daily totals"
+msgstr ""
+
+#. translators: %d: number of days each bar covers
+#: resources/js/features/payments/lib/chart.ts:27
+#, js-format
+msgid "%d-day totals"
+msgid_plural "%d-day totals"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of payments
+#: resources/js/features/payments/lib/labels.ts:4
+#, js-format
+msgid "%d payment"
+msgid_plural "%d payments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/payments/lib/period.ts:12
+msgid "All time"
+msgstr ""
+
+#: resources/js/features/payments/lib/state.ts:17
+#: resources/js/frontend/views/ConfirmationScreen.tsx:43
+msgid "Payment received"
+msgstr ""
+
+#: resources/js/features/payments/lib/state.ts:18
+msgid "Awaiting payment"
+msgstr ""
+
+#: resources/js/features/payments/lib/state.ts:19
+msgid "Payment refunded"
+msgstr ""
+
+#: resources/js/features/payments/lib/state.ts:20
+msgid "Payment failed"
+msgstr ""
+
+#: resources/js/features/payments/lib/state.ts:21
+msgid "Payment closed"
+msgstr ""
+
+#: resources/js/features/payments/lib/state.ts:24
+msgid "Card via Stripe"
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:25
+#: resources/js/features/settings/lib/validation.ts:39
+#: resources/js/features/settings/lib/validation.ts:42
+msgid "Please complete this field."
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:28
+msgid "Choose today or a later date."
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:31
+msgid "End time must be later than start."
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:41
+msgid "This overlaps another entry of the same type. Choose a different date or time."
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:48
+#: resources/js/features/settings/components/AddDateDialog.tsx:104
+#: resources/js/features/settings/components/DateExceptions.tsx:91
+msgid "Add date"
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:65
+msgid "Schedule"
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:67
+#: resources/js/features/settings/components/DateExceptions.tsx:16
+msgid "Time off"
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:68
+#: resources/js/features/settings/components/DateExceptions.tsx:15
+msgid "Custom hours"
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:72
+msgid "All day"
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:93
+msgid "Label"
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:96
+msgid "e.g. Winter break"
+msgstr ""
+
+#: resources/js/features/settings/components/AddDateDialog.tsx:99
+msgid "Existing appointments will stay on your calendar."
+msgstr ""
+
+#. translators: %s: business time zone
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:29
+#, js-format
+msgid "Business hours · %s"
+msgstr ""
+
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:55
+msgid "No public services yet."
+msgstr ""
+
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:65
+msgid "Contact us to cancel your appointment."
+msgstr ""
+
+#. translators: %s: e.g. "24 hours"
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:70
+#, js-format
+msgid "Cancel at least %s before your appointment."
+msgstr ""
+
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:71
+msgid "Cancel any time before your appointment."
+msgstr ""
+
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:83
+msgid "Payment options"
+msgstr ""
+
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:84
+msgid "Paid services are unavailable."
+msgstr ""
+
+#. translators: 1: e.g. "2 hours", 2: e.g. "30 days"
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:94
+#, js-format
+msgid "Book at least %1$s ahead and up to %2$s in advance."
+msgstr ""
+
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:100
+#: resources/js/features/settings/components/EmailPreviewDialog.tsx:11
+msgid "Consultation"
+msgstr ""
+
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:103
+msgid "You’ll receive a confirmation email."
+msgstr ""
+
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:104
+msgid "No confirmation email is scheduled."
+msgstr ""
+
+#. translators: %s: e.g. "24 hours"
+#: resources/js/features/settings/components/ClientPreviewDialog.tsx:108
+#, js-format
+msgid "A reminder will arrive %s before your appointment."
+msgstr ""
+
+#. translators: %s: weekday name
+#: resources/js/features/settings/components/CopyHoursDialog.tsx:14
+#: resources/js/features/settings/components/DayRow.tsx:50
+#, js-format
+msgid "Copy %s hours"
+msgstr ""
+
+#: resources/js/features/settings/components/CopyHoursDialog.tsx:23
+msgid "Replace the hours on the days you select."
+msgstr ""
+
+#: resources/js/features/settings/components/CopyHoursDialog.tsx:26
+msgid "Days to copy to"
+msgstr ""
+
+#: resources/js/features/settings/components/CopyHoursDialog.tsx:41
+msgid "Copy hours"
+msgstr ""
+
+#: resources/js/features/settings/components/DateExceptions.tsx:26
+msgid "all day"
+msgstr ""
+
+#. translators: 1: date, 2: hours or "all day"
+#: resources/js/features/settings/components/DateExceptions.tsx:31
+#, js-format
+msgid "%1$s · Open %2$s"
+msgstr ""
+
+#. translators: 1: date, 2: hours or "all day"
+#: resources/js/features/settings/components/DateExceptions.tsx:34
+#, js-format
+msgid "%1$s · Closed %2$s"
+msgstr ""
+
+#: resources/js/features/settings/components/DateExceptions.tsx:52
+msgid "Couldn't load your dates"
+msgstr ""
+
+#: resources/js/features/settings/components/DateExceptions.tsx:57
+msgid "Your regular hours apply every week"
+msgstr ""
+
+#: resources/js/features/settings/components/DateExceptions.tsx:58
+msgid "Add a date for a holiday, a break or extra hours."
+msgstr ""
+
+#. translators: %s: the date entry's label or date
+#: resources/js/features/settings/components/DateExceptions.tsx:78
+#, js-format
+msgid "Remove %s"
+msgstr ""
+
+#: resources/js/features/settings/components/DateExceptions.tsx:85
+msgid "Time off blocks hours. Custom hours replace your usual schedule for that date."
+msgstr ""
+
+#. translators: 1: weekday name, 2: range number
+#: resources/js/features/settings/components/DayRow.tsx:19
+#, js-format
+msgid "%1$s start %2$d"
+msgstr ""
+
+#. translators: 1: weekday name, 2: range number
+#: resources/js/features/settings/components/DayRow.tsx:22
+#, js-format
+msgid "%1$s end %2$d"
+msgstr ""
+
+#: resources/js/features/settings/components/DayRow.tsx:34
+msgid "Unavailable"
+msgstr ""
+
+#. translators: 1: weekday name, 2: range number
+#: resources/js/features/settings/components/DayRow.tsx:41
+#, js-format
+msgid "Remove %1$s hours %2$d"
+msgstr ""
+
+#. translators: %s: weekday name
+#: resources/js/features/settings/components/DayRow.tsx:47
+#, js-format
+msgid "Add hours on %s"
+msgstr ""
+
+#: resources/js/features/settings/components/EmailPreviewDialog.tsx:22
+msgid "Email preview"
+msgstr ""
+
+#. translators: 1: sample client name, 2: reply-to email address
+#: resources/js/features/settings/components/EmailPreviewDialog.tsx:27
+#, js-format
+msgid "To %1$s · Reply to %2$s"
+msgstr ""
+
+#: resources/js/features/settings/components/EmailPreviewDialog.tsx:32
+msgid "Sample email only. Nothing will be sent."
+msgstr ""
+
+#: resources/js/features/settings/components/Outcome.tsx:18
+msgid "Redirect after booking"
+msgstr ""
+
+#: resources/js/features/settings/components/Outcome.tsx:19
+msgid "Booking complete"
+msgstr ""
+
+#: resources/js/features/settings/components/Outcome.tsx:23
+msgid "Enter a destination above"
+msgstr ""
+
+#: resources/js/features/settings/components/PreviewParts.tsx:44
+msgid "Jordan Ellis"
+msgstr ""
+
+#: resources/js/features/settings/components/SaveBar.tsx:12
+#: resources/js/features/settings/components/SettingsNav.tsx:45
+msgid "Unsaved changes"
+msgstr ""
+
+#. translators: %d: number of settings sections with unsaved changes
+#: resources/js/features/settings/components/SaveBar.tsx:15
+#, js-format
+msgid "Unsaved changes in %d section"
+msgid_plural "Unsaved changes in %d sections"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/settings/components/SaveBar.tsx:18
+msgid "All changes saved"
+msgstr ""
+
+#: resources/js/features/settings/components/SaveBar.tsx:23
+msgid "Discard"
+msgstr ""
+
+#. translators: %d: number of date changes still in the draft
+#: resources/js/features/settings/components/SaveBar.tsx:41
+#, js-format
+msgid "%d date change wasn’t saved"
+msgid_plural "%d date changes weren’t saved"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/settings/components/SaveBar.tsx:42
+msgid "Changes weren’t saved"
+msgstr ""
+
+#: resources/js/features/settings/components/SaveBar.tsx:46
+msgid "Your other changes are saved. The rest is still in your draft."
+msgstr ""
+
+#: resources/js/features/settings/components/SaveBar.tsx:47
+msgid "Your draft is still here. Check your connection and retry."
+msgstr ""
+
+#: resources/js/features/settings/components/SettingsNav.tsx:56
+msgid "No settings found"
+msgstr ""
+
+#: resources/js/features/settings/components/SettingsNav.tsx:57
+msgid "Try “hours” or “email”."
+msgstr ""
+
+#: resources/js/features/settings/components/SettingsNav.tsx:62
+msgid "Clear search"
+msgstr ""
+
+#: resources/js/features/settings/components/SettingsNav.tsx:79
+msgid "Settings sections"
+msgstr ""
+
+#: resources/js/features/settings/components/SettingsNav.tsx:84
+msgid "Search settings"
+msgstr ""
+
+#. translators: %d: number of matching settings
+#: resources/js/features/settings/components/SettingsNav.tsx:98
+#, js-format
+msgid "%d matching setting"
+msgid_plural "%d matching settings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/settings/components/SettingsSkeleton.tsx:4
+msgid "Loading settings…"
+msgstr ""
+
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:3
+msgid "Discard changes?"
+msgstr ""
+
+#. translators: %s: comma-separated list of settings sections, e.g. "business profile, booking rules"
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:5
+#, js-format
+msgid "Restore the saved settings for %s?"
+msgstr ""
+
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:5
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:8
+msgid "Keep editing"
+msgstr ""
+
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:5
+msgid "Discard changes"
+msgstr ""
+
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:6
+msgid "Leave without saving?"
+msgstr ""
+
+#. translators: %s: comma-separated list of settings sections with unsaved changes
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:8
+#, js-format
+msgid "Your changes to %s haven’t been saved."
+msgstr ""
+
+#: resources/js/features/settings/components/UnsavedDialogs.tsx:8
+msgid "Leave without saving"
+msgstr ""
+
+#: resources/js/features/settings/components/WeeklyHours.tsx:35
+msgid "Check hours"
+msgstr ""
+
+#. translators: %s: total weekly working time, e.g. "40h"
+#: resources/js/features/settings/components/WeeklyHours.tsx:38
+#, js-format
+msgid "%s per week"
+msgstr ""
+
+#: resources/js/features/settings/components/WeeklyHours.tsx:46
+msgid "Change time zone"
+msgstr ""
+
+#: resources/js/features/settings/components/WeeklyHours.tsx:52
+msgid "Choose a day below or start with a weekday schedule."
+msgstr ""
+
+#: resources/js/features/settings/components/WeeklyHours.tsx:58
+msgid "Mon–Fri, 9 AM – 5 PM"
+msgstr ""
+
+#: resources/js/features/settings/components/WeeklyHours.tsx:78
+msgid "Make room for another time range first"
+msgstr ""
+
+#: resources/js/features/settings/components/WeeklyHours.tsx:93
+msgid "Hours copied to your draft"
+msgstr ""
+
+#: resources/js/features/settings/index.tsx:22
+#: resources/js/features/settings/SettingsScreen.tsx:37
+msgid "Manage your business and booking preferences."
+msgstr ""
+
+#: resources/js/features/settings/index.tsx:24
+msgid "Couldn't load your settings"
+msgstr ""
+
+#. translators: %s: weekday name
+#: resources/js/features/settings/lib/hours.ts:79
+#, js-format
+msgid "Choose an end time after the start time on %s."
+msgstr ""
+
+#. translators: %s: weekday name
+#: resources/js/features/settings/lib/hours.ts:89
+#, js-format
+msgid "The hours on %s overlap. Choose a later start or an earlier end."
+msgstr ""
+
+#. translators: %d: number of hours
+#: resources/js/features/settings/lib/options.ts:4
+#, js-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of hours
+#: resources/js/features/settings/lib/options.ts:7
+#, js-format
+msgid "%d hour before"
+msgid_plural "%d hours before"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/settings/lib/options.ts:9
+msgid "2 weeks"
+msgstr ""
+
+#. translators: %d: number of days
+#: resources/js/features/settings/lib/options.ts:12
+#, js-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/features/settings/lib/options.ts:25
+msgid "Any time before the appointment"
+msgstr ""
+
+#: resources/js/features/settings/lib/options.ts:29
+msgid "Off"
+msgstr ""
+
+#. translators: %s: weekday name
+#: resources/js/features/settings/lib/search.ts:54
+#, js-format
+msgid "%s hours"
+msgstr ""
+
+#: resources/js/features/settings/lib/templates.ts:8
+#: resources/js/features/settings/registry.ts:188
+#: resources/js/features/settings/sections/NotificationsSection.tsx:8
+msgid "Booking confirmation"
+msgstr ""
+
+#: resources/js/features/settings/lib/templates.ts:9
+msgid "Reminder"
+msgstr ""
+
+#: resources/js/features/settings/lib/templates.ts:10
+msgid "Rescheduled booking"
+msgstr ""
+
+#: resources/js/features/settings/lib/templates.ts:11
+msgid "Cancellation"
+msgstr ""
+
+#: resources/js/features/settings/lib/templates.ts:14
+msgid "Customer name"
+msgstr ""
+
+#: resources/js/features/settings/lib/templates.ts:16
+#: resources/js/features/settings/registry.ts:35
+#: resources/js/features/settings/sections/ProfileSection.tsx:13
+msgid "Business name"
+msgstr ""
+
+#: resources/js/features/settings/lib/templates.ts:17
+#: resources/js/frontend/components/molecules/StepProgress.tsx:7
+#: resources/js/frontend/views/DetailsView.tsx:65
+msgid "Date & time"
+msgstr ""
+
+#. translators: %s: the site's host name, e.g. example.com
+#: resources/js/features/settings/lib/validation.ts:56
+#, js-format
+msgid "Enter a full link on %s, including https://"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:16
+msgid "Business"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:18
+msgid "Communication"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:23
+msgid "Business profile"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:25
+msgid "Your details, contact email and time zone."
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:29
+#: resources/js/features/settings/sections/ProfileSection.tsx:12
+#: resources/js/frontend/views/DetailsView.tsx:43
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:143
+msgid "Full name"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:31
+msgid "owner personal"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:37
+msgid "company studio"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:41
+#: resources/js/features/settings/sections/ProfileSection.tsx:15
+msgid "Short bio"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:43
+msgid "about description biography"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:47
+#: resources/js/features/settings/sections/ProfileSection.tsx:20
+msgid "Contact email"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:49
+msgid "address admin"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:55
+msgid "timezone city region location local time"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:64
+msgid "Choose how clients pay for your services."
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:70
+msgid "money dollar euro usd eur gbp aud inr chf cad pricing deposits prices"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:74
+#: resources/js/features/settings/sections/PaymentsSection.tsx:21
+msgid "Accept cash"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:76
+msgid "pay in person appointment payment methods"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:80
+#: resources/js/features/settings/stripe/StripeRow.tsx:35
+msgid "Card payments"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:82
+msgid "stripe connect publishable key secret webhook online API signing payment methods credit debit"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:89
+#: resources/js/features/settings/sections/AvailabilitySection.tsx:17
+msgid "Availability"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:91
+msgid "Set your regular hours and make changes for specific dates."
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:95
+#: resources/js/features/settings/sections/AvailabilitySection.tsx:18
+msgid "Weekly hours"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:97
+msgid "work schedule opening working hours opening times weekdays weekends slots break lunch"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:101
+#: resources/js/features/settings/sections/AvailabilitySection.tsx:19
+msgid "Time off & custom hours"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:103
+msgid "holidays vacation block exceptions closed day leave days off custom dates"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:110
+msgid "Booking rules"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:112
+msgid "Decide when clients can book or cancel."
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:116
+#: resources/js/features/settings/sections/RulesSection.tsx:14
+#: resources/js/features/settings/sections/RulesSection.tsx:15
+msgid "Buffer after sessions"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:118
+msgid "gap recovery break minutes spacing"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:122
+#: resources/js/features/settings/sections/RulesSection.tsx:11
+msgid "Minimum notice"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:124
+msgid "lead time booking window"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:128
+#: resources/js/features/settings/sections/RulesSection.tsx:12
+msgid "Maximum advance booking"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:130
+msgid "window days limit future days ahead"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:134
+msgid "Allow cancellations"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:136
+msgid "client cancel cancellation self service"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:140
+#: resources/js/features/settings/sections/RulesSection.tsx:27
+msgid "Cancellation deadline"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:142
+msgid "cutoff policy"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:149
+#: resources/js/lib/embed.ts:5
+msgid "Booking form"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:151
+msgid "Choose a design and what happens after booking."
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:157
+msgid "booking style appearance theme layout coast tempo bloom"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:161
+#: resources/js/features/settings/sections/BookingFormSection.tsx:50
+msgid "Success message"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:163
+msgid "confirmation thank you completed"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:167
+#: resources/js/features/settings/sections/BookingFormSection.tsx:50
+msgid "Redirect URL"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:169
+msgid "link website destination page"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:173
+#: resources/js/features/settings/sections/BookingFormSection.tsx:54
+msgid "Times shown to clients"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:175
+msgid "time zone timezone visitor client local"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:182
+msgid "Notifications"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:184
+msgid "Choose when to email your clients and where replies go."
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:190
+msgid "new booking client email notification"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:194
+#: resources/js/features/settings/sections/NotificationsSection.tsx:10
+msgid "Reply-to email"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:196
+msgid "reply to address inbox"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:200
+#: resources/js/features/settings/sections/NotificationsSection.tsx:11
+msgid "Reminder email"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:202
+msgid "reminders remind hours before appointment"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:209
+#: resources/js/features/settings/sections/NotificationsSection.tsx:15
+msgid "Email templates"
+msgstr ""
+
+#: resources/js/features/settings/registry.ts:211
+msgid "Personalize the messages your clients receive."
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:217
+msgid "email title"
+msgstr ""
+
+#. translators: search words, space separated
+#: resources/js/features/settings/registry.ts:223
+msgid "email body content placeholder variables"
+msgstr ""
+
+#. translators: %s: email type, e.g. "Reminder"
+#: resources/js/features/settings/registry.ts:234
+#, js-format
+msgid "%s subject"
+msgstr ""
+
+#. translators: %s: email type, e.g. "Reminder"
+#: resources/js/features/settings/registry.ts:237
+#, js-format
+msgid "%s message"
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:27
+msgid "Manage the page, copy the link or get the shortcode."
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:34
+msgid "Try this design in a new tab"
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:37
+msgid "Publish your booking page to try a design."
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:41
+#: resources/js/features/settings/sections/BookingFormSection.tsx:42
+msgid "After booking"
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:43
+msgid "Show a message"
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:46
+msgid "Redirect to a page"
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:50
+msgid "Use a full link to a page on this site. Clients will go there instead of seeing the success message."
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:50
+msgid "Clients see this message on the booking form."
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:54
+msgid "When the two differ, the other time is shown too."
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:55
+msgid "Your business time zone"
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:56
+msgid "The client’s time zone"
+msgstr ""
+
+#: resources/js/features/settings/sections/BookingFormSection.tsx:60
+msgid "Live preview"
+msgstr ""
+
+#: resources/js/features/settings/sections/NotificationsSection.tsx:7
+msgid "Client emails"
+msgstr ""
+
+#: resources/js/features/settings/sections/NotificationsSection.tsx:8
+msgid "Email the client when they book an appointment."
+msgstr ""
+
+#: resources/js/features/settings/sections/NotificationsSection.tsx:10
+msgid "Leave blank to use your contact email."
+msgstr ""
+
+#: resources/js/features/settings/sections/NotificationsSection.tsx:11
+msgid "Send one reminder before the appointment."
+msgstr ""
+
+#: resources/js/features/settings/sections/NotificationsSection.tsx:15
+msgid "Edit the subject and message for each email."
+msgstr ""
+
+#: resources/js/features/settings/sections/NotificationsSection.tsx:16
+msgid "Cancellation rules"
+msgstr ""
+
+#: resources/js/features/settings/sections/NotificationsSection.tsx:16
+msgid "Manage the cancellation link and deadline."
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:9
+msgid "USD — US dollar"
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:10
+msgid "EUR — Euro"
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:11
+msgid "GBP — British pound"
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:12
+msgid "AUD — Australian dollar"
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:13
+msgid "CAD — Canadian dollar"
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:14
+msgid "CHF — Swiss franc"
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:15
+msgid "INR — Indian rupee"
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:19
+msgid "Payment methods"
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:21
+msgid "Let clients book now and pay in person."
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:23
+msgid "Clients can’t book services that require a deposit until you enable cash or set up Stripe."
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:27
+msgid "Pricing"
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:28
+msgid "For your prices and new bookings. Existing bookings keep their currency and are left out of your totals."
+msgstr ""
+
+#: resources/js/features/settings/sections/PaymentsSection.tsx:30
+msgid "Set prices and deposits for each service in <a>Services</a>."
+msgstr ""
+
+#: resources/js/features/settings/sections/ProfileSection.tsx:10
+msgid "Public details"
+msgstr ""
+
+#: resources/js/features/settings/sections/ProfileSection.tsx:12
+msgid "Your name"
+msgstr ""
+
+#: resources/js/features/settings/sections/ProfileSection.tsx:13
+msgid "Your business or studio"
+msgstr ""
+
+#: resources/js/features/settings/sections/ProfileSection.tsx:15
+msgid "Shown on your booking page."
+msgstr ""
+
+#: resources/js/features/settings/sections/ProfileSection.tsx:15
+msgid "Introduce yourself to clients"
+msgstr ""
+
+#: resources/js/features/settings/sections/ProfileSection.tsx:18
+msgid "Contact & time zone"
+msgstr ""
+
+#: resources/js/features/settings/sections/ProfileSection.tsx:20
+msgid "Booking updates go to this address."
+msgstr ""
+
+#: resources/js/features/settings/sections/ProfileSection.tsx:21
+msgid "If you change it, upcoming bookings keep their actual time and time off keeps its dates."
+msgstr ""
+
+#: resources/js/features/settings/sections/RulesSection.tsx:9
+msgid "Booking window"
+msgstr ""
+
+#: resources/js/features/settings/sections/RulesSection.tsx:11
+msgid "How close to a session clients can book."
+msgstr ""
+
+#: resources/js/features/settings/sections/RulesSection.tsx:12
+msgid "How far ahead your calendar is open."
+msgstr ""
+
+#: resources/js/features/settings/sections/RulesSection.tsx:14
+msgid "Used when a service has no buffer of its own."
+msgstr ""
+
+#: resources/js/features/settings/sections/RulesSection.tsx:25
+msgid "Cancellations"
+msgstr ""
+
+#: resources/js/features/settings/sections/RulesSection.tsx:26
+msgid "Allow clients to cancel"
+msgstr ""
+
+#: resources/js/features/settings/sections/RulesSection.tsx:26
+msgid "Include a cancellation link in confirmation emails. You’ll get an email when a client cancels."
+msgstr ""
+
+#: resources/js/features/settings/sections/RulesSection.tsx:27
+msgid "After this point, clients must contact you."
+msgstr ""
+
+#: resources/js/features/settings/sections/TemplatesSection.tsx:31
+msgid "This field is full"
+msgstr ""
+
+#: resources/js/features/settings/sections/TemplatesSection.tsx:43
+msgid "Email type"
+msgstr ""
+
+#: resources/js/features/settings/sections/TemplatesSection.tsx:57
+msgid "Default wording restored in your draft"
+msgstr ""
+
+#: resources/js/features/settings/sections/TemplatesSection.tsx:59
+msgid "Reset to default"
+msgstr ""
+
+#: resources/js/features/settings/sections/TemplatesSection.tsx:62
+msgid "Subject"
+msgstr ""
+
+#: resources/js/features/settings/sections/TemplatesSection.tsx:63
+msgid "This appears above the appointment details. Select a field to insert a variable."
+msgstr ""
+
+#: resources/js/features/settings/sections/TemplatesSection.tsx:64
+msgid "Insert a variable"
+msgstr ""
+
+#: resources/js/features/settings/sections/TemplatesSection.tsx:65
+msgid "Insert"
+msgstr ""
+
+#. translators: %s: placeholder such as {customer_name}
+#: resources/js/features/settings/sections/TemplatesSection.tsx:68
+#, js-format
+msgid "Insert %s"
+msgstr ""
+
+#: resources/js/features/settings/SettingsScreen.tsx:39
+msgid "Preview email"
+msgstr ""
+
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:35
+msgid "Publishable key"
+msgstr ""
+
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:36
+msgid "Secret key"
+msgstr ""
+
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:37
+msgid "Webhook signing secret"
+msgstr ""
+
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:41
+msgid "Connected"
+msgstr ""
+
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:43
+msgid "Incomplete"
+msgstr ""
+
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:44
+msgid "Not connected"
+msgstr ""
+
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:48
+msgid "Live mode"
+msgstr ""
+
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:50
+msgid "Test mode"
+msgstr ""
+
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:70
+msgid "Your secret key works."
+msgstr ""
+
+#: resources/js/features/settings/stripe/lib/stripeStatus.ts:75
+msgid "Your publishable and secret keys come from different modes (test and live). Card payments are off until both keys come from the same mode."
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeRow.tsx:43
+msgid "Accept online payments through Stripe."
+msgstr ""
+
+#. translators: %s: list of missing Stripe keys
+#: resources/js/features/settings/stripe/StripeRow.tsx:47
+#, js-format
+msgid "Still missing: %s."
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeRow.tsx:55
+#: resources/js/shared/setup/components/StepRow.tsx:9
+msgid "Manage"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeRow.tsx:56
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:112
+#: resources/js/shared/setup/lib/steps.ts:72
+msgid "Set up Stripe"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:59
+msgid "Stripe keys saved"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:95
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:97
+msgid "Saved — leave blank to keep"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:112
+msgid "Manage Stripe"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:112
+msgid "Find your keys in Stripe under Developers → API keys. Card payments start once all three are saved."
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:122
+msgid "Saved keys"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:129
+msgid "Saved"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:129
+msgid "Not saved"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:144
+msgid "Webhook"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:146
+msgid "In Stripe, add a webhook endpoint with this address and these events, then paste its signing secret above."
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:148
+msgid "Webhook address"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:153
+msgid "Stripe only sends webhooks to https addresses. Refunds and disputes won’t show up here until this site uses https."
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:157
+msgid "Connection"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:159
+msgid "Checks the saved secret key and the webhook endpoint with Stripe. The signing secret can’t be checked until Stripe sends an event."
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:163
+msgid "Check connection"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:175
+msgid "Disconnect Stripe"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:182
+msgid "Save keys"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:186
+msgid "Disconnect Stripe?"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:186
+msgid "This removes all three keys from this site. Clients can’t pay by card until you set up Stripe again. Past payments are kept."
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:186
+msgid "Disconnect"
+msgstr ""
+
+#: resources/js/features/settings/stripe/StripeSetupDialog.tsx:189
+msgid "Stripe disconnected"
+msgstr ""
+
+#: resources/js/features/settings/useSettingsScreen.ts:143
+msgid "Settings saved"
+msgstr ""
+
+#: resources/js/features/settings/useSettingsScreen.ts:191
+msgid "Saved settings restored"
+msgstr ""
+
+#. translators: 1: full date, 2: number of available times
+#: resources/js/frontend/components/molecules/DateButton.tsx:9
+#, js-format
+msgid "%1$s, %2$d available"
+msgid_plural "%1$s, %2$d available"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: full date
+#: resources/js/frontend/components/molecules/DateButton.tsx:12
+#, js-format
+msgid "%s, unavailable"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/DateNav.tsx:5
+msgid "Earlier dates"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/DateNav.tsx:8
+msgid "Later dates"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/HourCycleToggle.tsx:3
+msgid "Time format"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/HourCycleToggle.tsx:5
+msgid "12h"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/HourCycleToggle.tsx:8
+msgid "24h"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/PaymentChoice.tsx:8
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:35
+msgid "Payment"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/PaymentChoice.tsx:15
+msgid "Pay in person"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/PaymentChoice.tsx:16
+#: resources/js/frontend/views/CardView.tsx:14
+msgid "Pay by card"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/SlotList.tsx:7
+msgid "Morning"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/SlotList.tsx:8
+msgid "Afternoon"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/SlotList.tsx:9
+msgid "Evening"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/StepProgress.tsx:8
+#: resources/js/frontend/views/DetailsView.tsx:39
+msgid "Your details"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/StepProgress.tsx:10
+msgid "Booking progress"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/Summary.tsx:23
+msgid "Change service"
+msgstr ""
+
+#. translators: %s: city of the time zone, e.g. "New York"
+#: resources/js/frontend/components/molecules/Summary.tsx:36
+#, js-format
+msgid "%s time"
+msgstr ""
+
+#. translators: 1: short date, 2: time, 3: city of the business time zone
+#: resources/js/frontend/components/molecules/Summary.tsx:41
+#, js-format
+msgid "%1$s · %2$s in %3$s"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/Summary.tsx:44
+msgid "Change date and time"
+msgstr ""
+
+#: resources/js/frontend/components/molecules/ZonePicker.tsx:14
+msgid "Display time zone"
+msgstr ""
+
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:57
+msgid "There was a problem with your payment."
+msgstr ""
+
+#. translators: %s: amount
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:71
+#, js-format
+msgid "Retry %s"
+msgstr ""
+
+#. translators: %s: amount
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:72
+#, js-format
+msgid "Pay %s"
+msgstr ""
+
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:74
+msgid "Processing…"
+msgstr ""
+
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:77
+#: resources/js/frontend/views/DetailsView.tsx:36
+msgid "Confirming…"
+msgstr ""
+
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:83
+msgid "The card form couldn’t load. Check your connection or ad blocker, then reload this page."
+msgstr ""
+
+#: resources/js/frontend/components/organisms/StripeCheckout.tsx:90
+msgid "Choose another time"
+msgstr ""
+
+#: resources/js/frontend/designs/index.ts:6
+msgid "Choose a date & time"
+msgstr ""
+
+#: resources/js/frontend/designs/index.ts:26
+msgid "Book a session"
+msgstr ""
+
+#: resources/js/frontend/designs/index.ts:39
+msgid "Book a time"
+msgstr ""
+
+#: resources/js/frontend/flow/billing.ts:32
+#: resources/js/frontend/flow/billing.ts:68
+msgid "No payment needed"
+msgstr ""
+
+#. translators: 1: amount paid now, 2: amount left for the appointment
+#: resources/js/frontend/flow/billing.ts:38
+#, js-format
+msgid "%1$s now · %2$s at your appointment"
+msgstr ""
+
+#. translators: %s: amount paid now
+#: resources/js/frontend/flow/billing.ts:42
+#, js-format
+msgid "%s now"
+msgstr ""
+
+#. translators: %s: amount paid at the appointment
+#: resources/js/frontend/flow/billing.ts:45
+#: resources/js/frontend/flow/billing.ts:72
+#, js-format
+msgid "%s at your appointment"
+msgstr ""
+
+#: resources/js/frontend/flow/billing.ts:49
+msgid "Continue to payment"
+msgstr ""
+
+#: resources/js/frontend/flow/billing.ts:50
+msgid "Confirm booking"
+msgstr ""
+
+#. translators: 1: amount paid, 2: amount left
+#: resources/js/frontend/flow/billing.ts:63
+#, js-format
+msgid "%1$s paid · %2$s left"
+msgstr ""
+
+#. translators: %d: hours, e.g. "1h"
+#: resources/js/frontend/flow/format.ts:16
+#: resources/js/lib/format.ts:56
+#, js-format
+msgid "%dh"
+msgstr ""
+
+#. translators: 1: hours, 2: minutes, e.g. "1h 30m"
+#: resources/js/frontend/flow/format.ts:19
+#: resources/js/lib/format.ts:60
+#, js-format
+msgid "%1$dh %2$dm"
+msgstr ""
+
+#: resources/js/frontend/flow/format.ts:45
+msgid "(+1 day)"
+msgstr ""
+
+#: resources/js/frontend/flow/machine.ts:4
+msgid "That time was just booked. Choose another time. Your details are saved here."
+msgstr ""
+
+#: resources/js/frontend/flow/machine.ts:5
+msgid "Your time is no longer held and nothing was charged. Choose a time to continue. Your details are saved here."
+msgstr ""
+
+#: resources/js/frontend/flow/machine.ts:109
+msgid "We could not complete your booking. Please try again."
+msgstr ""
+
+#. translators: %s: the owner's first name
+#: resources/js/frontend/flow/owner.ts:14
+#: resources/js/frontend/flow/owner.ts:28
+#, js-format
+msgid "Book with %s"
+msgstr ""
+
+#: resources/js/frontend/flow/validation.ts:7
+msgid "Enter your name."
+msgstr ""
+
+#: resources/js/frontend/flow/validation.ts:10
+msgid "Enter your email."
+msgstr ""
+
+#: resources/js/frontend/flow/validation.ts:13
+#: resources/js/frontend/views/DetailsView.tsx:30
+msgid "Enter a valid email."
+msgstr ""
+
+#: resources/js/frontend/flow/validation.ts:16
+msgid "Enter your phone number."
+msgstr ""
+
+#: resources/js/frontend/flow/zones.ts:85
+msgid "Business time"
+msgstr ""
+
+#: resources/js/frontend/flow/zones.ts:86
+msgid "Your time"
+msgstr ""
+
+#: resources/js/frontend/views/CardView.tsx:21
+msgid "Service total"
+msgstr ""
+
+#: resources/js/frontend/views/CardView.tsx:25
+msgid "Due at your appointment"
+msgstr ""
+
+#: resources/js/frontend/views/CardView.tsx:29
+msgid "Due now"
+msgstr ""
+
+#: resources/js/frontend/views/ConfirmationScreen.tsx:26
+msgid "We couldn’t confirm your booking"
+msgstr ""
+
+#. translators: %s: business email or name
+#: resources/js/frontend/views/ConfirmationScreen.tsx:31
+#, js-format
+msgid "Your time could not be held, but your card may already have been charged. Please contact %s before booking again so they can confirm your appointment or refund you."
+msgstr ""
+
+#. translators: %s: business email or name
+#: resources/js/frontend/views/ConfirmationScreen.tsx:34
+#, js-format
+msgid "Your time could not be held. Please contact %s to arrange your appointment."
+msgstr ""
+
+#: resources/js/frontend/views/ConfirmationScreen.tsx:37
+#: resources/js/frontend/views/ConfirmationScreen.tsx:49
+#: resources/js/frontend/views/ConfirmationScreen.tsx:78
+msgid "Book another"
+msgstr ""
+
+#: resources/js/frontend/views/ConfirmationScreen.tsx:45
+msgid "Your payment is being processed. You’ll get a confirmation email shortly."
+msgstr ""
+
+#: resources/js/frontend/views/ConfirmationScreen.tsx:66
+msgid "You’re booked!"
+msgstr ""
+
+#: resources/js/frontend/views/ConfirmationScreen.tsx:73
+msgid "Add to calendar"
+msgstr ""
+
+#: resources/js/frontend/views/ConfirmationScreen.tsx:81
+msgid "Manage booking"
+msgstr ""
+
+#: resources/js/frontend/views/DetailsView.tsx:35
+msgid "Preparing checkout…"
+msgstr ""
+
+#: resources/js/frontend/views/DetailsView.tsx:48
+msgid "(optional)"
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:43
+msgid "Book another session"
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:47
+msgid "Loading your booking"
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:55
+msgid "We couldn’t find this booking"
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:56
+msgid "We couldn’t load your booking"
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:57
+msgid "The link may be incomplete or out of date. Check your confirmation email and try the link again."
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:58
+msgid "Please refresh the page to try again."
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:79
+msgid "We’ve let the business know and the time is free again."
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:86
+msgid "Cancel this booking?"
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:87
+msgid "You’ll give up this time. This action can’t be undone."
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:91
+msgid "Keep booking"
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:96
+msgid "Yes, cancel booking"
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:100
+msgid "You can cancel this appointment here."
+msgstr ""
+
+#. translators: %d: hours before the appointment when online cancelling closes
+#: resources/js/frontend/views/ManageBooking.tsx:105
+#, js-format
+msgid "Online cancelling closes %d hours before the appointment."
+msgstr ""
+
+#. translators: %s: business email or name
+#: resources/js/frontend/views/ManageBooking.tsx:111
+#, js-format
+msgid "Contact %s for help with your booking."
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:117
+msgid "Your appointment"
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:126
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:49
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:99
+msgid "Cancel booking"
+msgstr ""
+
+#: resources/js/frontend/views/ManageBooking.tsx:129
+msgid "Back to confirmation"
+msgstr ""
+
+#. translators: %s: the owner's name
+#: resources/js/frontend/views/ServicesView.tsx:12
+#, js-format
+msgid "With %s"
+msgstr ""
+
+#: resources/js/frontend/views/StateViews.tsx:6
+msgid "Loading services…"
+msgstr ""
+
+#: resources/js/frontend/views/StateViews.tsx:11
+msgid "Couldn’t load services"
+msgstr ""
+
+#: resources/js/frontend/views/StateViews.tsx:18
+msgid "No services available"
+msgstr ""
+
+#. translators: %s: business name or email
+#: resources/js/frontend/views/StateViews.tsx:20
+#, js-format
+msgid "Contact %s to arrange a booking."
+msgstr ""
+
+#: resources/js/frontend/views/TimeView.tsx:29
+msgid "Change"
+msgstr ""
+
+#: resources/js/frontend/views/TimeView.tsx:36
+msgid "Online booking is unavailable"
+msgstr ""
+
+#: resources/js/frontend/views/TimeView.tsx:37
+msgid "No times available"
+msgstr ""
+
+#. translators: %s: the owner's first name or the business name
+#: resources/js/frontend/views/TimeView.tsx:39
+#, js-format
+msgid "Contact %s to arrange a time."
+msgstr ""
+
+#: resources/js/frontend/views/TimeView.tsx:43
+msgid "Other services"
+msgstr ""
+
+#: resources/js/frontend/views/TimeView.tsx:48
+msgid "Couldn’t load times"
+msgstr ""
+
+#: resources/js/frontend/views/TimeView.tsx:56
+msgid "Loading times…"
+msgstr ""
+
+#: resources/js/layout/PageLayout.tsx:11
+msgid "Coastal background"
+msgstr ""
+
+#: resources/js/layout/PageLayout.tsx:12
+msgid "Section icons"
+msgstr ""
+
+#: resources/js/layout/PageLayout.tsx:13
+msgid "Reduce motion"
+msgstr ""
+
+#: resources/js/layout/PageLayout.tsx:32
+msgid "Dashboard layout"
+msgstr ""
+
+#: resources/js/layout/PageLayout.tsx:33
+msgid "Page layout"
+msgstr ""
+
+#: resources/js/layout/preferences/context.tsx:16
+msgid "Couldn't save layout preference"
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: resources/js/lib/api.ts:49
+#, js-format
+msgid "Request failed (%d)"
+msgstr ""
+
+#: resources/js/lib/embed.ts:8
+msgid "In the WordPress editor, choose +, search for Booking form and insert the Solo Booking block."
+msgstr ""
+
+#: resources/js/lib/embed.ts:9
+msgid "Paste this into a Shortcode block on any page or post."
+msgstr ""
+
+#: resources/js/lib/embed.ts:11
+msgid "Use one method per page. Publish the page to make the form visible."
+msgstr ""
+
+#. translators: %d: minutes, e.g. "45m"
+#: resources/js/lib/format.ts:51
+#, js-format
+msgid "%dm"
+msgstr ""
+
+#: resources/js/lib/formDesigns.ts:8
+msgid "Coast"
+msgstr ""
+
+#: resources/js/lib/formDesigns.ts:9
+msgid "Guided steps"
+msgstr ""
+
+#: resources/js/lib/formDesigns.ts:13
+msgid "Bloom"
+msgstr ""
+
+#: resources/js/lib/formDesigns.ts:14
+msgid "Service cards"
+msgstr ""
+
+#: resources/js/lib/formDesigns.ts:18
+msgid "Tempo"
+msgstr ""
+
+#: resources/js/lib/formDesigns.ts:19
+msgid "Time first"
+msgstr ""
+
+#: resources/js/lib/money.ts:34
+msgid "Enter an amount of 0 or more."
+msgstr ""
+
+#: resources/js/lib/money.ts:37
+msgid "Use at most two decimal places."
+msgstr ""
+
+#: resources/js/lib/money.ts:41
+msgid "Enter a valid amount, like 49.99."
+msgstr ""
+
+#: resources/js/lib/money.ts:44
+msgid "That amount is too large."
+msgstr ""
+
+#: resources/js/lib/queryClient.ts:15
+msgid "Something went wrong"
+msgstr ""
+
+#: resources/js/shared/booking-editor/api.ts:82
+msgid "Booking added"
+msgstr ""
+
+#: resources/js/shared/booking-editor/api.ts:121
+msgid "Booking deleted"
+msgstr ""
+
+#: resources/js/shared/booking-editor/api.ts:133
+msgid "Cash payment recorded"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:52
+msgid "Delete"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:57
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:15
+msgid "Edit booking"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDetails.tsx:63
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:116
+msgid "Record balance"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:14
+msgid "Booking details"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:16
+msgid "Cancel booking?"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:17
+msgid "Delete booking?"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:19
+msgid "Record balance?"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:22
+msgid "Loading booking"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:87
+msgid "We couldn't load this booking."
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:100
+msgid "This frees up the time and keeps the booking in your records. No refund is issued."
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:103
+msgid "Delete booking"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingDialog.tsx:104
+msgid "This permanently removes the booking. This action cannot be undone."
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:124
+msgid "For another service, cancel this booking and add a new one."
+msgstr ""
+
+#. translators: 1: duration in minutes, 2: price or "Free"
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:136
+#, js-format
+msgid "%1$d min · %2$s"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:142
+msgid "Client name"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:147
+msgid "name@example.com"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:150
+msgid "Phone number"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:157
+msgid "Anything to remember for this appointment?"
+msgstr ""
+
+#. translators: %s: deposit amount
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:161
+#, js-format
+msgid "Deposit · %s"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:163
+msgid "Not paid yet"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:164
+msgid "Paid in cash"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:169
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:174
+msgid "Email the client"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:171
+msgid "Sends the booking confirmation."
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/BookingForm.tsx:187
+msgid "Add booking"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/NewBookingDialog.tsx:31
+msgid "Make a service active before adding a booking."
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/NewBookingDialog.tsx:37
+msgid "Go to Services"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/SlotPicker.tsx:57
+msgid "Loading times"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/SlotPicker.tsx:65
+msgid "Couldn't load available times."
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/SlotPicker.tsx:72
+msgid "No available days left in the booking window."
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/SlotPicker.tsx:73
+msgid "No open times on this date."
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/SlotPicker.tsx:76
+msgid "Next available day"
+msgstr ""
+
+#: resources/js/shared/booking-editor/components/SlotPicker.tsx:91
+msgid "Available times"
+msgstr ""
+
+#. translators: %s: a time that was just booked, e.g. 11:45 AM
+#: resources/js/shared/booking-editor/components/SlotPicker.tsx:100
+#, js-format
+msgid "%s is no longer available. Choose another time. Your details are still here."
+msgstr ""
+
+#: resources/js/shared/booking-editor/lib/payment.ts:14
+msgid "Deposit paid"
+msgstr ""
+
+#: resources/js/shared/booking-editor/lib/payment.ts:24
+msgid "Not collected"
+msgstr ""
+
+#: resources/js/shared/booking-editor/lib/payment.ts:26
+msgid "Deposit unpaid"
+msgstr ""
+
+#: resources/js/shared/booking-editor/lib/payment.ts:26
+msgid "Unpaid"
+msgstr ""
+
+#: resources/js/shared/booking-editor/lib/payment.ts:36
+msgid "No deposit required"
+msgstr ""
+
+#. translators: %s: date
+#: resources/js/shared/booking-editor/lib/payment.ts:62
+#, js-format
+msgid "%s · Added by you"
+msgstr ""
+
+#. translators: %s: date
+#: resources/js/shared/booking-editor/lib/payment.ts:63
+#, js-format
+msgid "%s · Booking form"
+msgstr ""
+
+#. translators: %s: date
+#: resources/js/shared/booking-editor/lib/payment.ts:75
+#, js-format
+msgid "%s · By the client"
+msgstr ""
+
+#. translators: %s: date
+#: resources/js/shared/booking-editor/lib/payment.ts:76
+#, js-format
+msgid "%s · By you"
+msgstr ""
+
+#: resources/js/shared/booking-editor/lib/validation.ts:6
+msgid "Enter the client name."
+msgstr ""
+
+#: resources/js/shared/booking-editor/lib/validation.ts:12
+msgid "Enter a phone number."
+msgstr ""
+
+#: resources/js/shared/booking-editor/lib/validation.ts:15
+msgid "Choose a time."
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingLinkTools.tsx:19
+#: resources/js/shared/setup/components/dialogs/CreatedView.tsx:20
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:19
+#: resources/js/shared/setup/components/FirstBookingView.tsx:34
+msgid "Booking link copied"
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingLinkTools.tsx:27
+msgid "Copy booking link"
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingLinkTools.tsx:29
+msgid "Booking page options"
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:22
+#: resources/js/shared/setup/components/dialogs/parts.tsx:14
+msgid "Published"
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:23
+#: resources/js/shared/setup/components/dialogs/parts.tsx:14
+msgid "Not published"
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:54
+msgid "Your services will appear here as you add them."
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:59
+#: resources/js/shared/setup/components/dialogs/PreviewView.tsx:42
+msgid "Manage page"
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:59
+#: resources/js/shared/setup/components/dialogs/CreatedView.tsx:23
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:26
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:28
+msgid "Preview page"
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:62
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:40
+msgid "Add to an existing page"
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:68
+msgid "Already have a page?"
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:71
+msgid "Add your form with a WordPress block or shortcode."
+msgstr ""
+
+#: resources/js/shared/setup/components/BookingPageSidePanel.tsx:74
+msgid "See how"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/BookingPageDialog.tsx:13
+msgid "Page preview"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/BookingPageDialog.tsx:15
+msgid "Create your booking page?"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/BookingPageDialog.tsx:18
+msgid "Booking page found"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/BookingPageDialog.tsx:19
+msgid "Booking page created"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/BookingPageDialog.tsx:21
+msgid "Add your booking form"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/CreatedView.tsx:10
+msgid "Your page is ready to share with clients."
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/CreatedView.tsx:12
+msgid "We found your existing booking page and are using it. Nothing new was created."
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/CreatedView.tsx:15
+msgid "Your page is ready. Finish setup to start taking bookings."
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/CreatedView.tsx:20
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:17
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:19
+#: resources/js/shared/setup/components/FirstBookingView.tsx:34
+msgid "Booking link"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/CreatedView.tsx:26
+#: resources/js/shared/setup/components/dialogs/EmbedView.tsx:29
+#: resources/js/shared/setup/components/dialogs/PreviewView.tsx:45
+msgid "Done"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/EmbedView.tsx:12
+msgid "Booking form block"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/EmbedView.tsx:19
+#: resources/js/shared/setup/components/dialogs/EmbedView.tsx:22
+msgid "Shortcode"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/EmbedView.tsx:22
+msgid "Shortcode copied"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:22
+msgid "Create a WordPress page for your booking form, or add it to a page you already have."
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:31
+msgid "Edit page"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:34
+#: resources/js/shared/setup/components/dialogs/PublishView.tsx:20
+msgid "Create page"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:38
+msgid "Your clients book from this page. Edit it in WordPress any time."
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:40
+msgid "Use a WordPress block or copy the shortcode."
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:41
+msgid "Booking form settings"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/ManageView.tsx:41
+msgid "Choose a form design and confirmation message."
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/parts.tsx:34
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/PreviewView.tsx:30
+msgid "Active services will appear here once you add one."
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/PreviewView.tsx:38
+msgid "Choose a form design"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/PublishView.tsx:22
+msgid "Creating…"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/PublishView.tsx:35
+msgid "WordPress page · Booking form block"
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/PublishView.tsx:37
+msgid "Solo Booking looks for an existing booking page first. If there isn’t one, it creates and publishes a new page."
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/PublishView.tsx:40
+msgid "This adds a published page to your WordPress site. You can edit or remove it later from Pages."
+msgstr ""
+
+#: resources/js/shared/setup/components/dialogs/PublishView.tsx:43
+msgid "We couldn’t create the page. Your setup is saved. Try again."
+msgstr ""
+
+#: resources/js/shared/setup/components/FirstBookingView.tsx:17
+msgid "Setup complete"
+msgstr ""
+
+#: resources/js/shared/setup/components/FirstBookingView.tsx:20
+msgid "Ready for your first booking"
+msgstr ""
+
+#: resources/js/shared/setup/components/FirstBookingView.tsx:23
+msgid "Your page is ready to share."
+msgstr ""
+
+#: resources/js/shared/setup/components/FirstBookingView.tsx:28
+msgid "Share your booking page"
+msgstr ""
+
+#: resources/js/shared/setup/components/FirstBookingView.tsx:31
+msgid "Send clients the link or add it to your website."
+msgstr ""
+
+#: resources/js/shared/setup/components/FirstBookingView.tsx:39
+msgid "Booking for a client?"
+msgstr ""
+
+#: resources/js/shared/setup/components/FirstBookingView.tsx:41
+msgid "Add a booking"
+msgstr ""
+
+#: resources/js/shared/setup/components/SetupHero.tsx:28
+msgid "Getting started"
+msgstr ""
+
+#: resources/js/shared/setup/components/SetupHero.tsx:31
+msgid "Let’s open your calendar"
+msgstr ""
+
+#: resources/js/shared/setup/components/SetupReturnBar.tsx:10
+msgid "Back to setup"
+msgstr ""
+
+#: resources/js/shared/setup/components/StepRow.tsx:33
+msgid "Finish the earlier steps first."
+msgstr ""
+
+#. translators: %s: the owner's first name
+#: resources/js/shared/setup/lib/ownerState.ts:47
+#, js-format
+msgid "Welcome, %s"
+msgstr ""
+
+#: resources/js/shared/setup/lib/ownerState.ts:48
+msgid "Welcome"
+msgstr ""
+
+#: resources/js/shared/setup/lib/ownerState.ts:50
+msgid "Set up Solo Booking"
+msgstr ""
+
+#: resources/js/shared/setup/lib/ownerState.ts:51
+msgid "Your booking page is ready"
+msgstr ""
+
+#: resources/js/shared/setup/lib/returnFlow.ts:18
+msgid "Make a service active to complete this step."
+msgstr ""
+
+#: resources/js/shared/setup/lib/returnFlow.ts:19
+msgid "Add an active service to continue."
+msgstr ""
+
+#: resources/js/shared/setup/lib/returnFlow.ts:23
+msgid "Turn on at least one day to complete this step."
+msgstr ""
+
+#: resources/js/shared/setup/lib/returnFlow.ts:24
+msgid "Save your regular working hours to continue."
+msgstr ""
+
+#: resources/js/shared/setup/lib/returnFlow.ts:27
+msgid "Choose cash or set up Stripe to continue."
+msgstr ""
+
+#: resources/js/shared/setup/lib/returnFlow.ts:28
+msgid "Enable a payment method to continue."
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:16
+msgid "Give clients a choice of what to book, how long it takes and what it costs."
+msgstr ""
+
+#. translators: 1: number of active services, 2: the first service's name
+#: resources/js/shared/setup/lib/steps.ts:22
+#, js-format
+msgid "%1$d active · %2$s and more"
+msgstr ""
+
+#. translators: 1: number of active services, 2: the service's name
+#: resources/js/shared/setup/lib/steps.ts:25
+#, js-format
+msgid "%1$d active · %2$s"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:28
+msgid "Add a service"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:30
+msgid "View services"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:30
+msgid "Add service"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:35
+msgid "Set your hours"
+msgstr ""
+
+#. translators: 1: number of days, 2: time zone name
+#: resources/js/shared/setup/lib/steps.ts:39
+#, js-format
+msgid "%1$s · %2$s"
+msgstr ""
+
+#. translators: %d: number of days
+#: resources/js/shared/setup/lib/steps.ts:41
+#, js-format
+msgid "%d day a week"
+msgid_plural "%d days a week"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/shared/setup/lib/steps.ts:42
+msgid "Choose the days and times you’re available."
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:43
+msgid "Set hours"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:47
+#: resources/js/shared/setup/lib/steps.ts:83
+msgid "Choose a payment method"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:48
+msgid "Your services require a deposit. Accept cash or set up Stripe to take bookings."
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:49
+msgid "Set up payments"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:53
+#: resources/js/shared/setup/lib/steps.ts:84
+msgid "Publish your booking page"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:55
+msgid "Your booking page is published."
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:56
+msgid "Create a WordPress page you can share with clients."
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:57
+msgid "Review page"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:64
+msgid "Card payments enabled"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:65
+msgid "Manage payments"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:70
+msgid "Cash payments enabled"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:71
+msgid "Only free bookings are available"
+msgstr ""
+
+#. translators: 1: steps done, 2: total steps
+#: resources/js/shared/setup/lib/steps.ts:77
+#, js-format
+msgid "%1$d of %2$d step complete"
+msgid_plural "%1$d of %2$d steps complete"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/js/shared/setup/lib/steps.ts:81
+msgid "Add an active service"
+msgstr ""
+
+#: resources/js/shared/setup/lib/steps.ts:82
+msgid "Set your booking hours"
+msgstr ""
+
+#. translators: %s: what is missing, e.g. "Add an active service"
+#: resources/js/shared/setup/lib/steps.ts:88
+#, js-format
+msgid "%s so clients can book online."
+msgstr ""
+
+#: resources/js/shared/setup/useSetupReturn.tsx:30
+msgid "Setup updated"
+msgstr ""
+
+#: resources/js/blocks/booking-form/block.json
+msgctxt "block title"
+msgid "Booking form"
+msgstr ""
+
+#: resources/js/blocks/booking-form/block.json
+msgctxt "block description"
+msgid "Shows your Solo Booking form."
+msgstr ""

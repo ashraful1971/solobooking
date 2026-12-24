@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" class="wp-toolbar">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coast 8 · Solo Booking dashboard preview</title>
+<link rel="stylesheet" href="../../wp-includes/css/dashicons.min.css">
+<link rel="stylesheet" href="../../wp-admin/css/common.min.css">
+<link rel="stylesheet" href="../../wp-admin/css/admin-menu.min.css">
+<link rel="stylesheet" href="../../wp-includes/css/admin-bar.min.css">
+<link rel="stylesheet" href="../../wp-admin/css/colors/modern/colors.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="admin.css" />
+<body class="wp-admin wp-core-ui admin-bar admin-color-modern js">
+<div id="wpadminbar"><div id="wp-toolbar" class="quicklinks"><ul class="ab-top-menu" id="wp-admin-bar-root-default"></ul>
+<ul class="ab-top-secondary ab-top-menu"><li><div class="ab-item ab-empty-item">Howdy, admin <img class="adminpic" src="../../wp-includes/images/blank.gif" alt=""></div></li></ul></div></div>
+<div id="adminmenumain"><div id="adminmenuback"></div><div id="adminmenuwrap"><ul id="adminmenu"></ul></div></div>
+<main id="coast">
+ <div id="brandbar" hidden>
+  <div class="bar-inner">
+    <div class="brand">
+     <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
+      <circle cx="16" cy="12.5" r="9.5" fill="#ef8156"/>
+      <path d="M2 19 Q7 16 14 19 T30 18 M4 24 Q9 21 15 24 T28 23" fill="none" stroke="#21574b" stroke-width="3" stroke-linecap="round"/>
+     </svg>
+     Solo Booking
+    </div>
+    <span class="crumb">Dashboard</span>
+    <div id="bar-tools"></div>
+  </div>
+ </div>
+ <div class="workspace">
+  <header>
+   <div class="paper"><span>WED</span><strong>16</strong></div>
+   <div><h1><span id="greeting">Good morning</span>, <span id="owner-name">Maya</span></h1><p id="summary"></p></div>
+   <div id="header-tools">
+    <div class="actions" id="tools">
+     <div class="preferences">
+      <button class="switcher" data-do="settings" aria-label="Dashboard layout" title="Dashboard layout" aria-expanded="false" aria-controls="settings"><i data-icon="sliders"></i></button>
+      <div id="settings" hidden>
+       <h2>Dashboard layout</h2>
+       <label>Plugin top bar<input type="checkbox" id="use-bar"></label>
+       <label>Booking statistics<input type="checkbox" checked id="use-stats"></label>
+       <label>Coastal background<input type="checkbox" checked id="use-art"></label>
+       <label>Section icons<input type="checkbox" checked id="use-icons"></label>
+       <label>Reduce motion<input type="checkbox" id="reduce-motion"></label>
+      </div>
+     </div>
+     <div class="page-tools"><button data-do="share" data-admin="copy-link"><i data-icon="link"></i>Copy booking link</button><button data-admin="page" aria-label="Manage booking page" title="Manage booking page"><i data-icon="down"></i></button></div>
+   <button class="primary" data-do="new"><i data-icon="plus"></i>New booking</button></div></div>
+  </header>
+  <div class="columns">
+   <div class="stack">
+    <section class="panel next">
+     <div aria-live="polite" aria-atomic="true">
+      <div class="eyebrow"><i aria-hidden="true"></i><b id="phase"></b> <span id="countdown" aria-live="off"></span></div>
+      <h2></h2>
+     </div>
+     <div class="info"><i data-icon="clock"></i><time></time> <span></span> <span class="service"></span></div>
+     <div class="hero-actions">
+       <button data-do="view-0">View booking <i data-icon="arrow"></i></button>
+       <button id="play-day" aria-haspopup="dialog"><i data-icon="play"></i><span>Play my day</span></button>
+     </div>
+     <div class="glints" aria-hidden="true"></div>
+    </section>
+    <section class="panel agenda">
+     <div class="line section-heading"><h2><i data-icon="list"></i><span id="agenda-title">Later today</span></h2><button class="plain" data-do="all">All bookings <i data-icon="arrow"></i></button></div>
+     <div id="rows"></div>
+    </section>
+   </div>
+   <div class="stack">
+    <section class="panel calendar">
+     <div class="line section-heading"><h2><i data-icon="calendar"></i><span id="month">December 2026</span></h2>
+      <div class="actions"><button class="icon" data-do="prev" aria-label="Previous month"><i data-icon="left"></i></button><button class="mini" data-do="today">Today</button><button class="icon" data-do="next" aria-label="Next month"><i data-icon="right"></i></button></div>
+     </div>
+     <div id="grid"></div>
+     <button class="hours" data-do="hours"><i data-icon="clock"></i><span>Booking hours<small>9:00 AM – 5:00 PM</small></span><span class="edit">Edit</span></button>
+    </section>
+    <section class="panel pending"><div class="line section-heading"><h2><i data-icon="bell"></i>Needs attention</h2><span class="counter">1</span></div>
+     <button id="review" data-do="view-4"><span class="av honey">NS</span><span><b>Noah Smith</b><small>Tomorrow at 10:00 AM</small></span><span class="badge amber">Pending</span><i data-icon="right"></i></button>
+    </section>
+   </div>
+  </div>
+  <div id="footer-stats">
+   <section id="stats" class="panel" aria-label="Booking statistics">
+    <div class="period">
+      <button id="week-title" data-do="range" aria-controls="ranges" aria-expanded="false">
+       <i data-icon="trend"></i><span id="period-name">Last 7 days</span><i data-icon="down"></i>
+      </button>
+      <small id="period-dates">Dec 10 – 16</small>
+      <div id="ranges" role="group" aria-label="Choose a reporting period" hidden></div>
+     </div>
+    <div class="stat"><div><b id="new-count"></b><small>New bookings</small></div><div class="micro" id="book-bars" aria-hidden="true"></div></div>
+    <div class="stat"><div><b id="received"></b><small>Payments received</small></div><div class="micro" id="pay-chart" aria-hidden="true"></div></div>
+    <button class="plain" data-do="breakdown" aria-label="View daily breakdown"><span>View breakdown</span><i data-icon="right"></i></button>
+   </section>
+  </div>
+  <dialog id="tour" aria-labelledby="tour-heading">
+   <div class="tour-header">
+    <h2 id="tour-heading">Wednesday, December 16</h2>
+    <span class="day-stats"></span>
+    <button class="icon" id="tour-close" aria-label="Close day preview"><i data-icon="x"></i></button>
+   </div>
+   <div class="scene">
+    <div class="glints" aria-hidden="true"></div>
+    <div class="story" id="story" aria-live="polite" aria-atomic="true"></div>
+    <button id="scene-action"></button>
+   </div>
+   <div class="voyage">
+    <div class="course" id="course" role="group" aria-label="Jump to a time">
+     <svg viewBox="0 0 720 34" preserveAspectRatio="none" aria-hidden="true" class="sea-line">
+      <path id="trail" pathLength="100" d="M0 19 Q30 15 60 19 T120 19 T180 19 T240 19 T300 19 T360 19 T420 19 T480 19 T540 19 T600 19 T660 19 T720 19"/>
+      <use href="#trail" id="traveled"/>
+     </svg>
+     <div class="vessel" aria-hidden="true">
+      <svg viewBox="0 0 46 43" width="46" height="43" fill="none">
+       <path d="M5 32 Q23 34 42 30L35 38H12Z" fill="#1c524a"/>
+       <path d="M22 3V33" stroke="#334b41" stroke-width="1.55" stroke-linecap="round"/>
+       <path d="M19 8C16 15 11 22 4 28L19 29Z" fill="#f3b366"/>
+       <path d="M25 6Q38 19 39 27L25 29Z" fill="#e66843"/>
+       <path d="M25 6Q32 18 31 28L25 29Z" fill="#f68a5d"/>
+       <path d="M2 40q4-2 8 0t8 0t8 0t8 0t8 0" stroke="#68aa9c" stroke-width="1.75" stroke-linecap="round"/>
+      </svg>
+     </div>
+    </div>
+   </div>
+   <div class="transport">
+    <span id="position"></span>
+    <div class="playback">
+     <button id="rewind" class="icon" aria-label="Previous stop"><i data-icon="left"></i></button>
+     <button id="toggle-play" class="primary"></button>
+     <button id="forward" class="icon" aria-label="Next stop"><i data-icon="right"></i></button>
+    </div>
+    <span class="key-hint"><kbd>←</kbd> <kbd>→</kbd> Navigate</span>
+   </div>
+  </dialog>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog><div id="toast" role="status"></div>
+  <div id="detail-tip" aria-hidden="true" hidden></div>
+ </div>
+</main>
+<script src="preview-context.js"></script><script src="shell.js"></script>
+<script src="preferences.js"></script>
+<script src="catalog.js"></script>
+<script src="schedule.js"></script>
+<script src="preview.js"></script>
+<script src="statistics.js"></script>
+<script src="motion.js"></script>
+<script src="admin.js"></script>
+</body></html>

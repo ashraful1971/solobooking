@@ -1,0 +1,29 @@
+schema: spec-driven
+
+context: |
+  Solo Booking: WordPress appointment plugin for one business owner.
+  PHP 7.4+ (PSR-4, namespace Techimium\SoloBooking), Laravel-style core: thin Controllers,
+  Services own logic, Active-Record Models with static query scopes on a custom QueryBuilder.
+  Admin UI: React + TypeScript, TanStack Query, Tailwind v4 CSS-first, Radix/shadcn primitives,
+  atomic components (resources/js/components/{atoms,molecules,organisms}) + feature folders
+  (resources/js/features/<screen>/{index.tsx,api.ts,components/,lib/}).
+  Visitor form: closed Shadow DOM, one shared flow, three designs (coast, bloom, tempo).
+  Money in integer minor units. UTC authoritative; business-local wall time via TimezoneService.
+  Current program: Coast V8 redesign (docs/redesign/V8-ROADMAP.md, design-concepts/coast-v8/).
+  Follow CLAUDE.md (surgical changes, simplicity, PHP 7.4 floor, text domain 'solo-booking').
+
+rules:
+  proposal:
+    - "Sections - Why, What Changes, Non-goals, Impact (PHP, UI, tests, migrations/uninstall)."
+    - Name the V8 reference files/PNGs the change implements.
+  design:
+    - Record decisions with the rejected alternative and why.
+    - List API contract changes (request params, response fields) explicitly.
+    - End with "Known deviations from V8" (empty list if none).
+  specs:
+    - Every requirement has at least one WHEN/THEN scenario that a test can assert.
+    - Include responsive, keyboard/a11y, reduced-motion and failure (load/save error) scenarios for UI.
+  tasks:
+    - Group by layer (backend, UI, tests, verification).
+    - Each task is small and checkable; tests are their own tasks.
+    - "Last group is always verification - full suites, visual comparison at 1920x972/1366x768/1024/820/390, code review, validate --strict."

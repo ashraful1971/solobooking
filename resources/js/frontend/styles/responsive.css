@@ -1,0 +1,557 @@
+/* Hover states and container breakpoints, after the designs so they override them (V8 order). */
+@layer designs {
+	@media (hover: hover) {
+		.service:hover {
+			border-color: color-mix(in srgb, var(--accent) 48%, white);
+			box-shadow: 0 5px 18px #25372e0c;
+		}
+
+		.service:hover .go {
+			color: var(--accent);
+			transform: translateX(3px);
+		}
+
+		:dir(rtl) .service:hover .go {
+			transform: translateX(-3px);
+		}
+
+		.service:hover .motif svg {
+			transform: rotate(24deg) scale(1.08);
+		}
+
+		.bloom .service:hover {
+			border-color: var(--pen);
+		}
+
+		.bloom .service:hover .go {
+			background: #fff;
+		}
+
+		.time:hover,
+		.month button:not(:disabled):hover,
+		.strip button:not(:disabled):hover {
+			background: var(--accent);
+			border-color: var(--accent);
+			color: white;
+		}
+
+		.strip button:hover i {
+			background: white;
+		}
+
+		.square:not(:disabled):hover {
+			background: var(--wash);
+		}
+
+		.primary:not(:disabled):hover {
+			box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 22%, transparent);
+			filter: brightness(1.12);
+		}
+
+		.change:hover,
+		.zone:hover,
+		.back:hover,
+		.more:hover,
+		.steps button:hover,
+		.danger:hover {
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+	}
+
+	@container solo (max-width: 935px) {
+		.app {
+			--pad: 29px;
+		}
+
+		.coast:not(.finished) .frame {
+			grid-template-columns: 33% minmax(0, 1fr);
+		}
+
+		.side {
+			padding: 30px 24px 160px;
+		}
+
+		.intro h1 {
+			font-size: 42px;
+		}
+
+		.schedule {
+			gap: 17px;
+			grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		}
+
+		.bloom .slots {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@container solo (max-width: 810px) {
+		.coast {
+			max-width: 625px;
+		}
+
+		.coast:not(.finished) .frame {
+			display: block;
+			min-height: 0;
+		}
+
+		.side {
+			padding: 24px var(--pad);
+		}
+
+		.land,
+		.side:has(.summary) .land {
+			height: 100%;
+			width: 100%;
+			background-position: right center;
+			background-size: auto 100%;
+			mask-image: linear-gradient(90deg, transparent 35%, black 92%);
+		}
+
+		:dir(rtl) .land,
+		:dir(rtl) .side:has(.summary) .land {
+			background-position: left center;
+			mask-image: linear-gradient(270deg, transparent 35%, black 92%);
+		}
+
+		.intro {
+			margin-block-start: 20px;
+		}
+
+		.intro h1 {
+			font-size: 36px;
+			line-height: 1.08;
+		}
+
+		.intro p {
+			display: none;
+		}
+
+		.side:has(.summary) .intro,
+		.side .summary {
+			display: none;
+		}
+
+		.compact {
+			display: block;
+			margin-block-end: 23px;
+		}
+
+		.brand {
+			font-size: 14px;
+		}
+
+		.brandmark {
+			width: 34px;
+			height: 34px;
+		}
+
+		.steps {
+			margin-block-end: 23px;
+		}
+	}
+
+	@container solo (max-width: 630px) {
+		.app {
+			--pad: 22px;
+		}
+
+		.frame,
+		.bloom .frame,
+		.tempo .frame {
+			border-radius: 18px;
+		}
+
+		.schedule,
+		.bloom .schedule {
+			display: block;
+		}
+
+		.hours {
+			margin-block-start: 20px;
+		}
+
+		.slots,
+		.bloom .slots,
+		.tempo .slots {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			max-height: none;
+		}
+
+		.month {
+			gap: 4px;
+		}
+
+		.month button {
+			max-width: 44px;
+		}
+
+		.bloom .services {
+			grid-template-columns: 1fr;
+			gap: 11px;
+		}
+
+		.bloom .service {
+			display: flex;
+			flex-direction: row;
+			gap: 14px;
+			padding: 19px 22px;
+			min-height: 0;
+			align-items: flex-start;
+		}
+
+		.bloom .motif {
+			width: 34px;
+			height: 34px;
+			margin: 2px 0 0;
+		}
+
+		.bloom .go {
+			position: static;
+			align-self: center;
+		}
+
+		.bloom .facts {
+			padding-block-start: 10px;
+		}
+
+		.bloom h2,
+		.bloom.listing h2 {
+			font-size: 36px;
+		}
+
+		.bloom .content {
+			padding-block-start: 20px;
+		}
+
+		.bloom header {
+			padding-block-start: 21px;
+		}
+
+		.bloom .by {
+			margin-block-end: 22px;
+		}
+
+		.compact .summary {
+			padding: 14px;
+		}
+
+		.compact .item {
+			flex-basis: 165px;
+		}
+
+		.compact .item small br {
+			display: none;
+		}
+
+		.fields {
+			grid-template-columns: 1fr;
+		}
+
+		.field input,
+		textarea {
+			font-size: 16px;
+		}
+
+		.strip {
+			gap: 5px;
+		}
+
+		.strip button {
+			font-size: 16px;
+			min-height: 66px;
+		}
+
+		.strip button small {
+			font-size: 11px;
+		}
+
+		.tempo .slots {
+			gap: 7px;
+		}
+
+		.tempo header > span {
+			display: none;
+		}
+
+		.methods label {
+			font-size: 12px;
+			gap: 6px;
+			padding: 10px;
+		}
+
+		.steps span,
+		.steps button {
+			font-size: 12px;
+		}
+
+		.bottom {
+			margin-block-start: 19px;
+			padding-block-start: 12px;
+		}
+
+		.steps {
+			gap: 8px;
+		}
+	}
+
+	@container solo (max-width: 480px) {
+		.app {
+			--pad: 17px;
+		}
+
+		.side {
+			padding-block: 18px;
+		}
+
+		.intro {
+			margin-block-start: 28px;
+		}
+
+		.intro h1 {
+			font-size: 32px;
+			max-width: 80%;
+		}
+
+		.brand {
+			max-width: 80%;
+		}
+
+		.land {
+			mask-image: linear-gradient(90deg, transparent 25%, black 94%);
+		}
+
+		:dir(rtl) .land {
+			mask-image: linear-gradient(270deg, transparent 25%, black 94%);
+		}
+
+		.steps {
+			gap: 5px;
+			margin: 3px 0 20px;
+		}
+
+		.steps span,
+		.steps button {
+			font-size: 11.5px;
+			gap: 4px;
+		}
+
+		.steps i {
+			width: 19px;
+			height: 19px;
+			font-size: 10px;
+		}
+
+		h2 {
+			font-size: 23px;
+		}
+
+		.section {
+			margin-block-end: 17px;
+		}
+
+		.service,
+		.tempo .service,
+		.bloom .service {
+			padding: 15px 12px;
+			gap: 10px;
+			align-items: start;
+		}
+
+		.service .motif {
+			width: 36px;
+			height: 36px;
+			border-radius: 11px;
+		}
+
+		.go {
+			align-self: center;
+			width: 14px;
+		}
+
+		.bloom .go {
+			width: 22px;
+			height: 22px;
+		}
+
+		.service-copy > b,
+		.bloom .service-copy > b,
+		.choose-bar b {
+			font-size: 15px;
+		}
+
+		.desc,
+		.bloom .desc {
+			font-size: 12.5px;
+		}
+
+		.bloom .motif {
+			width: 28px;
+			height: 28px;
+		}
+
+		.strip {
+			gap: 4px;
+		}
+
+		.strip button {
+			border-radius: 9px;
+			min-height: 60px;
+		}
+
+		.choose-bar {
+			padding: 12px;
+			gap: 9px;
+		}
+
+		.change {
+			font-size: 12px;
+			gap: 2px;
+			padding: 6px;
+		}
+
+		.choose-bar .motif {
+			width: 34px;
+			height: 34px;
+		}
+
+		.time,
+		.tempo .time {
+			font-size: 13px;
+			min-height: 44px;
+		}
+
+		.methods {
+			flex-direction: column;
+		}
+
+		.methods label {
+			width: 100%;
+			font-size: 14px;
+			min-height: 46px;
+		}
+
+		.bottom {
+			gap: 5px;
+		}
+
+		.tempo header {
+			padding-block: 17px;
+		}
+
+		.finished h2 {
+			font-size: 32px;
+		}
+	}
+
+	@container solo (max-width: 340px) {
+		.app {
+			--pad: 13px;
+		}
+
+		.steps i {
+			display: none;
+		}
+
+		.service .go {
+			display: none;
+		}
+
+		.choose-bar .motif {
+			display: none;
+		}
+
+		.strip {
+			gap: 2px;
+		}
+
+		.slots,
+		.bloom .slots,
+		.tempo .slots {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.month {
+			gap: 2px;
+		}
+
+		.service-copy > b {
+			font-size: 14px;
+		}
+
+		.brand {
+			font-size: 13px;
+		}
+	}
+
+	/* Keep the service menu compact on shallow laptops without shrinking touch controls. */
+	@media (max-height: 820px) {
+		@container solo (min-width: 811px) {
+			.listing {
+				--pad: 28px;
+			}
+
+			.listing .steps {
+				margin-block-end: 19px;
+			}
+
+			.listing .section {
+				margin-block-end: 16px;
+			}
+
+			.listing .services {
+				gap: 9px;
+			}
+
+			.coast.listing .service,
+			.tempo.listing .service {
+				padding: 12px 16px;
+			}
+
+			.listing .facts {
+				margin-block-start: 6px;
+			}
+
+			.bloom.listing .service {
+				padding-block: 17px;
+				min-height: 0;
+			}
+
+			.bloom.listing .motif {
+				margin-block-end: 11px;
+			}
+
+			.bloom.listing .facts {
+				margin-block-start: auto;
+				padding-block-start: 12px;
+			}
+
+			.bloom.listing .by {
+				margin-block-end: 20px;
+			}
+
+			.bloom.listing header {
+				padding-block-start: 22px;
+			}
+
+			.bloom.listing .content {
+				padding-block-start: 17px;
+			}
+
+			.tempo .schedule,
+			.tempo .hours,
+			.tempo .bottom {
+				margin-block-start: 14px;
+			}
+
+			.tempo header {
+				padding-block: 17px;
+			}
+
+			.tempo .content {
+				padding-block: 18px;
+			}
+		}
+	}
+}

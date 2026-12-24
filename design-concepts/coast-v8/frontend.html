@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Compare form designs · Solo Booking preview</title>
+    <link rel="stylesheet" href="visitor-fonts.css" />
+    <link rel="stylesheet" href="showcase.css" />
+  </head>
+  <body class="compare">
+    <header class="review">
+      <div class="title">
+        <svg viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="10" fill="#164c41" />
+          <path d="M8 14a8 8 0 0116 0" fill="#ffb586" />
+          <path
+            d="M5 17q5-2 11 0t11 0M7 21q4-2 9 0t9 0M11 25q2-1 5 0t5 0"
+            stroke="#fff"
+            stroke-width="1.5"
+          /></svg
+        ><span>Solo Booking<small>Form preview</small></span>
+      </div>
+      <nav aria-label="Form design">
+        <button data-design="coast">Coast</button><button data-design="bloom">Bloom</button
+        ><button data-design="tempo">Tempo</button>
+      </nav>
+      <div class="utilities">
+        <select id="scene" aria-label="Preview state">
+          <option value="">Visitor flow</option>
+          <option value="time">Date &amp; time</option>
+          <option value="details">Your details</option>
+          <option value="card">Card payment</option>
+          <option value="success">Confirmation</option>
+          <option value="manage">Manage booking</option>
+          <optgroup label="More examples">
+            <option value="single">One service</option>
+            <option value="free">Free booking</option>
+            <option value="declined">Card declined</option>
+            <option value="unavailable">No times</option>
+            <option value="conflict">Slot taken</option>
+            <option value="blocked">No payment method</option>
+            <option value="empty">No services</option>
+            <option value="error">Load failed</option>
+            <option value="loading">Loading</option>
+          </optgroup>
+        </select>
+        <button id="reset" title="Start over" aria-label="Start over">
+          <svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.8 8" /></svg>
+        </button>
+        <button
+          id="width"
+          title="Change preview width"
+          aria-label="Change preview width"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <path d="M12 17v4m-5 0h10" />
+          </svg>
+        </button>
+        <a
+          id="clean"
+          target="_blank"
+          rel="opener"
+          aria-label="Open visitor view in a new tab"
+          title="Open visitor view"
+          ><span>Visitor view</span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></svg
+        ></a>
+        <aside id="sizes" hidden>
+          <button data-size="wide">Full width</button><button data-size="post">Article · 660 px</button
+          ><button data-size="phone">Phone · 390 px</button
+          ><label><input id="stress" type="checkbox" />Test theme styles</label>
+        </aside>
+      </div>
+    </header>
+    <main id="stage"><div id="solo-booking"></div></main>
+    <script src="preview-context.js"></script>
+    <script src="preferences.js"></script>
+    <script src="catalog.js"></script>
+    <script src="schedule.js"></script>
+    <script src="visitor.js"></script>
+  </body>
+</html>

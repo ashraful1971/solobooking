@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" class="wp-toolbar">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Coast 8 · Solo Booking admin previews</title>
+  <link rel="stylesheet" href="../../wp-includes/css/dashicons.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/common.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/admin-menu.min.css" />
+  <link rel="stylesheet" href="../../wp-includes/css/admin-bar.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/colors/modern/colors.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="motion.css" />
+  <link rel="stylesheet" href="services.css" />
+  <link rel="stylesheet" href="studio.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <body data-page="Admin previews" class="wp-admin wp-core-ui admin-bar admin-color-modern js">
+    <div id="wpadminbar">
+      <div id="wp-toolbar" class="quicklinks">
+        <ul class="ab-top-menu" id="wp-admin-bar-root-default"></ul>
+        <ul class="ab-top-secondary ab-top-menu">
+          <li>
+            <div class="ab-item ab-empty-item">
+              Howdy, admin <img class="adminpic" src="../../wp-includes/images/blank.gif" alt="" />
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div id="adminmenumain">
+      <div id="adminmenuback"></div>
+      <div id="adminmenuwrap"><ul id="adminmenu"></ul></div>
+    </div>
+    <main id="coast">
+      <div id="brandbar" hidden>
+        <div class="bar-inner">
+          <div class="brand">
+            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="12.5" r="9.5" fill="#ef8156" />
+              <path
+                d="M2 19 Q7 16 14 19 T30 18 M4 24 Q9 21 15 24 T28 23"
+                fill="none"
+                stroke="#21574b"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+            </svg>
+            Solo Booking
+          </div>
+          <span class="crumb">Admin previews</span>
+          <div id="bar-tools"></div>
+        </div>
+      </div>
+      <div class="workspace">
+        <header>
+          <div class="paper service-mark" aria-hidden="true">
+            <svg
+              width="36"
+              height="36"
+              viewBox="0 0 36 36"
+              fill="none"
+              stroke="#2b584d"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+            >
+              <path d="m3 24 15-8 15 8-15 8Z" fill="#e9f5f1" />
+              <path d="m3 18 15-8 15 8-15 8Z" fill="#91c6ad" />
+              <path d="m3 12 15-8 15 8-15 8Z" fill="#ffdfb9" stroke="#d16e3f" />
+            </svg>
+          </div>
+          <div>
+            <h1>Admin previews</h1>
+            <p id="summary">Coast V8 · Each preview opens with its own sample data.</p>
+          </div>
+          <div id="header-tools">
+            <div class="actions" id="tools">
+              <div class="preferences">
+                <button
+                  class="switcher"
+                  data-do="settings"
+                  aria-label="Page layout"
+                  title="Page layout"
+                  aria-expanded="false"
+                  aria-controls="settings"
+                >
+                  <i data-icon="sliders"></i>
+                </button>
+                <div id="settings" hidden>
+                  <h2>Page layout</h2>
+                  <label>Plugin top bar<input type="checkbox" id="use-bar" /></label>
+                  <label hidden
+                    >Booking statistics<input type="checkbox" checked id="use-stats"
+                  /></label>
+                  <label>Coastal background<input type="checkbox" checked id="use-art" /></label>
+                  <label hidden>Section icons<input type="checkbox" checked id="use-icons" /></label>
+                  <label>Reduce motion<input type="checkbox" id="reduce-motion" /></label>
+                </div>
+              </div>
+
+              <button type="button" class="primary" id="visit-dashboard">
+                Open dashboard<i data-icon="arrow"></i>
+              </button>
+            </div>
+          </div>
+        </header>
+        <div class="columns studio">
+          <section class="panel previews" aria-label="Admin preview library">
+            <div class="filters" role="group" aria-label="Choose a preview category">
+              <button data-section="pages">Page states</button>
+              <button data-section="dialogs">Dialogs</button>
+              <button data-section="feedback">Feedback &amp; recovery</button>
+            </div>
+            <div id="gallery"></div>
+            <footer class="studio-footer">
+              <i data-icon="eye"></i
+              ><span>Preview only. No live bookings, emails, payments or WordPress changes.</span>
+            </footer>
+          </section>
+          <div class="stack">
+            <section class="panel walkthrough">
+              <div class="launch-art">
+                <span class="launch-label"><i data-icon="sparkle"></i>Guided preview</span>
+                <h2>First-time setup</h2>
+                <button id="start" class="primary">Start setup<i data-icon="arrow"></i></button>
+              </div>
+              <div id="steps"></div>
+            </section>
+            <section class="panel destinations">
+              <h2><i data-icon="page"></i>Booking page</h2>
+              <div id="page-scenes"></div>
+              <a class="scene-link compare-forms" href="frontend.html"
+                >Compare visitor forms<i data-icon="arrow"></i
+              ></a>
+            </section>
+          </div>
+        </div>
+        <dialog id="modal" aria-labelledby="modal-title"></dialog>
+        <div id="toast" role="status"></div>
+      </div>
+    </main>
+    <script src="preview-context.js"></script>
+    <script src="shell.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>

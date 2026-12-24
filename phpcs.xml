@@ -2,14 +2,27 @@
 <ruleset name="SoloBooking">
     <description>PHPCS ruleset for the Solo Booking plugin.</description>
 
-    <file>classes/</file>
+    <file>app/</file>
+    <file>core/</file>
+    <file>database/</file>
+    <file>resources/views/</file>
+    <file>routes/</file>
+    <file>config/</file>
+    <file>bootstrap</file>
     <file>solo-booking.php</file>
+    <file>uninstall.php</file>
 
     <exclude-pattern>*/vendor/*</exclude-pattern>
     <exclude-pattern>*/node_modules/*</exclude-pattern>
     <exclude-pattern>*/build/*</exclude-pattern>
 
-    <config name="testVersion" value="8.1-"/>
+    <config name="testVersion" value="7.4-"/>
+
+    <!-- Lint gates on errors; pre-existing style warnings must not fail CI -->
+    <config name="ignore_warnings_on_exit" value="1"/>
+
+    <!-- Enforce the PHP 7.4 minimum (WordPress-aware: accounts for WP polyfills) -->
+    <rule ref="PHPCompatibilityWP"/>
 
     <rule ref="WordPress">
         <!-- PSR-4 file naming — class files are StudlyCaps, not dash-separated -->
@@ -22,7 +35,10 @@
         <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
         <exclude name="WordPress.NamingConventions.ValidVariableName"/>
 
-        <!-- Doc comment requirements are too verbose for a modern OOP codebase -->
+        <!-- Hook names use a slash namespace by design (solo_booking/event_name) -->
+        <exclude name="WordPress.NamingConventions.ValidHookName"/>
+
+        <!-- Docblocks are checked by tests/Unit/ArchitectureTest.php, in the form docs/CONVENTIONS.md sets -->
         <exclude name="Squiz.Commenting.FileComment"/>
         <exclude name="Squiz.Commenting.ClassComment"/>
         <exclude name="Squiz.Commenting.FunctionComment"/>
@@ -30,14 +46,14 @@
         <exclude name="Squiz.Commenting.InlineComment"/>
         <exclude name="Generic.Commenting.DocComment"/>
 
-        <!-- Yoda conditions are optional and impede readability -->
+        <!-- [] is the only array syntax (enforced below) -->
+        <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+
+        <!-- The opposite is enforced below -->
         <exclude name="WordPress.PHP.YodaConditions"/>
 
         <!-- PHP 8.x union types and named args are fine -->
         <exclude name="Universal.Operators.DisallowShortTernary"/>
-
-        <!-- Exception messages are not HTML output — no escaping needed -->
-        <exclude name="WordPress.Security.EscapeOutput.ExceptionNotEscaped"/>
 
         <!-- QueryBuilder intentionally uses direct DB queries — it IS the abstraction layer -->
         <exclude name="WordPress.DB.DirectDatabaseQuery"/>
@@ -47,18 +63,24 @@
 
         <!-- Framework patterns (hooks, interfaces) legitimately have unused params -->
         <exclude name="Generic.CodeAnalysis.UnusedFunctionParameter"/>
-
-        <!-- WP_Filesystem is not appropriate for internal plugin logging -->
-        <exclude name="WordPress.WP.AlternativeFunctions.file_system_operations_fopen"/>
-        <exclude name="WordPress.WP.AlternativeFunctions.file_system_operations_fwrite"/>
-        <exclude name="WordPress.WP.AlternativeFunctions.file_system_operations_fclose"/>
     </rule>
 
+    <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
+
+    <!-- The variable comes first: $value === null, never null === $value -->
+    <rule ref="Generic.ControlStructures.DisallowYodaConditions"/>
+
     <!-- Every file must declare strict types -->
-    <rule ref="Generic.PHP.RequireStrictTypes"/>
+    <rule ref="Generic.PHP.RequireStrictTypes">
+        <!-- Templates are HTML first: indented as such, checked for escaping -->
+        <exclude-pattern>*/resources/views/*</exclude-pattern>
+    </rule>
 
     <!-- Tabs for indentation (WordPress standard) -->
-    <rule ref="Generic.WhiteSpace.DisallowSpaceIndent"/>
+    <rule ref="Generic.WhiteSpace.DisallowSpaceIndent">
+        <!-- Templates are HTML first: indented as such, checked for escaping -->
+        <exclude-pattern>*/resources/views/*</exclude-pattern>
+    </rule>
 
     <!-- Max line length -->
     <rule ref="Generic.Files.LineLength">
@@ -75,5 +97,8 @@
                 <element value="solo-booking"/>
             </property>
         </properties>
+    </rule>
+    <rule ref="Squiz.ControlStructures.ControlSignature">
+        <exclude-pattern>*/resources/views/*</exclude-pattern>
     </rule>
 </ruleset>

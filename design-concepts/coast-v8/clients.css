@@ -1,0 +1,532 @@
+/* The directory uses the agenda's panel, toolbar, avatar and pagination sizes. */
+#coast .directory {
+  --client-height: calc(var(--visit-height) - 1px);
+}
+.directory:has(#profile[hidden]) .manifest {
+  grid-column: 1/-1;
+}
+.client-grid {
+  display: grid;
+  align-items: center;
+  gap: clamp(12px, 1.2vw, 23px);
+  grid-template-columns: minmax(0, 1fr) 12% 16% 17% 12%;
+  width: 100%;
+  padding: 0 4px;
+}
+#coast .client-grid.labels {
+  height: 51px;
+}
+#coast .client-grid.labels button {
+  gap: 0;
+  justify-content: start;
+  justify-self: start;
+  height: 32px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 4px;
+  color: #68716d;
+  font:
+    530 12px Inter,
+    sans-serif;
+  white-space: nowrap;
+}
+#coast .client-grid.labels button:last-child {
+  justify-self: end;
+}
+#coast .client-grid.labels button:nth-child(2) {
+  justify-self: center;
+}
+#coast .client-grid.labels button:is(:hover, [data-order='ascending'], [data-order='descending']) {
+  color: var(--green);
+}
+#coast [data-sort]:after {
+  display: inline-block;
+  font-size: 13px;
+  margin-left: 4px;
+}
+[data-order='ascending']:after {
+  content: '↑';
+}
+[data-order='descending']:after {
+  content: '↓';
+}
+#coast button.client-row {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  gap: clamp(12px, 1.2vw, 23px);
+  text-align: left;
+  font-weight: 480;
+  font-size: 13.5px;
+  padding: 0 4px;
+  min-height: var(--client-height);
+  transform: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+.client-row:before {
+  content: '';
+  position: absolute;
+  inset: 3px -10px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  z-index: -1;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.client-row:not(:last-child, [aria-pressed='true'], :has(+ [aria-pressed='true'])):after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid #eff0ec;
+}
+.client-row:hover:before {
+  background: #f7f8f5;
+}
+.client-row[aria-pressed='true']:before {
+  background: #f0f7f3;
+  border-color: #c8dfd5;
+}
+.client-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.client-label .av {
+  flex: none;
+  transition: transform 0.18s ease;
+}
+.client-row:hover .av {
+  transform: translateY(-1px);
+}
+.client-label > span:last-child {
+  min-width: 0;
+}
+#coast .client-label b,
+#coast .client-label small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#coast .client-label b {
+  font-size: 14.5px;
+  font-weight: 610;
+  letter-spacing: -0.02em;
+}
+.client-count {
+  text-align: center;
+}
+.client-row .cost {
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-weight: 580;
+}
+.date-cell {
+  white-space: nowrap;
+}
+.on-day {
+  color: #1b6651;
+  font-weight: 590;
+}
+#coast .on-day small {
+  color: #487160;
+}
+#coast .date-cell small {
+  font-size: 12px;
+}
+.no-date {
+  color: #979d99;
+}
+.directory #paging {
+  margin-top: 10px;
+}
+
+/* The selected client and their three most useful appointments. */
+#coast .profile {
+  padding: 0;
+  min-width: 0;
+  scroll-margin-top: 110px;
+}
+.profile .panorama {
+  height: clamp(118px, 9.4vw, 140px);
+  background-position: right 54%;
+}
+.profile-body {
+  padding: 0 var(--inset) 15px;
+}
+.client-actions {
+  height: 50px;
+  position: relative;
+}
+#portrait {
+  margin-top: -40px;
+}
+#coast #portrait .av {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font-size: 21px;
+  font-weight: 600;
+  border: 4px solid white;
+  box-shadow: 0 2px 4px #193d3010;
+}
+#coast [data-do='rebook'] {
+  color: #214f43;
+  height: 33px;
+  font-size: 13px;
+  border-radius: 9px;
+  gap: 7px;
+  padding: 0 12px;
+  margin-top: 10px;
+}
+#coast #profile-name h2 {
+  font:
+    500 26px/1.3 Literata,
+    serif;
+  letter-spacing: -0.044em;
+  overflow-wrap: anywhere;
+}
+#coast #profile-name p {
+  font-size: 12.5px;
+  margin-top: 5px;
+}
+#contact {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--faint);
+}
+#coast #contact button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 17px 1fr 17px;
+  text-align: left;
+  gap: 10px;
+  min-height: 35px;
+  height: auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 5px 0;
+  font-size: 13.5px;
+  font-weight: 460;
+  color: #47554e;
+}
+#contact span {
+  overflow-wrap: anywhere;
+}
+#contact button > svg {
+  color: #578073;
+}
+#contact button > svg:last-child {
+  width: 14px;
+  color: #77817b;
+}
+#coast #contact button:is(:hover, .copied) {
+  color: #165846;
+}
+#contact button:hover > svg:last-child {
+  color: var(--green);
+}
+.history-heading {
+  margin-top: 15px;
+  margin-bottom: 6px;
+}
+#coast .history-heading h3 {
+  margin: 0;
+  font:
+    620 15px Inter,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+#coast .history-heading button {
+  margin-right: -5px;
+}
+#coast .profile-visit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 15px;
+  gap: 10px;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: auto;
+  min-height: 66px;
+  box-shadow: none;
+  border: 0;
+  padding: 5px 0;
+  background: none;
+  text-align: left;
+  transform: none;
+}
+#coast .profile-visit:before {
+  content: '';
+  position: absolute;
+  inset: 2px -10px;
+  border-radius: 10px;
+  z-index: -1;
+}
+#coast .profile-visit:hover:before {
+  background: #f5f8f5;
+}
+#coast .profile-visit .visit-label b {
+  font-size: 13.5px;
+  font-weight: 570;
+}
+#coast .profile-visit .visit-label small {
+  font-size: 12px;
+}
+.profile-visit > svg {
+  color: #84918b;
+  width: 15px;
+  transition: transform 0.18s;
+}
+.profile-visit:hover > svg {
+  transform: translateX(2px);
+  color: var(--green);
+}
+.past-price {
+  font-size: 13px;
+  font-weight: 550;
+}
+#recent .visit-label {
+  position: relative;
+  padding-left: 19px;
+}
+#recent .visit-label:before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 5px;
+  width: 8px;
+  height: 8px;
+  background: #aebeb6;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px white;
+}
+#recent .scheduled .visit-label:before {
+  background: #358266;
+  box-shadow: 0 0 0 3px #e0f1e8;
+}
+#recent .scheduled:has(.amber) .visit-label:before {
+  background: #e99539;
+  box-shadow: 0 0 0 3px #ffedd9;
+}
+#coast #recent .profile-visit:not(:last-child):after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: calc(50% - 2px);
+  height: calc(100% - 16px);
+  width: 1px;
+  background: #e1e7e2;
+}
+#recent .profile-visit .badge {
+  font-size: 11px;
+}
+#coast dialog:has(#client-history) {
+  width: min(94vw, 565px);
+  max-height: 88vh;
+}
+#coast #client-history .identity {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--faint);
+  margin-bottom: 6px;
+}
+.history-total {
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+#coast #client-history .cost {
+  text-align: right;
+}
+#coast .copy-field {
+  display: block;
+  margin-top: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #portrait .av {
+    animation: coast-appear 0.24s ease-out;
+  }
+  #profile-name h2,
+  #recent .profile-visit {
+    animation: coast-enter 0.2s ease-out backwards;
+  }
+  #recent .profile-visit:nth-child(2) {
+    animation-delay: 0.04s;
+  }
+  #recent .profile-visit:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+}
+@media (min-width: 1001px) {
+  .directory:has(.client-row:nth-child(7)) .full-preview {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .full-preview .profile-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .full-preview #recent {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    flex: 1;
+  }
+}
+@media (max-height: 840px) {
+  #coast .directory .client-grid.labels {
+    height: 43px;
+  }
+  .profile .panorama {
+    height: 112px;
+  }
+  #contact {
+    padding: 11px 0;
+  }
+  .history-heading {
+    margin-top: 11px;
+    margin-bottom: 3px;
+  }
+  #coast #recent .profile-visit {
+    min-height: 58px;
+  }
+  .profile-body {
+    padding-bottom: 12px;
+  }
+  .client-actions {
+    height: 45px;
+  }
+  #coast #portrait .av {
+    width: 57px;
+    height: 57px;
+    font-size: 19px;
+  }
+}
+@media (max-width: 1250px) {
+  #coast .client-grid,
+  #coast button.client-row {
+    grid-template-columns: minmax(0, 1fr) 68px 84px 95px 72px;
+    gap: 8px;
+    padding-inline: 0;
+    font-size: 13px;
+  }
+  #coast .client-grid.labels button {
+    font-size: 11.5px;
+  }
+  .client-label {
+    gap: 9px;
+  }
+  #coast .client-label small {
+    font-size: 11.5px;
+  }
+  #coast #recent .profile-visit {
+    gap: 6px;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1155px), (max-width: 850px) {
+  #coast .directory .last-date,
+  #coast .client-grid.labels button[data-sort='last'] {
+    display: none;
+  }
+  #coast .client-grid,
+  #coast button.client-row {
+    grid-template-columns: minmax(0, 1fr) 68px 95px 72px;
+  }
+}
+@media (max-width: 1000px) {
+  .profile {
+    max-width: 100%;
+  }
+  .profile .panorama {
+    height: 120px;
+  }
+}
+@media (max-width: 630px) {
+  #coast .directory .client-count,
+  #coast .client-grid.labels button[data-sort='count'] {
+    display: none;
+  }
+  #coast .client-grid,
+  #coast button.client-row {
+    grid-template-columns: minmax(0, 1fr) 88px 65px;
+    gap: 6px;
+  }
+  #coast .client-label .av {
+    width: 31px;
+    height: 31px;
+  }
+  #coast .client-label b {
+    font-size: 13px;
+  }
+  #client-history .profile-visit > svg {
+    display: none;
+  }
+  #coast dialog:has(#client-history) {
+    padding: 16px;
+  }
+  #coast #client-history .identity {
+    flex-wrap: wrap;
+  }
+  .history-total {
+    margin-left: 0;
+  }
+}
+@media (max-width: 375px) {
+  #coast .directory .client-row .cost,
+  #coast .client-grid.labels button[data-sort='paid'] {
+    display: none;
+  }
+  #coast .client-grid,
+  #coast button.client-row {
+    grid-template-columns: minmax(0, 1fr) 88px;
+  }
+  #coast .manifest .filters {
+    gap: 11px;
+  }
+}
+
+#coast .client-label small.list-phone {
+  display: none;
+}
+#coast #client-history .cost small {
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+#coast #client-history .profile-visit {
+  grid-template-columns: minmax(0, 1fr) 95px 84px 15px;
+}
+@media (min-width: 1001px) and (max-width: 1110px), (max-width: 630px) {
+  #coast .client-label small.list-email {
+    display: none;
+  }
+  #coast .client-label small.list-phone {
+    display: block;
+  }
+}
+@media (max-width: 630px) {
+  #coast #client-history .profile-visit {
+    grid-template-columns: minmax(0, 1fr) 83px 66px;
+    gap: 6px;
+  }
+  #coast #client-history .profile-visit .badge {
+    font-size: 10.5px;
+    padding-inline: 5px;
+  }
+  #coast #client-history .visit-label b {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #coast #client-history .visit-label small {
+    white-space: normal;
+  }
+}
