@@ -29,7 +29,7 @@ constant, one validator branch and one renderer per UI.
 - No count or length limits on what the owner sets up (owner-only, authenticated input).
   `longText` so a long list can never be cut off by MySQL's 64 KB `text` limit.
 
-`sb_bookings.answers` (text, nullable, JSON array, in question order, unanswered optional
+`sb_bookings.answers` (longText, nullable, JSON array, in question order, unanswered optional
 questions left out):
 ```json
 [{ "id": "k3f9a2", "type": "select", "label": "Car size", "value": "Medium" }]
@@ -44,15 +44,18 @@ questions left out):
    or renaming a question never blanks or changes an old booking. Rejected storing only
    `{id: value}`: old bookings would lose their question text.
 3. **One validator, server-side, `Support\Questions`.** `normalise(array): array` cleans owner
-   definitions; `answer(array $questions, array $input): array` returns the snapshot or throws a
-   `ValidationException` keyed `answers.<id>`. Both form requests call it, so admin and visitor
-   rules cannot drift. Rejected per-request rules: two copies of the same checks.
+   definitions (called from `BookingTypeRequest::passedValidation()`); `answer(array $questions,
+   array $input, array $previous = []): array` returns the snapshot or throws a
+   `ValidationException` keyed `answers.<id>`. The form requests only sanitize `answers`; the
+   booking services call `answer()`, because they already load the service (and, on edit, the
+   stored answers). Rejected per-request rules: two copies of the same checks.
 4. **Request contract: `answers` is an object `{ "<id>": "<value>" }`.** Unknown ids are dropped,
    required missing → error, select value must be one of the options, checkbox accepts `"yes"` or
    empty, text ≤ 255, textarea ≤ 2000. Rejected an array of `{id,value}`: harder to address errors.
 5. **Admin booking form enforces the same rules as the visitor form** (user decision: consistent).
-   On Edit booking, answers prefill from the snapshot by `id`; if the service is changed, the new
-   service's questions show and matching ids keep their value.
+   On Edit booking, answers prefill from the snapshot by `id` (a booking's service cannot change).
+   An edit that sends no `answers` leaves them as they are; one that does keeps the answers to
+   questions the service no longer asks.
 6. **Type registry per layer.** PHP: `QuestionType` constants + one `switch` in `Support\Questions`.
    TS: `lib/questions.ts` exports `QUESTION_TYPES` (value + translated label), `validateAnswer`
    and `displayValue` used by both UIs; each UI has one `QuestionInput` component that switches on
@@ -72,9 +75,9 @@ questions left out):
    Reorder with up/down `IconButton`s (keyboard friendly), no drag and drop. Options are one
    `Textarea`, one per line, de-duplicated and trimmed on save. Rejected drag-and-drop and
    per-option inputs: more code and worse keyboard use for the same result.
-8. **Visitor rendering** goes under "Message (optional)" with the same `.field` styles; Short answer
-   and Paragraph reuse `Field`; Dropdown is a native `<select>` in a new `ChoiceField`; Checkbox is
-   a new `CheckField` (`<label><input type=checkbox> text</label>`, wide). Optional questions get the
+8. **Visitor rendering** goes under "Message (optional)" with the same `.field` styles, through one
+   `QuestionField` molecule: Short answer and Paragraph reuse `Field`; Dropdown is a native
+   `<select>`; Checkbox is a wide `<label class="check"><input type=checkbox> text</label>`. Optional questions get the
    same "(optional)" suffix as Message. Rejected custom dropdowns: native is accessible and fits the
    Shadow DOM without portals.
 9. **CSV: one "Answers" column** (`Label: value; Label: value`), formula-guarded by `Support\Csv`.

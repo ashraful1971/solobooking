@@ -36,6 +36,7 @@ class CreateBookingsTable extends Migration {
 				$table->string( 'phone', 30 );
 				$table->string( 'email', 254 );
 				$table->text( 'description' )->nullable();
+				$table->longText( 'answers' )->nullable();
 				$table->bigInteger( 'amount' )->default( 0 );
 				$table->bigInteger( 'paid_amount' )->default( 0 );
 				$table->char( 'currency', 3 );

@@ -15,6 +15,8 @@ export interface ApiResult< T > {
 	message?: string;
 	/** Machine-readable error code (e.g. `slot_unavailable`). */
 	code?: string;
+	/** Field-keyed messages of a 422, e.g. `answers.<id>`. */
+	errors?: Record< string, string >;
 }
 
 /** A failed read, so React Query can retry and show the error state. */
@@ -36,7 +38,13 @@ async function call< T >( path: string, init: RequestInit = {} ): Promise< ApiRe
 		} );
 		const json = await response.json().catch( () => null );
 		if ( ! response.ok ) {
-			return { ok: false, status: response.status, message: json?.message, code: json?.code };
+			return {
+				ok: false,
+				status: response.status,
+				message: json?.message,
+				code: json?.code,
+				errors: json?.errors && typeof json.errors === 'object' ? json.errors : undefined,
+			};
 		}
 		return { ok: true, status: response.status, data: json?.data, message: json?.message };
 	} catch {

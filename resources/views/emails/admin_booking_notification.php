@@ -60,6 +60,12 @@ body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 
         <span class="value"><?php echo esc_html( $amount ); ?></span>
       </div>
       <?php endif; ?>
+      <?php foreach ( (array) ( $booking->answers ?? [] ) as $answer ) : ?>
+      <div class="row">
+        <span class="label"><?php echo esc_html( $answer['label'] ); ?></span>
+        <span class="value"><?php echo nl2br( esc_html( \Techimium\SoloBooking\App\Support\Questions::display( $answer ) ) ); ?></span>
+      </div>
+      <?php endforeach; ?>
     </div>
     <p><?php esc_html_e( 'Log in to your dashboard to review and approve this booking.', 'solo-booking' ); ?></p>
   </div>

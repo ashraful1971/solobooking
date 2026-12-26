@@ -18,6 +18,7 @@ export interface CreateBookingPayload {
 	email: string;
 	phone: string;
 	description: string;
+	answers: Record< string, string >;
 	date: string;
 	start_time: string;
 	payment_status: 'paid' | 'unpaid';

@@ -10,6 +10,7 @@ const values: BookingFormValues = {
 	email: 'sam@example.com',
 	phone: '+1 202 555 0140',
 	notes: '',
+	answers: {},
 	paidInCash: false,
 	notify: true,
 };

@@ -7,6 +7,7 @@ namespace Techimium\SoloBooking\App\Hooks\Actions;
 defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Models\Booking;
+use Techimium\SoloBooking\App\Support\Questions;
 use Techimium\SoloBooking\Core\WordPress\Hook;
 
 /**
@@ -159,6 +160,13 @@ class RegisterPrivacyHooks extends Hook {
 					],
 				],
 			];
+
+			foreach ( (array) ( $booking->answers ?? [] ) as $answer ) {
+				$data[ count( $data ) - 1 ]['data'][] = [
+					'name'  => (string) $answer['label'],
+					'value' => Questions::display( $answer ),
+				];
+			}
 		}
 
 		return [
@@ -188,6 +196,7 @@ class RegisterPrivacyHooks extends Hook {
 					'email'       => '',
 					'phone'       => '',
 					'description' => '',
+					'answers'     => null,
 				]
 			);
 		}

@@ -35,6 +35,7 @@ class BookingResource extends JsonResource {
 			'phone'            => $booking->phone,
 			'email'            => $booking->email,
 			'description'      => $booking->description,
+			'answers'          => $booking->answers ?? [],
 			'amount'           => $booking->amount,
 			'paid_amount'      => $booking->paid_amount,
 			'balance_due'      => $booking->balanceDue(),

@@ -93,6 +93,21 @@ const ClientPreviewDialog = ( { onClose, onCloseAutoFocus }: ClientPreviewDialog
 											) }
 										</p>
 									) }
+									{ !! service.questions?.length && (
+										<div className="mt-2">
+											<b className="font-[560] text-ink">
+												{ __( 'Asked when booking', 'solo-booking' ) }
+											</b>
+											<ul className="m-0 mt-1 list-disc ps-5">
+												{ service.questions.map( question => (
+													<li key={ question.id } className="[overflow-wrap:anywhere]">
+														{ question.label }
+														{ ! question.required && ` ${ __( '(optional)', 'solo-booking' ) }` }
+													</li>
+												) ) }
+											</ul>
+										</div>
+									) }
 								</div>
 							) }
 						</li>

@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\DTOs\AdminBookingData;
+use Techimium\SoloBooking\App\Support\Questions;
 use Techimium\SoloBooking\Core\Http\FormRequest;
 
 /**
@@ -36,6 +37,7 @@ class StoreBookingRequest extends FormRequest {
 			'status'          => __( 'Status', 'solo-booking' ),
 			'payment_status'  => __( 'Payment status', 'solo-booking' ),
 			'notify_customer' => __( 'Notify customer', 'solo-booking' ),
+			'answers'         => __( 'Answers', 'solo-booking' ),
 		];
 	}
 
@@ -47,7 +49,10 @@ class StoreBookingRequest extends FormRequest {
 	 * @return array<string,callable>
 	 */
 	public function filters(): array {
-		return [ 'email' => [ $this, 'trimEmail' ] ];
+		return [
+			'email'   => [ $this, 'trimEmail' ],
+			'answers' => [ Questions::class, 'sanitizeAnswers' ],
+		];
 	}
 
 	/**
@@ -69,6 +74,7 @@ class StoreBookingRequest extends FormRequest {
 			'status'          => [ 'nullable', 'in:' . implode( ',', BookingStatus::ALL ) ],
 			'payment_status'  => [ 'nullable', 'in:unpaid,paid' ],
 			'notify_customer' => [ 'nullable', 'boolean' ],
+			'answers'         => [ 'nullable', 'array' ],
 		];
 	}
 

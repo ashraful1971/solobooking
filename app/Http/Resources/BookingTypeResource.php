@@ -38,6 +38,7 @@ class BookingTypeResource extends JsonResource {
 			'buffer_time'    => $bookingType->buffer_time,
 			'active'         => $bookingType->active,
 			'tile_color'     => $bookingType->tile_color,
+			'questions'      => $bookingType->questions ?? [],
 			'created_at'     => $bookingType->created_at,
 			'updated_at'     => $bookingType->updated_at,
 		];

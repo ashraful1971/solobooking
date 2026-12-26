@@ -37,7 +37,7 @@ class BookingType extends Model {
 	 * @since 1.0.0
 	 * @var string[]
 	 */
-	protected static array $fillable = [ 'name', 'description', 'price', 'duration', 'deposit_type', 'deposit_amount', 'buffer_time', 'active', 'tile_color' ];
+	protected static array $fillable = [ 'name', 'description', 'price', 'duration', 'deposit_type', 'deposit_amount', 'buffer_time', 'active', 'tile_color', 'questions' ];
 
 	/**
 	 * Sort keys the API accepts => the columns they sort by.
@@ -60,6 +60,7 @@ class BookingType extends Model {
 		'deposit_amount' => 'int',
 		'buffer_time'    => 'int',
 		'active'         => 'bool',
+		'questions'      => 'json',
 	];
 
 	/**

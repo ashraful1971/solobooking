@@ -11,6 +11,7 @@ use Techimium\SoloBooking\App\Services\Payment\PaymentSettings;
 use Techimium\SoloBooking\App\Support\BusinessProfile;
 use Techimium\SoloBooking\App\Support\Money;
 use Techimium\SoloBooking\App\Support\Pricing;
+use Techimium\SoloBooking\App\Support\Questions;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use Techimium\SoloBooking\Core\Http\FormRequest;
 use function Techimium\SoloBooking\app;
@@ -46,6 +47,7 @@ class BookingTypeRequest extends FormRequest {
 			'deposit_amount' => __( 'Deposit amount', 'solo-booking' ),
 			'buffer_time'    => __( 'Buffer time', 'solo-booking' ),
 			'active'         => __( 'Active', 'solo-booking' ),
+			'questions'      => __( 'Questions', 'solo-booking' ),
 		];
 	}
 
@@ -66,6 +68,7 @@ class BookingTypeRequest extends FormRequest {
 			'deposit_amount' => [ 'nullable', 'integer', 'min:0', 'max:' . self::MAX_CENTS ],
 			'buffer_time'    => [ 'nullable', 'integer' ],
 			'active'         => [ 'nullable', 'integer' ],
+			'questions'      => [ 'nullable', 'array' ],
 		];
 	}
 
@@ -76,9 +79,13 @@ class BookingTypeRequest extends FormRequest {
 	 * @since 1.0.0
 	 *
 	 * @return void
-	 * @throws ValidationException When the deposit is too high, or too low to charge a card.
+	 * @throws ValidationException When the deposit is too high, or too low to charge a card, or a question is incomplete.
 	 */
 	protected function passedValidation(): void {
+		if ( array_key_exists( 'questions', $this->input ) ) {
+			$this->input['questions'] = Questions::normalise( (array) $this->input['questions'] );
+		}
+
 		$type    = $this->string( 'deposit_type', DepositType::FIXED );
 		$price   = $this->integer( 'price' );
 		$deposit = $this->integer( 'deposit_amount' );

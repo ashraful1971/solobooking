@@ -23,6 +23,7 @@ const HEADER = [
 	'Payment method',
 	'Payment status',
 	'Notes',
+	'Answers',
 	'Booked at (UTC)',
 ];
 

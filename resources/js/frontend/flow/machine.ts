@@ -8,6 +8,7 @@ import type {
 	ServiceOption,
 	SlotRecord,
 } from '../types';
+import { answerKey, type AnswerValues } from '@/lib/questions';
 import { offeredMethods } from './billing';
 import type { Reconciled } from './reconcile';
 import type { SavedCheckout } from '../lib/checkout';
@@ -39,6 +40,8 @@ export interface FlowState {
 	date: string | null;
 	slot: SlotRecord | null;
 	fields: DetailsFields;
+	/** Answers to the service's questions by id; kept when the visitor goes back. */
+	answers: AnswerValues;
 	method: PaymentChoice | '';
 	errors: FieldErrors;
 	notice: string;
@@ -61,6 +64,7 @@ export type FlowEvent =
 	| { type: 'PICK_SLOT'; slot: SlotRecord; date: string }
 	| { type: 'OPEN_TIME' }
 	| { type: 'SET_FIELD'; key: FieldKey; value: string }
+	| { type: 'SET_ANSWER'; id: string; value: string }
 	| { type: 'SET_METHOD'; method: PaymentChoice }
 	| { type: 'SET_ZONE'; zone: string; date?: string }
 	| { type: 'SET_HOUR12'; hour12: boolean }
@@ -99,6 +103,7 @@ export function initialState( spec: FlowSpec ): FlowState {
 		date: null,
 		slot: null,
 		fields: emptyFields(),
+		answers: {},
 		method: '',
 		errors: {},
 		notice: '',
@@ -172,6 +177,12 @@ export function reducer( state: FlowState, event: FlowEvent ): FlowState {
 			delete errors[ event.key ];
 			delete errors.form;
 			return { ...state, fields: { ...state.fields, [ event.key ]: event.value }, errors };
+		}
+		case 'SET_ANSWER': {
+			const errors = { ...state.errors };
+			delete errors[ answerKey( event.id ) ];
+			delete errors.form;
+			return { ...state, answers: { ...state.answers, [ event.id ]: event.value }, errors };
 		}
 		case 'SET_METHOD':
 			return { ...state, method: event.method };

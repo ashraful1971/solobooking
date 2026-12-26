@@ -21,6 +21,7 @@ use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Payment\PaymentSettings;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use Techimium\SoloBooking\App\Support\BusinessProfile;
+use Techimium\SoloBooking\App\Support\Questions;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use Throwable;
 
@@ -123,6 +124,7 @@ class PublicBookingService {
 				'amount'       => $bookingType->price,
 				'currency'     => BusinessProfile::currency(),
 				'source'       => BookingSource::FORM,
+				'answers'      => Questions::answer( $bookingType->questions ?? [], $data->answers ),
 			]
 		);
 

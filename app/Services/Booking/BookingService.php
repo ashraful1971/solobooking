@@ -22,6 +22,7 @@ use Techimium\SoloBooking\App\Models\Payment;
 use Techimium\SoloBooking\App\Services\Payment\CardPayments;
 use Techimium\SoloBooking\App\Services\Schedule\SlotService;
 use Techimium\SoloBooking\App\Support\BusinessProfile;
+use Techimium\SoloBooking\App\Support\Questions;
 use Techimium\SoloBooking\Core\Exceptions\ValidationException;
 use Techimium\SoloBooking\Core\Http\Response;
 use Techimium\SoloBooking\Core\Support\Log;
@@ -100,6 +101,7 @@ class BookingService {
 				'amount'       => $bookingType->price,
 				'currency'     => $currency,
 				'source'       => BookingSource::ADMIN,
+				'answers'      => Questions::answer( $bookingType->questions ?? [], $data->answers ?? [] ),
 			]
 		);
 
@@ -170,6 +172,10 @@ class BookingService {
 		$columns       = array_merge( $data->columns(), $slot->columns() );
 		$rescheduled   = $columns['start_utc'] !== $booking->start_utc || $columns['end_utc'] !== $booking->end_utc;
 		$previousStart = $booking->start_local;
+
+		if ( $data->answers !== null ) {
+			$columns['answers'] = Questions::answer( $bookingType->questions ?? [], $data->answers, $booking->answers ?? [] );
+		}
 
 		// The unchanged slot is re-offered by the picker, so only a move is checked.
 		if ( $rescheduled ) {

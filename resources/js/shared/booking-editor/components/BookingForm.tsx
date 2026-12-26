@@ -8,11 +8,20 @@ import Switch from '@/components/atoms/Switch';
 import FormField from '@/components/molecules/FormField';
 import Notice from '@/components/molecules/Notice';
 import { depositCents, formatMoney } from '@/lib/money';
+import { ApiError } from '@/lib/api';
+import {
+	answerErrors,
+	answersPayload,
+	answerKey,
+	answerValues,
+	validateAnswers,
+} from '@/lib/questions';
 import type { Booking, BookingType } from '@/types/api';
 import { useCreateBooking, useUpdateBooking } from '../api';
 import { priceLabel } from '../lib/payment';
 import { isSlotConflict, slotTime, type SlotConflict } from '../lib/slots';
 import { validateBookingForm, type BookingFormValues } from '../lib/validation';
+import QuestionField from './QuestionField';
 import SlotPicker from './SlotPicker';
 
 export interface BookingPrefill {
@@ -56,6 +65,7 @@ function initialValues(
 			email: booking.email ?? '',
 			phone: booking.phone ?? '',
 			notes: booking.description ?? '',
+			answers: answerValues( booking.answers ),
 			paidInCash: false,
 			notify: false,
 		};
@@ -70,6 +80,7 @@ function initialValues(
 		email: prefill?.email ?? '',
 		phone: prefill?.phone ?? '',
 		notes: '',
+		answers: {},
 		paidInCash: false,
 		notify: true,
 	};
@@ -91,6 +102,7 @@ const BookingForm = ( {
 	const [ submitted, setSubmitted ] = useState( false );
 	const [ conflict, setConflict ] = useState< SlotConflict | null >( null );
 	const [ saveError, setSaveError ] = useState( '' );
+	const [ serverAnswerErrors, setServerAnswerErrors ] = useState< Record< string, string > >( {} );
 	const create = useCreateBooking();
 	const update = useUpdateBooking();
 	const saving = create.isPending || update.isPending;
@@ -98,6 +110,8 @@ const BookingForm = ( {
 	const service = services.find( item => item.id === values.bookingTypeId );
 	const deposit = booking ? 0 : depositOf( service );
 	const errors = validateBookingForm( values );
+	const questions = service?.questions ?? [];
+	const localAnswerErrors = validateAnswers( questions, values.answers );
 	const shown = ( field: Field ) => ( submitted || touched[ field ] ? errors[ field ] : undefined );
 	const ownStart =
 		booking && values.date === booking.start_local.slice( 0, 10 )
@@ -122,7 +136,12 @@ const BookingForm = ( {
 	const submit = ( event: FormEvent ) => {
 		event.preventDefault();
 		setSubmitted( true );
-		if ( Object.keys( errors ).length > 0 || ! values.time || saving ) {
+		if (
+			Object.keys( errors ).length > 0 ||
+			Object.keys( localAnswerErrors ).length > 0 ||
+			! values.time ||
+			saving
+		) {
 			return;
 		}
 		setSaveError( '' );
@@ -132,6 +151,7 @@ const BookingForm = ( {
 			email: values.email.trim(),
 			phone: values.phone.trim(),
 			description: values.notes.trim(),
+			answers: answersPayload( questions, values.answers ),
 			date: values.date,
 			start_time: values.time,
 		};
@@ -143,7 +163,12 @@ const BookingForm = ( {
 					setValues( current => ( { ...current, time: null } ) );
 					return;
 				}
-				setSaveError( error.message );
+				const fromServer = error instanceof ApiError ? answerErrors( error.errors ) : undefined;
+				const shownHere = questions.some( question => fromServer?.[ answerKey( question.id ) ] );
+				setServerAnswerErrors( shownHere && fromServer ? fromServer : {} );
+				if ( ! shownHere ) {
+					setSaveError( error.message );
+				}
 			},
 		};
 		if ( booking ) {
@@ -261,6 +286,24 @@ const BookingForm = ( {
 					className="min-h-[58px]"
 				/>
 			</FormField>
+			{ questions.map( question => (
+				<QuestionField
+					key={ question.id }
+					question={ question }
+					value={ values.answers[ question.id ] ?? '' }
+					error={
+						( submitted ? localAnswerErrors[ answerKey( question.id ) ] : undefined ) ??
+						serverAnswerErrors[ answerKey( question.id ) ]
+					}
+					onChange={ value => {
+						setServerAnswerErrors( current => ( {
+							...current,
+							[ answerKey( question.id ) ]: '',
+						} ) );
+						patch( { answers: { ...values.answers, [ question.id ]: value } } );
+					} }
+				/>
+			) ) }
 			{ deposit > 0 && (
 				<FormField
 					label={ sprintf(

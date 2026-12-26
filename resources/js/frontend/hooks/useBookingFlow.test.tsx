@@ -168,6 +168,79 @@ describe( 'useBookingFlow', () => {
 		expect( flow().state.errors.form ).toBeUndefined();
 	} );
 
+	it( 'sends only the chosen service answers and checks required questions first', async () => {
+		client.getServices.mockResolvedValue( [
+			{
+				id: 1,
+				name: 'Wash',
+				price: 0,
+				duration: 60,
+				questions: [
+					{ id: 'carsize1', type: 'select', label: 'Car', required: true, options: [ 'S' ] },
+				],
+			},
+			{ id: 2, name: 'Call', price: 0, duration: 30 },
+		] );
+		client.submitBooking.mockResolvedValue( booked() );
+		const flow = await mountFlow();
+		let invalid;
+		await act( async () => {
+			invalid = await flow().submit();
+		} );
+		expect( invalid ).toBe( 'answers.carsize1' );
+		expect( client.submitBooking ).not.toHaveBeenCalled();
+
+		await act( async () => {
+			flow().dispatch( { type: 'SET_ANSWER', id: 'carsize1', value: 'S' } );
+			flow().dispatch( { type: 'SET_ANSWER', id: 'gone1234', value: 'x' } );
+		} );
+		await act( async () => {
+			await flow().submit();
+		} );
+		expect( client.submitBooking ).toHaveBeenCalledWith(
+			expect.objectContaining( { answers: { carsize1: 'S' } } ),
+		);
+	} );
+
+	it( 'shows a server answer error on its question, or as a message when the form lacks it', async () => {
+		client.getServices.mockResolvedValue( [
+			{
+				id: 1,
+				name: 'Wash',
+				price: 0,
+				duration: 60,
+				questions: [
+					{ id: 'plate123', type: 'text', label: 'Plate', required: false, options: [] },
+				],
+			},
+			{ id: 2, name: 'Call', price: 0, duration: 30 },
+		] );
+		client.submitBooking.mockResolvedValueOnce( {
+			ok: false,
+			status: 422,
+			message: 'Use at most 255 characters.',
+			errors: { 'answers.plate123': 'Use at most 255 characters.' },
+		} );
+		const flow = await mountFlow();
+		let invalid;
+		await act( async () => {
+			invalid = await flow().submit();
+		} );
+		expect( invalid ).toBe( 'answers.plate123' );
+		expect( flow().state.errors[ 'answers.plate123' ] ).toBe( 'Use at most 255 characters.' );
+
+		client.submitBooking.mockResolvedValueOnce( {
+			ok: false,
+			status: 422,
+			message: 'This field is required.',
+			errors: { 'answers.new12345': 'This field is required.' },
+		} );
+		await act( async () => {
+			await flow().submit();
+		} );
+		expect( flow().state.errors.form ).toBe( 'This field is required.' );
+	} );
+
 	it( 'reconciles a card payment before showing success', async () => {
 		client.submitBooking.mockResolvedValue(
 			booked( { client_secret: 'pi_secret', status: 'pending' } ),

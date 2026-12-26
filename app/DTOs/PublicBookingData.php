@@ -78,6 +78,14 @@ final class PublicBookingData {
 	public ?string $customerTimezone;
 
 	/**
+	 * Answers to the service's questions, keyed by question id.
+	 *
+	 * @since 1.0.0
+	 * @var array<string,string>
+	 */
+	public array $answers;
+
+	/**
 	 * Create an instance from validated input.
 	 *
 	 * @since 1.0.0
@@ -96,6 +104,7 @@ final class PublicBookingData {
 		$dto->startTime        = $data['start_time'];
 		$dto->paymentMethod    = ( $data['payment_method'] ?? '' ) ?: null;
 		$dto->customerTimezone = ( $data['customer_tz'] ?? '' ) ?: null;
+		$dto->answers          = (array) ( $data['answers'] ?? [] );
 
 		return $dto;
 	}
