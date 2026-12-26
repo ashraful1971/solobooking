@@ -4,7 +4,7 @@ Owners need to know more than a name, email and phone before an appointment ("Wh
 that is the free-text Message, so owners chase clients by email or phone.
 
 ## What Changes
-- Each service gets an ordered list of **questions** (up to 10), edited in the existing Edit service
+- Each service gets an ordered list of **questions** (no set maximum), edited in the existing Edit service
   dialog. Four types: **Short answer**, **Paragraph**, **Dropdown** (owner-listed options) and
   **Checkbox** (one yes/no tick). Each question can be required.
 - The visitor form's "Your details" step shows the chosen service's questions under Message, in all
@@ -15,6 +15,7 @@ that is the free-text Message, so owners chase clients by email or phone.
   booking as a snapshot (question label + answer), like `service_name` already is.
 - Answers are shown in the booking details panel, the owner's new-booking email, the bookings CSV
   (one "Answers" column), the client preview dialog, and the WordPress personal-data export/eraser.
+- Only visitor answers have length caps; what the owner sets up has no count or length limit.
 - Question types live in one place per layer (PHP `QuestionType` constants, TS `lib/questions.ts`)
   so a fifth type is a small, local addition.
 - Migrations: the unreleased `CreateBookingTypesTable` and `CreateBookingsTable` are edited in
@@ -37,7 +38,7 @@ that is the free-text Message, so owners chase clients by email or phone.
 - `customer-booking-form`: the Details step shows the service's questions.
 
 ## Impact
-- **PHP**: `CreateBookingTypesTable` (`questions` text, nullable), `CreateBookingsTable` (`answers`
+- **PHP**: `CreateBookingTypesTable` (`questions` longText, nullable), `CreateBookingsTable` (`answers`
   text, nullable); `Constants\QuestionType`; `Support\Questions` (normalise definitions, validate
   answers, build the snapshot); `BookingType` / `Booking` fillable + JSON handling;
   `BookingTypeRequest`, `PublicBookingRequest`, `StoreBookingRequest`; `BookingTypeResource`, the

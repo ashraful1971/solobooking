@@ -5,9 +5,9 @@ answers as a fact of that booking, shown wherever the owner reads it.
 ## ADDED Requirements
 
 ### Requirement: Services hold an ordered list of questions
-A service SHALL hold up to 10 questions, each with a stable id, a type (`text` Short answer,
-`textarea` Paragraph, `select` Dropdown, `checkbox` Checkbox), a label of 1–150 characters and a
-required flag; a Dropdown SHALL have 1–20 unique options of 1–100 characters. The server SHALL
+A service SHALL hold any number of questions, each with a stable id, a type (`text` Short answer,
+`textarea` Paragraph, `select` Dropdown, `checkbox` Checkbox), a non-empty label and a required
+flag; a Dropdown SHALL have at least one option, with blank and duplicate options removed. The server SHALL
 assign ids to new questions and keep existing ids on save.
 
 #### Scenario: Questions are saved in order with ids
@@ -19,7 +19,7 @@ assign ids to new questions and keep existing ids on save.
 - **THEN** the renamed question keeps its id
 
 #### Scenario: Invalid definitions are refused
-- **WHEN** a save has 11 questions, an empty label, an unknown type or a Dropdown without options
+- **WHEN** a save has an empty label, an unknown type or a Dropdown without options
 - **THEN** the save is refused with a field error and the stored service is unchanged
 
 ### Requirement: The public service list exposes only what the form needs
@@ -89,7 +89,7 @@ them with the rest of the booking's personal fields.
 
 ### Requirement: Admin booking form asks the same questions
 The admin New booking and Edit booking form SHALL show the selected service's questions with the
-same types, required rules and limits as the visitor form, prefill stored answers by id on edit, and
+same types, required rules and answer caps as the visitor form, prefill stored answers by id on edit, and
 keep values for matching ids when the service is changed.
 
 #### Scenario: Required question in New booking

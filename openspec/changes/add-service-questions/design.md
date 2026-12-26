@@ -17,7 +17,7 @@ constant, one validator branch and one renderer per UI.
 **Non-Goals:** see proposal (shared sets, conditional logic, uploads, customer-facing display).
 
 ## Data shape
-`sb_booking_types.questions` (text, nullable, JSON array, max 10):
+`sb_booking_types.questions` (longText, nullable, JSON array, no maximum count):
 ```json
 [{ "id": "k3f9a2", "type": "select", "label": "Car size", "required": true,
    "options": ["Small", "Medium", "Large"] }]
@@ -25,7 +25,9 @@ constant, one validator branch and one renderer per UI.
 - `type` ∈ `text | textarea | select | checkbox` (`Constants\QuestionType::ALL`).
 - `id`: 6–12 chars `[a-z0-9]`, assigned by the server when missing, kept on edit, so answers stay
   matched when a label is reworded or questions are reordered.
-- `label` 1–150 chars; `options` only for `select`: 1–20 unique, each 1–100 chars.
+- `label` must not be empty; `options` only for `select`: at least one, non-empty, unique.
+- No count or length limits on what the owner sets up (owner-only, authenticated input).
+  `longText` so a long list can never be cut off by MySQL's 64 KB `text` limit.
 
 `sb_bookings.answers` (text, nullable, JSON array, in question order, unanswered optional
 questions left out):
@@ -65,7 +67,7 @@ questions left out):
    │ [ Small\nMedium\nLarge                    ]    │
    │ Required (switch)            ↑  ↓  🗑           │
    └───────────────────────────────────────────────┘
-   [ + Add question ]   (hidden at 10)
+   [ + Add question ]
    ```
    Reorder with up/down `IconButton`s (keyboard friendly), no drag and drop. Options are one
    `Textarea`, one per line, de-duplicated and trimmed on save. Rejected drag-and-drop and
@@ -92,7 +94,11 @@ questions left out):
 - A service edited while a visitor is on the details step: the server validates against current
   questions; a new required question returns a field error the form shows like any other → the
   visitor reloads questions via the existing services query refetch on error.
-- Dialog length grows with 10 questions → the dialog already scrolls; cards are compact.
+- No owner-side limits: a very long question list makes the dialog and the details step long →
+  owner's choice; the dialog already scrolls and cards are compact.
+10. **Caps only on visitor input.** Answers are public input stored per booking and sent by email,
+   so they keep caps (255 / 2000). Owner definitions are authenticated and have none (user
+   decision). Rejected owner caps (10 questions, 150-char labels, 20 options): arbitrary.
 
 ## Known deviations from V8
 - The "Questions for clients" section in the service dialog, the question inputs on the visitor

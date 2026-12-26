@@ -20,7 +20,7 @@ icon buttons, and an "Options, one per line" textarea for Dropdown only.
 
 #### Scenario: Add question
 - **WHEN** the owner clicks Add question
-- **THEN** an empty Short answer card is added and its label is focused, and the button is hidden once there are 10 questions
+- **THEN** an empty Short answer card is added and its label is focused
 
 #### Scenario: Add a dropdown question
 - **WHEN** the owner clicks Add question, types "Car size", picks Dropdown and enters three lines
