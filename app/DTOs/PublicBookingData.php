@@ -46,6 +46,14 @@ final class PublicBookingData {
 	public string $email;
 
 	/**
+	 * Visitor's message to the owner; empty when none.
+	 *
+	 * @since 1.0.0
+	 * @var string
+	 */
+	public string $description;
+
+	/**
 	 * Business-local date, Y-m-d.
 	 *
 	 * @since 1.0.0
@@ -100,6 +108,7 @@ final class PublicBookingData {
 		$dto->name             = (string) $data['name'];
 		$dto->phone            = (string) $data['phone'];
 		$dto->email            = $data['email'];
+		$dto->description      = (string) ( $data['description'] ?? '' );
 		$dto->date             = $data['date'];
 		$dto->startTime        = $data['start_time'];
 		$dto->paymentMethod    = ( $data['payment_method'] ?? '' ) ?: null;
@@ -122,6 +131,7 @@ final class PublicBookingData {
 			'name'            => $this->name,
 			'phone'           => $this->phone,
 			'email'           => $this->email,
+			'description'     => $this->description,
 			'customer_tz'     => $this->customerTimezone,
 		];
 	}

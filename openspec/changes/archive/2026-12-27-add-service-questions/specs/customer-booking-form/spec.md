@@ -14,6 +14,10 @@ is edited, and keep every value when the visitor goes back to change the service
 - **WHEN** the visitor types "sam@" and leaves the email field
 - **THEN** "Enter a valid email." is shown for that field
 
+#### Scenario: The message reaches the owner
+- **WHEN** the visitor writes "Gate code 4512" in Message and books
+- **THEN** the owner's booking details show "Gate code 4512"
+
 ## ADDED Requirements
 
 ### Requirement: Service questions on the details step

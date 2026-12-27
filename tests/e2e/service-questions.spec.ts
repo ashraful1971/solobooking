@@ -68,6 +68,7 @@ test( 'the owner adds questions, a visitor answers them and the owner reads the 
 	await form.locator( '.hours > .slots button.time' ).first().click();
 	await expect( form.getByLabel( 'Car size' ) ).toBeVisible();
 	await fillDetails( customer, { name: 'Question Visitor', phone: '5550111', email } );
+	await form.getByLabel( /^Message/ ).fill( 'Gate code 4512' );
 
 	await submit( customer );
 	await expect( form.getByText( 'This field is required.' ) ).toBeVisible();
@@ -87,6 +88,7 @@ test( 'the owner adds questions, a visitor answers them and the owner reads the 
 	await expect( details ).toContainText( 'Car size' );
 	await expect( details ).toContainText( 'Medium' );
 	await expect( details ).toContainText( 'Roof box' );
+	await expect( details ).toContainText( 'Gate code 4512' );
 } );
 
 for ( const design of [ 'coast', 'bloom', 'tempo' ] as Design[] ) {
