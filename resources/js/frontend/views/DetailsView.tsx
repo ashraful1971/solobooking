@@ -10,6 +10,8 @@ import Field from '../components/molecules/Field';
 import Heading from '../components/molecules/Heading';
 import InfoNotice from '../components/molecules/InfoNotice';
 import PaymentChoice from '../components/molecules/PaymentChoice';
+import QuestionField from '../components/molecules/QuestionField';
+import { answerKey } from '@/lib/questions';
 
 export default function DetailsView( { flow }: { flow: BookingFlow } ) {
 	const { state, service, methods, dispatch } = flow;
@@ -25,7 +27,7 @@ export default function DetailsView( { flow }: { flow: BookingFlow } ) {
 		event.preventDefault();
 		const invalid = await flow.submit();
 		if ( invalid ) {
-			form.current?.querySelector< HTMLInputElement >( `[name="${ invalid }"]` )?.focus();
+			form.current?.querySelector< HTMLElement >( `[name="${ invalid }"]` )?.focus();
 		}
 	};
 
@@ -99,6 +101,15 @@ export default function DetailsView( { flow }: { flow: BookingFlow } ) {
 						value={ fields.description }
 						onValue={ set( 'description' ) }
 					/>
+					{ ( service.questions ?? [] ).map( question => (
+						<QuestionField
+							key={ question.id }
+							question={ question }
+							value={ state.answers[ question.id ] ?? '' }
+							error={ errors[ answerKey( question.id ) ] }
+							onValue={ value => dispatch( { type: 'SET_ANSWER', id: question.id, value } ) }
+						/>
+					) ) }
 				</div>
 				<PaymentChoice
 					methods={ methods }

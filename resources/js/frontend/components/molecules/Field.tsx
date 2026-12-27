@@ -33,6 +33,7 @@ export default function Field( {
 					maxLength={ rest.maxLength }
 					value={ value }
 					onChange={ event => onValue( event.target.value ) }
+					{ ...described }
 				/>
 			) : (
 				<input

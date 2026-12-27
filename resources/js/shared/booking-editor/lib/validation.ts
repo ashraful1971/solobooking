@@ -8,6 +8,8 @@ export interface BookingFormValues {
 	email: string;
 	phone: string;
 	notes: string;
+	/** Answers to the service's questions, by question id. */
+	answers: Record< string, string >;
 	paidInCash: boolean;
 	notify: boolean;
 }

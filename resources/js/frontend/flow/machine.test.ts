@@ -128,6 +128,23 @@ describe( 'details and submission', () => {
 			loaded(),
 		);
 
+	it( 'keeps answers across a change of time and clears an answer error when it is edited', () => {
+		const edited = run(
+			[
+				{ type: 'SET_ANSWER', id: 'carsize1', value: 'Small' },
+				{ type: 'INVALID', errors: { 'answers.carsize1': 'x', 'answers.notes123': 'y' } },
+				{ type: 'SET_ANSWER', id: 'notes123', value: 'Hi' },
+			],
+			details(),
+		);
+		expect( edited.errors ).toEqual( { 'answers.carsize1': 'x' } );
+		const back = run(
+			[ { type: 'OPEN_TIME' }, { type: 'PICK_SLOT', slot, date: '2026-12-16' } ],
+			edited,
+		);
+		expect( back.answers ).toEqual( { carsize1: 'Small', notes123: 'Hi' } );
+	} );
+
 	it( 'clears a field error when it is edited', () => {
 		const state = run(
 			[

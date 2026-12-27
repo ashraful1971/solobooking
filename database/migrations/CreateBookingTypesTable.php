@@ -39,6 +39,7 @@ class CreateBookingTypesTable extends Migration {
 				$table->unsignedInteger( 'buffer_time' )->default( 0 );
 				$table->boolean( 'active' )->default( true );
 				$table->string( 'tile_color', 16 )->nullable();
+				$table->longText( 'questions' )->nullable();
 				$table->timestamps();
 			}
 		);

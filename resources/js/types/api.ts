@@ -1,5 +1,25 @@
 export type DepositType = 'fixed' | 'percent' | '';
 
+export type QuestionType = 'text' | 'textarea' | 'select' | 'checkbox';
+
+/** A question a service asks when it is booked. */
+export interface Question {
+	id: string;
+	type: QuestionType;
+	label: string;
+	required: boolean;
+	/** Dropdown only. */
+	options: string[];
+}
+
+/** A booking's answer, with the question as it was asked. A ticked checkbox is `yes`. */
+export interface Answer {
+	id: string;
+	type: QuestionType;
+	label: string;
+	value: string;
+}
+
 export interface BookingType {
 	id: number;
 	name: string;
@@ -11,6 +31,7 @@ export interface BookingType {
 	deposit_amount?: number | null;
 	active?: boolean;
 	tile_color?: string | null;
+	questions?: Question[];
 	bookings_count?: number;
 }
 
@@ -64,6 +85,7 @@ export interface Booking {
 	currency: string;
 	status: BookingStatus;
 	description?: string | null;
+	answers?: Answer[];
 	/** The payment made with the booking. */
 	payment?: BookingPayment | null;
 	/** From here on: absent in the copy a list shows before the booking itself has loaded. */

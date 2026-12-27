@@ -66,6 +66,7 @@ class Booking extends Model {
 		'phone',
 		'email',
 		'description',
+		'answers',
 		'amount',
 		'paid_amount',
 		'currency',
@@ -129,6 +130,7 @@ class Booking extends Model {
 		'booking_type_id' => 'int',
 		'amount'          => 'int',
 		'paid_amount'     => 'int',
+		'answers'         => 'json',
 	];
 
 	/**

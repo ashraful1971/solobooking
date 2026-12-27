@@ -27,6 +27,8 @@ import {
 	type EditorMode,
 } from '../lib/draft';
 import { durationLabel } from '../lib/pricing';
+import { hasQuestionErrors } from '../lib/questions';
+import QuestionsEditor from './QuestionsEditor';
 
 export interface EditorState {
 	mode: EditorMode;
@@ -60,6 +62,7 @@ const ServiceEditorDialog = ( {
 	const [ touched, setTouched ] = useState( false );
 	const [ priceTouched, setPriceTouched ] = useState( false );
 	const [ depositTouched, setDepositTouched ] = useState( false );
+	const [ submitted, setSubmitted ] = useState( false );
 	const [ serverError, setServerError ] = useState( '' );
 	const save = useSaveBookingType();
 
@@ -77,7 +80,8 @@ const ServiceEditorDialog = ( {
 		setTouched( true );
 		setDepositTouched( true );
 		setPriceTouched( true );
-		if ( nameMissing || errors.price || errors.deposit ) {
+		setSubmitted( true );
+		if ( nameMissing || errors.price || errors.deposit || hasQuestionErrors( draft.questions ) ) {
 			return;
 		}
 		setServerError( '' );
@@ -244,6 +248,11 @@ const ServiceEditorDialog = ( {
 							) }` }
 					</span>
 				</p>
+				<QuestionsEditor
+					questions={ draft.questions }
+					showErrors={ submitted }
+					onChange={ questions => patch( { questions } ) }
+				/>
 				<div className="flex items-center justify-between gap-3">
 					<div>
 						<label htmlFor="service-active" className="block cursor-pointer text-ui font-[530]">

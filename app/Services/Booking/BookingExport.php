@@ -10,6 +10,7 @@ use Techimium\SoloBooking\App\Constants\BookingStatus;
 use Techimium\SoloBooking\App\DTOs\BookingFilters;
 use Techimium\SoloBooking\App\Models\Booking;
 use Techimium\SoloBooking\App\Support\Money;
+use Techimium\SoloBooking\App\Support\Questions;
 use Techimium\SoloBooking\Core\Support\Csv;
 
 /**
@@ -84,6 +85,7 @@ class BookingExport {
 			$payment ? $payment->method : '',
 			$payment ? $payment->status : '',
 			$booking->description,
+			Questions::summary( $booking->answers ),
 			$booking->created_at,
 		];
 	}
@@ -113,6 +115,7 @@ class BookingExport {
 			__( 'Payment method', 'solo-booking' ),
 			__( 'Payment status', 'solo-booking' ),
 			__( 'Notes', 'solo-booking' ),
+			__( 'Answers', 'solo-booking' ),
 			__( 'Booked at (UTC)', 'solo-booking' ),
 		];
 	}

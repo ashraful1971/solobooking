@@ -126,6 +126,7 @@ describe( 'draftToPayload', () => {
 			deposit_type: 'percent',
 			deposit_amount: 25,
 			active: 1,
+			questions: [],
 		} );
 		expect(
 			draftToPayload(
@@ -168,8 +169,22 @@ describe( 'recordToPayload', () => {
 				'duration',
 				'name',
 				'price',
+				'questions',
 			].sort(),
 		);
+	} );
+
+	it( 'keeps the questions, so the Active switch never drops them', () => {
+		const question = {
+			id: 'carsize1',
+			type: 'select' as const,
+			label: 'Car size',
+			required: true,
+			options: [ 'Small', 'Large' ],
+		};
+		expect( recordToPayload( { ...record, questions: [ question ] }, true ).questions ).toEqual( [
+			question,
+		] );
 	} );
 } );
 

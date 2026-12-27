@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Techimium\SoloBooking\App\Constants\PaymentMethod;
 use Techimium\SoloBooking\App\DTOs\PublicBookingData;
+use Techimium\SoloBooking\App\Support\Questions;
 use Techimium\SoloBooking\Core\Http\FormRequest;
 
 /**
@@ -30,10 +31,12 @@ class PublicBookingRequest extends FormRequest {
 			'name'            => __( 'Name', 'solo-booking' ),
 			'phone'           => __( 'Phone', 'solo-booking' ),
 			'email'           => __( 'Email', 'solo-booking' ),
+			'description'     => __( 'Message', 'solo-booking' ),
 			'date'            => __( 'Date', 'solo-booking' ),
 			'start_time'      => __( 'Time', 'solo-booking' ),
 			'payment_method'  => __( 'Payment method', 'solo-booking' ),
 			'customer_tz'     => __( 'Time zone', 'solo-booking' ),
+			'answers'         => __( 'Answers', 'solo-booking' ),
 		];
 	}
 
@@ -45,7 +48,10 @@ class PublicBookingRequest extends FormRequest {
 	 * @return array<string,callable>
 	 */
 	public function filters(): array {
-		return [ 'email' => [ $this, 'trimEmail' ] ];
+		return [
+			'email'   => [ $this, 'trimEmail' ],
+			'answers' => [ Questions::class, 'sanitizeAnswers' ],
+		];
 	}
 
 	/**
@@ -61,10 +67,12 @@ class PublicBookingRequest extends FormRequest {
 			'name'            => [ 'required', 'max:150' ],
 			'phone'           => [ 'required', 'max:30' ],
 			'email'           => [ 'required', 'email', 'max:254' ],
+			'description'     => [ 'nullable', 'max:2000' ],
 			'date'            => [ 'required', 'date' ],
 			'start_time'      => [ 'required', 'time_range' ],
 			'payment_method'  => [ 'nullable', 'in:' . PaymentMethod::STRIPE . ',' . PaymentMethod::CASH ],
 			'customer_tz'     => [ 'nullable', 'timezone' ],
+			'answers'         => [ 'nullable', 'array' ],
 		];
 	}
 

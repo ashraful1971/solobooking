@@ -76,11 +76,11 @@ class BookingExportTest extends IntegrationTestCase {
 
 		$this->assertSame( 'solo-booking-bookings-' . gmdate( 'Y-m-d' ) . '.csv', $result['filename'] );
 		$this->assertCount( 2, $result['lines'] );
-		$this->assertCount( 17, str_getcsv( $result['lines'][0] ) );
+		$this->assertCount( 18, str_getcsv( $result['lines'][0] ) );
 		$row = str_getcsv( $result['lines'][1] );
 		$this->assertSame(
-			[ (string) $booking->id, 'Consultation', 'Ada Lovelace', 'ada@example.com', '555', '2030-05-06', '09:00', '10:00', 'Europe/Berlin', 'Confirmed', 'USD', '49.00', '20.00', 'stripe', 'completed', 'First visit' ],
-			array_slice( $row, 0, 16 )
+			[ (string) $booking->id, 'Consultation', 'Ada Lovelace', 'ada@example.com', '555', '2030-05-06', '09:00', '10:00', 'Europe/Berlin', 'Confirmed', 'USD', '49.00', '20.00', 'stripe', 'completed', 'First visit', '' ],
+			array_slice( $row, 0, 17 )
 		);
 	}
 

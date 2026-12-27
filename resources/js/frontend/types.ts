@@ -1,3 +1,5 @@
+import type { Question } from '@/types/api';
+
 export interface ServiceOption {
 	id: number | string;
 	name: string;
@@ -7,6 +9,7 @@ export interface ServiceOption {
 	deposit_type?: string;
 	deposit_amount?: number;
 	tile_color?: string | null;
+	questions?: Question[];
 	/** Only on a stored booking, which keeps the currency it was made in. */
 	currency?: string;
 }
@@ -21,6 +24,7 @@ export interface BookingRequest {
 	phone: string;
 	email: string;
 	description: string;
+	answers: Record< string, string >;
 	payment_method: PaymentChoice | '';
 	customer_tz: string;
 }
@@ -73,7 +77,10 @@ export interface DetailsFields {
 
 export type FieldKey = keyof DetailsFields;
 
-export type FieldErrors = Partial< Record< FieldKey | 'form', string > >;
+/** A field the visitor fills in: a detail, or a question's answer (`answers.<id>`). */
+export type InputKey = FieldKey | `answers.${ string }`;
+
+export type FieldErrors = Partial< Record< InputKey | 'form', string > >;
 
 export function getConfig(): Window[ 'soloBooking' ] {
 	return window.soloBooking ?? ( {} as Window[ 'soloBooking' ] );

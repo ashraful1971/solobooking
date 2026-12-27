@@ -3,6 +3,7 @@ import Avatar from '@/components/atoms/Avatar';
 import Button from '@/components/atoms/Button';
 import StatusBadge from '@/components/molecules/StatusBadge';
 import { formatMoney } from '@/lib/money';
+import { displayValue } from '@/lib/questions';
 import type { Booking } from '@/types/api';
 import {
 	bookedLabel,
@@ -74,6 +75,21 @@ const BookingDetails = ( { booking, onAction }: BookingDetailsProps ) => {
 				{ booked && <Row term={ __( 'Booked', 'solo-booking' ) }>{ booked }</Row> }
 				{ cancelled && <Row term={ __( 'Cancelled', 'solo-booking' ) }>{ cancelled }</Row> }
 			</dl>
+			{ !! booking.answers?.length && (
+				<div className="border-t border-line py-[15px] [overflow-wrap:anywhere]">
+					<b className="font-[600]">{ __( 'Answers', 'solo-booking' ) }</b>
+					<dl className="m-0 mt-[10px] grid gap-[10px]">
+						{ booking.answers.map( answer => (
+							<div key={ answer.id }>
+								<dt className="text-small text-muted">{ answer.label }</dt>
+								<dd className="m-0 mt-[2px] whitespace-pre-line font-[530] text-ink">
+									{ displayValue( answer ) }
+								</dd>
+							</div>
+						) ) }
+					</dl>
+				</div>
+			) }
 			{ booking.description && (
 				<div className="border-t border-line py-[15px] [overflow-wrap:anywhere]">
 					<b className="font-[600]">{ __( 'Notes', 'solo-booking' ) }</b>

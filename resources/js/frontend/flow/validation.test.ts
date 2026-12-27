@@ -24,4 +24,19 @@ describe( 'validateDetails', () => {
 			validateDetails( { name: 'A', email: 'a@b.co', phone: '1', description: '' } ),
 		).toEqual( {} );
 	} );
+
+	it( 'checks the service questions after the details, in their order', () => {
+		const questions = [
+			{ id: 'carsize1', type: 'select' as const, label: 'Car', required: true, options: [ 'S' ] },
+			{ id: 'agree123', type: 'checkbox' as const, label: 'Ok', required: true, options: [] },
+		];
+		const fields = { name: 'A', email: 'a@b.co', phone: '1', description: '' };
+		const errors = validateDetails( fields, questions, {} );
+		expect( Object.keys( errors ) ).toEqual( [ 'answers.carsize1', 'answers.agree123' ] );
+		expect( firstInvalid( errors, questions ) ).toBe( 'answers.carsize1' );
+		expect( firstInvalid( { ...errors, phone: 'x' }, questions ) ).toBe( 'phone' );
+		expect( validateDetails( fields, questions, { carsize1: 'S', agree123: 'yes' } ) ).toEqual(
+			{},
+		);
+	} );
 } );

@@ -1,7 +1,8 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { centsToDecimal, depositCents, parseMoneyInput } from '@/lib/money';
-import type { BookingType } from '@/types/api';
+import type { BookingType, Question } from '@/types/api';
 import { effectiveBuffer } from './pricing';
+import { type QuestionDraft, questionsToPayload, toQuestionDrafts } from './questions';
 
 export type EditorMode = 'new' | 'edit' | 'duplicate';
 export type DepositKind = '' | 'percent' | 'fixed';
@@ -21,6 +22,7 @@ export interface Draft {
 	depositKind: DepositKind;
 	depositText: string;
 	active: boolean;
+	questions: QuestionDraft[];
 }
 
 export interface ServicePayload {
@@ -32,6 +34,7 @@ export interface ServicePayload {
 	deposit_type: 'fixed' | 'percent';
 	deposit_amount: number;
 	active: number;
+	questions: Question[];
 }
 
 export interface DraftErrors {
@@ -66,6 +69,7 @@ export const toDraft = ( record: BookingType | null, mode: EditorMode ): Draft =
 			depositKind: '',
 			depositText: '',
 			active: true,
+			questions: [],
 		};
 	}
 	const amount = record.deposit_amount ?? 0;
@@ -80,6 +84,7 @@ export const toDraft = ( record: BookingType | null, mode: EditorMode ): Draft =
 		depositKind: kind,
 		depositText: depositText( kind, amount ),
 		active: mode === 'duplicate' ? false : record.active ?? true,
+		questions: toQuestionDrafts( record.questions ),
 	};
 };
 
@@ -137,6 +142,7 @@ export const draftToPayload = ( draft: Draft ): ServicePayload => {
 		deposit_type: kind === 'percent' ? 'percent' : 'fixed',
 		deposit_amount: amount,
 		active: Number( draft.active ),
+		questions: questionsToPayload( draft.questions ),
 	};
 };
 

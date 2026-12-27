@@ -54,6 +54,14 @@ final class AdminBookingData {
 	public ?string $description;
 
 	/**
+	 * Answers to the service's questions, keyed by question id, or null to leave them as they are.
+	 *
+	 * @since 1.0.0
+	 * @var array<string,string>|null
+	 */
+	public ?array $answers;
+
+	/**
 	 * Business-local date, Y-m-d.
 	 *
 	 * @since 1.0.0
@@ -114,6 +122,7 @@ final class AdminBookingData {
 		$dto->status         = ( $data['status'] ?? '' ) ?: null;
 		$dto->paid           = ( $data['payment_status'] ?? '' ) === 'paid';
 		$dto->notifyCustomer = filter_var( $data['notify_customer'] ?? false, FILTER_VALIDATE_BOOLEAN );
+		$dto->answers        = isset( $data['answers'] ) ? (array) $data['answers'] : null;
 
 		return $dto;
 	}

@@ -10,7 +10,8 @@ import { groupByLocalDate, remapDate } from '../flow/slots';
 import { firstInvalid, validateDetails } from '../flow/validation';
 import { clearCheckout, loadCheckout, saveCheckout } from '../lib/checkout';
 import { customerTimeZone } from '../lib/timezone';
-import type { FieldKey, PaymentChoice, ServiceOption, SlotRecord } from '../types';
+import { answerErrors, answersPayload } from '@/lib/questions';
+import type { FieldErrors, InputKey, PaymentChoice, ServiceOption, SlotRecord } from '../types';
 
 interface Options {
 	config: VisitorConfig;
@@ -152,12 +153,13 @@ export function useBookingFlow( {
 	};
 
 	/** Resolves to the first invalid field when the details do not validate. */
-	const submit = async (): Promise< FieldKey | undefined > => {
+	const submit = async (): Promise< InputKey | undefined > => {
 		if ( latch.current || ! service || ! state.slot ) {
 			return undefined;
 		}
-		const errors = validateDetails( state.fields );
-		const invalid = firstInvalid( errors );
+		const questions = service.questions ?? [];
+		const errors = validateDetails( state.fields, questions, state.answers );
+		const invalid = firstInvalid( errors, questions );
 		if ( invalid ) {
 			dispatch( { type: 'INVALID', errors } );
 			return invalid;
@@ -169,6 +171,7 @@ export function useBookingFlow( {
 			date: state.slot.businessDate,
 			start_time: state.slot.startTime,
 			...state.fields,
+			answers: answersPayload( questions, state.answers ),
 			payment_method: methods.length ? state.method : '',
 			customer_tz: customerTimeZone(),
 		} );
@@ -180,7 +183,18 @@ export function useBookingFlow( {
 			// A 422 slot_unavailable is a time that stopped being offered: same recovery as a 409.
 			if ( result.status === 409 || result.code === 'slot_unavailable' ) {
 				dispatch( { type: 'CONFLICT' } );
+			} else if (
+				result.status === 422 &&
+				firstInvalid( ( answerErrors( result.errors ) ?? {} ) as FieldErrors, questions )
+			) {
+				const fieldErrors = answerErrors( result.errors ) as FieldErrors;
+				dispatch( { type: 'INVALID', errors: fieldErrors } );
+				return firstInvalid( fieldErrors, questions );
 			} else if ( result.status === 422 && result.message ) {
+				// The service's questions may have changed since the form loaded them.
+				if ( answerErrors( result.errors ) ) {
+					client.invalidateQueries( { queryKey: visitorKeys.services } );
+				}
 				dispatch( { type: 'REJECTED', message: result.message } );
 			} else {
 				dispatch( { type: 'SUBMIT_FAILED', message: result.message } );

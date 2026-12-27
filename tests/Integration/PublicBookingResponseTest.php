@@ -48,6 +48,31 @@ class PublicBookingResponseTest extends IntegrationTestCase {
 		$this->assertStringContainsString( 'sb_manage=' . $data['manage_token'], $mail[0]['message'] );
 	}
 
+	public function test_the_visitor_message_is_saved_with_the_booking(): void {
+		$type = $this->createBookingType(
+			[
+				'price'          => 0,
+				'deposit_amount' => 0,
+			]
+		);
+		$data = $this->book( $this->publicPayload( $type, '10:00:00-11:00:00', [ 'description' => ' Gate code 4512 <b>please</b> ' ] ) );
+
+		$this->assertSame( 'Gate code 4512 please', Booking::find( (int) $data['booking_id'] )->description );
+	}
+
+	public function test_a_message_over_2000_characters_is_refused(): void {
+		$type     = $this->createBookingType(
+			[
+				'price'          => 0,
+				'deposit_amount' => 0,
+			]
+		);
+		$response = $this->dispatch( 'POST', '/bookings/book', $this->publicPayload( $type, '10:00:00-11:00:00', [ 'description' => str_repeat( 'a', 2001 ) ] ), $this->publicNonce() );
+
+		$this->assertSame( 422, $response->get_status() );
+		$this->assertStringContainsString( 'Message', $response->get_data()['message'] );
+	}
+
 	public function test_a_card_booking_is_pending_with_a_client_secret(): void {
 		$this->setOption( 'stripe_publishable_key', 'pk_test_x' );
 		$this->setOption( 'stripe_secret_key', 'sk_test_x' );
