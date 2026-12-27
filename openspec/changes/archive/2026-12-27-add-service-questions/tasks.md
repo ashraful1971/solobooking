@@ -52,6 +52,6 @@
 - [x] 6.1 `composer test`, `composer test:integration`, `composer lint`
 - [x] 6.2 `npm run typecheck && npm run build && npm run lint:js && npm test`
 - [x] 6.3 `bin/e2e-setup.sh` + `npm run e2e`
-- [ ] 6.4 Visual check of the service dialog, details step (all three designs) and booking details at 1920×972, 1366×768, 1024, 820 and 390; `npm run visual:regress` updated only where questions are shown
+- [x] 6.4 Visual check of the service dialog, details step (all three designs) and booking details at 1920×972, 1366×768, 1024, 820 and 390; `npm run visual:regress` updated only where questions are shown (checked: also New booking, error states and Client preview; `visual:regress` needed no update, as services without questions look unchanged)
 - [x] 6.5 Code review of the diff
 - [x] 6.6 `openspec validate add-service-questions --strict`
