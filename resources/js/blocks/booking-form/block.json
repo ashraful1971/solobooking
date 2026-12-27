@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "solo-booking/booking-form",
+  "version": "1.0.0",
+  "title": "Booking form",
+  "description": "Shows your Solo Booking form.",
+  "category": "widgets",
+  "icon": "calendar-alt",
+  "textdomain": "solo-booking",
+  "attributes": {
+    "design": {
+      "type": "string",
+      "enum": [ "coast", "bloom", "tempo" ]
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css"
+}

@@ -1,0 +1,512 @@
+/* V4 keeps the V3 dashboard dimensions and artwork. */
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#coast .next #play-day {
+  padding: 0 10px;
+  gap: 7px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #32493e;
+  box-shadow: none;
+  font-weight: 560;
+}
+#coast .next #play-day:hover,
+#coast .next #play-day:focus-visible {
+  background: #fff9ee;
+  border-color: #ecdfc8;
+}
+#play-day svg,
+#toggle-play svg {
+  fill: currentColor;
+  width: 14px;
+}
+#coast #play-day:hover svg {
+  transform: scale(1.1);
+}
+#coast .hero-actions {
+  position: relative;
+  z-index: 1;
+}
+#coast .hero-actions button {
+  white-space: nowrap;
+}
+.glints {
+  width: 100%;
+  min-width: 580px;
+  aspect-ratio: 3/1;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  overflow: hidden;
+}
+.glints i {
+  position: absolute;
+  height: 1.6px;
+  border-radius: 100%;
+  opacity: 0;
+  background: #ffffeb;
+  box-shadow: 0 0 4px 1px #fffac4c2;
+}
+.shining i {
+  animation: sparkle 1.52s ease-in-out;
+}
+@keyframes sparkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(-35%) scaleX(0.3);
+  }
+  25% {
+    opacity: 0.5;
+    transform: translateX(0) scaleX(0.8);
+  }
+  52% {
+    opacity: 1;
+    transform: translateX(12%) scaleX(1.4);
+  }
+  80% {
+    opacity: 0.2;
+    transform: translateX(50%) scaleX(0.75);
+  }
+}
+#grid {
+  position: relative;
+  isolation: isolate;
+}
+#coast #grid .moving-date {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #204e44;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.86;
+}
+#coast #grid .arriving {
+  animation: date-in 0.22s ease both;
+}
+@keyframes date-in {
+  from {
+    background: #e7f1eb;
+    color: #214e43;
+  }
+  to {
+    background: #204e44;
+    color: white;
+  }
+}
+.result .av {
+  position: relative;
+}
+.ray {
+  position: absolute;
+  top: calc(50% - 3px);
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 6px;
+  opacity: 0;
+  background-color: #4a997c;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.ray:nth-child(2n) {
+  background-color: #ef905c;
+}
+.ray:nth-child(3n) {
+  background-color: #eab451;
+}
+#coast #tour {
+  padding: 0;
+  width: min(884px, 89vw);
+  border-radius: 23px;
+  border: 1px solid #f5efe4;
+  overflow: auto;
+  box-shadow:
+    0 24px 76px #202d293c,
+    0 3px 8px #273a3412;
+  max-height: 94vh;
+}
+#coast #tour[open] {
+  animation: unfold 0.3s cubic-bezier(0.16, 0.75, 0.29, 1);
+}
+#coast #tour::backdrop {
+  background: #152b2659;
+  backdrop-filter: blur(5px);
+}
+@keyframes unfold {
+  from {
+    opacity: 0.2;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+.tour-header,
+.transport,
+.playback,
+.key-hint,
+.story-time {
+  display: flex;
+  align-items: center;
+}
+.tour-header {
+  padding: 17px 25px 17px 31px;
+  gap: 15px;
+}
+#coast .tour-header h2 {
+  font-size: 17px;
+}
+.day-stats {
+  font-size: 13px;
+  color: #5e6b65;
+  border-left: 1px solid #e0e3de;
+  padding-left: 16px;
+}
+#coast #tour-close {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f3f5f3;
+}
+#coast #tour-close:hover {
+  background: #e5eee9;
+}
+@property --warmth {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.scene {
+  --warmth: 0;
+  position: relative;
+  isolation: isolate;
+  background-color: #fcf4e7;
+  background-image: linear-gradient(
+      105deg,
+      rgb(255 214 164 / calc(0.2 * var(--warmth))) 4%,
+      rgb(255 194 117 / calc(0.4 * var(--warmth))) 47%,
+      rgb(255 174 118 / var(--warmth)) 67%,
+      rgb(191 115 138 / calc(0.54 * var(--warmth)))
+    ),
+    url('assets/coast.png');
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  background-blend-mode: multiply, normal;
+  transition: --warmth 0.7s ease-out;
+  padding: 30px 42px;
+  min-height: 274px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  overflow: hidden;
+}
+.scene .glints {
+  z-index: -1;
+}
+.story-time {
+  color: #955027;
+  font-size: 14px;
+  font-weight: 580;
+  gap: 8px;
+}
+#coast .story h3 {
+  font:
+    500 37px/1.26 Literata,
+    serif;
+  letter-spacing: -0.047em;
+  color: #252b20;
+  margin: 13px 0 5px;
+}
+#coast .story p {
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 440;
+  color: #495149;
+  margin: 0;
+}
+#coast #scene-action {
+  margin-top: 25px;
+  background: #fffefa;
+  color: #23392e;
+  border-color: #e6daca;
+}
+#coast #scene-action:hover {
+  box-shadow: 0 4px 10px #82402a17;
+  transform: translateY(-1px);
+}
+.voyage {
+  padding: 8px 66px 2px;
+  background: linear-gradient(#fcfcf9, #fff 85%);
+}
+.course {
+  position: relative;
+  height: 112px;
+  --water: #337863;
+}
+.sea-line {
+  width: 100%;
+  height: 34px;
+  position: absolute;
+  top: 36px;
+  left: 0;
+  pointer-events: none;
+  fill: none;
+  stroke: #c0d5cc;
+  stroke-width: 1.6;
+}
+#traveled {
+  stroke: var(--water);
+  stroke-width: 2;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.52s cubic-bezier(0.22, 0.72, 0.25, 1);
+}
+.vessel {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  transform: translate(-50%, 0);
+  transition: left 0.52s cubic-bezier(0.22, 0.72, 0.25, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px #4f5a3512);
+}
+.vessel svg {
+  transform-origin: 50% 85%;
+}
+#tour.playing .vessel svg {
+  animation: sail 2.9s ease-in-out infinite;
+}
+#tour.initial :is(.vessel, #traveled) {
+  transition: none;
+}
+@keyframes sail {
+  0%,
+  100% {
+    transform: rotate(-2.5deg) translateY(1px);
+  }
+  50% {
+    transform: rotate(2.5deg) translateY(-1px);
+  }
+}
+#coast .course .stop {
+  width: 96px;
+  max-width: 16%;
+  height: 59px;
+  padding: 0;
+  top: 39px;
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: center;
+  justify-content: flex-start;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: #5b6963;
+  font-size: 12.5px;
+  font-weight: 540;
+  white-space: nowrap;
+}
+#coast .course .stop:active {
+  transform: translateX(-50%);
+}
+.pin {
+  display: block;
+  margin-top: 10px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #a1bdb1;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff;
+  transition:
+    transform 0.18s,
+    background 0.18s;
+}
+#coast .course .break {
+  font-size: 12px;
+  color: #65726b;
+  font-weight: 450;
+}
+.break .pin {
+  margin-top: 12px;
+  height: 8px;
+  width: 8px;
+  border-width: 1.5px;
+  margin-bottom: 2px;
+}
+.stop.past .pin {
+  background: var(--water);
+  border-color: var(--water);
+}
+.stop[aria-pressed='true'] .pin {
+  border-color: #f0814c;
+  background: #f0814c;
+  box-shadow: 0 0 0 3px #ffecdc;
+}
+.stop .label {
+  margin-top: 8px;
+  border-radius: 7px;
+  padding: 5px 6px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.stop:hover .label {
+  background: #eff5f1;
+  color: #215346;
+}
+.stop:hover .pin {
+  transform: scale(1.22);
+  border-color: var(--water);
+}
+.stop[aria-pressed='true'] .label {
+  color: #a34219;
+  background: #fff1df;
+  font-weight: 600;
+}
+.transport {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  border-top: 1px solid #e7ebe7;
+  margin: 0 30px;
+  padding: 16px 0 19px;
+  color: #64706a;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.playback {
+  gap: 10px;
+}
+#coast .playback button {
+  height: 36px;
+  border-radius: 20px;
+}
+#coast .playback .icon {
+  width: 36px;
+  border: 1px solid #e0e6e2;
+}
+#coast .playback .icon:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+#coast #toggle-play {
+  width: 107px;
+}
+#coast .playing #toggle-play svg {
+  stroke-width: 4;
+}
+#coast #toggle-play[aria-label^='Replay'] svg {
+  fill: none;
+  stroke-width: 2.25;
+}
+#coast #toggle-play[hidden] {
+  display: none;
+}
+.key-hint {
+  justify-self: end;
+  gap: 5px;
+  font-size: 12px;
+}
+.key-hint kbd {
+  display: grid;
+  place-items: center;
+  background: white;
+  border: 1px solid #e1e6e1;
+  box-shadow: 0 1px #e1e6e1;
+  border-radius: 5px;
+  padding: 0;
+  font:
+    13px/18px Inter,
+    sans-serif;
+  width: 21px;
+}
+.key-hint kbd:last-of-type {
+  margin-right: 3px;
+}
+#tour:has(+ dialog[open]) .vessel svg {
+  animation-play-state: paused;
+}
+@media (max-width: 950px) {
+  .scene {
+    padding-left: 30px;
+    min-height: 240px;
+  }
+  #coast .story h3 {
+    font-size: 32px;
+  }
+  .voyage {
+    padding-inline: 49px;
+  }
+  #coast .course .stop {
+    font-size: 11px;
+  }
+}
+@media (max-width: 730px) {
+  .day-stats,
+  .key-hint {
+    display: none;
+  }
+  .scene {
+    padding-left: 20px;
+    min-height: 221px;
+    background-image: linear-gradient(90deg, #fdf5e7 4%, #fff7e7bb 45%, transparent 88%),
+      url('assets/coast.png');
+  }
+  .scene .glints {
+    display: none;
+  }
+  .voyage {
+    padding-inline: 28px;
+  }
+  .stop.break .label {
+    display: none;
+  }
+  #coast .course .stop {
+    font-size: 10px;
+  }
+  .stop .label {
+    padding: 4px 0;
+  }
+  .transport {
+    margin: 0 16px;
+  }
+  .hero-actions {
+    gap: 0;
+  }
+  #coast .next #play-day {
+    padding-inline: 6px;
+  }
+  .tour-header {
+    padding-inline: 16px;
+  }
+  #coast .tour-header h2 {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #coast *,
+  #coast *::before,
+  #coast *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+#coast.still,
+#coast.still *,
+#coast.still::before,
+#coast.still::after,
+#coast.still *::before,
+#coast.still *::after {
+  animation: none !important;
+  transition: none !important;
+}

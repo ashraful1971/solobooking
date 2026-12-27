@@ -1,0 +1,24 @@
+/*
+ * WordPress admin barrier — the only UNLAYERED rule in the admin bundle.
+ *
+ * WP admin CSS (forms.css, common.css) is unlayered, so it would beat every layered
+ * rule of ours. This rule out-ranks WP's id-less selectors inside the app and hands
+ * each property back to our layers (revert-layer), or to the browser default when no
+ * layer sets it. Consequence: any CSS shipped in the admin bundle must be layered —
+ * unlayered rules inside the app are neutralised here.
+ */
+/* A flat list: pseudo-elements are not allowed inside :is() and would be dropped. */
+#solo-booking *,
+#solo-booking *::before,
+#solo-booking *::after,
+#solo-booking *::placeholder,
+#solo-booking::before,
+#solo-booking::after,
+#solo-booking-portal *,
+#solo-booking-portal *::before,
+#solo-booking-portal *::after,
+#solo-booking-portal *::placeholder,
+#solo-booking-portal::before,
+#solo-booking-portal::after {
+	all: revert-layer;
+}

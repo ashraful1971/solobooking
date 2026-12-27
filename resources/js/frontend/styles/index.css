@@ -1,0 +1,13 @@
+/*
+ * Visitor form stylesheet, loaded inside the form's closed shadow root (D9). Nothing here reads
+ * a custom property or font size from the page: every token is declared on .app, sizes are px,
+ * and .container resets all inherited properties except direction.
+ */
+@layer reset, base, components, designs;
+
+@import './base.css';
+@import './components.css';
+@import '../designs/coast/coast.css';
+@import '../designs/bloom/bloom.css';
+@import '../designs/tempo/tempo.css';
+@import './responsive.css';

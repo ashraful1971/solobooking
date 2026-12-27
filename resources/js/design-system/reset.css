@@ -1,0 +1,106 @@
+/*
+ * Scoped preflight for the admin app (root + overlay host). Tailwind's global preflight
+ * is deliberately not imported: it would restyle WordPress chrome.
+ */
+@layer base {
+	:where(#solo-booking, #solo-booking-portal) {
+		font-family: var(--sb-font-sans);
+		font-size: var(--sb-text-base);
+		line-height: var(--sb-leading-base);
+		letter-spacing: var(--sb-tracking-base);
+		color: var(--sb-color-text);
+		font-feature-settings: 'cv11';
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		-webkit-text-size-adjust: 100%;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(*, ::before, ::after) {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+		border: 0 solid;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(h1, h2, h3, h4, h5, h6) {
+		font-size: inherit;
+		font-weight: inherit;
+		line-height: 1.35;
+		letter-spacing: inherit;
+		color: inherit;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(ol, ul, menu) {
+		list-style: none;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(a) {
+		color: inherit;
+		text-decoration: inherit;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(b, strong) {
+		font-weight: 595;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(small) {
+		font-size: 100%;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(img, svg, video, canvas) {
+		display: block;
+		vertical-align: middle;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(img, video) {
+		max-width: 100%;
+		height: auto;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(button, input, select, textarea, optgroup) {
+		font: inherit;
+		letter-spacing: inherit;
+		color: inherit;
+		background-color: transparent;
+		border-radius: 0;
+		opacity: 1;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(button, [type='button'], [type='reset'], [type='submit']) {
+		appearance: button;
+		cursor: pointer;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(:disabled) {
+		cursor: default;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(textarea) {
+		resize: vertical;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(input, textarea)::placeholder {
+		color: var(--sb-color-text-faint);
+		opacity: 1;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(table) {
+		border-collapse: collapse;
+		text-indent: 0;
+		border-color: inherit;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(code, kbd, pre) {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: 1em;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where([hidden]:not([hidden='until-found'])) {
+		display: none !important;
+	}
+
+	:where(#solo-booking, #solo-booking-portal) :where(:focus-visible) {
+		outline: 2px solid var(--sb-color-focus);
+		outline-offset: 2px;
+	}
+}

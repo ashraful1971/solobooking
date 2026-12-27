@@ -1,8 +1,18 @@
 {
     "name": "techimium/solo-booking",
+    "description": "A user-friendly booking plugin for solo business owners.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
     "autoload": {
         "psr-4": {
-            "Techimium\\SoloBooking\\": "classes/"
+            "Techimium\\SoloBooking\\App\\": "app/",
+            "Techimium\\SoloBooking\\Core\\": "core/",
+            "Techimium\\SoloBooking\\Database\\Migrations\\": "database/migrations/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Techimium\\SoloBooking\\Tests\\": "tests/"
         }
     },
     "authors": [
@@ -12,23 +22,31 @@
         }
     ],
     "require": {
-        "php": ">=8.1",
-        "stripe/stripe-php": "^17.0"
+        "php": ">=7.4"
     },
     "require-dev": {
+        "phpunit/phpunit": "^9.6",
         "squizlabs/php_codesniffer": "^3.13",
         "wp-coding-standards/wpcs": "^3.1",
         "phpcsstandards/phpcsutils": "^1.0",
-        "phpcsstandards/phpcsextra": "^1.5"
+        "phpcsstandards/phpcsextra": "^1.5",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "wp-phpunit/wp-phpunit": "^7.2",
+        "yoast/phpunit-polyfills": "^4.0"
     },
     "scripts": {
         "lint": "phpcs",
         "lint:fix": "phpcbf",
-        "post-install-cmd": ["@setup-wpcs"],
-        "post-update-cmd": ["@setup-wpcs"],
-        "setup-wpcs": "vendor/bin/phpcs --config-set installed_paths vendor/wp-coding-standards/wpcs,vendor/phpcsstandards/phpcsutils,vendor/phpcsstandards/phpcsextra"
+        "test": "phpunit",
+        "test:integration": "phpunit -c phpunit.integration.xml",
+        "post-install-cmd": ["@setup-phpcs"],
+        "post-update-cmd": ["@setup-phpcs"],
+        "setup-phpcs": "vendor/bin/phpcs --config-set installed_paths vendor/wp-coding-standards/wpcs,vendor/phpcsstandards/phpcsutils,vendor/phpcsstandards/phpcsextra,vendor/phpcompatibility/php-compatibility,vendor/phpcompatibility/phpcompatibility-paragonie,vendor/phpcompatibility/phpcompatibility-wp"
     },
     "config": {
+        "platform": {
+            "php": "7.4.30"
+        },
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true
         }

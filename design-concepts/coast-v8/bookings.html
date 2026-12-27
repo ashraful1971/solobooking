@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en" class="wp-toolbar">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Coast 8 · Solo Booking Bookings</title>
+  <link rel="stylesheet" href="../../wp-includes/css/dashicons.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/common.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/admin-menu.min.css" />
+  <link rel="stylesheet" href="../../wp-includes/css/admin-bar.min.css" />
+  <link rel="stylesheet" href="../../wp-admin/css/colors/modern/colors.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="motion.css" />
+  <link rel="stylesheet" href="services.css" />
+  <link rel="stylesheet" href="bookings.css" />
+  <link rel="stylesheet" href="admin.css" />
+<body data-page="Bookings" class="wp-admin wp-core-ui admin-bar admin-color-modern js">
+    <div id="wpadminbar">
+      <div id="wp-toolbar" class="quicklinks">
+        <ul class="ab-top-menu" id="wp-admin-bar-root-default"></ul>
+        <ul class="ab-top-secondary ab-top-menu">
+          <li>
+            <div class="ab-item ab-empty-item">
+              Howdy, admin <img class="adminpic" src="../../wp-includes/images/blank.gif" alt="" />
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div id="adminmenumain">
+      <div id="adminmenuback"></div>
+      <div id="adminmenuwrap"><ul id="adminmenu"></ul></div>
+    </div>
+    <main id="coast">
+      <div id="brandbar" hidden>
+        <div class="bar-inner">
+          <div class="brand">
+            <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="12.5" r="9.5" fill="#ef8156" />
+              <path
+                d="M2 19 Q7 16 14 19 T30 18 M4 24 Q9 21 15 24 T28 23"
+                fill="none"
+                stroke="#21574b"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+            </svg>
+            Solo Booking
+          </div>
+          <span class="crumb">Bookings</span>
+          <div id="bar-tools"></div>
+        </div>
+      </div>
+      <div class="workspace">
+        <header>
+          <div class="paper" aria-hidden="true"><span>WED</span><strong>16</strong></div>
+          <div>
+            <h1>Bookings</h1>
+            <p id="summary" aria-live="polite"></p>
+          </div>
+          <div id="header-tools">
+            <div class="actions" id="tools">
+              <div class="preferences">
+                <button
+                  class="switcher"
+                  data-do="settings"
+                  aria-label="Page layout"
+                  title="Page layout"
+                  aria-expanded="false"
+                  aria-controls="settings"
+                >
+                  <i data-icon="sliders"></i>
+                </button>
+                <div id="settings" hidden>
+                  <h2>Page layout</h2>
+                  <label>Plugin top bar<input type="checkbox" id="use-bar" /></label>
+                  <label hidden
+                    >Booking statistics<input type="checkbox" checked id="use-stats"
+                  /></label>
+                  <label>Coastal background<input type="checkbox" checked id="use-art" /></label>
+                  <label hidden>Section icons<input type="checkbox" checked id="use-icons" /></label>
+                  <label>Reduce motion<input type="checkbox" id="reduce-motion" /></label>
+                </div>
+              </div>
+              <button data-do="export"><i data-icon="download"></i>Export CSV</button>
+              <button class="primary" data-do="new"><i data-icon="plus"></i>New booking</button>
+            </div>
+          </div>
+        </header>
+        <div class="columns itinerary">
+          <section class="panel manifest" aria-label="Bookings list">
+            <div class="line section-heading">
+              <div class="filters" role="group" aria-label="Booking views">
+                <button data-view="upcoming">Upcoming</button>
+                <button data-view="pending">
+                  Pending <span id="pending-count" class="counter"></span>
+                </button>
+                <button data-view="past">Past</button>
+                <button data-view="all">All</button>
+              </div>
+              <div class="actions query-tools">
+                <label class="search"
+                  ><i data-icon="search"></i
+                  ><input
+                    type="search"
+                    id="query"
+                    placeholder="Search bookings"
+                    aria-label="Search bookings"
+                /></label>
+                <button
+                  data-do="filters"
+                  title="Filter bookings"
+                  aria-label="Filter bookings"
+                  aria-expanded="false"
+                  aria-controls="filter-box"
+                >
+                  <i data-icon="funnel"></i>
+                </button>
+              </div>
+            </div>
+            <div id="filter-box" hidden>
+              <label class="field"
+                >Service<select id="service-filter">
+                  <option value="">All services</option>
+                </select></label
+              >
+              <label class="field"
+                >Status<select id="status-filter">
+                  <option value="">All statuses</option>
+                </select></label
+              >
+              <label class="field">Date<input type="date" id="date-filter" /></label>
+              <button data-do="reset" class="plain">Reset</button>
+            </div>
+            <div id="applied" hidden></div>
+            <div id="itinerary"></div>
+            <footer class="line" id="paging">
+              <span id="page-count" role="status"></span>
+              <div class="actions">
+                <button class="icon" aria-label="Previous page" data-do="back">
+                  <i data-icon="left"></i>
+                </button>
+                <span id="page-no"></span>
+                <button class="icon" aria-label="Next page" data-do="more">
+                  <i data-icon="right"></i>
+                </button>
+              </div>
+            </footer>
+          </section>
+          <aside class="panel week" aria-label="Weekly schedule">
+            <div class="week-art">
+              <h2 id="week-title-text"></h2>
+              <p id="week-total"></p>
+            </div>
+            <div class="week-body">
+              <div class="line week-nav">
+                <button data-do="date" class="plain" aria-label="Jump to date">
+                  <i data-icon="calendar"></i><span id="week-range"></span><i data-icon="down"></i>
+                </button>
+                <div class="actions">
+                  <button class="icon" data-do="earlier" aria-label="Previous week">
+                    <i data-icon="left"></i>
+                  </button>
+                  <button class="mini" data-do="today">Today</button>
+                  <button class="icon" data-do="later" aria-label="Next week">
+                    <i data-icon="right"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="day-track scale" aria-hidden="true">
+                <span></span
+                ><span class="axis"><span>9 AM</span><span>1 PM</span><span>5 PM</span></span>
+              </div>
+              <div id="week-days"></div>
+              <div class="week-key"><span>Booked</span><span>Pending</span><span>Buffer</span></div>
+            </div>
+          </aside>
+        </div>
+        <dialog id="modal" aria-labelledby="modal-title"></dialog>
+        <div id="toast" role="status"></div>
+        <div id="detail-tip" aria-hidden="true" hidden></div>
+      </div>
+    </main>
+    <script src="preview-context.js"></script><script src="shell.js"></script>
+    <script src="preferences.js"></script>
+    <script src="catalog.js"></script>
+    <script src="schedule.js"></script>
+    <script src="bookings.js"></script>
+    <script src="booking-editor.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

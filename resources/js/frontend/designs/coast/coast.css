@@ -1,0 +1,49 @@
+/* Coast: a personal side panel with coastal artwork and a three-step flow. */
+@layer designs {
+	.coast:not(.finished) .frame {
+		display: grid;
+		grid-template-columns: 36% minmax(0, 1fr);
+		min-height: 550px;
+	}
+
+	.side {
+		background: #fcf4e8;
+		position: relative;
+		isolation: isolate;
+		padding: 38px 32px 176px;
+	}
+
+	.land {
+		position: absolute;
+		z-index: -1;
+		inset: auto 0 0;
+		height: min(47%, 30cqw, 285px);
+		background-color: #fcf4e8;
+		background-image: url(../../../design-system/assets/coast.webp);
+		background-position: 95% bottom;
+		background-size: auto 100%;
+		background-repeat: no-repeat;
+		mask-image: linear-gradient(transparent, #000 36%);
+	}
+
+	.intro {
+		margin-block-start: 42px;
+	}
+
+	.intro p {
+		margin-block-start: 20px;
+		max-width: 255px;
+		font-size: 14px;
+		line-height: 1.65;
+		color: #535b52;
+	}
+
+	.side .item small {
+		color: #3f554e;
+	}
+
+	.side:has(.summary) .land {
+		height: min(43%, 30cqw, 285px);
+		mask-image: linear-gradient(transparent, #000 51%);
+	}
+}

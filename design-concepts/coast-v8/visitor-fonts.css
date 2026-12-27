@@ -1,0 +1,11 @@
+@font-face {
+  font-family: SoloInter;
+  src: url(assets/fonts/Inter.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: SoloCardo;
+  src: url(assets/fonts/Cardo.woff2);
+  font-display: swap;
+}

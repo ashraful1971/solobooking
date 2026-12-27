@@ -1,0 +1,467 @@
+/*
+ * Bookings agenda + week timeline: the grids, rails and states that are not utilities.
+ * Reference: design-concepts/coast-v8/bookings.css.
+ */
+@layer components {
+	.sb-bookings {
+		--visit-height: 73px;
+		--strip: 68px;
+		--day-head: 50px;
+		--footer: 55px;
+		--panel-height: calc(
+			var(--strip) + 6 * var(--visit-height) + var(--footer) + 2 * var(--day-head) + 10px
+		);
+		display: grid;
+		align-items: start;
+		gap: var(--sb-gutter);
+		grid-template-columns: minmax(0, 1fr) clamp(360px, 32%, 416px);
+	}
+
+	/* Agenda strip: tabs + search + filter toggle. */
+	.sb-bk-filter-box {
+		display: grid;
+		grid-template-columns: 1.2fr 1fr 1fr auto;
+		align-items: end;
+		gap: 12px;
+		padding-block: 16px;
+		border-bottom: 1px solid var(--sb-color-border);
+	}
+
+	/* Day headings. */
+	.sb-bk-date {
+		display: flex;
+		gap: 9px;
+		align-items: center;
+		height: var(--day-head);
+		padding-top: 6px;
+		color: var(--sb-color-text-muted);
+		font-size: 12.5px;
+	}
+	.sb-bk-date::after {
+		content: '';
+		height: 1px;
+		flex: 1;
+		margin-inline-start: 5px;
+		background: var(--sb-color-date-rule);
+	}
+	.sb-bk-date h2 {
+		margin: 0;
+		font: 610 14.5px var(--sb-font-sans);
+		letter-spacing: -0.018em;
+		color: var(--sb-color-accent);
+	}
+
+	/* Agenda rows. */
+	.sb-bk-row {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		grid-template-columns: 88px 38px minmax(0, 1fr) 100px minmax(60px, 12%) 16px;
+		align-items: center;
+		gap: 14px;
+		width: 100%;
+		min-height: var(--visit-height);
+		padding: 0 3px;
+		border: 0;
+		background: none;
+		color: var(--sb-color-text);
+		font-size: 14px;
+		font-weight: 550;
+		line-height: 1.25;
+		letter-spacing: -0.015em;
+		text-align: start;
+		cursor: pointer;
+	}
+	.sb-bk-row::before {
+		content: '';
+		position: absolute;
+		inset: 3px -11px;
+		z-index: -1;
+		border-radius: 12px;
+		transition: background-color var(--sb-duration-fast);
+	}
+	.sb-bk-row:is(:hover, :focus-visible, [data-highlight='true'])::before {
+		background: var(--sb-color-visit-hover);
+	}
+	.sb-bk-row:focus-visible {
+		outline: 2px solid var(--sb-color-focus);
+		outline-offset: -2px;
+		border-radius: 12px;
+	}
+	.sb-bk-row + .sb-bk-row::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		inset-inline: 0;
+		border-top: 1px solid var(--sb-color-visit-divider);
+	}
+	.sb-bk-time {
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+		font-weight: 570;
+	}
+	.sb-bk-row small {
+		display: block;
+		margin-top: 5px;
+		line-height: 1.35;
+		color: var(--sb-color-text-muted);
+		font-size: 12.5px;
+		font-weight: 430;
+	}
+	.sb-bk-label b,
+	.sb-bk-label small {
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.sb-bk-label b {
+		font-size: 14.5px;
+		font-weight: 605;
+	}
+	.sb-bk-cost {
+		text-align: end;
+	}
+	.sb-bk-chevron {
+		color: var(--sb-color-chevron);
+		transition:
+			transform 0.2s,
+			color 0.2s;
+	}
+	.sb-bk-row:is(:hover, :focus-visible) .sb-bk-chevron {
+		transform: translateX(3px);
+		color: var(--sb-color-accent);
+	}
+	[dir='rtl'] .sb-bk-chevron {
+		transform: scaleX(-1);
+	}
+	[dir='rtl'] .sb-bk-row:is(:hover, :focus-visible) .sb-bk-chevron {
+		transform: scaleX(-1) translateX(3px);
+	}
+	.sb-bk-footer {
+		min-height: var(--footer);
+	}
+
+	/* Week panel. */
+	.sb-bk-week {
+		display: flex;
+		flex-direction: column;
+		min-height: var(--panel-height);
+	}
+	.sb-bk-week-art {
+		height: clamp(122px, 10vw, 146px);
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding-inline: var(--sb-inset);
+	}
+	.sb-bk-week-art h2 {
+		margin: 0;
+		font: 500 26px/1.3 var(--sb-font-editorial);
+		letter-spacing: -0.043em;
+		color: var(--sb-color-hero-title);
+	}
+	.sb-bk-week-art p {
+		margin-top: 7px;
+		color: var(--sb-color-week-meta);
+		font-size: 13px;
+	}
+	.sb-bk-week-body {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		padding-inline: var(--sb-inset);
+	}
+	.sb-bk-week-nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-height: 72px;
+	}
+	.sb-bk-track {
+		display: grid;
+		grid-template-columns: 65px 1fr 16px;
+		align-items: center;
+		gap: 14px;
+	}
+	.sb-bk-axis {
+		padding-bottom: 6px;
+		color: var(--sb-color-axis);
+		font-size: 11px;
+		line-height: 1.5;
+	}
+	.sb-bk-axis > span:last-child {
+		display: flex;
+		justify-content: space-between;
+		font-variant-numeric: tabular-nums;
+	}
+	.sb-bk-days {
+		display: grid;
+		flex: 1;
+		grid-template-rows: repeat(7, 1fr);
+	}
+	button.sb-bk-track {
+		position: relative;
+		isolation: isolate;
+		height: 100%;
+		min-height: 42px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--sb-color-text);
+		font-size: 13px;
+		font-weight: 490;
+		letter-spacing: -0.015em;
+		text-align: start;
+		cursor: pointer;
+	}
+	button.sb-bk-track::before {
+		content: '';
+		position: absolute;
+		inset: 1px -11px;
+		z-index: -1;
+		border-radius: 10px;
+		transition: background-color var(--sb-duration-fast);
+	}
+	button.sb-bk-track[data-today='true']::before {
+		background: var(--sb-color-track-today);
+	}
+	button.sb-bk-track:is(:hover, [aria-pressed='true'])::before {
+		background: var(--sb-color-track-hover);
+		box-shadow: inset 0 0 0 1px var(--sb-color-track-ring);
+	}
+	button.sb-bk-track:focus-visible {
+		outline: 2px solid var(--sb-color-focus);
+		outline-offset: 1px;
+		border-radius: 10px;
+	}
+	.sb-bk-track-day {
+		display: grid;
+		grid-template-columns: 31px 26px;
+		align-items: center;
+		gap: 6px;
+	}
+	.sb-bk-track-day b {
+		width: 26px;
+		height: 26px;
+		border-radius: 50%;
+		font-size: 13px;
+		line-height: 26px;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+	[data-today='true'] .sb-bk-track-day {
+		color: var(--sb-color-accent);
+		font-weight: 630;
+	}
+	[data-today='true'] .sb-bk-track-day b {
+		background: var(--sb-color-track-day);
+		color: var(--sb-color-primary-text);
+	}
+	.sb-bk-rail {
+		position: relative;
+		display: block;
+		height: 13px;
+		overflow: hidden;
+		border-radius: 4px;
+		background: var(--sb-color-rail);
+	}
+	.sb-bk-rail::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: repeating-linear-gradient(
+			to right,
+			transparent 0 calc(12.5% - 1px),
+			var(--sb-color-rail-hour) calc(12.5% - 1px) 12.5%
+		);
+	}
+	[dir='rtl'] .sb-bk-rail::before {
+		background: repeating-linear-gradient(
+			to left,
+			transparent 0 calc(12.5% - 1px),
+			var(--sb-color-rail-hour) calc(12.5% - 1px) 12.5%
+		);
+	}
+	[data-today='true'] .sb-bk-rail {
+		background: var(--sb-color-rail-today);
+	}
+	.sb-bk-block {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-start: var(--start);
+		width: var(--width);
+		border-radius: 3px;
+		transform-origin: left;
+		transition: filter 0.15s;
+	}
+	[dir='rtl'] .sb-bk-block {
+		transform-origin: right;
+	}
+	.sb-bk-block[data-kind='approved'],
+	.sb-bk-key [data-kind='approved']::before {
+		background: var(--sb-color-block-booked);
+	}
+	.sb-bk-block[data-kind='pending'],
+	.sb-bk-key [data-kind='pending']::before {
+		background: var(--sb-color-block-pending);
+	}
+	.sb-bk-block[data-kind='buffer'],
+	.sb-bk-key [data-kind='buffer']::before {
+		border-radius: 1px;
+		background: repeating-linear-gradient(
+			-55deg,
+			var(--sb-color-block-buffer-a) 0 2px,
+			var(--sb-color-block-buffer-b) 2px 4px
+		);
+	}
+	.sb-bk-block[data-highlight='true'] {
+		filter: saturate(1.45) brightness(0.77);
+	}
+	.sb-bk-count {
+		color: var(--sb-color-track-count);
+		font-size: 12px;
+		text-align: end;
+	}
+	button.sb-bk-track[data-closed='true'] {
+		color: var(--sb-color-track-closed);
+	}
+	[data-closed='true'] .sb-bk-rail {
+		background: repeating-linear-gradient(
+			-45deg,
+			var(--sb-color-rail-closed) 0 2px,
+			transparent 2px 5px
+		);
+	}
+	[data-closed='true'] .sb-bk-rail::before {
+		display: none;
+	}
+	.sb-bk-key {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		min-height: 60px;
+		margin-top: 12px;
+		border-top: 1px solid var(--sb-color-border);
+		color: var(--sb-color-legend);
+		font-size: 12px;
+	}
+	.sb-bk-key span {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+	}
+	.sb-bk-key span::before {
+		content: '';
+		width: 10px;
+		height: 10px;
+		border-radius: 3px;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.sb-bk-block {
+			animation: sb-fill-x 0.4s var(--sb-ease-emphasis) both;
+		}
+		.sb-bk-date {
+			animation: sb-enter 0.16s ease-out;
+		}
+	}
+
+	@media (max-height: 840px) {
+		.sb-bookings {
+			--visit-height: 64px;
+			--strip: 58px;
+			--day-head: 42px;
+			--footer: 47px;
+		}
+		.sb-bk-week-art {
+			height: 115px;
+		}
+		.sb-bk-week-nav {
+			min-height: 62px;
+		}
+		.sb-bk-key {
+			min-height: 52px;
+			margin-top: 7px;
+		}
+	}
+	@media (max-width: 1250px) {
+		.sb-bookings {
+			grid-template-columns: minmax(0, 1fr) 324px;
+		}
+		.sb-bk-row {
+			grid-template-columns: 75px 36px minmax(0, 1fr) 95px 56px 14px;
+			gap: 10px;
+		}
+		.sb-bk-key {
+			font-size: 11.5px;
+		}
+	}
+	@media (min-width: 1001px) and (max-width: 1110px) {
+		.sb-bk-row {
+			grid-template-columns: 68px 34px minmax(0, 1fr) 91px 50px 12px;
+			gap: 8px;
+			font-size: 13px;
+		}
+		.sb-bk-label b {
+			font-size: 13.5px;
+		}
+		.sb-bk-label small {
+			font-size: 11.5px;
+		}
+	}
+	@media (max-width: 1000px) {
+		.sb-bookings {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.sb-bk-week {
+			min-height: 0;
+		}
+		.sb-bk-week-art {
+			height: 100px;
+		}
+	}
+	@media (max-width: 760px) {
+		.sb-bk-filter-box {
+			grid-template-columns: 1fr 1fr;
+		}
+		.sb-bk-row {
+			grid-template-columns: 65px 32px minmax(0, 1fr) 80px;
+			gap: 7px;
+			font-size: 12.5px;
+		}
+		.sb-bk-cost,
+		.sb-bk-chevron {
+			display: none;
+		}
+		.sb-bk-label b {
+			font-size: 13px;
+		}
+		.sb-bk-row small {
+			font-size: 11px;
+		}
+	}
+	@media (max-width: 395px) {
+		.sb-bk-row {
+			grid-template-columns: 65px minmax(0, 1fr) 77px;
+		}
+	}
+}
+
+@layer components {
+	.sb-bk-week-art {
+		background-color: var(--sb-color-surface-warm);
+		background-image:
+			linear-gradient(
+				90deg,
+				var(--sb-color-surface-warm) 12%,
+				color-mix(in srgb, var(--sb-color-surface-warm) 73%, transparent) 34%,
+				transparent 64%
+			),
+			url('../../design-system/assets/coast.webp');
+		background-position: right center;
+		background-size: cover;
+	}
+}

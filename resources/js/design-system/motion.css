@@ -1,0 +1,165 @@
+/*
+ * Shared motion. Reference: design-concepts/coast-v8/style.css (coast-*), motion.css.
+ * Everything stops when the OS asks for reduced motion or the owner turns on
+ * "Reduce motion" (data-sb-motion="reduce" on the app root and overlay host).
+ */
+@layer base {
+	@keyframes sb-enter {
+		from {
+			opacity: 0;
+			transform: translateY(3px);
+		}
+	}
+	@keyframes sb-appear {
+		from {
+			transform: scale(0.9);
+		}
+		65% {
+			transform: scale(1.035);
+		}
+	}
+	@keyframes sb-fade-in {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes sb-dialog-in {
+		from {
+			opacity: 0;
+			transform: translateY(1.5%) scale(0.98);
+		}
+	}
+	@keyframes sb-grow-bar {
+		from {
+			transform: scaleY(0.3);
+		}
+	}
+	@keyframes sb-fill-x {
+		from {
+			transform: scaleX(0);
+		}
+	}
+	@keyframes sb-ink-check {
+		from {
+			stroke-dashoffset: 24;
+		}
+	}
+	@keyframes sb-pulse {
+		0% {
+			box-shadow:
+				0 0 0 3px rgb(var(--halo) / 14%),
+				0 0 0 1px rgb(var(--halo) / var(--strength, 22%));
+		}
+		65%,
+		100% {
+			box-shadow:
+				0 0 0 3px rgb(var(--halo) / 14%),
+				0 0 0 var(--reach, 7px) rgb(var(--halo) / 0%);
+		}
+	}
+	@keyframes sb-shimmer {
+		from {
+			background-position: 200% 0;
+		}
+		to {
+			background-position: -200% 0;
+		}
+	}
+	@keyframes sb-sparkle {
+		0%,
+		100% {
+			opacity: 0;
+			transform: translateX(-35%) scaleX(0.3);
+		}
+		25% {
+			opacity: 0.5;
+			transform: translateX(0) scaleX(0.8);
+		}
+		52% {
+			opacity: 1;
+			transform: translateX(12%) scaleX(1.4);
+		}
+		80% {
+			opacity: 0.2;
+			transform: translateX(50%) scaleX(0.75);
+		}
+	}
+	@keyframes sb-sail {
+		0%,
+		100% {
+			transform: rotate(-2.5deg) translateY(1px);
+		}
+		50% {
+			transform: rotate(2.5deg) translateY(-1px);
+		}
+	}
+	@keyframes sb-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	/* Page entrance of Services and Settings (.sb-page). */
+	@keyframes sb-page-in {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+	}
+	@keyframes sb-fade-out {
+		to {
+			opacity: 0;
+		}
+	}
+}
+
+/* Reference: design-concepts/coast-v8/motion.css (.glints). Positions come from <Glints>. */
+@layer components {
+	.sb-page {
+		animation: sb-page-in 0.28s var(--sb-ease-emphasis) backwards;
+	}
+
+	.sb-glints {
+		position: absolute;
+		top: 50%;
+		inset-inline-end: 0;
+		width: 100%;
+		min-width: 580px;
+		aspect-ratio: 3 / 1;
+		transform: translateY(-50%);
+		pointer-events: none;
+		overflow: hidden;
+	}
+	.sb-glints > i {
+		position: absolute;
+		inset-inline-start: var(--x);
+		top: var(--y);
+		width: var(--w);
+		height: 1.6px;
+		border-radius: 100%;
+		opacity: 0;
+		background: var(--sb-color-glint);
+		box-shadow: 0 0 4px 1px var(--sb-color-glint-glow);
+	}
+	.sb-glints.is-shining > i {
+		animation: sb-sparkle 1.52s ease-in-out var(--d);
+	}
+}
+
+/* !important is deliberate: it must beat component and inline animation styles. */
+@layer utilities {
+	@media (prefers-reduced-motion: reduce) {
+		:where(#solo-booking, #solo-booking-portal),
+		:where(#solo-booking, #solo-booking-portal) :where(*, ::before, ::after) {
+			animation: none !important;
+			transition: none !important;
+			scroll-behavior: auto !important;
+		}
+	}
+	:where([data-sb-motion='reduce']),
+	:where([data-sb-motion='reduce']) :where(*, ::before, ::after) {
+		animation: none !important;
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}

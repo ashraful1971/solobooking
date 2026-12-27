@@ -1,0 +1,236 @@
+/*
+ * The admin app inside the native WordPress shell (#wpbody-content).
+ * Reference: design-concepts/coast-v8/style.css (#coast, .workspace, coastal art).
+ */
+/*
+ * The plugin screen's page canvas — the only rule outside the app root. Unlayered (like the
+ * barrier) because WordPress's own unlayered `html`/`body` backgrounds would beat any layer.
+ */
+html:has(> body.sb-admin-screen),
+body.sb-admin-screen {
+	background-color: var(--sb-color-canvas);
+}
+
+@layer base {
+	/* Bleed over #wpcontent's padding so the workspace spans the whole content area. */
+	#solo-booking {
+		position: relative;
+		margin-inline-start: -20px;
+		min-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px) - 65px);
+		background-color: var(--sb-color-canvas);
+	}
+
+	@media (max-width: 782px) {
+		#solo-booking {
+			margin-inline-start: -10px;
+		}
+	}
+
+	/* Touch targets on the WP mobile breakpoint. */
+	@media (max-width: 782px) {
+		:where(#solo-booking, #solo-booking-portal)
+			:where(button:not([role='switch']), [role='combobox'], select, input:not([type='checkbox'], [type='radio'])) {
+			min-height: 40px;
+		}
+		:where(#solo-booking, #solo-booking-portal) :where([role='switch']) {
+			position: relative;
+		}
+		:where(#solo-booking, #solo-booking-portal) :where([role='switch'])::after {
+			content: '';
+			position: absolute;
+			inset: -10px -4px;
+		}
+	}
+}
+
+@layer components {
+	/* Reference: design-concepts/coast-v8/style.css (.workspace). */
+	.sb-workspace {
+		position: relative;
+		z-index: var(--sb-z-raised);
+		width: calc(100% - 2 * var(--sb-workspace-margin));
+		max-width: var(--sb-workspace-max);
+		margin-inline: auto;
+		padding-block: var(--sb-workspace-pad-block);
+	}
+
+	/* Reference: design-concepts/coast-v8/style.css (#coast:before/:after, .coastal). */
+	.sb-coastal-backdrop {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		overflow: hidden;
+		pointer-events: none;
+	}
+	.sb-coastal-backdrop::before,
+	.sb-coastal-backdrop::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		transition: opacity 0.25s ease;
+	}
+	.sb-coastal-backdrop::before {
+		background:
+			radial-gradient(ellipse 43% 54% at 104% 2%, #e8c18838, transparent),
+			radial-gradient(ellipse 40% 54% at -2% 94%, #83b19e30, transparent);
+	}
+	.sb-coastal-backdrop::after {
+		background:
+			url('./assets/tides.svg') top right / min(45%, 720px) auto no-repeat,
+			url('./assets/shore.svg') bottom left / min(45%, 720px) auto no-repeat;
+		mask-image:
+			radial-gradient(ellipse 34% 57% at 100% 0%, #000 5%, transparent 99%),
+			radial-gradient(ellipse 34% 57% at 0% 100%, #000 5%, transparent 99%);
+	}
+	.sb-coastal-backdrop.is-visible::before {
+		opacity: 1;
+	}
+	.sb-coastal-backdrop.is-visible::after {
+		opacity: 0.105;
+	}
+	@media (max-width: 1350px) {
+		.sb-coastal-backdrop.is-visible::after {
+			opacity: 0.08;
+		}
+	}
+}
+
+@layer components {
+	/* The owner turned section icons off (layout preferences). */
+	[data-sb-icons='off'] .sb-section-icon {
+		display: none;
+	}
+}
+
+@layer components {
+	/* Reference: design-concepts/coast-v8/style.css (.next background), motion.css (.scene). */
+	.sb-coast-art {
+		background-image: url('./assets/coast.webp');
+		background-position: right center;
+		background-size: cover;
+		background-repeat: no-repeat;
+	}
+	/* Reference: design-concepts/coast-v8/admin.css (.launch-art, .mini-art). Art on the end side, warm wash on the start. */
+	.sb-art-banner {
+		--sb-wash: var(--sb-color-surface-warm);
+		background-color: var(--sb-wash);
+		background-image:
+			linear-gradient(
+				90deg,
+				var(--sb-wash) 13%,
+				color-mix(in srgb, var(--sb-wash) 98%, transparent) 32%,
+				color-mix(in srgb, var(--sb-wash) 68%, transparent) 51%,
+				transparent 75%
+			),
+			url('./assets/coast.webp');
+		background-position:
+			0 0,
+			right 50%;
+		background-size:
+			auto,
+			auto 116%;
+		background-repeat: no-repeat;
+		box-shadow: inset 0 -1px var(--sb-color-border-tile);
+	}
+	.sb-art-banner:where([data-size='sm']) {
+		background-image:
+			linear-gradient(
+				90deg,
+				var(--sb-wash) 18%,
+				color-mix(in srgb, var(--sb-wash) 92%, transparent) 46%,
+				transparent 95%
+			),
+			url('./assets/coast.webp');
+		background-size:
+			auto,
+			auto 130%;
+	}
+	[dir='rtl'] .sb-art-banner {
+		background-image:
+			linear-gradient(
+				270deg,
+				var(--sb-wash) 13%,
+				color-mix(in srgb, var(--sb-wash) 98%, transparent) 32%,
+				color-mix(in srgb, var(--sb-wash) 68%, transparent) 51%,
+				transparent 75%
+			),
+			url('./assets/coast.webp');
+		background-position:
+			0 0,
+			left 50%;
+	}
+	@media (max-width: 1180px) {
+		.sb-art-banner:where([data-size='lg']) {
+			background-image:
+				linear-gradient(
+					90deg,
+					var(--sb-wash) 20%,
+					color-mix(in srgb, var(--sb-wash) 86%, transparent) 47%,
+					transparent 95%
+				),
+				url('./assets/coast.webp');
+			background-size:
+				auto,
+				auto 116%;
+		}
+	}
+	@media (max-width: 760px) {
+		.sb-art-banner:where([data-size='lg']) {
+			background-size:
+				auto,
+				auto 100%;
+		}
+	}
+	@media (max-width: 1200px) {
+		.sb-coast-art:where(.sb-hero) {
+			background-image:
+				linear-gradient(
+					90deg,
+					var(--sb-color-surface-warm) 25%,
+					color-mix(in srgb, var(--sb-color-surface-warm) 81%, transparent) 50%,
+					transparent 76%
+				),
+				url('./assets/coast.webp');
+		}
+	}
+	@media (max-width: 1100px) {
+		.sb-coast-art:where(.sb-hero) {
+			background-image:
+				linear-gradient(
+					90deg,
+					var(--sb-color-surface-warm) 18%,
+					color-mix(in srgb, var(--sb-color-surface-warm) 81%, transparent) 35%,
+					transparent 65%
+				),
+				url('./assets/coast.webp');
+		}
+	}
+}
+
+@layer components {
+	/* Reference: design-concepts/coast-v8/clients.css and payments.html (.labels button). Screens place the columns. */
+	.sb-sort {
+		display: inline-flex;
+		align-items: center;
+		justify-self: start;
+		height: 32px;
+		border-radius: 4px;
+		color: var(--sb-color-sort-label);
+		font-size: 12px;
+		font-weight: 530;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.sb-sort:is(:hover, [data-order]) {
+		color: var(--sb-color-accent);
+	}
+	.sb-sort:focus-visible {
+		outline: 2px solid var(--sb-color-focus);
+		outline-offset: 2px;
+	}
+	.sb-sort [aria-hidden] {
+		margin-inline-start: 4px;
+		font-size: 13px;
+	}
+}
